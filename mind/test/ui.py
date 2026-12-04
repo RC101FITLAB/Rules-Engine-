@@ -1,0 +1,33 @@
+# End to end on GitHub's servers: open Rules Engine, type "talk", load the real model from Hugging Face, say hello, print what comes back.
+import asyncio, json, time
+from playwright.async_api import async_playwright
+async def main():
+  async with async_playwright() as p:
+    b = await p.chromium.launch(); pg = await b.new_page(viewport={'width': 390, 'height': 800}); errs = []
+    pg.on('pageerror', lambda e: errs.append(str(e))); pg.on('console', lambda m: errs.append('console: ' + m.text) if m.type in ('error', 'warning') else None)
+    await pg.goto('http://localhost:8000/mind/test/page.html'); await pg.wait_for_timeout(800)
+    await pg.mouse.click(195, 400); await pg.wait_for_timeout(2600)
+    q = lambda: pg.eval_on_selector('.l20q-q span', 'e=>e.textContent'); st = lambda: pg.eval_on_selector('#st', 'e=>e.textContent')
+    await pg.fill('.l20q input', 'talk'); await pg.press('.l20q input', 'Enter'); await pg.wait_for_timeout(1500)
+    print('ask:', await q(), flush=True)
+    await pg.click('.l20q-ch button:text-is("yes")'); t0 = time.time()
+    while time.time() - t0 < 400:
+      s = await st()
+      if 'ready' in s: break
+      await pg.wait_for_timeout(2000)
+    print('loaded in', round(time.time() - t0), 's:', await q(), '|', await st(), flush=True)
+    for msg in ['Hi! Who are you?', 'What is the capital of France?']:
+      await pg.fill('.l20q input', msg); await pg.press('.l20q input', 'Enter'); t0 = time.time(); seen = set()
+      while time.time() - t0 < 240:
+        s = await st(); seen.add(s)
+        chips = await pg.eval_on_selector_all('.l20q-ch button', 'e=>e.map(x=>x.textContent)')
+        if 'more' in chips: break
+        await pg.wait_for_timeout(500)
+      reply = await pg.evaluate("()=>window.__lastReply || ''")
+      print('YOU:', msg); print('MIND (line):', await q()); print('candidates seen:', list(seen)[:4], flush=True)
+      for k in range(6):
+        await pg.fill('.l20q input', 'more'); await pg.press('.l20q input', 'Enter'); await pg.wait_for_timeout(300); print('  more:', await q())
+    lit = await pg.evaluate("()=>{const a=document.querySelectorAll('canvas');return a.length}")
+    await pg.screenshot(path='mind-shot.png')
+    print(json.dumps({'errors': errs[:10], 'canvases': lit})); await b.close()
+asyncio.run(main())
