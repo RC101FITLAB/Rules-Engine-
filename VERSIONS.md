@@ -7,6 +7,7 @@ Every release is kept in this repository's history. A new version never overwrit
 
 | Version | What changed | Play | Code |
 |---|---|---|---|
+| v3.21 | video beats you can see: bass hits explode bright with a shock ring and sparks to other sound blocks, snares medium, hats small, quiet between; big hits bloom; the player says when a video stops or ends | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/0141e165d4/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/0141e165d4/index.html) |
 | v3.20 | Wick no longer copies his own recent replies (no four-token run from his last three answers); a short prompt gets a new answer | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/669c2a4f43/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/669c2a4f43/index.html) |
 | v3.19 | calmer word-to-brain traces: faint curved comets with short tails; only the picked word's traces are bright | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/27058c864e/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/27058c864e/index.html) |
 | v3.18 | each layer split into three pieces scattered across the board (a piece of layer 1 can sit beside layer 13), spine and feed-forward blocks scattered too; every candidate leaves its neuron in the word list, climbs the brain and lands in the strip, with thicker, slower, glowing traces | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/0919d4d9bb/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/0919d4d9bb/index.html) |
