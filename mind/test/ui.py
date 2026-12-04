@@ -16,7 +16,8 @@ async def main():
       if 'ready' in s: break
       await pg.wait_for_timeout(2000)
     print('loaded in', round(time.time() - t0), 's:', await q(), '|', await st(), flush=True)
-    for msg in ['Hi! Who are you?', 'What is the capital of France?']:
+    replies = []
+    for msg in ['I love how the neurons move when you think. Tell me what it feels like to choose a word.', 'Hi', 'What is the capital of France?']:
       await pg.fill('.l20q input', msg); await pg.press('.l20q input', 'Enter'); t0 = time.time(); seen = set(); seen_shot = False
       while time.time() - t0 < 240:
         s = await st(); seen.add(s)
@@ -25,9 +26,9 @@ async def main():
         if time.time() - t0 > 6 and not seen_shot: seen_shot = True; await pg.screenshot(path='mind-thinking.png')
         await pg.wait_for_timeout(500)
       reply = await pg.evaluate("()=>window.__lastReply || ''")
-      print('YOU:', msg); print('MIND (line):', await q()); print('candidates seen:', list(seen)[:4], flush=True)
-      for k in range(6):
-        await pg.fill('.l20q input', 'more'); await pg.press('.l20q input', 'Enter'); await pg.wait_for_timeout(300); print('  more:', await q())
+      await pg.wait_for_timeout(1500); r = await q(); replies.append(r)
+      print('YOU:', msg); print('MIND (console):', r); print('candidates seen:', list(seen)[:4], flush=True)
+    print('SAME REPLY TWICE:', len(set(replies)) < len(replies), flush=True)
     # wake again: the instructions should come from storage now, and the last exchange is remembered
     await pg.reload(); await pg.wait_for_timeout(800); await pg.mouse.click(195, 400); await pg.wait_for_timeout(2600)
     await pg.fill('.l20q input', 'wick'); await pg.press('.l20q input', 'Enter'); await pg.wait_for_timeout(1500)
