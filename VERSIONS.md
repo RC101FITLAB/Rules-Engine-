@@ -7,6 +7,7 @@ Every release is kept in this repository's history. A new version never overwrit
 
 | Version | What changed | Play | Code |
 |---|---|---|---|
+| v3.16 | reply builds in the console, neural candidate strip, words fly up into place, legible neural spell after, spine and feed-forward columns, subtler key stores, keyboard fits | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/422a4f17bc/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/422a4f17bc/index.html) |
 | v3.15 | Wick's reply written legibly as it's chosen, candidate strip, bigger busy strips fed by signals | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/dc4a69995d/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/dc4a69995d/index.html) |
 | v3.14 | the code lens (inspect), a neural busy strip instead of a loading bar | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/9a6757276f/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/9a6757276f/index.html) |
 | v3.13 | Wick wakes fast (stored instructions), loading bar in the line, flashing comets instead of rings | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/bfa0f69da5/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/bfa0f69da5/index.html) |
