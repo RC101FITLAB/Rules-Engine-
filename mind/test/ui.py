@@ -30,11 +30,13 @@ async def main():
         await pg.fill('.l20q input', 'more'); await pg.press('.l20q input', 'Enter'); await pg.wait_for_timeout(300); print('  more:', await q())
     # wake again: the instructions should come from storage now, and the last exchange is remembered
     await pg.reload(); await pg.wait_for_timeout(800); await pg.mouse.click(195, 400); await pg.wait_for_timeout(2600)
-    await pg.fill('.l20q input', 'wick'); await pg.press('.l20q input', 'Enter'); t0 = time.time(); lines = set()
+    await pg.fill('.l20q input', 'wick'); await pg.press('.l20q input', 'Enter'); await pg.wait_for_timeout(1500)
+    if 'Load it' in (await q()): print('weights were not kept by this test browser; loading again', flush=True); await pg.click('.l20q-ch button:text-is("yes")')
+    t0 = time.time(); lines = set()
     while time.time() - t0 < 300:
-      s = await st(); lines.add(await q())
+      s = await st(); lines.add(await q()); lines.add(s)
       if 'ready' in s: break
-      await pg.wait_for_timeout(500)
+      await pg.wait_for_timeout(300)
     print('woke again in', round(time.time() - t0), 's:', await q(), '| lines seen:', [l for l in lines if l][:6], flush=True)
     await pg.fill('.l20q input', 'What did I ask you before?'); await pg.press('.l20q input', 'Enter'); t0 = time.time()
     while time.time() - t0 < 200:
