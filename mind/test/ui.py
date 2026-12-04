@@ -28,6 +28,20 @@ async def main():
       print('YOU:', msg); print('MIND (line):', await q()); print('candidates seen:', list(seen)[:4], flush=True)
       for k in range(6):
         await pg.fill('.l20q input', 'more'); await pg.press('.l20q input', 'Enter'); await pg.wait_for_timeout(300); print('  more:', await q())
+    # wake again: the instructions should come from storage now, and the last exchange is remembered
+    await pg.reload(); await pg.wait_for_timeout(800); await pg.mouse.click(195, 400); await pg.wait_for_timeout(2600)
+    await pg.fill('.l20q input', 'wick'); await pg.press('.l20q input', 'Enter'); t0 = time.time(); lines = set()
+    while time.time() - t0 < 300:
+      s = await st(); lines.add(await q())
+      if 'ready' in s: break
+      await pg.wait_for_timeout(500)
+    print('woke again in', round(time.time() - t0), 's:', await q(), '| lines seen:', [l for l in lines if l][:6], flush=True)
+    await pg.fill('.l20q input', 'What did I ask you before?'); await pg.press('.l20q input', 'Enter'); t0 = time.time()
+    while time.time() - t0 < 200:
+      chips = await pg.eval_on_selector_all('.l20q-ch button', 'e=>e.map(x=>x.textContent)')
+      if 'again' in chips: break
+      await pg.wait_for_timeout(500)
+    print('after waking, reply:', await q(), flush=True)
     print('field words:', await pg.evaluate("()=>document.querySelector('.l20q-field') ? 'ok' : 'none'"))
     lit = await pg.evaluate("()=>{const a=document.querySelectorAll('canvas');return a.length}")
     await pg.screenshot(path='mind-shot.png')
