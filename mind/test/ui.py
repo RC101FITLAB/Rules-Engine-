@@ -17,16 +17,18 @@ async def main():
       await pg.wait_for_timeout(2000)
     print('loaded in', round(time.time() - t0), 's:', await q(), '|', await st(), flush=True)
     for msg in ['Hi! Who are you?', 'What is the capital of France?']:
-      await pg.fill('.l20q input', msg); await pg.press('.l20q input', 'Enter'); t0 = time.time(); seen = set()
+      await pg.fill('.l20q input', msg); await pg.press('.l20q input', 'Enter'); t0 = time.time(); seen = set(); seen_shot = False
       while time.time() - t0 < 240:
         s = await st(); seen.add(s)
         chips = await pg.eval_on_selector_all('.l20q-ch button', 'e=>e.map(x=>x.textContent)')
-        if 'more' in chips: break
+        if 'again' in chips or 'more' in chips: break
+        if time.time() - t0 > 6 and not seen_shot: seen_shot = True; await pg.screenshot(path='mind-thinking.png')
         await pg.wait_for_timeout(500)
       reply = await pg.evaluate("()=>window.__lastReply || ''")
       print('YOU:', msg); print('MIND (line):', await q()); print('candidates seen:', list(seen)[:4], flush=True)
       for k in range(6):
         await pg.fill('.l20q input', 'more'); await pg.press('.l20q input', 'Enter'); await pg.wait_for_timeout(300); print('  more:', await q())
+    print('field words:', await pg.evaluate("()=>document.querySelector('.l20q-field') ? 'ok' : 'none'"))
     lit = await pg.evaluate("()=>{const a=document.querySelectorAll('canvas');return a.length}")
     await pg.screenshot(path='mind-shot.png')
     print(json.dumps({'errors': errs[:10], 'canvases': lit})); await b.close()
