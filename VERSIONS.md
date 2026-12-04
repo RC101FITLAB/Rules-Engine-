@@ -7,6 +7,7 @@ Every release is kept in this repository's history. A new version never overwrit
 
 | Version | What changed | Play | Code |
 |---|---|---|---|
+| v3.22 | real beat detection (spectral flux): beats keep firing through dense music, on the kick, all song long | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/c58619bca7/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/c58619bca7/index.html) |
 | v3.21 | video beats you can see: bass hits explode bright with a shock ring and sparks to other sound blocks, snares medium, hats small, quiet between; big hits bloom; the player says when a video stops or ends | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/0141e165d4/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/0141e165d4/index.html) |
 | v3.20 | Wick no longer copies his own recent replies (no four-token run from his last three answers); a short prompt gets a new answer | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/669c2a4f43/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/669c2a4f43/index.html) |
 | v3.19 | calmer word-to-brain traces: faint curved comets with short tails; only the picked word's traces are bright | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/27058c864e/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/27058c864e/index.html) |
