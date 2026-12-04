@@ -11,6 +11,6 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: '20' }
       - run: pip install -q torch --index-url https://download.pytorch.org/whl/cpu && pip install -q transformers huggingface_hub
-      - run: huggingface-cli download HuggingFaceTB/SmolLM2-135M-Instruct config.json tokenizer.json tokenizer_config.json model.safetensors generation_config.json --local-dir model
+      - run: python -c "from huggingface_hub import snapshot_download as s; s('HuggingFaceTB/SmolLM2-135M-Instruct', local_dir='model', allow_patterns=['config.json','tokenizer.json','tokenizer_config.json','model.safetensors','generation_config.json','special_tokens_map.json'])" && ls -la model
       - run: python mind/test/ref.py model
       - run: node mind/test/check.js model
