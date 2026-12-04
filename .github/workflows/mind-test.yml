@@ -1,0 +1,16 @@
+# Checks the Rules Engine mind (mind/engine.js) against the official implementation, on GitHub's servers (they can reach Hugging Face).
+name: mind-test
+on: { push: { paths: ['mind/**', '.github/workflows/mind-test.yml'] }, workflow_dispatch: {} }
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11' }
+      - uses: actions/setup-node@v4
+        with: { node-version: '20' }
+      - run: pip install -q torch --index-url https://download.pytorch.org/whl/cpu && pip install -q transformers huggingface_hub
+      - run: huggingface-cli download HuggingFaceTB/SmolLM2-135M-Instruct config.json tokenizer.json tokenizer_config.json model.safetensors generation_config.json --local-dir model
+      - run: python mind/test/ref.py model
+      - run: node mind/test/check.js model
