@@ -1,0 +1,15 @@
+# Doom inside Rules Engine, end to end in a real browser on GitHub's servers (they can reach the Doom page).
+name: doom-ui
+on: { push: { paths: ['mind/test/page.html', 'mind/test/doom.py', '.github/workflows/doom-ui.yml'] }, workflow_dispatch: {} }
+jobs:
+  doom:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11' }
+      - run: pip install -q playwright && python -m playwright install --with-deps chromium
+      - run: (python -m http.server 8000 &) && sleep 2 && python mind/test/doom.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: doom-shots, path: '*.png' }
