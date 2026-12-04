@@ -1,6 +1,6 @@
 # Wick's moods measured with the real model (mind/test/mood.js), on GitHub's servers (they can reach Hugging Face).
 name: mind-mood
-on: { push: { paths: ['mind/test/mood.js', '.github/workflows/mind-mood.yml', 'mind/test/next.html'] }, workflow_dispatch: {} }
+on: { push: { paths: ['mind/test/mood.js', '.github/workflows/mind-mood.yml', 'index.html'] }, workflow_dispatch: {} }
 jobs:
   mood:
     runs-on: ubuntu-latest
@@ -9,4 +9,4 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: '20' }
       - run: pip install -q huggingface_hub && python -c "from huggingface_hub import snapshot_download as s; s('HuggingFaceTB/SmolLM2-135M-Instruct', local_dir='model', allow_patterns=['config.json','tokenizer.json','model.safetensors'])"
-      - run: node mind/test/mood.js model mind/test/next.html
+      - run: node mind/test/mood.js model
