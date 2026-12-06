@@ -19,7 +19,7 @@ jobs:
         with: { python-version: '3.12' }
       - run: pip install -q torch --index-url https://download.pytorch.org/whl/cpu && pip install -q transformers peft datasets safetensors huggingface_hub
       - name: train
-        run: python mind/wick/train_chat.py /tmp/wick "${{ github.event.inputs.minutes || '320' }}" 2>&1 | grep -v -E 'Warning|warn\(|^\s*$' | tee /tmp/wick.log
+        run: set -o pipefail; python mind/wick/train_chat.py /tmp/wick "${{ github.event.inputs.minutes || '320' }}" 2>&1 | grep -v -E 'Warning|warn\(|^\s*$' | tee /tmp/wick.log
       - uses: actions/upload-artifact@v4
         with: { name: wick-360m, path: /tmp/wick, retention-days: 30 }
       - name: to Hugging Face (only if set up)

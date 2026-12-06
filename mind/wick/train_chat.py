@@ -18,6 +18,13 @@ BASE = 'HuggingFaceTB/SmolLM2-360M-Instruct'; SYSTEM = open(os.path.join(os.path
 def plain(t):
     return not re.search(r'```|https?://|\bAs an AI\b|\blanguage model\b|\bOpenAssistant\b|\bOpen Assistant\b|\bLAION\b|^\s*[-*\d]+[.)]\s', t, re.I | re.M)
 
+def short(t, limit=70):   # the first sentences of a long reply, up to about 70 words, ending on a sentence
+    out = []
+    for s in re.split(r'(?<=[.!?])\s+', t.strip().split('\n\n')[0]):
+        if len(' '.join(out + [s]).split()) > limit: break
+        out.append(s)
+    return ' '.join(out) if out else t
+
 def oasst():
     from datasets import load_dataset
     rows = [r for s in ('train', 'validation') for r in load_dataset('OpenAssistant/oasst2', split=s) if r['lang'] == 'en' and not r['deleted']]
@@ -30,8 +37,10 @@ def oasst():
         if msg['role'] == 'prompter':
             reps = sorted([c for c in ch if c['rank'] is not None], key=lambda c: c['rank'])[:1] or ch[:1]
             if not reps: return
-            rep = reps[0]; words = len(rep['text'].split())
-            if words > 90 or not plain(rep['text']) or len(msg['text'].split()) > 160:
+            rep = reps[0]
+            if plain(rep['text']) and len(rep['text'].split()) > 80: rep = dict(rep, text=short(rep['text']))   # long but plain: keep its opening sentences
+            words = len(rep['text'].split())
+            if words > 80 or words < 2 or not plain(rep['text']) or len(msg['text'].split()) > 160:
                 if len(path) > 1: convs.append(path[:-1])   # stop before a long or listy reply
                 return
             walk(rep, path)
@@ -45,14 +54,27 @@ def oasst():
     print('oasst2 conversations kept:', len(out), flush=True); return out
 
 def empathetic():
-    url = 'https://dl.fbaipublicfiles.com/parl/empatheticdialogues/empatheticdialogues.tar.gz'; tgz = '/tmp/ed.tgz'
-    if not os.path.exists(tgz): urllib.request.urlretrieve(url, tgz)
-    with tarfile.open(tgz) as tf: raw = tf.extractfile('empatheticdialogues/train.csv').read().decode('utf8')
+    url = 'https://dl.fbaipublicfiles.com/parl/empatheticdialogues/empatheticdialogues.tar.gz'; tgz = '/tmp/ed.tgz'; raw = None
+    try:
+        if not os.path.exists(tgz):
+            req = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0 (X11; Linux x86_64) wick-train'}); open(tgz, 'wb').write(urllib.request.urlopen(req, timeout=120).read())
+        with tarfile.open(tgz) as tf: raw = tf.extractfile('empatheticdialogues/train.csv').read().decode('utf8')
+    except Exception as e: print('EmpatheticDialogues original download failed:', e, '- trying the Hugging Face copy', flush=True)
+    if raw is None:   # Hugging Face's parquet copy of the same data
+        from huggingface_hub import HfApi, hf_hub_download; import pandas as pd
+        fs = [f for f in HfApi().list_repo_files('facebook/empathetic_dialogues', repo_type='dataset', revision='refs/convert/parquet') if f.endswith('.parquet') and 'train' in f]
+        df = pd.concat([pd.read_parquet(hf_hub_download('facebook/empathetic_dialogues', f, repo_type='dataset', revision='refs/convert/parquet')) for f in fs])
+        conv = {}
+        for r in df.itertuples(): conv.setdefault(r.conv_id, []).append((int(r.utterance_idx), str(r.utterance).replace('_comma_', ',').strip()))
+        return finish(conv)
     conv = {}
     for line in raw.split('\n')[1:]:
         p = line.split(',')
         if len(p) < 6: continue
         conv.setdefault(p[0], []).append((int(p[1]), p[5].replace('_comma_', ',').strip()))
+    return finish(conv)
+
+def finish(conv):
     out = []
     for k, us in conv.items():
         us = [u for _, u in sorted(us)]
