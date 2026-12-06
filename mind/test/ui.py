@@ -5,6 +5,7 @@ async def main():
   async with async_playwright() as p:
     b = await p.chromium.launch(); pg = await b.new_page(viewport={'width': 390, 'height': 800}); errs = []
     pg.on('pageerror', lambda e: errs.append(str(e))); pg.on('console', lambda m: errs.append('console: ' + m.text) if m.type in ('error', 'warning') else None)
+    await pg.add_init_script("""(()=>{const W=window.Worker; window.__mem=[]; window.__wide=0; window.__look=0; window.Worker=class extends W{constructor(...a){super(...a); this.addEventListener('message',e=>{const m=e.data||{}; if(m.ev==='mem') window.__mem.push([m.pos,m.marks.length,!!m.forgot]); if(m.ev==='token'){ if(m.wide) window.__wide=Math.max(window.__wide,m.wide.length); if(m.look&&m.look.length) window.__look++; }})}}})()""")
     await pg.goto('http://localhost:8000/mind/test/page.html'); await pg.wait_for_timeout(800)
     await pg.mouse.click(195, 400); await pg.wait_for_timeout(2600)
     q = lambda: pg.eval_on_selector('.l20q-q span', 'e=>e.textContent'); st = lambda: pg.eval_on_selector('#st', 'e=>e.textContent')
@@ -28,6 +29,7 @@ async def main():
       reply = await pg.evaluate("()=>window.__lastReply || ''")
       await pg.wait_for_timeout(1500); r = await q(); replies.append(r)
       print('YOU:', msg); print('MIND (console):', r); print('candidates seen:', list(seen)[:4], flush=True)
+    print('MEM events:', len(await pg.evaluate('()=>window.__mem')), 'last:', (await pg.evaluate('()=>window.__mem'))[-3:], 'widest weighed:', await pg.evaluate('()=>window.__wide'), 'tokens with look-backs:', await pg.evaluate('()=>window.__look'), flush=True)
     print('SAME REPLY TWICE:', len(set(replies)) < len(replies), flush=True)
     # wake again: the instructions should come from storage now, and the last exchange is remembered
     await pg.reload(); await pg.wait_for_timeout(800); await pg.mouse.click(195, 400); await pg.wait_for_timeout(2600)
