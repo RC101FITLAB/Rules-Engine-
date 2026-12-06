@@ -102,6 +102,7 @@ def chat(model, tok, turns):
     msgs = [{'role': 'system', 'content': SYSTEM}]; out = []
     for u in turns:
         msgs.append({'role': 'user', 'content': u}); p = tok.apply_chat_template(msgs, add_generation_prompt=True, return_tensors='pt')
+        if not torch.is_tensor(p): p = p['input_ids']   # newer transformers return a dict
         with torch.no_grad(): g = model.generate(p, max_new_tokens=90, do_sample=True, temperature=.7, top_p=.9, repetition_penalty=1.1, pad_token_id=tok.eos_token_id)
         r = tok.decode(g[0, p.shape[1]:], skip_special_tokens=True).strip(); msgs.append({'role': 'assistant', 'content': r}); out.append((u, r))
     return out
@@ -121,7 +122,7 @@ def show(title, model, tok):
 
 def main():
     t0 = time.time(); tok = AutoTokenizer.from_pretrained(BASE); model = AutoModelForCausalLM.from_pretrained(BASE, torch_dtype=torch.float32)
-    convs = oasst() + empathetic(); random.shuffle(convs)
+    ed = empathetic(); random.shuffle(ed); convs = oasst() + ed[:7000]; random.shuffle(convs)   # balance: everyday feelings, but not drowning the helpful talk
     data = [encode(tok, c) for c in convs]; data = [d for d in data if any(v != -100 for v in d[1])]
     held, train = data[:200], data[200:]; print('train examples', len(train), 'tokens', sum(len(d[0]) for d in train), flush=True)
     show('BEFORE (SmolLM2-360M-Instruct, Wick system prompt)', model, tok); before = heldout(model, held); print('held-out loss before', round(before, 4), flush=True)
