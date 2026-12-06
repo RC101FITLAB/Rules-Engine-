@@ -117,7 +117,8 @@ def encode(tok, conv):   # SmolLM2 chat format; labels only on Wick's lines
 TESTS = [['My grandma passed away last week.'], ['Nobody at school talks to me.'], ['Hi Wick, who are you?'], ['I had a really rough day at work today.'], ['Can you help me plan a small birthday party for my daughter?'],
          ['What is the capital of France?'], ['Write me a tiny poem about the rain.'], ['I feel kind of lonely tonight.'],
          ['What do you think about people?'], ['My dog is sick and I am scared.'], ['Do you have feelings?'],
-         ['I just got the job!', 'Thanks! I start Monday. Any advice for the first day?']]
+         ['I just got the job!', 'Thanks! I start Monday. Any advice for the first day?'],
+         ['What color light would you draw for a stranger?', 'Red. Give it a five-word name.', 'What does it do on a rainy walk?']]   # Astra's voice check (2026-12-06): one detail, follows the visitor's choice, finishes the sentence
 
 def chat(model, tok, turns):
     msgs = [{'role': 'system', 'content': SYSTEM}]; out = []
