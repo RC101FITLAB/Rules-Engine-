@@ -7,6 +7,7 @@ Every release is kept in this repository's history. A new version never overwrit
 
 | Version | What changed | Play | Code |
 |---|---|---|---|
+| v3.37 | living code: when a game, the keyboard or Wick's brain and memory need room, the field's own code squeezes aside row by row (each row on its own lag, nudging rows above and below), growing out from where you tapped and flowing back when it closes | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/c8d1292bbc/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/c8d1292bbc/index.html) |
 | v3.36 | NEW moves up into the header beside CLOSE (shown only while a question is up), out of the answer row where it ran off the screen | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/8a8cbf63bb/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/8a8cbf63bb/index.html) |
 | v3.35 | the link mast sits at the very top right of the screen; tapping the mic to stop keeps your words to edit (a pause still sends); keyboard opens and closes lighter (arms redrawn once, fewer signals) | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/21035a13e2/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/21035a13e2/index.html) |
 | v3.34 | v3.32 brought back (the layered brain and the older key speed); the v3.33 neuron brain is kept in history only | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/66adcaa852/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/66adcaa852/index.html) |
