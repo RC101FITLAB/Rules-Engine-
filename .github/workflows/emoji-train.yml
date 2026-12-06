@@ -1,0 +1,35 @@
+name: emoji-train
+# Trains Wick's emoji model on GitHub's free CPU runner (about 5.5 hours) and commits the result to mind/emoji/model/.
+# Starts on a push that changes the training code, or by hand (Actions > emoji-train > Run workflow).
+on:
+  workflow_dispatch:
+    inputs:
+      minutes: { description: 'training minutes', default: '320' }
+  push:
+    branches: [main]
+    paths: ['mind/emoji/train.py', 'mind/emoji/prep.py', '.github/workflows/emoji-train.yml']
+permissions:
+  contents: write
+concurrency: { group: emoji-train, cancel-in-progress: true }
+jobs:
+  train:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install -q torch --index-url https://download.pytorch.org/whl/cpu && pip install -q pillow emoji onnx numpy
+      - name: emoji pictures (Noto, Apache-2.0; Twemoji, CC BY 4.0)
+        run: |
+          git clone -q --depth 1 --filter=blob:none --sparse https://github.com/googlefonts/noto-emoji.git /tmp/noto && (cd /tmp/noto && git sparse-checkout set --no-cone /2D/png/32 /LICENSE)
+          git clone -q --depth 1 --filter=blob:none --sparse https://github.com/jdecked/twemoji.git /tmp/tw && (cd /tmp/tw && git sparse-checkout set --no-cone /assets/72x72 /LICENSE-GRAPHICS)
+          python mind/emoji/prep.py /tmp/noto/2D/png/32 /tmp/tw/assets/72x72 /tmp/data.npz
+      - name: train
+        run: python mind/emoji/train.py /tmp/data.npz /tmp/data.json /tmp/out "${{ github.event.inputs.minutes || '320' }}" | tee /tmp/train.log
+      - name: export and commit
+        run: |
+          python mind/emoji/export.py /tmp/out/ckpt.pt /tmp/data.json mind/emoji/model
+          grep -E '^(params|step [0-9]*000 |done)' /tmp/train.log > mind/emoji/model/train-log.txt || true
+          git config user.name 'emoji-train'; git config user.email 'actions@users.noreply.github.com'
+          git add mind/emoji/model && git commit -m "Wick emoji model: trained $(grep -o 'done [0-9]* steps' /tmp/train.log)" && for i in 1 2 3; do git pull -q --rebase && git push -q && break; sleep 5; done
