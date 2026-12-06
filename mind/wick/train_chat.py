@@ -38,9 +38,10 @@ def oasst():
             reps = sorted([c for c in ch if c['rank'] is not None], key=lambda c: c['rank'])[:1] or ch[:1]
             if not reps: return
             rep = reps[0]
-            if plain(rep['text']) and len(rep['text'].split()) > 80: rep = dict(rep, text=short(rep['text']))   # long but plain: keep its opening sentences
+            ls = [l for l in rep['text'].strip().split('\n') if l.strip()]; verse = len(ls) >= 4 and sum(len(l.split()) <= 12 for l in ls) >= .8 * len(ls)   # poems and songs keep their lines
+            if plain(rep['text']) and not verse and len(rep['text'].split()) > 80: rep = dict(rep, text=short(rep['text']))   # long but plain: keep its opening sentences
             words = len(rep['text'].split())
-            if words > 80 or words < 2 or not plain(rep['text']) or len(msg['text'].split()) > 160:
+            if words > (130 if verse else 80) or words < 2 or not plain(rep['text']) or len(msg['text'].split()) > 160:
                 if len(path) > 1: convs.append(path[:-1])   # stop before a long or listy reply
                 return
             walk(rep, path)
