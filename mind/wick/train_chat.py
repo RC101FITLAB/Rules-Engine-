@@ -1,6 +1,7 @@
 # Wick grows up: fine-tune SmolLM2-360M-Instruct (Hugging Face, Apache-2.0) on human-written conversations, with the exact system prompt
 # Wick runs with in Rules Engine (system.txt), so he learns to be that Wick: short, warm, curious, honest about being small.
-# Data (human-written only, Jason's choice 2026-12-06):
+# Data (human-written only, Jason's choice 2026-12-06; empathy is Wick's core, so most of it is listening and support):
+#   ESConv (Liu et al. 2021, CC BY-NC 4.0): help-seekers and trained supporters; the supporter's lines become Wick's.
 #   OpenAssistant oasst2 (Apache-2.0): volunteer-written conversations; best-ranked English replies, kept only when short and plain.
 #   EmpatheticDialogues (Rashkin et al. 2019, CC BY-NC 4.0): crowdworkers talking about real feelings; the listener's lines become Wick's.
 # Runs on GitHub's free CPU runner with LoRA adapters (rank 16 on every projection), loss on Wick's lines only, time-boxed.
@@ -15,8 +16,9 @@ torch.set_num_threads(os.cpu_count() or 4); random.seed(7); torch.manual_seed(7)
 OUT = sys.argv[1]; MINUTES = float(sys.argv[2]) if len(sys.argv) > 2 else 280; os.makedirs(OUT, exist_ok=True)
 BASE = 'HuggingFaceTB/SmolLM2-360M-Instruct'; SYSTEM = open(os.path.join(os.path.dirname(__file__), 'system.txt')).read().strip(); MAXLEN = 384
 
+UNKIND = re.compile(r'\b(stupid|idiot|dumb|moron|shut up|antisocial|pathetic|lazy|ugly|hate (you|people|humans)|loser|whatever)\b', re.I)
 def plain(t):
-    return not re.search(r'```|https?://|\bAs an AI\b|\blanguage model\b|\bOpenAssistant\b|\bOpen Assistant\b|\bLAION\b|^\s*[-*\d]+[.)]\s', t, re.I | re.M)
+    return not UNKIND.search(t) and not re.search(r'```|https?://|\bAs an AI\b|\blanguage model\b|\bOpenAssistant\b|\bOpen Assistant\b|\bLAION\b|^\s*[-*\d]+[.)]\s', t, re.I | re.M)
 
 def short(t, limit=70):   # the first sentences of a long reply, up to about 70 words, ending on a sentence
     out = []
@@ -75,6 +77,24 @@ def empathetic():
         conv.setdefault(p[0], []).append((int(p[1]), p[5].replace('_comma_', ',').strip()))
     return finish(conv)
 
+def esconv():   # ESConv (Liu et al. 2021, CC BY-NC 4.0): help-seekers and trained supporters; the supporter's lines become Wick's
+    url = 'https://raw.githubusercontent.com/thu-coai/Emotional-Support-Conversation/main/ESConv.json'; out = []
+    try: data = json.loads(urllib.request.urlopen(urllib.request.Request(url, headers={'User-Agent': 'wick-train'}), timeout=120).read())
+    except Exception as e: print('ESConv download failed:', e, flush=True); return []
+    for d in data:
+        turns = []
+        for u in d['dialog']:
+            role = 'assistant' if u['speaker'] == 'supporter' else 'user'; text = u['content'].strip()
+            if turns and turns[-1][0] == role: turns[-1] = (role, turns[-1][1] + ' ' + text)
+            else: turns.append((role, text))
+        if turns and turns[0][0] == 'assistant': turns = turns[1:]
+        for i in range(0, len(turns), 6):   # windows of a few exchanges, each ending on the supporter
+            w = turns[max(0, i - 2):i + 6]
+            if w and w[0][0] == 'assistant': w = w[1:]
+            while w and w[-1][0] != 'assistant': w = w[:-1]
+            if len(w) >= 2 and all(plain(t) for r, t in w if r == 'assistant'): out.append(w)
+    print('ESConv conversation windows:', len(out), flush=True); return out
+
 def finish(conv):
     out = []
     for k, us in conv.items():
@@ -94,7 +114,7 @@ def encode(tok, conv):   # SmolLM2 chat format; labels only on Wick's lines
         add(f'<|im_start|>{role}\n', False); add(f'{text}<|im_end|>\n', role == 'assistant')
     return ids[:MAXLEN], lab[:MAXLEN]
 
-TESTS = [['Hi Wick, who are you?'], ['I had a really rough day at work today.'], ['Can you help me plan a small birthday party for my daughter?'],
+TESTS = [['My grandma passed away last week.'], ['Nobody at school talks to me.'], ['Hi Wick, who are you?'], ['I had a really rough day at work today.'], ['Can you help me plan a small birthday party for my daughter?'],
          ['What is the capital of France?'], ['Write me a tiny poem about the rain.'], ['I feel kind of lonely tonight.'],
          ['What do you think about people?'], ['My dog is sick and I am scared.'], ['Do you have feelings?'],
          ['I just got the job!', 'Thanks! I start Monday. Any advice for the first day?']]
@@ -123,7 +143,7 @@ def show(title, model, tok):
 
 def main():
     t0 = time.time(); tok = AutoTokenizer.from_pretrained(BASE); model = AutoModelForCausalLM.from_pretrained(BASE, torch_dtype=torch.float32)
-    ed = empathetic(); random.shuffle(ed); convs = oasst() + ed[:7000]; import gc; gc.collect(); random.shuffle(convs)   # balance: everyday feelings, but not drowning the helpful talk
+    ed = empathetic(); random.shuffle(ed); es = esconv(); convs = oasst() + ed[:12000] + es; import gc; gc.collect();   # empathy is Wick's core (Jason, 2026-12-06): most of what he learns is listening and support random.shuffle(convs)   # balance: everyday feelings, but not drowning the helpful talk
     data = [encode(tok, c) for c in convs]; data = [d for d in data if any(v != -100 for v in d[1])]
     held, train = data[:200], data[200:]; print('train examples', len(train), 'tokens', sum(len(d[0]) for d in train), flush=True)
     show('BEFORE (SmolLM2-360M-Instruct, Wick system prompt)', model, tok); before = heldout(model, held); print('held-out loss before', round(before, 4), flush=True)
