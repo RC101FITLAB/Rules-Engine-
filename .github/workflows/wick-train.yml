@@ -1,0 +1,28 @@
+name: wick-train
+# Wick grows up: fine-tunes SmolLM2-360M-Instruct on human-written conversations (OpenAssistant oasst2, EmpatheticDialogues) with his
+# Rules Engine system prompt, on GitHub's free CPU runner. Prints before/after test conversations and held-out loss to the log, and keeps
+# the merged model as a workflow artifact (and on Hugging Face, if an HF_TOKEN secret and HF_REPO variable are set).
+on:
+  workflow_dispatch:
+    inputs:
+      minutes: { description: 'total minutes (training gets this minus ~25)', default: '320' }
+permissions:
+  contents: read
+concurrency: { group: wick-train, cancel-in-progress: false }
+jobs:
+  train:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install -q torch --index-url https://download.pytorch.org/whl/cpu && pip install -q transformers peft datasets safetensors huggingface_hub
+      - name: train
+        run: python mind/wick/train_chat.py /tmp/wick "${{ github.event.inputs.minutes || '320' }}" 2>&1 | grep -v -E 'Warning|warn\(|^\s*$' | tee /tmp/wick.log
+      - uses: actions/upload-artifact@v4
+        with: { name: wick-360m, path: /tmp/wick, retention-days: 30 }
+      - name: to Hugging Face (only if set up)
+        if: ${{ vars.HF_REPO != '' }}
+        env: { HF_TOKEN: '${{ secrets.HF_TOKEN }}' }
+        run: python -c "from huggingface_hub import HfApi; import os; a=HfApi(token=os.environ['HF_TOKEN']); a.create_repo('${{ vars.HF_REPO }}', exist_ok=True); a.upload_folder(folder_path='/tmp/wick', repo_id='${{ vars.HF_REPO }}', commit_message='Wick fine-tune ${{ github.run_number }}')"

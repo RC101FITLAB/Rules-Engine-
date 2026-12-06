@@ -1,0 +1,130 @@
+# Wick grows up: fine-tune SmolLM2-360M-Instruct (Hugging Face, Apache-2.0) on human-written conversations, with the exact system prompt
+# Wick runs with in Rules Engine (system.txt), so he learns to be that Wick: short, warm, curious, honest about being small.
+# Data (human-written only, Jason's choice 2026-12-06):
+#   OpenAssistant oasst2 (Apache-2.0): volunteer-written conversations; best-ranked English replies, kept only when short and plain.
+#   EmpatheticDialogues (Rashkin et al. 2019, CC BY-NC 4.0): crowdworkers talking about real feelings; the listener's lines become Wick's.
+# Runs on GitHub's free CPU runner with LoRA adapters (rank 16 on every projection), loss on Wick's lines only, time-boxed.
+# Prints the same test conversations before and after so the change can be judged, and the held-out loss before and after.
+# Usage: python train_chat.py OUTDIR [minutes]
+import os, sys, re, csv, json, math, time, random, tarfile, urllib.request
+import torch
+from transformers import AutoTokenizer, AutoModelForCausalLM
+from peft import LoraConfig, get_peft_model
+
+torch.set_num_threads(os.cpu_count() or 4); random.seed(7); torch.manual_seed(7)
+OUT = sys.argv[1]; MINUTES = float(sys.argv[2]) if len(sys.argv) > 2 else 280; os.makedirs(OUT, exist_ok=True)
+BASE = 'HuggingFaceTB/SmolLM2-360M-Instruct'; SYSTEM = open(os.path.join(os.path.dirname(__file__), 'system.txt')).read().strip(); MAXLEN = 384
+
+def plain(t):
+    return not re.search(r'```|https?://|\bAs an AI\b|\blanguage model\b|\bOpenAssistant\b|\bOpen Assistant\b|\bLAION\b|^\s*[-*\d]+[.)]\s', t, re.I | re.M)
+
+def oasst():
+    from datasets import load_dataset
+    rows = [r for s in ('train', 'validation') for r in load_dataset('OpenAssistant/oasst2', split=s) if r['lang'] == 'en' and not r['deleted']]
+    kids = {}; byid = {r['message_id']: r for r in rows}
+    for r in rows:
+        if r['parent_id']: kids.setdefault(r['parent_id'], []).append(r)
+    convs = []
+    def walk(msg, path):
+        path = path + [msg]; ch = kids.get(msg['message_id'], [])
+        if msg['role'] == 'prompter':
+            reps = sorted([c for c in ch if c['rank'] is not None], key=lambda c: c['rank'])[:1] or ch[:1]
+            if not reps: return
+            rep = reps[0]; words = len(rep['text'].split())
+            if words > 90 or not plain(rep['text']) or len(msg['text'].split()) > 160:
+                if len(path) > 1: convs.append(path[:-1])   # stop before a long or listy reply
+                return
+            walk(rep, path)
+        else:
+            nxt = [c for c in ch if c['role'] == 'prompter']
+            if not nxt or len(path) >= 8: convs.append(path); return
+            walk(random.choice(nxt), path)
+    for r in rows:
+        if r['parent_id'] is None: walk(r, [])
+    out = [[('user' if m['role'] == 'prompter' else 'assistant', m['text'].strip()) for m in c] for c in convs if len(c) >= 2 and c[-1]['role'] == 'assistant']
+    print('oasst2 conversations kept:', len(out), flush=True); return out
+
+def empathetic():
+    url = 'https://dl.fbaipublicfiles.com/parl/empatheticdialogues/empatheticdialogues.tar.gz'; tgz = '/tmp/ed.tgz'
+    if not os.path.exists(tgz): urllib.request.urlretrieve(url, tgz)
+    with tarfile.open(tgz) as tf: raw = tf.extractfile('empatheticdialogues/train.csv').read().decode('utf8')
+    conv = {}
+    for line in raw.split('\n')[1:]:
+        p = line.split(',')
+        if len(p) < 6: continue
+        conv.setdefault(p[0], []).append((int(p[1]), p[5].replace('_comma_', ',').strip()))
+    out = []
+    for k, us in conv.items():
+        us = [u for _, u in sorted(us)]
+        if len(us) < 2: continue
+        out.append([('user' if i % 2 == 0 else 'assistant', u) for i, u in enumerate(us) if u])
+    out = [c for c in out if c[-1][0] == 'assistant' or len(c) > 2]
+    out = [c if c[-1][0] == 'assistant' else c[:-1] for c in out]
+    print('EmpatheticDialogues conversations:', len(out), flush=True); return out
+
+def encode(tok, conv):   # SmolLM2 chat format; labels only on Wick's lines
+    ids, lab = [], []
+    def add(text, train):
+        t = tok(text, add_special_tokens=False)['input_ids']; ids.extend(t); lab.extend(t if train else [-100] * len(t))
+    add(f'<|im_start|>system\n{SYSTEM}<|im_end|>\n', False)
+    for role, text in conv:
+        add(f'<|im_start|>{role}\n', False); add(f'{text}<|im_end|>\n', role == 'assistant')
+    return ids[:MAXLEN], lab[:MAXLEN]
+
+TESTS = [['Hi Wick, who are you?'], ['I had a really rough day at work today.'], ['Can you help me plan a small birthday party for my daughter?'],
+         ['What is the capital of France?'], ['Write me a tiny poem about the rain.'], ['I feel kind of lonely tonight.'],
+         ['What do you think about people?'], ['My dog is sick and I am scared.'], ['Do you have feelings?'],
+         ['I just got the job!', 'Thanks! I start Monday. Any advice for the first day?']]
+
+def chat(model, tok, turns):
+    msgs = [{'role': 'system', 'content': SYSTEM}]; out = []
+    for u in turns:
+        msgs.append({'role': 'user', 'content': u}); p = tok.apply_chat_template(msgs, add_generation_prompt=True, return_tensors='pt')
+        with torch.no_grad(): g = model.generate(p, max_new_tokens=90, do_sample=True, temperature=.7, top_p=.9, repetition_penalty=1.1, pad_token_id=tok.eos_token_id)
+        r = tok.decode(g[0, p.shape[1]:], skip_special_tokens=True).strip(); msgs.append({'role': 'assistant', 'content': r}); out.append((u, r))
+    return out
+
+def heldout(model, data):
+    model.eval(); tot = n = 0
+    with torch.no_grad():
+        for ids, lab in data:
+            x = torch.tensor([ids]); y = torch.tensor([lab]); l = model(input_ids=x, labels=y).loss; k = sum(1 for v in lab[1:] if v != -100); tot += l.item() * k; n += k
+    return tot / max(1, n)
+
+def show(title, model, tok):
+    print(f'\n===== {title} =====', flush=True); torch.manual_seed(1)
+    for turns in TESTS:
+        for u, r in chat(model, tok, turns): print(f'YOU: {u}\nWICK: {r}', flush=True)
+        print('--', flush=True)
+
+def main():
+    t0 = time.time(); tok = AutoTokenizer.from_pretrained(BASE); model = AutoModelForCausalLM.from_pretrained(BASE, torch_dtype=torch.float32)
+    convs = oasst() + empathetic(); random.shuffle(convs)
+    data = [encode(tok, c) for c in convs]; data = [d for d in data if any(v != -100 for v in d[1])]
+    held, train = data[:200], data[200:]; print('train examples', len(train), 'tokens', sum(len(d[0]) for d in train), flush=True)
+    show('BEFORE (SmolLM2-360M-Instruct, Wick system prompt)', model, tok); before = heldout(model, held); print('held-out loss before', round(before, 4), flush=True)
+    model = get_peft_model(model, LoraConfig(r=16, lora_alpha=32, lora_dropout=.05, target_modules=['q_proj', 'k_proj', 'v_proj', 'o_proj', 'gate_proj', 'up_proj', 'down_proj'], task_type='CAUSAL_LM'))
+    model.print_trainable_parameters()
+    opt = torch.optim.AdamW([p for p in model.parameters() if p.requires_grad], lr=2e-4, weight_decay=0.0)
+    train.sort(key=lambda d: len(d[0])); batches = [train[i:i + 8] for i in range(0, len(train), 8)]; random.shuffle(batches)
+    budget = MINUTES * 60 - (time.time() - t0) - 25 * 60   # leave time for the after-tests, merge and save
+    total = len(batches) * 2; warm = 50; step = 0; seen = 0; tstart = time.time(); model.train()
+    for ep in range(2):
+        for b in batches:
+            if time.time() - tstart > budget: break
+            L = max(len(d[0]) for d in b); x = torch.full((len(b), L), tok.pad_token_id or 0); y = torch.full((len(b), L), -100); m = torch.zeros((len(b), L), dtype=torch.long)
+            for i, (ids, lab) in enumerate(b): x[i, :len(ids)] = torch.tensor(ids); y[i, :len(lab)] = torch.tensor(lab); m[i, :len(ids)] = 1
+            lr = 2e-4 * min(1, (step + 1) / warm) * (.5 + .5 * math.cos(math.pi * min(1, step / total)))
+            for gp in opt.param_groups: gp['lr'] = lr
+            loss = model(input_ids=x, attention_mask=m, labels=y).loss; loss.backward(); torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0); opt.step(); opt.zero_grad(); step += 1; seen += int(m.sum())
+            if step % 25 == 0: el = time.time() - tstart; print(f'step {step}/{total} loss {loss.item():.3f} tokens {seen} ({seen / el:.0f}/s) {el / 60:.0f} min', flush=True)
+        else: continue
+        break
+    print('trained', step, 'batches,', seen, 'tokens', flush=True)
+    model = model.merge_and_unload(); model.eval(); after = heldout(model, held); print('held-out loss after', round(after, 4), 'before', round(before, 4), flush=True)
+    show('AFTER (Wick, fine-tuned)', model, tok)
+    model = model.to(torch.bfloat16); model.save_pretrained(OUT, safe_serialization=True); tok.save_pretrained(OUT)
+    json.dump({'base': BASE, 'steps': step, 'tokens': seen, 'heldout_before': before, 'heldout_after': after, 'system': SYSTEM}, open(os.path.join(OUT, 'wick-train.json'), 'w'), indent=1)
+    print('saved', OUT, f'{(time.time() - t0) / 60:.0f} min', flush=True)
+
+if __name__ == '__main__': main()
