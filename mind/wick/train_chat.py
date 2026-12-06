@@ -122,16 +122,16 @@ def show(title, model, tok):
 
 def main():
     t0 = time.time(); tok = AutoTokenizer.from_pretrained(BASE); model = AutoModelForCausalLM.from_pretrained(BASE, torch_dtype=torch.float32)
-    ed = empathetic(); random.shuffle(ed); convs = oasst() + ed[:7000]; random.shuffle(convs)   # balance: everyday feelings, but not drowning the helpful talk
+    ed = empathetic(); random.shuffle(ed); convs = oasst() + ed[:7000]; import gc; gc.collect(); random.shuffle(convs)   # balance: everyday feelings, but not drowning the helpful talk
     data = [encode(tok, c) for c in convs]; data = [d for d in data if any(v != -100 for v in d[1])]
     held, train = data[:200], data[200:]; print('train examples', len(train), 'tokens', sum(len(d[0]) for d in train), flush=True)
     show('BEFORE (SmolLM2-360M-Instruct, Wick system prompt)', model, tok); before = heldout(model, held); print('held-out loss before', round(before, 4), flush=True)
     model = get_peft_model(model, LoraConfig(r=16, lora_alpha=32, lora_dropout=.05, target_modules=['q_proj', 'k_proj', 'v_proj', 'o_proj', 'gate_proj', 'up_proj', 'down_proj'], task_type='CAUSAL_LM'))
-    model.print_trainable_parameters()
+    model.print_trainable_parameters(); model.enable_input_require_grads(); model.gradient_checkpointing_enable(gradient_checkpointing_kwargs={'use_reentrant': False}); model.config.use_cache = False   # recompute instead of storing every layer's activations: fits the runner's 16 GB
     opt = torch.optim.AdamW([p for p in model.parameters() if p.requires_grad], lr=2e-4, weight_decay=0.0)
-    train.sort(key=lambda d: len(d[0])); batches = [train[i:i + 8] for i in range(0, len(train), 8)]; random.shuffle(batches)
+    train.sort(key=lambda d: len(d[0])); batches = [train[i:i + 4] for i in range(0, len(train), 4)]; random.shuffle(batches); ACC = 2; micro = 0   # 4 conversations a pass, 2 passes a step
     budget = MINUTES * 60 - (time.time() - t0) - 25 * 60   # leave time for the after-tests, merge and save
-    total = len(batches) * 2; warm = 50; step = 0; seen = 0; tstart = time.time(); model.train()
+    total = len(batches) * 2 // 2; warm = 50; step = 0; seen = 0; tstart = time.time(); model.train()
     for ep in range(2):
         for b in batches:
             if time.time() - tstart > budget: break
@@ -139,12 +139,14 @@ def main():
             for i, (ids, lab) in enumerate(b): x[i, :len(ids)] = torch.tensor(ids); y[i, :len(lab)] = torch.tensor(lab); m[i, :len(ids)] = 1
             lr = 2e-4 * min(1, (step + 1) / warm) * (.5 + .5 * math.cos(math.pi * min(1, step / total)))
             for gp in opt.param_groups: gp['lr'] = lr
-            loss = model(input_ids=x, attention_mask=m, labels=y).loss; loss.backward(); torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0); opt.step(); opt.zero_grad(); step += 1; seen += int(m.sum())
+            loss = model(input_ids=x, attention_mask=m, labels=y).loss; (loss / ACC).backward(); seen += int(m.sum()); micro += 1
+            if micro % ACC: continue
+            torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0); opt.step(); opt.zero_grad(); step += 1
             if step % 25 == 0: el = time.time() - tstart; print(f'step {step}/{total} loss {loss.item():.3f} tokens {seen} ({seen / el:.0f}/s) {el / 60:.0f} min', flush=True)
         else: continue
         break
     print('trained', step, 'batches,', seen, 'tokens', flush=True)
-    model = model.merge_and_unload(); model.eval(); after = heldout(model, held); print('held-out loss after', round(after, 4), 'before', round(before, 4), flush=True)
+    model.gradient_checkpointing_disable(); model.config.use_cache = True; model = model.merge_and_unload(); model.eval(); after = heldout(model, held); print('held-out loss after', round(after, 4), 'before', round(before, 4), flush=True)
     show('AFTER (Wick, fine-tuned)', model, tok)
     model = model.to(torch.bfloat16); model.save_pretrained(OUT, safe_serialization=True); tok.save_pretrained(OUT)
     json.dump({'base': BASE, 'steps': step, 'tokens': seen, 'heldout_before': before, 'heldout_after': after, 'system': SYSTEM}, open(os.path.join(OUT, 'wick-train.json'), 'w'), indent=1)
