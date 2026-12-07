@@ -32,8 +32,8 @@ async def main():
     # ordinary mention, paraphrase, ambiguity, media
     await cmd('what does darmok mean'); await pg.wait_for_timeout(300); print('mention:', (await q())[0][:70])
     await cmd('inner light'); await pg.wait_for_timeout(300); await cmd('hear picard'); await pg.wait_for_timeout(500)
-    print('media panel:', await pg.evaluate("()=>{const m=document.querySelector('.l20q-media'); return m && m.querySelector('iframe').src}"))
+    print('media panel:', await pg.evaluate("()=>{const m=document.querySelector('.l20q-stream'); return m && m.src}"))
     await cmd('banana'); await pg.wait_for_timeout(300); print('ambiguous:', (await q())[0][:80])
-    await cmd('quit'); await pg.wait_for_timeout(400); print('media closed:', await pg.evaluate("()=>!document.querySelector('.l20q-media')"), 'restored:', await q())
+    await cmd('quit'); await pg.wait_for_timeout(400); print('media closed:', await pg.evaluate("()=>!document.querySelector('.l20q-stream')"), 'restored:', await q())
     print(json.dumps({'errors':errs[:3]})); await b.close()
 asyncio.run(main())
