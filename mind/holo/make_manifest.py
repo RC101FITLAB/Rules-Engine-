@@ -7,6 +7,6 @@ for f in sorted(glob.glob(os.path.join(here, '*.json'))):
     if not os.path.exists(mp4): continue
     clips.append({'file': j['file'], 'state': j['state'], 'fps': j.get('fps', 24), 'frames': j['frames'], 'loop': [j.get('loop_start_frame', 0), j.get('loop_end_frame_exclusive', j['frames'])],
                   'source': j.get('source', 'recorded'), 'once': bool(j.get('play_once') or j.get('playback') == 'one-shot'), 'next': j.get('next_state'),
-                  'voice': j.get('optional_voice_cue'), 'cues': (j.get('emoji_cue') or {}).get('beats'), 'sha256': hashlib.sha256(open(mp4, 'rb').read()).hexdigest()})
+                  'voice': j.get('optional_voice_cue'), 'cues': (j.get('emoji_cue') or {}).get('beats'), 'hold': j.get('hold_loop'), 'sha256': hashlib.sha256(open(mp4, 'rb').read()).hexdigest()})
 json.dump({'by': 'Astra (performances, Elena v2 face) for Jason Jenkins and Wick; player by Claude', 'clips': clips}, open(os.path.join(here, 'manifest.json'), 'w'), indent=1)
 print(len(clips), 'clips:', sorted(set(c['state'] for c in clips)))

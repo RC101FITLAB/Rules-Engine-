@@ -15,6 +15,7 @@
    "next": "idle",
    "voice": null,
    "cues": null,
+   "hold": null,
    "sha256": "fb34d829b129466ac463b9399617f9f43f423e5aa88c2e175bb6d583ed65b406"
   },
   {
@@ -31,6 +32,7 @@
    "next": null,
    "voice": null,
    "cues": null,
+   "hold": null,
    "sha256": "128a0f5b7ac94fa0df36dee0ddf3ea8987d68b993f9e8872dda2a4bc464b2079"
   },
   {
@@ -58,6 +60,7 @@
      "seconds": 3.0417
     }
    ],
+   "hold": null,
    "sha256": "29fd5b4a502279aa07eccaa99ad17427e711ad8259082b1f7ee4c0263f5dfbe3"
   },
   {
@@ -74,6 +77,7 @@
    "next": null,
    "voice": null,
    "cues": null,
+   "hold": null,
    "sha256": "96224476ef22b9e3d612ab944accbd3046e29ce96c5fb048aad7b29ba366b74b"
   },
   {
@@ -101,6 +105,7 @@
      "seconds": 2.7917
     }
    ],
+   "hold": null,
    "sha256": "342ce4ed5a8b76f5891805bc6a7dd49b300f3e2bb6fa21ff0e378cd4808d7901"
   },
   {
@@ -117,6 +122,7 @@
    "next": null,
    "voice": null,
    "cues": null,
+   "hold": null,
    "sha256": "4aa195f9482ceea2198b9aadb54344fba58d5a7a2b60d7ef1519840f723fd73e"
   },
   {
@@ -133,6 +139,7 @@
    "next": null,
    "voice": null,
    "cues": null,
+   "hold": null,
    "sha256": "141d3903cb6748fd6088de8cf6d1ea9b31b48dcf6b0cd156561a0d988c91a86d"
   },
   {
@@ -149,6 +156,7 @@
    "next": null,
    "voice": null,
    "cues": null,
+   "hold": null,
    "sha256": "4d79b2fc7be1a105f627c275fb7c4e9e33668c86d2777e482ce85766b4c2b6dc"
   },
   {
@@ -165,6 +173,7 @@
    "next": null,
    "voice": null,
    "cues": null,
+   "hold": null,
    "sha256": "252ae64476ddddfea35910ef4c97693cf2ba932318f77f60492eceadc833a629"
   },
   {
@@ -181,6 +190,7 @@
    "next": "off",
    "voice": null,
    "cues": null,
+   "hold": null,
    "sha256": "8aecaddcc29392d23c89550c0f270bc1d799b0b8a361f1f5fca9df67dba3dbc6"
   },
   {
@@ -197,6 +207,7 @@
    "next": null,
    "voice": null,
    "cues": null,
+   "hold": null,
    "sha256": "3651d60ec25522c8be786701e214af41d6fc905dd65d6e6c633623efbc58e715"
   },
   {
@@ -213,6 +224,7 @@
    "next": null,
    "voice": null,
    "cues": null,
+   "hold": null,
    "sha256": "fc212c1095ba01cf04cad0d60bf022e40f76953fe8d00d17f9663f8fa7fd2661"
   },
   {
@@ -235,6 +247,7 @@
     "timing": "Editorial cue for the surprised mouth opening."
    },
    "cues": null,
+   "hold": null,
    "sha256": "f59cb9d15468d98399d64cf5cf982b85692341e84fa5d11051f8091ac5481993"
   },
   {
@@ -271,6 +284,7 @@
      "seconds": 4.375
     }
    ],
+   "hold": null,
    "sha256": "61ae430f523f6682fb35355dcd41c81add1a10898c5d67d93b99cf797f24de13"
   },
   {
@@ -287,6 +301,7 @@
    "next": null,
    "voice": null,
    "cues": null,
+   "hold": null,
    "sha256": "d1bcfda398d2f6f9858f09a1b414a669e439b646e48e5aa52364ce611a75d385"
   },
   {
@@ -322,6 +337,7 @@
      ]
     }
    ],
+   "hold": null,
    "sha256": "bfc4dc2e339a3075e28db0a1e9df0a42ccc02b7fe660d9b527b6bc2c197fd246"
   },
   {
@@ -338,6 +354,7 @@
    "next": null,
    "voice": null,
    "cues": null,
+   "hold": null,
    "sha256": "efd7ec7dd9a30cbe460a22ec38a10b3c4649849c098e751e4453778547e6d972"
   },
   {
@@ -354,6 +371,7 @@
    "next": null,
    "voice": null,
    "cues": null,
+   "hold": null,
    "sha256": "f529439ad2fea42e8e3d3856dd51de04baa65103e9ee55543dd2d8739567421c"
   },
   {
@@ -370,6 +388,7 @@
    "next": null,
    "voice": null,
    "cues": null,
+   "hold": null,
    "sha256": "25f51b2c8a85785b842d698ac78324d017bdc99cf248dc31437f334572b75d6e"
   },
   {
@@ -386,6 +405,7 @@
    "next": null,
    "voice": null,
    "cues": null,
+   "hold": null,
    "sha256": "d4421912436def3c8b03eed795f7fe709cf3aaa01a8f860265ab63f0e7c18612"
   },
   {
@@ -402,6 +422,7 @@
    "next": null,
    "voice": null,
    "cues": null,
+   "hold": null,
    "sha256": "edecf552f8f3ccba2a6182806eb59704ad05a5928736d38da74e2dd1424f6348"
   },
   {
@@ -418,6 +439,7 @@
    "next": null,
    "voice": null,
    "cues": null,
+   "hold": null,
    "sha256": "855c7a91f94d67c3291396869263dbd3bf69b375cc5162c3f09b4b02f2bfd2b4"
   },
   {
@@ -434,7 +456,165 @@
    "next": null,
    "voice": null,
    "cues": null,
+   "hold": null,
    "sha256": "9a18e34def4548a45ddb1b9a42b77c9f8f14874042b4fd0e7d821f25dca9c9ea"
+  },
+  {
+   "file": "cup_light.mp4",
+   "state": "gentle",
+   "fps": 24,
+   "frames": 118,
+   "loop": [
+    0,
+    118
+   ],
+   "source": "recorded",
+   "once": true,
+   "next": null,
+   "voice": null,
+   "cues": [
+    {
+     "event": "open",
+     "frame": 42,
+     "seconds": 1.75,
+     "portrait_xy": [
+      0.701,
+      0.785
+     ],
+     "landmark": "screen-right cupped palm",
+     "light_portrait_xy": [
+      0.505,
+      0.79
+     ]
+    }
+   ],
+   "hold": null,
+   "sha256": "c7c3179abaf2490a6d0055111dcd2821aaf9542d75eec2563f0925cace564d79"
+  },
+  {
+   "file": "flick.mp4",
+   "state": "flick",
+   "fps": 24,
+   "frames": 79,
+   "loop": [
+    0,
+    79
+   ],
+   "source": "recorded",
+   "once": true,
+   "next": null,
+   "voice": null,
+   "cues": [
+    {
+     "event": "release",
+     "frame": 37,
+     "seconds": 1.5417,
+     "portrait_xy": [
+      0.414,
+      0.574
+     ],
+     "landmark": "releasing index fingertip"
+    }
+   ],
+   "hold": null,
+   "sha256": "cbd17083c2f2886dc6eed2136c70929396548dc9113af97a9f1245c0b9cd0190"
+  },
+  {
+   "file": "glance_palm.mp4",
+   "state": "offer",
+   "fps": 24,
+   "frames": 74,
+   "loop": [
+    0,
+    74
+   ],
+   "source": "recorded",
+   "once": true,
+   "next": null,
+   "voice": null,
+   "cues": [
+    {
+     "event": "palm_turn",
+     "frame": 33,
+     "seconds": 1.375,
+     "portrait_xy": [
+      0.373,
+      0.828
+     ],
+     "landmark": "center of the turning palm"
+    }
+   ],
+   "hold": null,
+   "sha256": "b10bac43745e0ad9fed0b873640829f3c85d4a468685e733dce8b56a61c40f83"
+  },
+  {
+   "file": "peek_open.mp4",
+   "state": "reveal",
+   "fps": 24,
+   "frames": 141,
+   "loop": [
+    0,
+    141
+   ],
+   "source": "recorded",
+   "once": true,
+   "next": null,
+   "voice": null,
+   "cues": [
+    {
+     "event": "fingers_open",
+     "frame": 81,
+     "seconds": 3.375,
+     "portrait_xy": [
+      0.623,
+      0.706
+     ],
+     "landmark": "screen-right hand, inner palm edge",
+     "light_portrait_xy": [
+      0.5,
+      0.665
+     ]
+    }
+   ],
+   "hold": null,
+   "sha256": "98134069bb3bffd060760186493671587a73eb6acb3c4a24ee0ad0f3bd65c776"
+  },
+  {
+   "file": "squeeze_hold.mp4",
+   "state": "summon",
+   "fps": 24,
+   "frames": 125,
+   "loop": [
+    44,
+    80
+   ],
+   "source": "recorded",
+   "once": true,
+   "next": null,
+   "voice": null,
+   "cues": [
+    {
+     "event": "hold",
+     "frame": 44,
+     "seconds": 1.8333,
+     "portrait_xy": [
+      0.515,
+      0.71
+     ],
+     "landmark": "thumbs touching"
+    }
+   ],
+   "hold": {
+    "start_frame": 44,
+    "end_frame_exclusive": 80,
+    "repeat_while": "thinking",
+    "exit_to": {
+     "clip": "peek_open",
+     "frame": 44
+    },
+    "on_cancel": "Continue from end_frame_exclusive to neutral."
+   },
+   "sha256": "fd1906d111b26cf67d346d1383bb4e424fb0de6c117f332683064fdda88e3b39"
   }
  ]
 }

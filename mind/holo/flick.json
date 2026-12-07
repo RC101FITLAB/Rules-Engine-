@@ -1,0 +1,40 @@
+{
+  "file": "flick.mp4",
+  "source": "recorded",
+  "id": "flick",
+  "state": "flick",
+  "playback": "one-shot",
+  "loop": false,
+  "width": 720,
+  "height": 1280,
+  "fps": 24,
+  "frames": 79,
+  "duration_seconds": 3.2917,
+  "rest_hold_frames_each_end": 6,
+  "loop_start_frame": 0,
+  "loop_end_frame_exclusive": 79,
+  "sha256": "cbd17083c2f2886dc6eed2136c70929396548dc9113af97a9f1245c0b9cd0190",
+  "neutral_sha256": "aaef24b380db7d85a8a152fdf6325fd2f9621a133e5d7ee88796aaa32918cc52",
+  "suggested_trigger": "Short, playful reply.",
+  "emoji_cue": {
+    "frame_basis": "zero-based final player frames at 24 fps",
+    "coordinates": "normalized unmirrored full portrait from top left; approximate visible hand landmark",
+    "beats": [
+      {
+        "event": "release",
+        "frame": 37,
+        "seconds": 1.5417,
+        "portrait_xy": [
+          0.414,
+          0.574
+        ],
+        "landmark": "releasing index fingertip"
+      }
+    ]
+  },
+  "qa": {
+    "frames_decoded": 79,
+    "audio_streams": 0,
+    "max_rest_frame_mae_gray": 1.594
+  }
+}

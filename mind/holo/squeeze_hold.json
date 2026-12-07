@@ -1,0 +1,51 @@
+{
+  "file": "squeeze_hold.mp4",
+  "source": "recorded",
+  "id": "squeeze_hold",
+  "state": "summon",
+  "playback": "one-shot",
+  "loop": false,
+  "width": 720,
+  "height": 1280,
+  "fps": 24,
+  "frames": 125,
+  "duration_seconds": 5.2083,
+  "rest_hold_frames_each_end": 6,
+  "loop_start_frame": 44,
+  "loop_end_frame_exclusive": 80,
+  "sha256": "fd1906d111b26cf67d346d1383bb4e424fb0de6c117f332683064fdda88e3b39",
+  "neutral_sha256": "aaef24b380db7d85a8a152fdf6325fd2f9621a133e5d7ee88796aaa32918cc52",
+  "suggested_trigger": "Occasional thinking hold.",
+  "emoji_cue": {
+    "frame_basis": "zero-based final player frames at 24 fps",
+    "coordinates": "normalized unmirrored full portrait from top left; approximate visible hand landmark",
+    "beats": [
+      {
+        "event": "hold",
+        "frame": 44,
+        "seconds": 1.8333,
+        "portrait_xy": [
+          0.515,
+          0.71
+        ],
+        "landmark": "thumbs touching"
+      }
+    ]
+  },
+  "qa": {
+    "frames_decoded": 125,
+    "audio_streams": 0,
+    "max_rest_frame_mae_gray": 1.602,
+    "hold_seam_mae_gray": 0.319
+  },
+  "hold_loop": {
+    "start_frame": 44,
+    "end_frame_exclusive": 80,
+    "repeat_while": "thinking",
+    "exit_to": {
+      "clip": "peek_open",
+      "frame": 44
+    },
+    "on_cancel": "Continue from end_frame_exclusive to neutral."
+  }
+}

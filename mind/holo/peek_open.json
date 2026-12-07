@@ -1,0 +1,49 @@
+{
+  "file": "peek_open.mp4",
+  "source": "recorded",
+  "id": "peek_open",
+  "state": "reveal",
+  "playback": "one-shot",
+  "loop": false,
+  "width": 720,
+  "height": 1280,
+  "fps": 24,
+  "frames": 141,
+  "duration_seconds": 5.875,
+  "rest_hold_frames_each_end": 6,
+  "loop_start_frame": 0,
+  "loop_end_frame_exclusive": 141,
+  "sha256": "98134069bb3bffd060760186493671587a73eb6acb3c4a24ee0ad0f3bd65c776",
+  "neutral_sha256": "aaef24b380db7d85a8a152fdf6325fd2f9621a133e5d7ee88796aaa32918cc52",
+  "suggested_trigger": "Release from summon.",
+  "emoji_cue": {
+    "frame_basis": "zero-based final player frames at 24 fps",
+    "coordinates": "normalized unmirrored full portrait from top left; approximate visible hand landmark",
+    "beats": [
+      {
+        "event": "fingers_open",
+        "frame": 81,
+        "seconds": 3.375,
+        "portrait_xy": [
+          0.623,
+          0.706
+        ],
+        "landmark": "screen-right hand, inner palm edge",
+        "light_portrait_xy": [
+          0.5,
+          0.665
+        ]
+      }
+    ]
+  },
+  "qa": {
+    "frames_decoded": 141,
+    "audio_streams": 0,
+    "max_rest_frame_mae_gray": 1.602,
+    "summon_to_reveal_mae_gray": 0.217
+  },
+  "entry_frames": {
+    "standalone": 0,
+    "from_summon": 44
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "file": "glance_palm.mp4",
+  "source": "recorded",
+  "id": "glance_palm",
+  "state": "offer",
+  "playback": "one-shot",
+  "loop": false,
+  "width": 720,
+  "height": 1280,
+  "fps": 24,
+  "frames": 74,
+  "duration_seconds": 3.0833,
+  "rest_hold_frames_each_end": 6,
+  "loop_start_frame": 0,
+  "loop_end_frame_exclusive": 74,
+  "sha256": "b10bac43745e0ad9fed0b873640829f3c85d4a468685e733dce8b56a61c40f83",
+  "neutral_sha256": "aaef24b380db7d85a8a152fdf6325fd2f9621a133e5d7ee88796aaa32918cc52",
+  "suggested_trigger": "Everyday reply.",
+  "emoji_cue": {
+    "frame_basis": "zero-based final player frames at 24 fps",
+    "coordinates": "normalized unmirrored full portrait from top left; approximate visible hand landmark",
+    "beats": [
+      {
+        "event": "palm_turn",
+        "frame": 33,
+        "seconds": 1.375,
+        "portrait_xy": [
+          0.373,
+          0.828
+        ],
+        "landmark": "center of the turning palm"
+      }
+    ]
+  },
+  "qa": {
+    "frames_decoded": 74,
+    "audio_streams": 0,
+    "max_rest_frame_mae_gray": 1.602
+  }
+}
