@@ -14,6 +14,7 @@ from peft import LoraConfig, get_peft_model
 
 torch.set_num_threads(os.cpu_count() or 4); random.seed(7); torch.manual_seed(7)
 OUT = sys.argv[1]; MINUTES = float(sys.argv[2]) if len(sys.argv) > 2 else 280; os.makedirs(OUT, exist_ok=True)
+RESUME = os.environ.get('WICK_RESUME') or None; RESUME_RUN = os.environ.get('WICK_RESUME_RUN') or None; SKIP = int(os.environ.get('WICK_SKIP') or 0); STEP0 = int(os.environ.get('WICK_STEP0') or 0)   # continue an earlier run
 BASE = 'HuggingFaceTB/SmolLM2-360M-Instruct'; SYSTEM = open(os.path.join(os.path.dirname(__file__), 'system.txt')).read().strip(); MAXLEN = 384
 
 UNKIND = re.compile(r'\b(stupid|idiot|dumb|moron|shut up|antisocial|pathetic|lazy|ugly|hate (you|people|humans)|loser|whatever)\b', re.I)
@@ -143,23 +144,25 @@ def show(title, model, tok):
         print('--', flush=True)
 
 def main():
-    t0 = time.time(); tok = AutoTokenizer.from_pretrained(BASE); model = AutoModelForCausalLM.from_pretrained(BASE, torch_dtype=torch.float32)
-    ed = empathetic(); random.shuffle(ed); es = esconv(); convs = oasst() + ed[:12000] + es; import gc; gc.collect();   # empathy is Wick's core (Jason, 2026-12-06): most of what he learns is listening and support random.shuffle(convs)   # balance: everyday feelings, but not drowning the helpful talk
+    t0 = time.time(); src = RESUME or BASE; tok = AutoTokenizer.from_pretrained(BASE); model = AutoModelForCausalLM.from_pretrained(src, torch_dtype=torch.float32)
+    if RESUME: print('resuming from', RESUME, '(an earlier run merged Wick), skipping its first', SKIP, 'batches', flush=True)
+    ed = empathetic(); random.shuffle(ed); es = esconv(); convs = oasst() + ed[:12000] + es; import gc; gc.collect()   # empathy is Wick's core (Jason, 2026-12-06): most of what he learns is listening and support. Conversations are not shuffled here (the batches are, below); kept as run 47707869357 had it so a resumed run sees the same batch order
     data = [encode(tok, c) for c in convs]; data = [d for d in data if any(v != -100 for v in d[1])]
     held, train = data[:200], data[200:]; print('train examples', len(train), 'tokens', sum(len(d[0]) for d in train), flush=True)
-    show('BEFORE (SmolLM2-360M-Instruct, Wick system prompt)', model, tok); before = heldout(model, held); print('held-out loss before', round(before, 4), flush=True)
+    show('BEFORE (' + ('Wick so far' if RESUME else 'SmolLM2-360M-Instruct') + ', Wick system prompt)', model, tok); before = heldout(model, held); print('held-out loss before', round(before, 4), flush=True)
     model = get_peft_model(model, LoraConfig(r=16, lora_alpha=32, lora_dropout=.05, target_modules=['q_proj', 'k_proj', 'v_proj', 'o_proj', 'gate_proj', 'up_proj', 'down_proj'], task_type='CAUSAL_LM'))
     model.print_trainable_parameters(); model.enable_input_require_grads(); model.gradient_checkpointing_enable(gradient_checkpointing_kwargs={'use_reentrant': False}); model.config.use_cache = False   # recompute instead of storing every layer's activations: fits the runner's 16 GB
     opt = torch.optim.AdamW([p for p in model.parameters() if p.requires_grad], lr=2e-4, weight_decay=0.0)
     train.sort(key=lambda d: len(d[0])); batches = [train[i:i + 4] for i in range(0, len(train), 4)]; random.shuffle(batches); ACC = 2; micro = 0   # 4 conversations a pass, 2 passes a step
     budget = MINUTES * 60 - (time.time() - t0) - 25 * 60   # leave time for the after-tests, merge and save
-    total = len(batches) * 2 // 2; warm = 50; step = 0; seen = 0; tstart = time.time(); model.train()
+    total = len(batches) * 2 // 2; warm = 20 if RESUME else 50; step = 0; seen = 0; tstart = time.time(); model.train()
     for ep in range(2):
-        for b in batches:
+        for bi, b in enumerate(batches):
+            if ep == 0 and bi < SKIP: continue   # a resumed run: these were learned last time
             if time.time() - tstart > budget: break
             L = max(len(d[0]) for d in b); x = torch.full((len(b), L), tok.pad_token_id or 0); y = torch.full((len(b), L), -100); m = torch.zeros((len(b), L), dtype=torch.long)
             for i, (ids, lab) in enumerate(b): x[i, :len(ids)] = torch.tensor(ids); y[i, :len(lab)] = torch.tensor(lab); m[i, :len(ids)] = 1
-            lr = 2e-4 * min(1, (step + 1) / warm) * (.5 + .5 * math.cos(math.pi * min(1, step / total)))
+            lr = 2e-4 * min(1, (step + 1) / warm) * (.5 + .5 * math.cos(math.pi * min(1, (step + STEP0) / total)))
             for gp in opt.param_groups: gp['lr'] = lr
             loss = model(input_ids=x, attention_mask=m, labels=y).loss; (loss / ACC).backward(); seen += int(m.sum()); micro += 1
             if micro % ACC: continue
@@ -171,7 +174,7 @@ def main():
     model.gradient_checkpointing_disable(); model.config.use_cache = True; model = model.merge_and_unload(); model.eval(); after = heldout(model, held); print('held-out loss after', round(after, 4), 'before', round(before, 4), flush=True)
     show('AFTER (Wick, fine-tuned)', model, tok)
     model = model.to(torch.bfloat16); model.save_pretrained(OUT, safe_serialization=True); tok.save_pretrained(OUT)
-    json.dump({'base': BASE, 'steps': step, 'tokens': seen, 'heldout_before': before, 'heldout_after': after, 'system': SYSTEM}, open(os.path.join(OUT, 'wick-train.json'), 'w'), indent=1)
+    json.dump({'base': BASE, 'resumed_from': RESUME_RUN, 'steps_before': STEP0, 'steps': step, 'tokens': seen, 'heldout_before': before, 'heldout_after': after, 'system': SYSTEM}, open(os.path.join(OUT, 'wick-train.json'), 'w'), indent=1)
     print('saved', OUT, f'{(time.time() - t0) / 60:.0f} min', flush=True)
 
 if __name__ == '__main__': main()

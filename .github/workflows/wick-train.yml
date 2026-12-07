@@ -6,8 +6,12 @@ on:
   workflow_dispatch:
     inputs:
       minutes: { description: 'total minutes (training gets this minus ~25)', default: '320' }
+      resume_run: { description: 'continue from this earlier run (its wick-360m artifact); empty = start from SmolLM2', default: '' }
+      skip: { description: 'batches that run already learned (2 x its steps)', default: '0' }
+      step0: { description: 'steps that run already took', default: '0' }
 permissions:
   contents: read
+  actions: read
 concurrency: { group: wick-train, cancel-in-progress: false }
 jobs:
   train:
@@ -18,7 +22,16 @@ jobs:
       - uses: actions/setup-python@v5
         with: { python-version: '3.12' }
       - run: pip install -q torch --index-url https://download.pytorch.org/whl/cpu && pip install -q transformers peft datasets safetensors huggingface_hub
+      - name: earlier Wick (only when resuming)
+        if: ${{ github.event.inputs.resume_run != '' }}
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: gh run download ${{ github.event.inputs.resume_run }} -R ${{ github.repository }} -n wick-360m -D /tmp/prev && ls -la /tmp/prev
       - name: train
+        env:
+          WICK_RESUME: ${{ github.event.inputs.resume_run != '' && '/tmp/prev' || '' }}
+          WICK_RESUME_RUN: ${{ github.event.inputs.resume_run }}
+          WICK_SKIP: ${{ github.event.inputs.skip || '0' }}
+          WICK_STEP0: ${{ github.event.inputs.step0 || '0' }}
         run: set -o pipefail; python -u mind/wick/train_chat.py /tmp/wick "${{ github.event.inputs.minutes || '320' }}" 2>&1 | grep --line-buffered -v -E 'Warning|warn\(|^\s*$' | tee /tmp/wick.log; free -m
       - uses: actions/upload-artifact@v4
         with: { name: wick-360m, path: /tmp/wick, retention-days: 30 }
