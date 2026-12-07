@@ -7,7 +7,7 @@ async def main():
     async def serve(route):
       name=route.request.url.split('?')[0].split('/')[-1]
       if name.endswith('.mp4'): return await route.fulfill(path='/tmp/holowebm/'+name[:-4]+'.webm', headers={'Access-Control-Allow-Origin':'*','Content-Type':'video/webm'})
-      f=os.path.join(H,name); await route.fulfill(path=f, headers={'Access-Control-Allow-Origin':'*','Content-Type':'application/json'})
+      f=os.path.join(H,'lines',name) if '/lines/' in route.request.url else os.path.join(H,name); await route.fulfill(path=f, headers={'Access-Control-Allow-Origin':'*','Content-Type':'audio/mpeg' if name.endswith('.mp3') else 'application/json'})
     await ctx.route('https://rc101fitlab.github.io/Rules-Engine-/mind/holo/**',serve)
     await pg.goto('file:///home/claude/l20q/RulesEngine.html'); await pg.wait_for_timeout(700); await pg.mouse.click(195,400); await pg.wait_for_timeout(2500)
     async def cmd(t): await pg.fill('.l20q input',t); await pg.press('.l20q input','Enter')
