@@ -483,6 +483,438 @@
    "sha256": "9a18e34def4548a45ddb1b9a42b77c9f8f14874042b4fd0e7d821f25dca9c9ea"
   },
   {
+   "file": "Idle2_almost_laugh.mp4",
+   "state": "micro",
+   "fps": 24,
+   "frames": 157,
+   "loop": [
+    0,
+    157
+   ],
+   "source": "Astra, Living Idles (fal LTX 2.5 Fast)",
+   "once": false,
+   "next": null,
+   "voice": null,
+   "cues": null,
+   "hold": null,
+   "weight": 0.7,
+   "sha256": "568314e486ebdec3159c19d503552ec7cbe73aeb676c512fb1a23bbfdd57ad22"
+  },
+  {
+   "file": "Idle2_caught_looking.mp4",
+   "state": "micro",
+   "fps": 24,
+   "frames": 157,
+   "loop": [
+    0,
+    157
+   ],
+   "source": "Astra, Living Idles (fal LTX 2.5 Fast)",
+   "once": false,
+   "next": null,
+   "voice": null,
+   "cues": null,
+   "hold": null,
+   "weight": 0.7,
+   "sha256": "f0d7d32cb3659974cfbbe9d722d12c9ae7c91e45fa05b3060aabc8b130737079"
+  },
+  {
+   "file": "Idle2_count_fingers.mp4",
+   "state": "micro",
+   "fps": 24,
+   "frames": 157,
+   "loop": [
+    0,
+    157
+   ],
+   "source": "Astra, Living Idles (fal LTX 2.5 Fast)",
+   "once": false,
+   "next": null,
+   "voice": null,
+   "cues": null,
+   "hold": null,
+   "weight": 1,
+   "sha256": "d02bd57635b27fb809f87cb5ed583c81f6c97a80ddafd6d526138edf3b6f0ad3"
+  },
+  {
+   "file": "Idle2_ear_lean.mp4",
+   "state": "listening",
+   "fps": 24,
+   "frames": 157,
+   "loop": [
+    0,
+    157
+   ],
+   "source": "Astra, Living Idles (fal LTX 2.5 Fast)",
+   "once": false,
+   "next": null,
+   "voice": null,
+   "cues": null,
+   "hold": null,
+   "weight": 1,
+   "sha256": "9ff1e62e726657e32fc12aab89a7cd35cb4ecb9ef1054c53e24c23ae1ab561f4"
+  },
+  {
+   "file": "Idle2_follow_left.mp4",
+   "state": "idle",
+   "fps": 24,
+   "frames": 157,
+   "loop": [
+    0,
+    157
+   ],
+   "source": "Astra, Living Idles (fal LTX 2.5 Fast)",
+   "once": false,
+   "next": null,
+   "voice": null,
+   "cues": null,
+   "hold": null,
+   "weight": 0.8,
+   "sha256": "5b762a8932ae4edc1739f56f9b9d68710b230b8340e3d3ea814f842106e64675"
+  },
+  {
+   "file": "Idle2_follow_right.mp4",
+   "state": "idle",
+   "fps": 24,
+   "frames": 157,
+   "loop": [
+    0,
+    157
+   ],
+   "source": "Astra, Living Idles (fal LTX 2.5 Fast)",
+   "once": false,
+   "next": null,
+   "voice": null,
+   "cues": null,
+   "hold": null,
+   "weight": 0.8,
+   "sha256": "8cb807888b7018a3c6d11203539f31314d34f2fd8259450ea070a62708675802"
+  },
+  {
+   "file": "Idle2_hair_tuck.mp4",
+   "state": "micro",
+   "fps": 24,
+   "frames": 157,
+   "loop": [
+    0,
+    157
+   ],
+   "source": "Astra, Living Idles (fal LTX 2.5 Fast)",
+   "once": false,
+   "next": null,
+   "voice": null,
+   "cues": null,
+   "hold": null,
+   "weight": 1,
+   "sha256": "69257d5f4406ecb92466de1de201a4187b0fd248750a4b2807d407b06e6be096"
+  },
+  {
+   "file": "Idle2_hand_to_heart.mp4",
+   "state": "micro",
+   "fps": 24,
+   "frames": 157,
+   "loop": [
+    0,
+    157
+   ],
+   "source": "Astra, Living Idles (fal LTX 2.5 Fast)",
+   "once": false,
+   "next": null,
+   "voice": null,
+   "cues": null,
+   "hold": null,
+   "weight": 1,
+   "sha256": "e721cb58c502197bd4915240f25bc62550069439e7b6c5b7aed4c4cc88b0f061"
+  },
+  {
+   "file": "Idle2_hide_smile.mp4",
+   "state": "micro",
+   "fps": 24,
+   "frames": 157,
+   "loop": [
+    0,
+    157
+   ],
+   "source": "Astra, Living Idles (fal LTX 2.5 Fast)",
+   "once": false,
+   "next": null,
+   "voice": null,
+   "cues": null,
+   "hold": null,
+   "weight": 0.7,
+   "sha256": "778cfc736b23dfc1cac8686993e8c3205601b1133b10277484f3705e16f908b8"
+  },
+  {
+   "file": "Idle2_long_blink.mp4",
+   "state": "idle",
+   "fps": 24,
+   "frames": 157,
+   "loop": [
+    0,
+    157
+   ],
+   "source": "Astra, Living Idles (fal LTX 2.5 Fast)",
+   "once": false,
+   "next": null,
+   "voice": null,
+   "cues": null,
+   "hold": null,
+   "weight": 1,
+   "sha256": "8fa486546175c7d34c4987c4b43dd3878b5cbb5be33294913a2d21c931aaa9c7"
+  },
+  {
+   "file": "Idle2_look_down.mp4",
+   "state": "idle",
+   "fps": 24,
+   "frames": 157,
+   "loop": [
+    0,
+    157
+   ],
+   "source": "Astra, Living Idles (fal LTX 2.5 Fast)",
+   "once": false,
+   "next": null,
+   "voice": null,
+   "cues": null,
+   "hold": null,
+   "weight": 0.8,
+   "sha256": "4983be421f16b4b2928ec1f3a532da5f3a58643ded7d1be8097f20003d1d0871"
+  },
+  {
+   "file": "Idle2_look_up.mp4",
+   "state": "idle",
+   "fps": 24,
+   "frames": 157,
+   "loop": [
+    0,
+    157
+   ],
+   "source": "Astra, Living Idles (fal LTX 2.5 Fast)",
+   "once": false,
+   "next": null,
+   "voice": null,
+   "cues": null,
+   "hold": null,
+   "weight": 0.8,
+   "sha256": "a13344c2ef3bc51f574411f31c5f8146edbb3efd64c644cd6059b5f7329edd95"
+  },
+  {
+   "file": "Idle2_lost_in_thought.mp4",
+   "state": "idle",
+   "fps": 24,
+   "frames": 157,
+   "loop": [
+    0,
+    157
+   ],
+   "source": "Astra, Living Idles (fal LTX 2.5 Fast)",
+   "once": false,
+   "next": null,
+   "voice": null,
+   "cues": null,
+   "hold": null,
+   "weight": 1,
+   "sha256": "6df5e83df2f70d9cf1cc913eb0c9ca1d5ce8cde6a9cd3ca20974597862be23c7"
+  },
+  {
+   "file": "Idle2_nose_itch.mp4",
+   "state": "micro",
+   "fps": 24,
+   "frames": 157,
+   "loop": [
+    0,
+    157
+   ],
+   "source": "Astra, Living Idles (fal LTX 2.5 Fast)",
+   "once": false,
+   "next": null,
+   "voice": null,
+   "cues": null,
+   "hold": null,
+   "weight": 0.4,
+   "sha256": "0e4ddb03f78f1baf7a2ef47d25ff7cb0d8a01b38471cc5a6a4494bb0f0323b51"
+  },
+  {
+   "file": "Idle2_peekaboo.mp4",
+   "state": "micro",
+   "fps": 24,
+   "frames": 157,
+   "loop": [
+    0,
+    157
+   ],
+   "source": "Astra, Living Idles (fal LTX 2.5 Fast)",
+   "once": false,
+   "next": null,
+   "voice": null,
+   "cues": null,
+   "hold": null,
+   "weight": 0.25,
+   "sha256": "8abbcf6329deb6abfd8ba4458111ac158a98fbc4f733ef8815cbc705f411cb74"
+  },
+  {
+   "file": "Idle2_question_brow.mp4",
+   "state": "listening",
+   "fps": 24,
+   "frames": 157,
+   "loop": [
+    0,
+    157
+   ],
+   "source": "Astra, Living Idles (fal LTX 2.5 Fast)",
+   "once": false,
+   "next": null,
+   "voice": null,
+   "cues": null,
+   "hold": null,
+   "weight": 1,
+   "sha256": "ad528c79217a6534ef660e0424ca6873a144382cb81076fd4acf068a00ecd5d7"
+  },
+  {
+   "file": "Idle2_quiet_breath.mp4",
+   "state": "idle",
+   "fps": 24,
+   "frames": 157,
+   "loop": [
+    0,
+    157
+   ],
+   "source": "Astra, Living Idles (fal LTX 2.5 Fast)",
+   "once": false,
+   "next": null,
+   "voice": null,
+   "cues": null,
+   "hold": null,
+   "weight": 1,
+   "sha256": "bc05fd6cdbec3ce9e26766bb0966572a07cfa924134c28dd6aba1f0a0ea5433d"
+  },
+  {
+   "file": "Idle2_shoulder_reset.mp4",
+   "state": "idle",
+   "fps": 24,
+   "frames": 157,
+   "loop": [
+    0,
+    157
+   ],
+   "source": "Astra, Living Idles (fal LTX 2.5 Fast)",
+   "once": false,
+   "next": null,
+   "voice": null,
+   "cues": null,
+   "hold": null,
+   "weight": 1,
+   "sha256": "c1d3c85731e4de5d03fe69f727affaa506e880bd18d647119b3502ab7914f32b"
+  },
+  {
+   "file": "Idle2_shy_wave.mp4",
+   "state": "micro",
+   "fps": 24,
+   "frames": 157,
+   "loop": [
+    0,
+    157
+   ],
+   "source": "Astra, Living Idles (fal LTX 2.5 Fast)",
+   "once": false,
+   "next": null,
+   "voice": null,
+   "cues": null,
+   "hold": null,
+   "weight": 0.3,
+   "sha256": "90c8b84e33d96c8a6ee8e77ae6621e70b919afd55682f9e2fc840890e111194c"
+  },
+  {
+   "file": "Idle2_single_nod.mp4",
+   "state": "listening",
+   "fps": 24,
+   "frames": 157,
+   "loop": [
+    0,
+    157
+   ],
+   "source": "Astra, Living Idles (fal LTX 2.5 Fast)",
+   "once": false,
+   "next": null,
+   "voice": null,
+   "cues": null,
+   "hold": null,
+   "weight": 1,
+   "sha256": "d62a36665769d55964c482d59e8f913780ad59e97f750e6d5ef41e1fa0c40ba6"
+  },
+  {
+   "file": "Idle2_smooth_collar.mp4",
+   "state": "micro",
+   "fps": 24,
+   "frames": 157,
+   "loop": [
+    0,
+    157
+   ],
+   "source": "Astra, Living Idles (fal LTX 2.5 Fast)",
+   "once": false,
+   "next": null,
+   "voice": null,
+   "cues": null,
+   "hold": null,
+   "weight": 1,
+   "sha256": "ca31b19c83b105a748b082f14de089a61ee33b39947f97ae4a64154e453158cb"
+  },
+  {
+   "file": "Idle2_thinking_lookup.mp4",
+   "state": "thinking",
+   "fps": 24,
+   "frames": 157,
+   "loop": [
+    0,
+    157
+   ],
+   "source": "Astra, Living Idles (fal LTX 2.5 Fast)",
+   "once": false,
+   "next": null,
+   "voice": null,
+   "cues": null,
+   "hold": null,
+   "weight": 1,
+   "sha256": "b66ead65b0c212c8ea41469c67fad1f159099f32649184e9438a7f66f0bbb760"
+  },
+  {
+   "file": "Idle2_tiny_pinch.mp4",
+   "state": "micro",
+   "fps": 24,
+   "frames": 157,
+   "loop": [
+    0,
+    157
+   ],
+   "source": "Astra, Living Idles (fal LTX 2.5 Fast)",
+   "once": false,
+   "next": null,
+   "voice": null,
+   "cues": null,
+   "hold": null,
+   "weight": 0.4,
+   "sha256": "2e05b472aa8662b837b888cd234b8ff775ae9109eeeb2fa0e00539dea556f5bb"
+  },
+  {
+   "file": "Idle2_tiny_shrug.mp4",
+   "state": "micro",
+   "fps": 24,
+   "frames": 157,
+   "loop": [
+    0,
+    157
+   ],
+   "source": "Astra, Living Idles (fal LTX 2.5 Fast)",
+   "once": false,
+   "next": null,
+   "voice": null,
+   "cues": null,
+   "hold": null,
+   "weight": 0.7,
+   "sha256": "777066e8662efc5fae2eab312317ee7dc22b2e1cfc8b0e7a33a2ec8ec9bada01"
+  },
+  {
    "file": "cup_light.mp4",
    "state": "gentle",
    "fps": 24,

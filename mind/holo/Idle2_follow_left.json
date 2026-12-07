@@ -1,0 +1,11 @@
+{
+ "file": "Idle2_follow_left.mp4",
+ "state": "idle",
+ "weight": 0.8,
+ "fps": 24,
+ "frames": 157,
+ "title": "Follow left",
+ "family": "watch",
+ "source": "Astra, Living Idles (fal LTX 2.5 Fast)",
+ "accent_frame": 58
+}
