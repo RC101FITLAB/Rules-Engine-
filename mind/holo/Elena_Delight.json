@@ -1,0 +1,46 @@
+{
+  "file": "Elena_Delight.mp4",
+  "source": "recorded",
+  "state": "delight",
+  "playback": "one-shot",
+  "loop": false,
+  "width": 720,
+  "height": 1280,
+  "fps": 24,
+  "frames": 157,
+  "duration_seconds": 6.5417,
+  "loop_start_frame": 0,
+  "loop_end_frame_exclusive": 157,
+  "rest_hold_frames_each_end": 6,
+  "sha256": "29fd5b4a502279aa07eccaa99ad17427e711ad8259082b1f7ee4c0263f5dfbe3",
+  "neutral_sha256": "aaef24b380db7d85a8a152fdf6325fd2f9621a133e5d7ee88796aaa32918cc52",
+  "raw_file": "../masters/Delight.mp4",
+  "source_sha256": "64d4c9cb30f01d64f2d134efca197e7c3ed86460f04e8277bfcbaf2b2d8a873f",
+  "request_id": "01a24fa0-46e0-7c82-8a60-13941bf067c2",
+  "review": "Her eyes lead a turn to screen-left, then her smile opens and she turns back toward the viewer.",
+  "suggested_trigger": "An emoji hovers beside her.",
+  "qa": {
+    "frames_decoded": 157,
+    "audio_streams": 0,
+    "max_rest_frame_mae_gray": 1.599,
+    "first_to_last_mae_gray": 0.251,
+    "measurement": "Mean absolute gray difference on 90 by 160 area-resized images, 0 to 255."
+  },
+  "emoji_cue": {
+    "frame_basis": "zero-based final player frames at 24 fps",
+    "coordinates": "normalized unmirrored full portrait from top left; approximate visible hand landmark",
+    "target_side": "screen-left",
+    "beats": [
+      {
+        "event": "notice",
+        "frame": 33,
+        "seconds": 1.375
+      },
+      {
+        "event": "smile",
+        "frame": 73,
+        "seconds": 3.0417
+      }
+    ]
+  }
+}

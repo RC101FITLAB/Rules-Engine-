@@ -1,0 +1,36 @@
+{
+  "file": "Elena_Leave.mp4",
+  "source": "recorded",
+  "state": "leave",
+  "fps": 24,
+  "frames": 105,
+  "width": 720,
+  "height": 1280,
+  "duration_seconds": 4.375,
+  "play_once": true,
+  "loop": false,
+  "loop_start_frame": 0,
+  "loop_end_frame_exclusive": 105,
+  "rest_hold_frames_each_end": 6,
+  "start_hold": "neutral",
+  "end_hold": "black",
+  "next_state": "off",
+  "sha256": "8aecaddcc29392d23c89550c0f270bc1d799b0b8a361f1f5fca9df67dba3dbc6",
+  "neutral_sha256": "aaef24b380db7d85a8a152fdf6325fd2f9621a133e5d7ee88796aaa32918cc52",
+  "motion_source": "../batch_03_care/clips/Elena_Gentle_Nod.mp4",
+  "motion_source_sha256": "141d3903cb6748fd6088de8cf6d1ea9b31b48dcf6b0cd156561a0d988c91a86d",
+  "source_frame_range_end_exclusive": [
+    8,
+    101
+  ],
+  "review": "She smiles, dips her chin once in farewell, and meets the viewer’s eyes again as the portrait fades.",
+  "qa": {
+    "frames_decoded": 105,
+    "audio_streams": 0,
+    "neutral_hold_max_mae_gray_90x160": 1.615,
+    "black_hold_max_pixel_gray_90x160": 0,
+    "first_to_neutral_mae_gray_90x160": 1.615,
+    "last_to_neutral_mae_gray_90x160": 33.7,
+    "first_to_last_mae_gray_90x160": 32.085
+  }
+}

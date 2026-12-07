@@ -1,0 +1,46 @@
+{
+  "file": "Elena_Farewell.mp4",
+  "source": "recorded",
+  "state": "farewell",
+  "playback": "one-shot",
+  "loop": false,
+  "width": 720,
+  "height": 1280,
+  "fps": 24,
+  "frames": 157,
+  "duration_seconds": 6.5417,
+  "loop_start_frame": 0,
+  "loop_end_frame_exclusive": 157,
+  "rest_hold_frames_each_end": 6,
+  "sha256": "342ce4ed5a8b76f5891805bc6a7dd49b300f3e2bb6fa21ff0e378cd4808d7901",
+  "neutral_sha256": "aaef24b380db7d85a8a152fdf6325fd2f9621a133e5d7ee88796aaa32918cc52",
+  "raw_file": "../masters/Farewell.mp4",
+  "source_sha256": "fae3af7e9a82a29cf304969282a97ef8c35b89116dfeaf04ae7822a4f1df6329",
+  "request_id": "01a24fa0-46ef-7bc2-8c1b-a672c997eb42",
+  "review": "She turns toward screen-left, lifts her right hand in a small farewell wave and lets it settle.",
+  "suggested_trigger": "An emoji is dismissed.",
+  "qa": {
+    "frames_decoded": 157,
+    "audio_streams": 0,
+    "max_rest_frame_mae_gray": 1.599,
+    "first_to_last_mae_gray": 0.248,
+    "measurement": "Mean absolute gray difference on 90 by 160 area-resized images, 0 to 255."
+  },
+  "emoji_cue": {
+    "frame_basis": "zero-based final player frames at 24 fps",
+    "coordinates": "normalized unmirrored full portrait from top left; approximate visible hand landmark",
+    "target_side": "screen-left",
+    "beats": [
+      {
+        "event": "wave",
+        "frame": 48,
+        "seconds": 2
+      },
+      {
+        "event": "depart",
+        "frame": 67,
+        "seconds": 2.7917
+      }
+    ]
+  }
+}

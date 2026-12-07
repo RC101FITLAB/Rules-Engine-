@@ -2,6 +2,22 @@
  "by": "Astra (performances, Elena v2 face) for Jason Jenkins and Wick; player by Claude",
  "clips": [
   {
+   "file": "Elena_Arrive.mp4",
+   "state": "arrive",
+   "fps": 24,
+   "frames": 71,
+   "loop": [
+    0,
+    71
+   ],
+   "source": "recorded",
+   "once": true,
+   "next": "idle",
+   "voice": null,
+   "cues": null,
+   "sha256": "fb34d829b129466ac463b9399617f9f43f423e5aa88c2e175bb6d583ed65b406"
+  },
+  {
    "file": "Elena_Concern.mp4",
    "state": "concern",
    "fps": 24,
@@ -11,7 +27,38 @@
     156
    ],
    "source": "recorded",
+   "once": false,
+   "next": null,
+   "voice": null,
+   "cues": null,
    "sha256": "128a0f5b7ac94fa0df36dee0ddf3ea8987d68b993f9e8872dda2a4bc464b2079"
+  },
+  {
+   "file": "Elena_Delight.mp4",
+   "state": "delight",
+   "fps": 24,
+   "frames": 157,
+   "loop": [
+    0,
+    157
+   ],
+   "source": "recorded",
+   "once": true,
+   "next": null,
+   "voice": null,
+   "cues": [
+    {
+     "event": "notice",
+     "frame": 33,
+     "seconds": 1.375
+    },
+    {
+     "event": "smile",
+     "frame": 73,
+     "seconds": 3.0417
+    }
+   ],
+   "sha256": "29fd5b4a502279aa07eccaa99ad17427e711ad8259082b1f7ee4c0263f5dfbe3"
   },
   {
    "file": "Elena_Encouragement.mp4",
@@ -23,7 +70,38 @@
     147
    ],
    "source": "recorded",
+   "once": false,
+   "next": null,
+   "voice": null,
+   "cues": null,
    "sha256": "96224476ef22b9e3d612ab944accbd3046e29ce96c5fb048aad7b29ba366b74b"
+  },
+  {
+   "file": "Elena_Farewell.mp4",
+   "state": "farewell",
+   "fps": 24,
+   "frames": 157,
+   "loop": [
+    0,
+    157
+   ],
+   "source": "recorded",
+   "once": true,
+   "next": null,
+   "voice": null,
+   "cues": [
+    {
+     "event": "wave",
+     "frame": 48,
+     "seconds": 2
+    },
+    {
+     "event": "depart",
+     "frame": 67,
+     "seconds": 2.7917
+    }
+   ],
+   "sha256": "342ce4ed5a8b76f5891805bc6a7dd49b300f3e2bb6fa21ff0e378cd4808d7901"
   },
   {
    "file": "Elena_Gentle_Laugh.mp4",
@@ -35,6 +113,10 @@
     157
    ],
    "source": "recorded",
+   "once": false,
+   "next": null,
+   "voice": null,
+   "cues": null,
    "sha256": "4aa195f9482ceea2198b9aadb54344fba58d5a7a2b60d7ef1519840f723fd73e"
   },
   {
@@ -47,6 +129,10 @@
     157
    ],
    "source": "recorded",
+   "once": false,
+   "next": null,
+   "voice": null,
+   "cues": null,
    "sha256": "141d3903cb6748fd6088de8cf6d1ea9b31b48dcf6b0cd156561a0d988c91a86d"
   },
   {
@@ -59,6 +145,10 @@
     76
    ],
    "source": "recorded",
+   "once": false,
+   "next": null,
+   "voice": null,
+   "cues": null,
    "sha256": "4d79b2fc7be1a105f627c275fb7c4e9e33668c86d2777e482ce85766b4c2b6dc"
   },
   {
@@ -71,7 +161,27 @@
     157
    ],
    "source": "recorded",
+   "once": false,
+   "next": null,
+   "voice": null,
+   "cues": null,
    "sha256": "252ae64476ddddfea35910ef4c97693cf2ba932318f77f60492eceadc833a629"
+  },
+  {
+   "file": "Elena_Leave.mp4",
+   "state": "leave",
+   "fps": 24,
+   "frames": 105,
+   "loop": [
+    0,
+    105
+   ],
+   "source": "recorded",
+   "once": true,
+   "next": "off",
+   "voice": null,
+   "cues": null,
+   "sha256": "8aecaddcc29392d23c89550c0f270bc1d799b0b8a361f1f5fca9df67dba3dbc6"
   },
   {
    "file": "Elena_Listening_Lean.mp4",
@@ -83,7 +193,152 @@
     117
    ],
    "source": "recorded",
+   "once": false,
+   "next": null,
+   "voice": null,
+   "cues": null,
    "sha256": "3651d60ec25522c8be786701e214af41d6fc905dd65d6e6c633623efbc58e715"
+  },
+  {
+   "file": "Elena_Offset.mp4",
+   "state": "glitch",
+   "fps": 24,
+   "frames": 157,
+   "loop": [
+    0,
+    157
+   ],
+   "source": "recorded",
+   "once": true,
+   "next": null,
+   "voice": null,
+   "cues": null,
+   "sha256": "fc212c1095ba01cf04cad0d60bf022e40f76953fe8d00d17f9663f8fa7fd2661"
+  },
+  {
+   "file": "Elena_Overjoyed.mp4",
+   "state": "excited",
+   "fps": 24,
+   "frames": 157,
+   "loop": [
+    0,
+    157
+   ],
+   "source": "recorded",
+   "once": true,
+   "next": null,
+   "voice": {
+    "file": "Oh_My_Goodness.mp3",
+    "text": "Oh my goodness!",
+    "voice": "Leda",
+    "start_frame": 27,
+    "timing": "Editorial cue for the surprised mouth opening."
+   },
+   "cues": null,
+   "sha256": "f59cb9d15468d98399d64cf5cf982b85692341e84fa5d11051f8091ac5481993"
+  },
+  {
+   "file": "Elena_Poke.mp4",
+   "state": "poke",
+   "fps": 24,
+   "frames": 157,
+   "loop": [
+    0,
+    157
+   ],
+   "source": "recorded",
+   "once": true,
+   "next": null,
+   "voice": null,
+   "cues": [
+    {
+     "event": "contact",
+     "frame": 45,
+     "seconds": 1.875,
+     "portrait_xy": [
+      0.091,
+      0.505
+     ]
+    },
+    {
+     "event": "recoil",
+     "frame": 54,
+     "seconds": 2.25
+    },
+    {
+     "event": "look_back",
+     "frame": 105,
+     "seconds": 4.375
+    }
+   ],
+   "sha256": "61ae430f523f6682fb35355dcd41c81add1a10898c5d67d93b99cf797f24de13"
+  },
+  {
+   "file": "Elena_Pout.mp4",
+   "state": "pout",
+   "fps": 24,
+   "frames": 121,
+   "loop": [
+    0,
+    121
+   ],
+   "source": "recorded",
+   "once": true,
+   "next": null,
+   "voice": null,
+   "cues": null,
+   "sha256": "d1bcfda398d2f6f9858f09a1b414a669e439b646e48e5aa52364ce611a75d385"
+  },
+  {
+   "file": "Elena_Present.mp4",
+   "state": "present",
+   "fps": 24,
+   "frames": 157,
+   "loop": [
+    0,
+    157
+   ],
+   "source": "recorded",
+   "once": true,
+   "next": null,
+   "voice": null,
+   "cues": [
+    {
+     "event": "palm_open",
+     "frame": 65,
+     "seconds": 2.7083,
+     "portrait_xy": [
+      0.57,
+      0.82
+     ]
+    },
+    {
+     "event": "release",
+     "frame": 76,
+     "seconds": 3.1667,
+     "portrait_xy": [
+      0.61,
+      0.81
+     ]
+    }
+   ],
+   "sha256": "bfc4dc2e339a3075e28db0a1e9df0a42ccc02b7fe660d9b527b6bc2c197fd246"
+  },
+  {
+   "file": "Elena_Scanline.mp4",
+   "state": "glitch",
+   "fps": 24,
+   "frames": 157,
+   "loop": [
+    0,
+    157
+   ],
+   "source": "recorded",
+   "once": true,
+   "next": null,
+   "voice": null,
+   "cues": null,
+   "sha256": "efd7ec7dd9a30cbe460a22ec38a10b3c4649849c098e751e4453778547e6d972"
   },
   {
    "file": "Elena_Speak_Consider.mp4",
@@ -95,6 +350,10 @@
     127
    ],
    "source": "recorded",
+   "once": false,
+   "next": null,
+   "voice": null,
+   "cues": null,
    "sha256": "f529439ad2fea42e8e3d3856dd51de04baa65103e9ee55543dd2d8739567421c"
   },
   {
@@ -107,6 +366,10 @@
     120
    ],
    "source": "recorded",
+   "once": false,
+   "next": null,
+   "voice": null,
+   "cues": null,
    "sha256": "25f51b2c8a85785b842d698ac78324d017bdc99cf248dc31437f334572b75d6e"
   },
   {
@@ -119,6 +382,10 @@
     144
    ],
    "source": "recorded",
+   "once": false,
+   "next": null,
+   "voice": null,
+   "cues": null,
    "sha256": "d4421912436def3c8b03eed795f7fe709cf3aaa01a8f860265ab63f0e7c18612"
   },
   {
@@ -131,6 +398,10 @@
     157
    ],
    "source": "recorded",
+   "once": false,
+   "next": null,
+   "voice": null,
+   "cues": null,
    "sha256": "edecf552f8f3ccba2a6182806eb59704ad05a5928736d38da74e2dd1424f6348"
   },
   {
@@ -143,6 +414,10 @@
     95
    ],
    "source": "recorded",
+   "once": false,
+   "next": null,
+   "voice": null,
+   "cues": null,
    "sha256": "855c7a91f94d67c3291396869263dbd3bf69b375cc5162c3f09b4b02f2bfd2b4"
   },
   {
@@ -155,6 +430,10 @@
     157
    ],
    "source": "recorded",
+   "once": false,
+   "next": null,
+   "voice": null,
+   "cues": null,
    "sha256": "9a18e34def4548a45ddb1b9a42b77c9f8f14874042b4fd0e7d821f25dca9c9ea"
   }
  ]

@@ -1,0 +1,36 @@
+{
+  "file": "Elena_Overjoyed.mp4",
+  "source": "recorded",
+  "state": "excited",
+  "playback": "one-shot",
+  "loop": false,
+  "width": 720,
+  "height": 1280,
+  "fps": 24,
+  "frames": 157,
+  "duration_seconds": 6.5417,
+  "loop_start_frame": 0,
+  "loop_end_frame_exclusive": 157,
+  "rest_hold_frames_each_end": 6,
+  "sha256": "f59cb9d15468d98399d64cf5cf982b85692341e84fa5d11051f8091ac5481993",
+  "neutral_sha256": "aaef24b380db7d85a8a152fdf6325fd2f9621a133e5d7ee88796aaa32918cc52",
+  "raw_file": "../masters/Overjoyed.mp4",
+  "source_sha256": "5d9a4b1da831f255f2c3f89bfb7092db5670aef7f891f08211146a56ff5af39d",
+  "request_id": "01a24f92-cbed-74b2-8de2-5633e38b1017",
+  "review": "Her eyes widen, both hands clap in front of her, and the bounce settles into a grin.",
+  "suggested_trigger": "A confirmed success or celebration.",
+  "qa": {
+    "frames_decoded": 157,
+    "audio_streams": 0,
+    "max_rest_frame_mae_gray": 1.599,
+    "first_to_last_mae_gray": 0.249,
+    "measurement": "Mean absolute gray difference on 90 by 160 area-resized images, 0 to 255."
+  },
+  "optional_voice_cue": {
+    "file": "Oh_My_Goodness.mp3",
+    "text": "Oh my goodness!",
+    "voice": "Leda",
+    "start_frame": 27,
+    "timing": "Editorial cue for the surprised mouth opening."
+  }
+}

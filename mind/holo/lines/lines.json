@@ -1,0 +1,128 @@
+{
+ "voice": "Leda",
+ "sample_rate_hz": 24000,
+ "channels": 1,
+ "lines": [
+  {
+   "id": "hello",
+   "file": "hello.mp3",
+   "text": "Hey, there you are. What are we working on?",
+   "state": "arrive",
+   "source": "recorded",
+   "voice": "Leda",
+   "duration_seconds": 2.79,
+   "sha256": "cc8f81ea7c7b15b462c2d62b580cbd5248f7198127670b5566982c5d264518ba"
+  },
+  {
+   "id": "listening",
+   "file": "listening.mp3",
+   "text": "Go on. What happened next?",
+   "state": "listening",
+   "source": "recorded",
+   "voice": "Leda",
+   "duration_seconds": 1.86,
+   "sha256": "b662349f6c507899c507febe6c84f3410baf911e13472143e7f5d368a4da099d"
+  },
+  {
+   "id": "take_your_time",
+   "file": "take_your_time.mp3",
+   "text": "Take your time. I've got a minute.",
+   "state": "listening",
+   "source": "recorded",
+   "voice": "Leda",
+   "duration_seconds": 2.54,
+   "sha256": "3259815ec0271152c28b8c912193f6e53a210109294f3515261ee4ffceb6cd75"
+  },
+  {
+   "id": "thinking",
+   "file": "thinking.mp3",
+   "text": "Hmm. Let me think that through.",
+   "state": "thinking",
+   "source": "recorded",
+   "voice": "Leda",
+   "duration_seconds": 2.48,
+   "sha256": "470ea49a2c28f243fed1bb3a4f66483aa6f3e40f3145d3484f34f796d2102ebe"
+  },
+  {
+   "id": "uncertain",
+   "file": "uncertain.mp3",
+   "text": "I'm still guessing on that one.",
+   "state": "thinking",
+   "source": "recorded",
+   "voice": "Leda",
+   "duration_seconds": 2.92,
+   "sha256": "1127439d65db79630a17621e7e845e99e105acf15fbb19b774b77783e149318c"
+  },
+  {
+   "id": "clarify",
+   "file": "clarify.mp3",
+   "text": "Which part should we look at first?",
+   "state": "listening",
+   "source": "recorded",
+   "voice": "Leda",
+   "duration_seconds": 2.14,
+   "sha256": "534204e59c63cee91a77102c62140a58dce23331b4a66fdd6513ae8257ceb727"
+  },
+  {
+   "id": "try_again",
+   "file": "try_again.mp3",
+   "text": "Okay, let's try it from the other end.",
+   "state": "encourage",
+   "source": "recorded",
+   "voice": "Leda",
+   "duration_seconds": 3.19,
+   "sha256": "191857fdfffea09d1bc2b19afa80db36773b38646b4b142affaf88b07a253f70"
+  },
+  {
+   "id": "spot_detail",
+   "file": "spot_detail.mp3",
+   "text": "Oh, good catch. I missed that little bit.",
+   "state": "warm",
+   "source": "recorded",
+   "voice": "Leda",
+   "duration_seconds": 2.46,
+   "sha256": "6132b0dec8d1eb531fd43788831aa2e1c5281159daef7f769f70aef3a0bb8caf"
+  },
+  {
+   "id": "stuck",
+   "file": "stuck.mp3",
+   "text": "Where did it start going sideways?",
+   "state": "concern",
+   "source": "recorded",
+   "voice": "Leda",
+   "duration_seconds": 2.36,
+   "sha256": "6ba8b1640cd30f9eb00e7c756d4d31679914c46f91e6baec2792968802a2455d"
+  },
+  {
+   "id": "correction",
+   "file": "correction.mp3",
+   "text": "Ah, I had that backwards. Thanks.",
+   "state": "nod",
+   "source": "recorded",
+   "voice": "Leda",
+   "duration_seconds": 2.49,
+   "sha256": "53a313eb816db462e51f133f08adfbbb3fc495e4de31eff9e1307ff2ef7041e6"
+  },
+  {
+   "id": "success",
+   "file": "success.mp3",
+   "text": "Look at that. It worked!",
+   "state": "warm",
+   "source": "recorded",
+   "voice": "Leda",
+   "duration_seconds": 2.23,
+   "sha256": "283cc05a3c42e51e0732a541affb7bcbf2d8a5be8c11c9aa15fada043c450adb"
+  },
+  {
+   "id": "goodbye",
+   "file": "goodbye.mp3",
+   "text": "See you around the workbench.",
+   "state": "leave",
+   "source": "recorded",
+   "voice": "Leda",
+   "duration_seconds": 1.5,
+   "sha256": "5f7a5d057e8c6fbc963474c434b42c5a2f5949be3ce6f28fe4fef46d25e14d89"
+  }
+ ],
+ "by": "Astra (lines, Leda voice cast by Jason) for Jason Jenkins and Wick"
+}

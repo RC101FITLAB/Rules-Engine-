@@ -1,0 +1,55 @@
+{
+  "file": "Elena_Poke.mp4",
+  "source": "recorded",
+  "state": "poke",
+  "playback": "one-shot",
+  "loop": false,
+  "width": 720,
+  "height": 1280,
+  "fps": 24,
+  "frames": 157,
+  "duration_seconds": 6.5417,
+  "loop_start_frame": 0,
+  "loop_end_frame_exclusive": 157,
+  "rest_hold_frames_each_end": 6,
+  "sha256": "61ae430f523f6682fb35355dcd41c81add1a10898c5d67d93b99cf797f24de13",
+  "neutral_sha256": "aaef24b380db7d85a8a152fdf6325fd2f9621a133e5d7ee88796aaa32918cc52",
+  "raw_file": "../masters/Poke.mp4",
+  "source_sha256": "5c85fd1250dcd4d78401024ea72e6303ba6ae73e9adb215c0a9ed4ff7936b5b0",
+  "request_id": "01a24fa0-4730-72b2-8277-949a95c5bf26",
+  "review": "Her right index finger rises on screen-left, extends for contact and curls back. She returns her gaze with a small smile.",
+  "suggested_trigger": "An emoji moves into reach.",
+  "qa": {
+    "frames_decoded": 157,
+    "audio_streams": 0,
+    "max_rest_frame_mae_gray": 1.596,
+    "first_to_last_mae_gray": 0.24,
+    "measurement": "Mean absolute gray difference on 90 by 160 area-resized images, 0 to 255."
+  },
+  "emoji_cue": {
+    "frame_basis": "zero-based final player frames at 24 fps",
+    "coordinates": "normalized unmirrored full portrait from top left; approximate visible hand landmark",
+    "target_side": "screen-left",
+    "beats": [
+      {
+        "event": "contact",
+        "frame": 45,
+        "seconds": 1.875,
+        "portrait_xy": [
+          0.091,
+          0.505
+        ]
+      },
+      {
+        "event": "recoil",
+        "frame": 54,
+        "seconds": 2.25
+      },
+      {
+        "event": "look_back",
+        "frame": 105,
+        "seconds": 4.375
+      }
+    ]
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "file": "Elena_Present.mp4",
+  "source": "recorded",
+  "state": "present",
+  "playback": "one-shot",
+  "loop": false,
+  "width": 720,
+  "height": 1280,
+  "fps": 24,
+  "frames": 157,
+  "duration_seconds": 6.5417,
+  "loop_start_frame": 0,
+  "loop_end_frame_exclusive": 157,
+  "rest_hold_frames_each_end": 6,
+  "sha256": "bfc4dc2e339a3075e28db0a1e9df0a42ccc02b7fe660d9b527b6bc2c197fd246",
+  "neutral_sha256": "aaef24b380db7d85a8a152fdf6325fd2f9621a133e5d7ee88796aaa32918cc52",
+  "raw_file": "../masters/Present.mp4",
+  "source_sha256": "ed5f8622301f1af871fd70456317924187bdc745006d441e85b846ea150bfeb5",
+  "request_id": "01a24fa0-46af-79a0-9bb6-28cc64d24265",
+  "review": "She uncurls her right hand and turns the open palm up. Her eyes follow the release upward.",
+  "suggested_trigger": "Launch an emoji.",
+  "qa": {
+    "frames_decoded": 157,
+    "audio_streams": 0,
+    "max_rest_frame_mae_gray": 1.597,
+    "first_to_last_mae_gray": 0.25,
+    "measurement": "Mean absolute gray difference on 90 by 160 area-resized images, 0 to 255."
+  },
+  "emoji_cue": {
+    "frame_basis": "zero-based final player frames at 24 fps",
+    "coordinates": "normalized unmirrored full portrait from top left; approximate visible hand landmark",
+    "target_side": "screen-left",
+    "beats": [
+      {
+        "event": "palm_open",
+        "frame": 65,
+        "seconds": 2.7083,
+        "portrait_xy": [
+          0.57,
+          0.82
+        ]
+      },
+      {
+        "event": "release",
+        "frame": 76,
+        "seconds": 3.1667,
+        "portrait_xy": [
+          0.61,
+          0.81
+        ]
+      }
+    ]
+  }
+}

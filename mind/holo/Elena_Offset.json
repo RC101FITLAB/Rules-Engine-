@@ -1,0 +1,29 @@
+{
+  "file": "Elena_Offset.mp4",
+  "source": "recorded",
+  "state": "glitch",
+  "playback": "one-shot",
+  "loop": false,
+  "width": 720,
+  "height": 1280,
+  "fps": 24,
+  "frames": 157,
+  "duration_seconds": 6.5417,
+  "loop_start_frame": 0,
+  "loop_end_frame_exclusive": 157,
+  "rest_hold_frames_each_end": 6,
+  "sha256": "fc212c1095ba01cf04cad0d60bf022e40f76953fe8d00d17f9663f8fa7fd2661",
+  "neutral_sha256": "aaef24b380db7d85a8a152fdf6325fd2f9621a133e5d7ee88796aaa32918cc52",
+  "raw_file": "../masters/Offset.mp4",
+  "source_sha256": "e862b337164cdc26bb045ace954954c3b74a0da018207dcf5c6ca697c7f8aafa",
+  "request_id": "01a24f92-cb60-7e42-93e3-dfa18e849f3e",
+  "review": "Her wave drops out, reappears off-center, and a small sideways hand sweep nudges the projection home.",
+  "suggested_trigger": "A connection drops and the player reconnects.",
+  "qa": {
+    "frames_decoded": 157,
+    "audio_streams": 0,
+    "max_rest_frame_mae_gray": 1.594,
+    "first_to_last_mae_gray": 0.309,
+    "measurement": "Mean absolute gray difference on 90 by 160 area-resized images, 0 to 255."
+  }
+}

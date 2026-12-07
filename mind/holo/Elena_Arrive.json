@@ -1,0 +1,36 @@
+{
+  "file": "Elena_Arrive.mp4",
+  "source": "recorded",
+  "state": "arrive",
+  "fps": 24,
+  "frames": 71,
+  "width": 720,
+  "height": 1280,
+  "duration_seconds": 2.958333,
+  "play_once": true,
+  "loop": false,
+  "loop_start_frame": 0,
+  "loop_end_frame_exclusive": 71,
+  "rest_hold_frames_each_end": 6,
+  "start_hold": "black",
+  "end_hold": "neutral",
+  "next_state": "idle",
+  "sha256": "fb34d829b129466ac463b9399617f9f43f423e5aa88c2e175bb6d583ed65b406",
+  "neutral_sha256": "aaef24b380db7d85a8a152fdf6325fd2f9621a133e5d7ee88796aaa32918cc52",
+  "motion_source": "../batch_01_idle_listening/clips/Elena_Listening_Lean.mp4",
+  "motion_source_sha256": "3651d60ec25522c8be786701e214af41d6fc905dd65d6e6c633623efbc58e715",
+  "source_frame_range_end_exclusive": [
+    51,
+    110
+  ],
+  "review": "Her head is tipped as she comes into view. She finds the viewer, smiles, then settles into listening.",
+  "qa": {
+    "frames_decoded": 71,
+    "audio_streams": 0,
+    "neutral_hold_max_mae_gray_90x160": 1.658,
+    "black_hold_max_pixel_gray_90x160": 0,
+    "first_to_neutral_mae_gray_90x160": 33.7,
+    "last_to_neutral_mae_gray_90x160": 1.655,
+    "first_to_last_mae_gray_90x160": 32.045
+  }
+}
