@@ -1,0 +1,308 @@
+{
+ "by": "Astra (performances, wardrobe, Leda voice) for Jason Jenkins and Wick; player by Claude",
+ "held": [
+  "log",
+  "ressikan"
+ ],
+ "wardrobes": {
+  "bench": {
+   "in": "bench_in.mp4",
+   "out": "bench_out.mp4",
+   "frames": 33
+  },
+  "gallery": {
+   "in": "gallery_in.mp4",
+   "out": "gallery_out.mp4",
+   "frames": 33
+  },
+  "goblets": {
+   "in": "goblets_in.mp4",
+   "out": "goblets_out.mp4",
+   "frames": 33
+  },
+  "rain": {
+   "in": "rain_in.mp4",
+   "out": "rain_out.mp4",
+   "frames": 33
+  },
+  "stop": {
+   "in": "stop_in.mp4",
+   "out": "stop_out.mp4",
+   "frames": 33
+  },
+  "swamp": {
+   "in": "swamp_in.mp4",
+   "out": "swamp_out.mp4",
+   "frames": 33
+  },
+  "tanagra": {
+   "in": "tanagra_in.mp4",
+   "out": "tanagra_out.mp4",
+   "frames": 33
+  },
+  "throne": {
+   "in": "throne_in.mp4",
+   "out": "throne_out.mp4",
+   "frames": 33
+  }
+ },
+ "takes": {
+  "channel": {
+   "file": "channel.mp4",
+   "wardrobe": "throne",
+   "frames": 157,
+   "fps": 24,
+   "audio": true,
+   "captions": null
+  },
+  "examiner": {
+   "file": "examiner.mp4",
+   "wardrobe": "rain",
+   "frames": 157,
+   "fps": 24,
+   "audio": true,
+   "captions": null
+  },
+  "faint": {
+   "file": "faint.mp4",
+   "wardrobe": "goblets",
+   "frames": 157,
+   "fps": 24,
+   "audio": true,
+   "captions": null
+  },
+  "glass": {
+   "file": "glass.mp4",
+   "wardrobe": "rain",
+   "frames": 157,
+   "fps": 24,
+   "audio": true,
+   "captions": null
+  },
+  "goodnight": {
+   "file": "goodnight.mp4",
+   "wardrobe": "bench",
+   "frames": 157,
+   "fps": 24,
+   "audio": true,
+   "captions": null
+  },
+  "knocks": {
+   "file": "knocks.mp4",
+   "wardrobe": "tanagra",
+   "frames": 157,
+   "fps": 24,
+   "audio": true,
+   "captions": null
+  },
+  "lift": {
+   "file": "lift.mp4",
+   "wardrobe": "swamp",
+   "frames": 157,
+   "fps": 24,
+   "audio": true,
+   "captions": null
+  },
+  "lookaway": {
+   "file": "lookaway.mp4",
+   "wardrobe": "goblets",
+   "frames": 157,
+   "fps": 24,
+   "audio": true,
+   "captions": null
+  },
+  "notes": {
+   "file": "notes.mp4",
+   "wardrobe": "bench",
+   "frames": 157,
+   "fps": 24,
+   "audio": true,
+   "captions": null
+  },
+  "reveal": {
+   "file": "reveal.mp4",
+   "wardrobe": "goblets",
+   "frames": 332,
+   "fps": 24,
+   "audio": true,
+   "captions": [
+    [
+     0.39,
+     3.45,
+     "Oh, beautifully switched."
+    ],
+    [
+     4.05,
+     6.15,
+     "There's just one little wrinkle."
+    ],
+    [
+     6.87,
+     9.33,
+     "I put iocane in both."
+    ],
+    [
+     10.71,
+     12.79,
+     "Oh, that was my cup,"
+    ],
+    [
+     12.79,
+     13.29,
+     "wasn't it?"
+    ]
+   ]
+  },
+  "reverse": {
+   "file": "reverse.mp4",
+   "wardrobe": "gallery",
+   "frames": 157,
+   "fps": 24,
+   "audio": true,
+   "captions": null
+  },
+  "route": {
+   "file": "route.mp4",
+   "wardrobe": "stop",
+   "frames": 157,
+   "fps": 24,
+   "audio": true,
+   "captions": null
+  },
+  "screw": {
+   "file": "screw.mp4",
+   "wardrobe": "bench",
+   "frames": 157,
+   "fps": 24,
+   "audio": true,
+   "captions": null
+  },
+  "track": {
+   "file": "track.mp4",
+   "wardrobe": "goblets",
+   "frames": 157,
+   "fps": 24,
+   "audio": true,
+   "captions": null
+  },
+  "watch": {
+   "file": "watch.mp4",
+   "wardrobe": "bench",
+   "frames": 157,
+   "fps": 24,
+   "audio": true,
+   "captions": null
+  },
+  "window": {
+   "file": "window.mp4",
+   "wardrobe": "rain",
+   "frames": 157,
+   "fps": 24,
+   "audio": true,
+   "captions": null
+  }
+ },
+ "scenes": {
+  "goblets": {
+   "wardrobe": "goblets",
+   "takes": [
+    "lookaway",
+    "track",
+    "reveal",
+    "faint"
+   ],
+   "primary": "lookaway"
+  },
+  "swamp": {
+   "wardrobe": "swamp",
+   "takes": [
+    "lift"
+   ],
+   "primary": "lift"
+  },
+  "throne": {
+   "wardrobe": "throne",
+   "takes": [
+    "channel"
+   ],
+   "primary": "channel"
+  },
+  "stop": {
+   "wardrobe": "stop",
+   "takes": [
+    "route"
+   ],
+   "primary": "route"
+  },
+  "gallery": {
+   "wardrobe": "gallery",
+   "takes": [
+    "reverse"
+   ],
+   "primary": "reverse"
+  },
+  "tanagra": {
+   "wardrobe": "tanagra",
+   "takes": [
+    "knocks"
+   ],
+   "primary": "knocks"
+  },
+  "baseline": {
+   "wardrobe": "rain",
+   "takes": [
+    "examiner"
+   ],
+   "primary": "examiner"
+  },
+  "rain": {
+   "wardrobe": "rain",
+   "takes": [
+    "window"
+   ],
+   "primary": "window"
+  },
+  "watch": {
+   "wardrobe": "bench",
+   "takes": [
+    "watch"
+   ],
+   "primary": "watch"
+  },
+  "screw": {
+   "wardrobe": "bench",
+   "takes": [
+    "screw"
+   ],
+   "primary": "screw"
+  },
+  "goodnight": {
+   "wardrobe": "bench",
+   "takes": [
+    "goodnight"
+   ],
+   "primary": "goodnight"
+  },
+  "glass": {
+   "wardrobe": "rain",
+   "takes": [
+    "glass"
+   ],
+   "primary": "glass"
+  },
+  "guide": {
+   "wardrobe": "bench",
+   "takes": [
+    "notes"
+   ],
+   "primary": "notes"
+  },
+  "patootie": {
+   "wardrobe": "bench",
+   "takes": [
+    "goodnight"
+   ],
+   "primary": "goodnight"
+  }
+ }
+}
