@@ -18,6 +18,10 @@
    "hold": null,
    "weight": 1,
    "accent": null,
+   "variant": null,
+   "scale": null,
+   "ref": null,
+   "hand": null,
    "sha256": "fb34d829b129466ac463b9399617f9f43f423e5aa88c2e175bb6d583ed65b406"
   },
   {
@@ -37,6 +41,10 @@
    "hold": null,
    "weight": 1,
    "accent": null,
+   "variant": null,
+   "scale": null,
+   "ref": null,
+   "hand": null,
    "sha256": "128a0f5b7ac94fa0df36dee0ddf3ea8987d68b993f9e8872dda2a4bc464b2079"
   },
   {
@@ -67,6 +75,10 @@
    "hold": null,
    "weight": 1,
    "accent": null,
+   "variant": null,
+   "scale": null,
+   "ref": null,
+   "hand": null,
    "sha256": "29fd5b4a502279aa07eccaa99ad17427e711ad8259082b1f7ee4c0263f5dfbe3"
   },
   {
@@ -86,6 +98,10 @@
    "hold": null,
    "weight": 1,
    "accent": null,
+   "variant": null,
+   "scale": null,
+   "ref": null,
+   "hand": null,
    "sha256": "96224476ef22b9e3d612ab944accbd3046e29ce96c5fb048aad7b29ba366b74b"
   },
   {
@@ -116,6 +132,10 @@
    "hold": null,
    "weight": 1,
    "accent": null,
+   "variant": null,
+   "scale": null,
+   "ref": null,
+   "hand": null,
    "sha256": "342ce4ed5a8b76f5891805bc6a7dd49b300f3e2bb6fa21ff0e378cd4808d7901"
   },
   {
@@ -135,6 +155,10 @@
    "hold": null,
    "weight": 1,
    "accent": null,
+   "variant": null,
+   "scale": null,
+   "ref": null,
+   "hand": null,
    "sha256": "4aa195f9482ceea2198b9aadb54344fba58d5a7a2b60d7ef1519840f723fd73e"
   },
   {
@@ -154,6 +178,10 @@
    "hold": null,
    "weight": 1,
    "accent": null,
+   "variant": null,
+   "scale": null,
+   "ref": null,
+   "hand": null,
    "sha256": "141d3903cb6748fd6088de8cf6d1ea9b31b48dcf6b0cd156561a0d988c91a86d"
   },
   {
@@ -173,6 +201,10 @@
    "hold": null,
    "weight": 1,
    "accent": null,
+   "variant": null,
+   "scale": null,
+   "ref": null,
+   "hand": null,
    "sha256": "4d79b2fc7be1a105f627c275fb7c4e9e33668c86d2777e482ce85766b4c2b6dc"
   },
   {
@@ -192,6 +224,10 @@
    "hold": null,
    "weight": 1,
    "accent": null,
+   "variant": null,
+   "scale": null,
+   "ref": null,
+   "hand": null,
    "sha256": "252ae64476ddddfea35910ef4c97693cf2ba932318f77f60492eceadc833a629"
   },
   {
@@ -211,6 +247,10 @@
    "hold": null,
    "weight": 1,
    "accent": null,
+   "variant": null,
+   "scale": null,
+   "ref": null,
+   "hand": null,
    "sha256": "8aecaddcc29392d23c89550c0f270bc1d799b0b8a361f1f5fca9df67dba3dbc6"
   },
   {
@@ -230,6 +270,10 @@
    "hold": null,
    "weight": 1,
    "accent": null,
+   "variant": null,
+   "scale": null,
+   "ref": null,
+   "hand": null,
    "sha256": "3651d60ec25522c8be786701e214af41d6fc905dd65d6e6c633623efbc58e715"
   },
   {
@@ -249,6 +293,10 @@
    "hold": null,
    "weight": 1,
    "accent": null,
+   "variant": null,
+   "scale": null,
+   "ref": null,
+   "hand": null,
    "sha256": "fc212c1095ba01cf04cad0d60bf022e40f76953fe8d00d17f9663f8fa7fd2661"
   },
   {
@@ -274,6 +322,10 @@
    "hold": null,
    "weight": 1,
    "accent": null,
+   "variant": null,
+   "scale": null,
+   "ref": null,
+   "hand": null,
    "sha256": "f59cb9d15468d98399d64cf5cf982b85692341e84fa5d11051f8091ac5481993"
   },
   {
@@ -313,6 +365,10 @@
    "hold": null,
    "weight": 1,
    "accent": null,
+   "variant": null,
+   "scale": null,
+   "ref": null,
+   "hand": null,
    "sha256": "61ae430f523f6682fb35355dcd41c81add1a10898c5d67d93b99cf797f24de13"
   },
   {
@@ -332,6 +388,10 @@
    "hold": null,
    "weight": 1,
    "accent": null,
+   "variant": null,
+   "scale": null,
+   "ref": null,
+   "hand": null,
    "sha256": "d1bcfda398d2f6f9858f09a1b414a669e439b646e48e5aa52364ce611a75d385"
   },
   {
@@ -370,6 +430,10 @@
    "hold": null,
    "weight": 1,
    "accent": null,
+   "variant": null,
+   "scale": null,
+   "ref": null,
+   "hand": null,
    "sha256": "bfc4dc2e339a3075e28db0a1e9df0a42ccc02b7fe660d9b527b6bc2c197fd246"
   },
   {
@@ -389,6 +453,10 @@
    "hold": null,
    "weight": 1,
    "accent": null,
+   "variant": null,
+   "scale": null,
+   "ref": null,
+   "hand": null,
    "sha256": "efd7ec7dd9a30cbe460a22ec38a10b3c4649849c098e751e4453778547e6d972"
   },
   {
@@ -408,6 +476,10 @@
    "hold": null,
    "weight": 1,
    "accent": null,
+   "variant": "consider",
+   "scale": null,
+   "ref": null,
+   "hand": null,
    "sha256": "f529439ad2fea42e8e3d3856dd51de04baa65103e9ee55543dd2d8739567421c"
   },
   {
@@ -427,6 +499,10 @@
    "hold": null,
    "weight": 1,
    "accent": null,
+   "variant": "explain",
+   "scale": null,
+   "ref": null,
+   "hand": null,
    "sha256": "25f51b2c8a85785b842d698ac78324d017bdc99cf248dc31437f334572b75d6e"
   },
   {
@@ -446,6 +522,10 @@
    "hold": null,
    "weight": 1,
    "accent": null,
+   "variant": "reassure",
+   "scale": null,
+   "ref": null,
+   "hand": null,
    "sha256": "d4421912436def3c8b03eed795f7fe709cf3aaa01a8f860265ab63f0e7c18612"
   },
   {
@@ -465,6 +545,10 @@
    "hold": null,
    "weight": 1,
    "accent": null,
+   "variant": null,
+   "scale": null,
+   "ref": null,
+   "hand": null,
    "sha256": "edecf552f8f3ccba2a6182806eb59704ad05a5928736d38da74e2dd1424f6348"
   },
   {
@@ -484,6 +568,10 @@
    "hold": null,
    "weight": 1,
    "accent": null,
+   "variant": null,
+   "scale": null,
+   "ref": null,
+   "hand": null,
    "sha256": "855c7a91f94d67c3291396869263dbd3bf69b375cc5162c3f09b4b02f2bfd2b4"
   },
   {
@@ -503,6 +591,10 @@
    "hold": null,
    "weight": 1,
    "accent": null,
+   "variant": null,
+   "scale": null,
+   "ref": null,
+   "hand": null,
    "sha256": "9a18e34def4548a45ddb1b9a42b77c9f8f14874042b4fd0e7d821f25dca9c9ea"
   },
   {
@@ -522,6 +614,10 @@
    "hold": null,
    "weight": 0.7,
    "accent": 77,
+   "variant": null,
+   "scale": null,
+   "ref": null,
+   "hand": null,
    "sha256": "568314e486ebdec3159c19d503552ec7cbe73aeb676c512fb1a23bbfdd57ad22"
   },
   {
@@ -541,6 +637,10 @@
    "hold": null,
    "weight": 0.7,
    "accent": 44,
+   "variant": null,
+   "scale": null,
+   "ref": null,
+   "hand": null,
    "sha256": "f0d7d32cb3659974cfbbe9d722d12c9ae7c91e45fa05b3060aabc8b130737079"
   },
   {
@@ -560,6 +660,10 @@
    "hold": null,
    "weight": 1,
    "accent": 63,
+   "variant": null,
+   "scale": null,
+   "ref": null,
+   "hand": null,
    "sha256": "d02bd57635b27fb809f87cb5ed583c81f6c97a80ddafd6d526138edf3b6f0ad3"
   },
   {
@@ -579,6 +683,10 @@
    "hold": null,
    "weight": 1,
    "accent": 86,
+   "variant": null,
+   "scale": null,
+   "ref": null,
+   "hand": null,
    "sha256": "9ff1e62e726657e32fc12aab89a7cd35cb4ecb9ef1054c53e24c23ae1ab561f4"
   },
   {
@@ -598,6 +706,10 @@
    "hold": null,
    "weight": 0.8,
    "accent": 58,
+   "variant": null,
+   "scale": null,
+   "ref": null,
+   "hand": null,
    "sha256": "5b762a8932ae4edc1739f56f9b9d68710b230b8340e3d3ea814f842106e64675"
   },
   {
@@ -617,6 +729,10 @@
    "hold": null,
    "weight": 0.8,
    "accent": 78,
+   "variant": null,
+   "scale": null,
+   "ref": null,
+   "hand": null,
    "sha256": "8cb807888b7018a3c6d11203539f31314d34f2fd8259450ea070a62708675802"
   },
   {
@@ -636,6 +752,10 @@
    "hold": null,
    "weight": 1,
    "accent": 51,
+   "variant": null,
+   "scale": null,
+   "ref": null,
+   "hand": null,
    "sha256": "69257d5f4406ecb92466de1de201a4187b0fd248750a4b2807d407b06e6be096"
   },
   {
@@ -655,6 +775,10 @@
    "hold": null,
    "weight": 1,
    "accent": 93,
+   "variant": null,
+   "scale": null,
+   "ref": null,
+   "hand": null,
    "sha256": "e721cb58c502197bd4915240f25bc62550069439e7b6c5b7aed4c4cc88b0f061"
   },
   {
@@ -674,6 +798,10 @@
    "hold": null,
    "weight": 0.7,
    "accent": 90,
+   "variant": null,
+   "scale": null,
+   "ref": null,
+   "hand": null,
    "sha256": "778cfc736b23dfc1cac8686993e8c3205601b1133b10277484f3705e16f908b8"
   },
   {
@@ -693,6 +821,10 @@
    "hold": null,
    "weight": 1,
    "accent": 76,
+   "variant": null,
+   "scale": null,
+   "ref": null,
+   "hand": null,
    "sha256": "8fa486546175c7d34c4987c4b43dd3878b5cbb5be33294913a2d21c931aaa9c7"
   },
   {
@@ -712,6 +844,10 @@
    "hold": null,
    "weight": 0.8,
    "accent": 84,
+   "variant": null,
+   "scale": null,
+   "ref": null,
+   "hand": null,
    "sha256": "4983be421f16b4b2928ec1f3a532da5f3a58643ded7d1be8097f20003d1d0871"
   },
   {
@@ -731,6 +867,10 @@
    "hold": null,
    "weight": 0.8,
    "accent": 79,
+   "variant": null,
+   "scale": null,
+   "ref": null,
+   "hand": null,
    "sha256": "a13344c2ef3bc51f574411f31c5f8146edbb3efd64c644cd6059b5f7329edd95"
   },
   {
@@ -750,6 +890,10 @@
    "hold": null,
    "weight": 1,
    "accent": 87,
+   "variant": null,
+   "scale": null,
+   "ref": null,
+   "hand": null,
    "sha256": "6df5e83df2f70d9cf1cc913eb0c9ca1d5ce8cde6a9cd3ca20974597862be23c7"
   },
   {
@@ -769,6 +913,10 @@
    "hold": null,
    "weight": 0.4,
    "accent": 81,
+   "variant": null,
+   "scale": null,
+   "ref": null,
+   "hand": null,
    "sha256": "0e4ddb03f78f1baf7a2ef47d25ff7cb0d8a01b38471cc5a6a4494bb0f0323b51"
   },
   {
@@ -788,6 +936,10 @@
    "hold": null,
    "weight": 0.25,
    "accent": 87,
+   "variant": null,
+   "scale": null,
+   "ref": null,
+   "hand": null,
    "sha256": "8abbcf6329deb6abfd8ba4458111ac158a98fbc4f733ef8815cbc705f411cb74"
   },
   {
@@ -807,6 +959,10 @@
    "hold": null,
    "weight": 1,
    "accent": 76,
+   "variant": null,
+   "scale": null,
+   "ref": null,
+   "hand": null,
    "sha256": "ad528c79217a6534ef660e0424ca6873a144382cb81076fd4acf068a00ecd5d7"
   },
   {
@@ -826,6 +982,10 @@
    "hold": null,
    "weight": 1,
    "accent": 89,
+   "variant": null,
+   "scale": null,
+   "ref": null,
+   "hand": null,
    "sha256": "bc05fd6cdbec3ce9e26766bb0966572a07cfa924134c28dd6aba1f0a0ea5433d"
   },
   {
@@ -845,6 +1005,10 @@
    "hold": null,
    "weight": 1,
    "accent": 82,
+   "variant": null,
+   "scale": null,
+   "ref": null,
+   "hand": null,
    "sha256": "c1d3c85731e4de5d03fe69f727affaa506e880bd18d647119b3502ab7914f32b"
   },
   {
@@ -864,6 +1028,10 @@
    "hold": null,
    "weight": 0.3,
    "accent": 55,
+   "variant": null,
+   "scale": null,
+   "ref": null,
+   "hand": null,
    "sha256": "90c8b84e33d96c8a6ee8e77ae6621e70b919afd55682f9e2fc840890e111194c"
   },
   {
@@ -883,6 +1051,10 @@
    "hold": null,
    "weight": 1,
    "accent": 77,
+   "variant": null,
+   "scale": null,
+   "ref": null,
+   "hand": null,
    "sha256": "d62a36665769d55964c482d59e8f913780ad59e97f750e6d5ef41e1fa0c40ba6"
   },
   {
@@ -902,6 +1074,10 @@
    "hold": null,
    "weight": 1,
    "accent": 82,
+   "variant": null,
+   "scale": null,
+   "ref": null,
+   "hand": null,
    "sha256": "ca31b19c83b105a748b082f14de089a61ee33b39947f97ae4a64154e453158cb"
   },
   {
@@ -921,6 +1097,10 @@
    "hold": null,
    "weight": 1,
    "accent": 96,
+   "variant": null,
+   "scale": null,
+   "ref": null,
+   "hand": null,
    "sha256": "b66ead65b0c212c8ea41469c67fad1f159099f32649184e9438a7f66f0bbb760"
   },
   {
@@ -940,6 +1120,10 @@
    "hold": null,
    "weight": 0.4,
    "accent": 75,
+   "variant": null,
+   "scale": null,
+   "ref": null,
+   "hand": null,
    "sha256": "2e05b472aa8662b837b888cd234b8ff775ae9109eeeb2fa0e00539dea556f5bb"
   },
   {
@@ -959,6 +1143,10 @@
    "hold": null,
    "weight": 0.7,
    "accent": 73,
+   "variant": null,
+   "scale": null,
+   "ref": null,
+   "hand": null,
    "sha256": "777066e8662efc5fae2eab312317ee7dc22b2e1cfc8b0e7a33a2ec8ec9bada01"
   },
   {
@@ -978,6 +1166,10 @@
    "hold": null,
    "weight": 1,
    "accent": 66,
+   "variant": null,
+   "scale": null,
+   "ref": null,
+   "hand": null,
    "sha256": "03a4770a791a84d0edb5f9539ee4027405a14ab2b84327b2bf89df4d2c17b942"
   },
   {
@@ -997,6 +1189,10 @@
    "hold": null,
    "weight": 0.35,
    "accent": 56,
+   "variant": null,
+   "scale": null,
+   "ref": null,
+   "hand": null,
    "sha256": "743ca01d20d92dd92fee10b17ec439e6dd5f00f83dd35ef0950a440513aacdc4"
   },
   {
@@ -1016,6 +1212,10 @@
    "hold": null,
    "weight": 1,
    "accent": 83,
+   "variant": null,
+   "scale": null,
+   "ref": null,
+   "hand": null,
    "sha256": "dcc43966778d9c6bc0acb59a94d9a701fecef38eda4545ef986eba977c992e60"
   },
   {
@@ -1035,6 +1235,10 @@
    "hold": null,
    "weight": 1,
    "accent": 69,
+   "variant": null,
+   "scale": null,
+   "ref": null,
+   "hand": null,
    "sha256": "e9b43e7d924b6a659e5e0814a1b4166aa2773fa293afb4cb84cded4a73250017"
   },
   {
@@ -1054,6 +1258,10 @@
    "hold": null,
    "weight": 1,
    "accent": 73,
+   "variant": null,
+   "scale": null,
+   "ref": null,
+   "hand": null,
    "sha256": "175439ae415980a4e5cfb50edbc89909450a9048b92265831c6c227c45f89b6c"
   },
   {
@@ -1073,6 +1281,10 @@
    "hold": null,
    "weight": 0.6,
    "accent": 74,
+   "variant": null,
+   "scale": null,
+   "ref": null,
+   "hand": null,
    "sha256": "31ca22d03f22c6c88bdd8d0751a3a1a0a9d4221569e1790910dd56d4dc3650e2"
   },
   {
@@ -1092,6 +1304,10 @@
    "hold": null,
    "weight": 0.6,
    "accent": 65,
+   "variant": null,
+   "scale": null,
+   "ref": null,
+   "hand": null,
    "sha256": "231dbd644952e951ef53c0949c8bfccbc72fa927ea110c3d2de703a8c96bd8f3"
   },
   {
@@ -1111,6 +1327,10 @@
    "hold": null,
    "weight": 0.8,
    "accent": 101,
+   "variant": null,
+   "scale": null,
+   "ref": null,
+   "hand": null,
    "sha256": "c3833a02cf4aca56b1343ec42350d49f8a65560b1ae0d7d336f95296e799dd0c"
   },
   {
@@ -1130,6 +1350,10 @@
    "hold": null,
    "weight": 1,
    "accent": 42,
+   "variant": null,
+   "scale": null,
+   "ref": null,
+   "hand": null,
    "sha256": "9b65fc8c046267d18eb24bf2d495cab7851df8b66959572d43ce93cce3deefb4"
   },
   {
@@ -1149,6 +1373,10 @@
    "hold": null,
    "weight": 1,
    "accent": 53,
+   "variant": null,
+   "scale": null,
+   "ref": null,
+   "hand": null,
    "sha256": "6bf6682e27c7c489619f7fad9faae91d4efe0809122629a352f9977288b471cc"
   },
   {
@@ -1168,6 +1396,10 @@
    "hold": null,
    "weight": 1,
    "accent": 43,
+   "variant": null,
+   "scale": null,
+   "ref": null,
+   "hand": null,
    "sha256": "74698a07d90a39d4cf24bff5c52e07223bb95ce7516c2b55399038c719db7f39"
   },
   {
@@ -1187,6 +1419,10 @@
    "hold": null,
    "weight": 1,
    "accent": 52,
+   "variant": null,
+   "scale": null,
+   "ref": null,
+   "hand": null,
    "sha256": "2a31638e3ad64b363d300a4896939d2f75daafc41395f8e2608b5768fd3e280f"
   },
   {
@@ -1206,6 +1442,10 @@
    "hold": null,
    "weight": 1,
    "accent": 60,
+   "variant": null,
+   "scale": null,
+   "ref": null,
+   "hand": null,
    "sha256": "7a0ced88d5182ad879052153e1aab5ed017a46b0140ef09e8b640214d6572343"
   },
   {
@@ -1225,6 +1465,10 @@
    "hold": null,
    "weight": 1,
    "accent": 46,
+   "variant": null,
+   "scale": null,
+   "ref": null,
+   "hand": null,
    "sha256": "e26544d5726eb56e1bd51c6199cefe7dbc8258840be16869b0918bfb97ea3841"
   },
   {
@@ -1244,6 +1488,10 @@
    "hold": null,
    "weight": 1,
    "accent": 57,
+   "variant": null,
+   "scale": null,
+   "ref": null,
+   "hand": null,
    "sha256": "1b123cd368365a68f88c2f2fe76ac1dbd40f344e2a5495fafd08c33a631a608e"
   },
   {
@@ -1263,6 +1511,10 @@
    "hold": null,
    "weight": 1,
    "accent": 71,
+   "variant": null,
+   "scale": null,
+   "ref": null,
+   "hand": null,
    "sha256": "35f30d960fe969bfdab68213c823595b5be2d70c1102e6d6b6f9849221c8000c"
   },
   {
@@ -1282,6 +1534,10 @@
    "hold": null,
    "weight": 1,
    "accent": 55,
+   "variant": null,
+   "scale": null,
+   "ref": null,
+   "hand": null,
    "sha256": "bd53d1ac07e98b11cf825b7dc760d0c0b75ef19e4590c9a114cb91167669ac03"
   },
   {
@@ -1301,6 +1557,10 @@
    "hold": null,
    "weight": 1,
    "accent": 37,
+   "variant": null,
+   "scale": null,
+   "ref": null,
+   "hand": null,
    "sha256": "ae67a1c510ee83a8bf878eca18d0e875cb7dd3fa23dd726c43c562a736918037"
   },
   {
@@ -1320,6 +1580,10 @@
    "hold": null,
    "weight": 1,
    "accent": 60,
+   "variant": null,
+   "scale": null,
+   "ref": null,
+   "hand": null,
    "sha256": "fc495b318a411ee9b412ef87d85ca2aaccc4539baeaf692f4a63294828e4d5d3"
   },
   {
@@ -1339,6 +1603,10 @@
    "hold": null,
    "weight": 1,
    "accent": 49,
+   "variant": null,
+   "scale": null,
+   "ref": null,
+   "hand": null,
    "sha256": "2ca4284aaa6e28f2b542664c7f3c3d7518204feaccbaeea9dad2264685510a07"
   },
   {
@@ -1358,6 +1626,10 @@
    "hold": null,
    "weight": 1,
    "accent": 61,
+   "variant": null,
+   "scale": null,
+   "ref": null,
+   "hand": null,
    "sha256": "aca0b24bfc535d7b726cfcb3682ebf7ee59a86bea137521f459028afc1591751"
   },
   {
@@ -1377,6 +1649,10 @@
    "hold": null,
    "weight": 1,
    "accent": 52,
+   "variant": null,
+   "scale": null,
+   "ref": null,
+   "hand": null,
    "sha256": "7a83ba1e111519e60d667fd2ce4384858e5c7ba8f609a4448641ceb0bd960b64"
   },
   {
@@ -1396,6 +1672,10 @@
    "hold": null,
    "weight": 1,
    "accent": 54,
+   "variant": null,
+   "scale": null,
+   "ref": null,
+   "hand": null,
    "sha256": "c537c4faa5ed88a12234b06ba76f739f9611c6a11c3357a815ce1578d82eca63"
   },
   {
@@ -1415,6 +1695,10 @@
    "hold": null,
    "weight": 1,
    "accent": 57,
+   "variant": null,
+   "scale": null,
+   "ref": null,
+   "hand": null,
    "sha256": "9e38b720598274cb402452f369a0ae7fecf427768ca50a771a5a255e65842ebb"
   },
   {
@@ -1449,7 +1733,678 @@
    "hold": null,
    "weight": 1,
    "accent": null,
+   "variant": null,
+   "scale": null,
+   "ref": null,
+   "hand": null,
    "sha256": "c7c3179abaf2490a6d0055111dcd2821aaf9542d75eec2563f0925cace564d79"
+  },
+  {
+   "file": "elena_draw_arc_01.mp4",
+   "state": "draw_air",
+   "fps": 24,
+   "frames": 117,
+   "loop": [
+    0,
+    117
+   ],
+   "source": "recorded",
+   "once": true,
+   "next": "idle",
+   "voice": null,
+   "cues": [
+    {
+     "event": "stroke_start",
+     "frame": 28,
+     "portrait_xy": [
+      0.1136,
+      0.314
+     ]
+    },
+    {
+     "event": "stroke_end",
+     "frame": 67,
+     "portrait_xy": [
+      0.5276,
+      0.1892
+     ]
+    }
+   ],
+   "hold": null,
+   "weight": 1,
+   "accent": 28,
+   "variant": "draw_arc",
+   "scale": 0.6,
+   "ref": [
+    0.2,
+    0.2,
+    0.8,
+    0.8
+   ],
+   "hand": [
+    [
+     25,
+     0.0863,
+     0.4272
+    ],
+    [
+     26,
+     0.0872,
+     0.4205
+    ],
+    [
+     27,
+     0.1025,
+     0.357
+    ],
+    [
+     28,
+     0.1136,
+     0.314
+    ],
+    [
+     29,
+     0.1215,
+     0.2878
+    ],
+    [
+     30,
+     0.1273,
+     0.2695
+    ],
+    [
+     31,
+     0.1345,
+     0.2432
+    ],
+    [
+     32,
+     0.1365,
+     0.2309
+    ],
+    [
+     33,
+     0.1384,
+     0.2224
+    ],
+    [
+     34,
+     0.1397,
+     0.2169
+    ],
+    [
+     35,
+     0.1379,
+     0.2104
+    ],
+    [
+     36,
+     0.1352,
+     0.2079
+    ],
+    [
+     37,
+     0.1321,
+     0.2061
+    ],
+    [
+     38,
+     0.1296,
+     0.2059
+    ],
+    [
+     39,
+     0.1254,
+     0.2051
+    ],
+    [
+     40,
+     0.1251,
+     0.2037
+    ],
+    [
+     41,
+     0.125,
+     0.204
+    ],
+    [
+     42,
+     0.1252,
+     0.2037
+    ],
+    [
+     43,
+     0.1244,
+     0.2042
+    ],
+    [
+     44,
+     0.1241,
+     0.2047
+    ],
+    [
+     45,
+     0.1249,
+     0.2045
+    ],
+    [
+     46,
+     0.127,
+     0.204
+    ],
+    [
+     47,
+     0.1416,
+     0.2019
+    ],
+    [
+     48,
+     0.1576,
+     0.2
+    ],
+    [
+     49,
+     0.1746,
+     0.1982
+    ],
+    [
+     50,
+     0.1921,
+     0.1958
+    ],
+    [
+     51,
+     0.2341,
+     0.1911
+    ],
+    [
+     52,
+     0.2531,
+     0.1914
+    ],
+    [
+     53,
+     0.2732,
+     0.1895
+    ],
+    [
+     54,
+     0.2965,
+     0.1891
+    ],
+    [
+     55,
+     0.343,
+     0.1872
+    ],
+    [
+     56,
+     0.3623,
+     0.1868
+    ],
+    [
+     57,
+     0.3841,
+     0.1869
+    ],
+    [
+     58,
+     0.4049,
+     0.1867
+    ],
+    [
+     59,
+     0.4456,
+     0.1861
+    ],
+    [
+     60,
+     0.4624,
+     0.1871
+    ],
+    [
+     61,
+     0.4803,
+     0.188
+    ],
+    [
+     62,
+     0.4975,
+     0.1882
+    ],
+    [
+     63,
+     0.5257,
+     0.1894
+    ],
+    [
+     64,
+     0.5272,
+     0.1892
+    ],
+    [
+     65,
+     0.5283,
+     0.1881
+    ],
+    [
+     66,
+     0.5281,
+     0.1878
+    ],
+    [
+     67,
+     0.5276,
+     0.1892
+    ],
+    [
+     68,
+     0.5272,
+     0.189
+    ],
+    [
+     69,
+     0.5269,
+     0.1892
+    ],
+    [
+     70,
+     0.5267,
+     0.1894
+    ],
+    [
+     71,
+     0.5264,
+     0.189
+    ],
+    [
+     72,
+     0.5262,
+     0.1884
+    ],
+    [
+     73,
+     0.5263,
+     0.1879
+    ],
+    [
+     74,
+     0.5263,
+     0.1874
+    ],
+    [
+     75,
+     0.5247,
+     0.1874
+    ],
+    [
+     76,
+     0.5217,
+     0.1948
+    ],
+    [
+     77,
+     0.5207,
+     0.2057
+    ],
+    [
+     78,
+     0.5223,
+     0.2249
+    ],
+    [
+     79,
+     0.5248,
+     0.2686
+    ],
+    [
+     80,
+     0.5227,
+     0.303
+    ],
+    [
+     81,
+     0.5227,
+     0.3376
+    ],
+    [
+     82,
+     0.5288,
+     0.3756
+    ]
+   ],
+   "sha256": "2b54d4623f5514afed70285ed362ff21d6ebc0a31c5cc9531c2425d5aacbcfd8"
+  },
+  {
+   "file": "elena_draw_loop_01.mp4",
+   "state": "draw_air",
+   "fps": 24,
+   "frames": 117,
+   "loop": [
+    0,
+    117
+   ],
+   "source": "recorded",
+   "once": true,
+   "next": "idle",
+   "voice": null,
+   "cues": [
+    {
+     "event": "stroke_start",
+     "frame": 32,
+     "portrait_xy": [
+      0.8324,
+      0.4028
+     ]
+    },
+    {
+     "event": "stroke_end",
+     "frame": 75,
+     "portrait_xy": [
+      0.931,
+      0.5182
+     ]
+    }
+   ],
+   "hold": null,
+   "weight": 1,
+   "accent": 32,
+   "variant": "draw_loop",
+   "scale": 0.6,
+   "ref": [
+    0.2,
+    0.2,
+    0.8,
+    0.8
+   ],
+   "hand": [
+    [
+     27,
+     0.8598,
+     0.5337
+    ],
+    [
+     28,
+     0.8819,
+     0.4225
+    ],
+    [
+     29,
+     0.8654,
+     0.4238
+    ],
+    [
+     30,
+     0.8634,
+     0.4101
+    ],
+    [
+     31,
+     0.8436,
+     0.4034
+    ],
+    [
+     32,
+     0.8324,
+     0.4028
+    ],
+    [
+     33,
+     0.8192,
+     0.4036
+    ],
+    [
+     34,
+     0.8044,
+     0.4043
+    ],
+    [
+     35,
+     0.7599,
+     0.4136
+    ],
+    [
+     36,
+     0.7369,
+     0.4203
+    ],
+    [
+     37,
+     0.7167,
+     0.4283
+    ],
+    [
+     38,
+     0.6997,
+     0.4376
+    ],
+    [
+     39,
+     0.6749,
+     0.4603
+    ],
+    [
+     40,
+     0.673,
+     0.4751
+    ],
+    [
+     41,
+     0.6734,
+     0.4907
+    ],
+    [
+     42,
+     0.6798,
+     0.5013
+    ],
+    [
+     43,
+     0.7068,
+     0.5225
+    ],
+    [
+     44,
+     0.7321,
+     0.528
+    ],
+    [
+     45,
+     0.7584,
+     0.5343
+    ],
+    [
+     46,
+     0.785,
+     0.5387
+    ],
+    [
+     47,
+     0.8396,
+     0.5352
+    ],
+    [
+     48,
+     0.8714,
+     0.5299
+    ],
+    [
+     49,
+     0.8952,
+     0.5217
+    ],
+    [
+     50,
+     0.915,
+     0.5114
+    ],
+    [
+     51,
+     0.9428,
+     0.4841
+    ],
+    [
+     52,
+     0.9525,
+     0.4651
+    ],
+    [
+     53,
+     0.9502,
+     0.4509
+    ],
+    [
+     54,
+     0.9415,
+     0.436
+    ],
+    [
+     55,
+     0.9105,
+     0.4144
+    ],
+    [
+     56,
+     0.8908,
+     0.4064
+    ],
+    [
+     57,
+     0.8648,
+     0.3982
+    ],
+    [
+     58,
+     0.84,
+     0.395
+    ],
+    [
+     59,
+     0.7783,
+     0.3991
+    ],
+    [
+     60,
+     0.7523,
+     0.4075
+    ],
+    [
+     61,
+     0.7258,
+     0.4153
+    ],
+    [
+     62,
+     0.703,
+     0.4252
+    ],
+    [
+     63,
+     0.6729,
+     0.4472
+    ],
+    [
+     64,
+     0.6643,
+     0.4652
+    ],
+    [
+     65,
+     0.6618,
+     0.481
+    ],
+    [
+     66,
+     0.6664,
+     0.4945
+    ],
+    [
+     67,
+     0.6964,
+     0.5211
+    ],
+    [
+     68,
+     0.7229,
+     0.5314
+    ],
+    [
+     69,
+     0.7523,
+     0.5367
+    ],
+    [
+     70,
+     0.7827,
+     0.541
+    ],
+    [
+     71,
+     0.8398,
+     0.5412
+    ],
+    [
+     72,
+     0.8626,
+     0.5392
+    ],
+    [
+     73,
+     0.88,
+     0.5358
+    ],
+    [
+     74,
+     0.8941,
+     0.5321
+    ],
+    [
+     75,
+     0.931,
+     0.5182
+    ],
+    [
+     76,
+     0.9507,
+     0.5086
+    ],
+    [
+     77,
+     0.9654,
+     0.502
+    ],
+    [
+     78,
+     0.9705,
+     0.5049
+    ],
+    [
+     79,
+     0.9608,
+     0.5255
+    ],
+    [
+     80,
+     0.9528,
+     0.5447
+    ],
+    [
+     81,
+     0.944,
+     0.5611
+    ],
+    [
+     82,
+     0.9307,
+     0.581
+    ],
+    [
+     83,
+     0.9028,
+     0.6445
+    ]
+   ],
+   "sha256": "7b0b97fa7ce92a81104cc9135def28e1492e910306c491158bed5c0b8548737a"
   },
   {
    "file": "elena_physics_drift_01.mp4",
@@ -1468,6 +2423,10 @@
    "hold": null,
    "weight": 1,
    "accent": 62,
+   "variant": null,
+   "scale": null,
+   "ref": null,
+   "hand": null,
    "sha256": "f8ea6b7083bbefbb06c1a95d66dda347f5a2251692d5c92f8fc05a2d9b8af6b9"
   },
   {
@@ -1487,6 +2446,10 @@
    "hold": null,
    "weight": 1,
    "accent": 22,
+   "variant": null,
+   "scale": null,
+   "ref": null,
+   "hand": null,
    "sha256": "9b365541610b51d5dbfe776056003d547774752bb2665cb8ae8e683c0eb92205"
   },
   {
@@ -1506,6 +2469,10 @@
    "hold": null,
    "weight": 1,
    "accent": 23,
+   "variant": null,
+   "scale": null,
+   "ref": null,
+   "hand": null,
    "sha256": "12fc76c4146ce2e9c0a5317d907aa3839532f53b496237765e8f7a38ad033003"
   },
   {
@@ -1525,7 +2492,1080 @@
    "hold": null,
    "weight": 1,
    "accent": 25,
+   "variant": null,
+   "scale": null,
+   "ref": null,
+   "hand": null,
    "sha256": "4319f3c2c89c1e2c7074555cb5ffd39512bbbe2bb96985680099ea364fd532b9"
+  },
+  {
+   "file": "elena_reach_high_01.mp4",
+   "state": "reach",
+   "fps": 24,
+   "frames": 117,
+   "loop": [
+    0,
+    117
+   ],
+   "source": "recorded",
+   "once": true,
+   "next": "idle",
+   "voice": null,
+   "cues": [
+    {
+     "event": "contact",
+     "frame": 54,
+     "portrait_xy": [
+      0.3541,
+      0.0164
+     ]
+    },
+    {
+     "event": "release",
+     "frame": 62,
+     "portrait_xy": [
+      0.3484,
+      0.0243
+     ]
+    }
+   ],
+   "hold": null,
+   "weight": 1,
+   "accent": 54,
+   "variant": "reach_high",
+   "scale": 0.6,
+   "ref": [
+    0.2,
+    0.2,
+    0.8,
+    0.8
+   ],
+   "hand": [
+    [
+     33,
+     0.1777,
+     0.3282
+    ],
+    [
+     34,
+     0.1882,
+     0.2874
+    ],
+    [
+     35,
+     0.2101,
+     0.2491
+    ],
+    [
+     36,
+     0.2342,
+     0.2097
+    ],
+    [
+     37,
+     0.2662,
+     0.1731
+    ],
+    [
+     38,
+     0.296,
+     0.1504
+    ],
+    [
+     39,
+     0.3235,
+     0.131
+    ],
+    [
+     40,
+     0.3506,
+     0.1159
+    ],
+    [
+     41,
+     0.3788,
+     0.1045
+    ],
+    [
+     42,
+     0.4082,
+     0.0968
+    ],
+    [
+     43,
+     0.4351,
+     0.0916
+    ],
+    [
+     44,
+     0.4604,
+     0.088
+    ],
+    [
+     45,
+     0.4822,
+     0.0872
+    ],
+    [
+     46,
+     0.4999,
+     0.0868
+    ],
+    [
+     47,
+     0.5113,
+     0.0858
+    ],
+    [
+     48,
+     0.5162,
+     0.0842
+    ],
+    [
+     49,
+     0.5108,
+     0.0765
+    ],
+    [
+     50,
+     0.4839,
+     0.0625
+    ],
+    [
+     51,
+     0.4478,
+     0.0442
+    ],
+    [
+     52,
+     0.4044,
+     0.0279
+    ],
+    [
+     53,
+     0.371,
+     0.019
+    ],
+    [
+     54,
+     0.3541,
+     0.0164
+    ],
+    [
+     55,
+     0.3478,
+     0.0164
+    ],
+    [
+     56,
+     0.3464,
+     0.0164
+    ],
+    [
+     57,
+     0.3474,
+     0.0163
+    ],
+    [
+     58,
+     0.348,
+     0.0166
+    ],
+    [
+     59,
+     0.3483,
+     0.0174
+    ],
+    [
+     60,
+     0.3479,
+     0.0186
+    ],
+    [
+     61,
+     0.3478,
+     0.0206
+    ],
+    [
+     62,
+     0.3484,
+     0.0243
+    ],
+    [
+     63,
+     0.3477,
+     0.0327
+    ],
+    [
+     64,
+     0.3482,
+     0.0466
+    ],
+    [
+     65,
+     0.3451,
+     0.0695
+    ],
+    [
+     66,
+     0.3456,
+     0.0978
+    ],
+    [
+     67,
+     0.3399,
+     0.1337
+    ],
+    [
+     68,
+     0.3335,
+     0.1722
+    ],
+    [
+     69,
+     0.3251,
+     0.2127
+    ],
+    [
+     70,
+     0.319,
+     0.257
+    ],
+    [
+     71,
+     0.3058,
+     0.3058
+    ],
+    [
+     72,
+     0.294,
+     0.3492
+    ],
+    [
+     73,
+     0.2927,
+     0.39
+    ],
+    [
+     74,
+     0.2752,
+     0.4344
+    ],
+    [
+     75,
+     0.2766,
+     0.4906
+    ],
+    [
+     76,
+     0.2728,
+     0.5468
+    ]
+   ],
+   "sha256": "0cca8a2edd0588e3695d3cf053838f72e048220bcab5759115ee333d916b14a7"
+  },
+  {
+   "file": "elena_reach_left_01.mp4",
+   "state": "reach",
+   "fps": 24,
+   "frames": 117,
+   "loop": [
+    0,
+    117
+   ],
+   "source": "recorded",
+   "once": true,
+   "next": "idle",
+   "voice": null,
+   "cues": [
+    {
+     "event": "contact",
+     "frame": 57,
+     "portrait_xy": [
+      0.099,
+      0.4661
+     ]
+    },
+    {
+     "event": "release",
+     "frame": 72,
+     "portrait_xy": [
+      0.1201,
+      0.469
+     ]
+    }
+   ],
+   "hold": null,
+   "weight": 1,
+   "accent": 57,
+   "variant": "reach_left",
+   "scale": 0.6,
+   "ref": [
+    0.2,
+    0.2,
+    0.8,
+    0.8
+   ],
+   "hand": [
+    [
+     28,
+     0.0432,
+     0.5972
+    ],
+    [
+     29,
+     0.0468,
+     0.5584
+    ],
+    [
+     30,
+     0.0601,
+     0.5264
+    ],
+    [
+     31,
+     0.0843,
+     0.496
+    ],
+    [
+     32,
+     0.0986,
+     0.4846
+    ],
+    [
+     33,
+     0.1134,
+     0.4775
+    ],
+    [
+     34,
+     0.1268,
+     0.4731
+    ],
+    [
+     35,
+     0.1486,
+     0.4693
+    ],
+    [
+     36,
+     0.1612,
+     0.4681
+    ],
+    [
+     37,
+     0.1723,
+     0.4689
+    ],
+    [
+     38,
+     0.1833,
+     0.471
+    ],
+    [
+     39,
+     0.2018,
+     0.4754
+    ],
+    [
+     40,
+     0.2098,
+     0.4766
+    ],
+    [
+     41,
+     0.2145,
+     0.4775
+    ],
+    [
+     42,
+     0.2166,
+     0.4785
+    ],
+    [
+     43,
+     0.2079,
+     0.4769
+    ],
+    [
+     44,
+     0.1919,
+     0.4741
+    ],
+    [
+     45,
+     0.1673,
+     0.4701
+    ],
+    [
+     46,
+     0.133,
+     0.4668
+    ],
+    [
+     47,
+     0.0835,
+     0.4663
+    ],
+    [
+     48,
+     0.0769,
+     0.468
+    ],
+    [
+     49,
+     0.0837,
+     0.466
+    ],
+    [
+     50,
+     0.0994,
+     0.4654
+    ],
+    [
+     51,
+     0.1483,
+     0.4669
+    ],
+    [
+     52,
+     0.169,
+     0.4687
+    ],
+    [
+     53,
+     0.1764,
+     0.4702
+    ],
+    [
+     54,
+     0.169,
+     0.4688
+    ],
+    [
+     55,
+     0.1232,
+     0.4651
+    ],
+    [
+     56,
+     0.1011,
+     0.4665
+    ],
+    [
+     57,
+     0.099,
+     0.4661
+    ],
+    [
+     58,
+     0.1069,
+     0.4653
+    ],
+    [
+     59,
+     0.1194,
+     0.466
+    ],
+    [
+     60,
+     0.1192,
+     0.4661
+    ],
+    [
+     61,
+     0.1191,
+     0.4659
+    ],
+    [
+     62,
+     0.1181,
+     0.4657
+    ],
+    [
+     63,
+     0.1163,
+     0.4657
+    ],
+    [
+     64,
+     0.1172,
+     0.4659
+    ],
+    [
+     65,
+     0.1171,
+     0.4659
+    ],
+    [
+     66,
+     0.1175,
+     0.4661
+    ],
+    [
+     67,
+     0.1181,
+     0.4662
+    ],
+    [
+     68,
+     0.1183,
+     0.4663
+    ],
+    [
+     69,
+     0.1186,
+     0.4666
+    ],
+    [
+     70,
+     0.1187,
+     0.4671
+    ],
+    [
+     71,
+     0.1191,
+     0.468
+    ],
+    [
+     72,
+     0.1201,
+     0.469
+    ],
+    [
+     73,
+     0.1217,
+     0.4706
+    ],
+    [
+     74,
+     0.1245,
+     0.4727
+    ],
+    [
+     75,
+     0.1386,
+     0.485
+    ],
+    [
+     76,
+     0.1515,
+     0.4965
+    ],
+    [
+     77,
+     0.1668,
+     0.5105
+    ],
+    [
+     78,
+     0.1851,
+     0.5311
+    ],
+    [
+     79,
+     0.2224,
+     0.5899
+    ],
+    [
+     80,
+     0.256,
+     0.6236
+    ]
+   ],
+   "sha256": "3bf713ca44ce0ce34ff00105edabcca5ea4035ec0a813961cbed9b7ad50fb1bf"
+  },
+  {
+   "file": "elena_reach_low_01.mp4",
+   "state": "reach",
+   "fps": 24,
+   "frames": 117,
+   "loop": [
+    0,
+    117
+   ],
+   "source": "recorded",
+   "once": true,
+   "next": "idle",
+   "voice": null,
+   "cues": [
+    {
+     "event": "contact",
+     "frame": 41,
+     "portrait_xy": [
+      0.8876,
+      0.8841
+     ]
+    },
+    {
+     "event": "release",
+     "frame": 75,
+     "portrait_xy": [
+      0.8671,
+      0.87
+     ]
+    }
+   ],
+   "hold": null,
+   "weight": 1,
+   "accent": 41,
+   "variant": "reach_low",
+   "scale": 0.6,
+   "ref": [
+    0.2,
+    0.2,
+    0.8,
+    0.8
+   ],
+   "hand": [
+    [
+     26,
+     0.6358,
+     0.6897
+    ],
+    [
+     27,
+     0.6817,
+     0.6761
+    ],
+    [
+     28,
+     0.7224,
+     0.6774
+    ],
+    [
+     29,
+     0.7602,
+     0.684
+    ],
+    [
+     30,
+     0.7916,
+     0.6968
+    ],
+    [
+     31,
+     0.8131,
+     0.7165
+    ],
+    [
+     32,
+     0.8359,
+     0.7373
+    ],
+    [
+     33,
+     0.8536,
+     0.7603
+    ],
+    [
+     34,
+     0.8649,
+     0.7833
+    ],
+    [
+     35,
+     0.8722,
+     0.8084
+    ],
+    [
+     36,
+     0.8751,
+     0.8289
+    ],
+    [
+     37,
+     0.8796,
+     0.8485
+    ],
+    [
+     38,
+     0.8826,
+     0.8634
+    ],
+    [
+     39,
+     0.8842,
+     0.8743
+    ],
+    [
+     40,
+     0.8867,
+     0.8809
+    ],
+    [
+     41,
+     0.8876,
+     0.8841
+    ],
+    [
+     42,
+     0.8869,
+     0.8836
+    ],
+    [
+     43,
+     0.8856,
+     0.8826
+    ],
+    [
+     44,
+     0.8848,
+     0.8804
+    ],
+    [
+     45,
+     0.885,
+     0.8786
+    ],
+    [
+     46,
+     0.884,
+     0.877
+    ],
+    [
+     47,
+     0.8843,
+     0.877
+    ],
+    [
+     48,
+     0.8846,
+     0.8774
+    ],
+    [
+     49,
+     0.8847,
+     0.8782
+    ],
+    [
+     50,
+     0.8845,
+     0.8783
+    ],
+    [
+     51,
+     0.8843,
+     0.8785
+    ],
+    [
+     52,
+     0.8844,
+     0.8783
+    ],
+    [
+     53,
+     0.8841,
+     0.878
+    ],
+    [
+     54,
+     0.8839,
+     0.8773
+    ],
+    [
+     55,
+     0.8834,
+     0.8767
+    ],
+    [
+     56,
+     0.883,
+     0.8764
+    ],
+    [
+     57,
+     0.883,
+     0.8766
+    ],
+    [
+     58,
+     0.8824,
+     0.8761
+    ],
+    [
+     59,
+     0.8813,
+     0.8755
+    ],
+    [
+     60,
+     0.8805,
+     0.875
+    ],
+    [
+     61,
+     0.8794,
+     0.875
+    ],
+    [
+     62,
+     0.8792,
+     0.8745
+    ],
+    [
+     63,
+     0.8788,
+     0.8746
+    ],
+    [
+     64,
+     0.8783,
+     0.8743
+    ],
+    [
+     65,
+     0.8772,
+     0.8739
+    ],
+    [
+     66,
+     0.8768,
+     0.8735
+    ],
+    [
+     67,
+     0.8763,
+     0.8733
+    ],
+    [
+     68,
+     0.8755,
+     0.8727
+    ],
+    [
+     69,
+     0.875,
+     0.8723
+    ],
+    [
+     70,
+     0.8745,
+     0.8719
+    ],
+    [
+     71,
+     0.8738,
+     0.8714
+    ],
+    [
+     72,
+     0.8735,
+     0.8712
+    ],
+    [
+     73,
+     0.8724,
+     0.8711
+    ],
+    [
+     74,
+     0.8698,
+     0.8705
+    ],
+    [
+     75,
+     0.8671,
+     0.87
+    ],
+    [
+     76,
+     0.8622,
+     0.8695
+    ],
+    [
+     77,
+     0.8554,
+     0.8715
+    ],
+    [
+     78,
+     0.8416,
+     0.8763
+    ],
+    [
+     79,
+     0.8252,
+     0.887
+    ]
+   ],
+   "sha256": "534b6cff7a5da56d9714e7844c9d71d8f5d463fb64caaa34828c32df966771ac"
+  },
+  {
+   "file": "elena_reach_right_01.mp4",
+   "state": "reach",
+   "fps": 24,
+   "frames": 94,
+   "loop": [
+    0,
+    94
+   ],
+   "source": "recorded",
+   "once": true,
+   "next": "idle",
+   "voice": null,
+   "cues": [
+    {
+     "event": "contact",
+     "frame": 45,
+     "portrait_xy": [
+      0.9357,
+      0.5271
+     ]
+    },
+    {
+     "event": "release",
+     "frame": 51,
+     "portrait_xy": [
+      0.9395,
+      0.5575
+     ]
+    }
+   ],
+   "hold": null,
+   "weight": 1,
+   "accent": 45,
+   "variant": "reach_right",
+   "scale": 0.6,
+   "ref": [
+    0.2,
+    0.2,
+    0.8,
+    0.8
+   ],
+   "hand": [
+    [
+     32,
+     0.9113,
+     0.6552
+    ],
+    [
+     33,
+     0.9365,
+     0.5775
+    ],
+    [
+     34,
+     0.9129,
+     0.5678
+    ],
+    [
+     35,
+     0.903,
+     0.5382
+    ],
+    [
+     36,
+     0.8966,
+     0.5317
+    ],
+    [
+     37,
+     0.8917,
+     0.5268
+    ],
+    [
+     38,
+     0.8894,
+     0.5238
+    ],
+    [
+     39,
+     0.8874,
+     0.5209
+    ],
+    [
+     40,
+     0.8882,
+     0.5212
+    ],
+    [
+     41,
+     0.8918,
+     0.5218
+    ],
+    [
+     42,
+     0.8974,
+     0.5217
+    ],
+    [
+     43,
+     0.9161,
+     0.5206
+    ],
+    [
+     44,
+     0.9351,
+     0.522
+    ],
+    [
+     45,
+     0.9357,
+     0.5271
+    ],
+    [
+     46,
+     0.9364,
+     0.5321
+    ],
+    [
+     47,
+     0.937,
+     0.5372
+    ],
+    [
+     48,
+     0.9376,
+     0.5423
+    ],
+    [
+     49,
+     0.9383,
+     0.5473
+    ],
+    [
+     50,
+     0.9389,
+     0.5524
+    ],
+    [
+     51,
+     0.9395,
+     0.5575
+    ],
+    [
+     52,
+     0.9402,
+     0.5625
+    ],
+    [
+     53,
+     0.9408,
+     0.5676
+    ],
+    [
+     54,
+     0.9251,
+     0.581
+    ],
+    [
+     55,
+     0.903,
+     0.6005
+    ],
+    [
+     56,
+     0.8383,
+     0.6312
+    ],
+    [
+     57,
+     0.8429,
+     0.6793
+    ]
+   ],
+   "sha256": "c681229adfc30b45d7bf41fbae56c5da214673ce1ea4c70e0ef2ec3748386bb1"
   },
   {
    "file": "flick.mp4",
@@ -1555,6 +3595,10 @@
    "hold": null,
    "weight": 1,
    "accent": null,
+   "variant": null,
+   "scale": null,
+   "ref": null,
+   "hand": null,
    "sha256": "cbd17083c2f2886dc6eed2136c70929396548dc9113af97a9f1245c0b9cd0190"
   },
   {
@@ -1585,6 +3629,10 @@
    "hold": null,
    "weight": 1,
    "accent": null,
+   "variant": null,
+   "scale": null,
+   "ref": null,
+   "hand": null,
    "sha256": "b10bac43745e0ad9fed0b873640829f3c85d4a468685e733dce8b56a61c40f83"
   },
   {
@@ -1619,6 +3667,10 @@
    "hold": null,
    "weight": 1,
    "accent": null,
+   "variant": null,
+   "scale": null,
+   "ref": null,
+   "hand": null,
    "sha256": "98134069bb3bffd060760186493671587a73eb6acb3c4a24ee0ad0f3bd65c776"
   },
   {
@@ -1658,6 +3710,10 @@
    },
    "weight": 1,
    "accent": null,
+   "variant": null,
+   "scale": null,
+   "ref": null,
+   "hand": null,
    "sha256": "fd1906d111b26cf67d346d1383bb4e424fb0de6c117f332683064fdda88e3b39"
   }
  ]
