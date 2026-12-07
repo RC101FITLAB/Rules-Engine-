@@ -33,17 +33,32 @@ tr, va, te = split('train/0000.parquet'), split('validation/0000.parquet'), spli
 LABELS = ['admiration','amusement','anger','annoyance','approval','caring','confusion','curiosity','desire','disappointment','disapproval','disgust','embarrassment','excitement','fear','gratitude','grief','joy','love','nervousness','optimism','pride','realization','relief','remorse','sadness','surprise','neutral']
 def Y(df): y = np.zeros((len(df), 28), np.float32); [y.__setitem__((i, l), 1) for i, ls in enumerate(df['labels']) for l in ls]; return y
 Xtr, Xva, Xte = embed(list(tr.text)), embed(list(va.text)), embed(list(te.text)); Ytr, Yva, Yte = Y(tr), Y(va), Y(te)
-W = np.zeros((384, 28), np.float32); b = np.zeros(28, np.float32); pos = Ytr.mean(0); pw = np.clip((1 - pos) / np.maximum(pos, 1e-4), 1, 30) ** .5
-sig = lambda z: 1 / (1 + np.exp(-z)); lr = 2.0; mW = np.zeros_like(W); vW = np.zeros_like(W); mb = np.zeros_like(b); vb = np.zeros_like(b)
-for ep in range(60):   # full-batch Adam on weighted logistic loss, a little weight decay
-    P = sig(Xtr @ W + b); G = (P - Ytr) * (1 + (pw - 1) * Ytr); gW = Xtr.T @ G / len(Xtr) + 1e-4 * W; gb = G.mean(0)
-    for (p, g, m, v) in ((W, gW, mW, vW), (b, gb, mb, vb)): m *= .9; m += .1 * g; v *= .999; v += .001 * g * g; p -= .05 * (m / (1 - .9 ** (ep + 1))) / (np.sqrt(v / (1 - .999 ** (ep + 1))) + 1e-8)
-    if ep % 10 == 0: print('epoch', ep, 'loss', float(-(Ytr * np.log(P + 1e-7) + (1 - Ytr) * np.log(1 - P + 1e-7)).mean()), flush=True)
-Pva, Pte = sig(Xva @ W + b), sig(Xte @ W + b); th = np.zeros(28)
+GROUPS = {'anger': ['anger', 'annoyance', 'disapproval'], 'disgust': ['disgust'], 'fear': ['fear', 'nervousness'], 'joy': ['joy', 'amusement', 'approval', 'excitement', 'gratitude', 'love', 'optimism', 'relief', 'pride', 'admiration', 'desire', 'caring'],
+          'sadness': ['sadness', 'disappointment', 'embarrassment', 'grief', 'remorse'], 'surprise': ['surprise', 'realization', 'confusion', 'curiosity']}   # GoEmotions' own Ekman mapping
+GN = list(GROUPS); NL = 28 + len(GN)
+def addg(y): g = np.stack([y[:, [LABELS.index(l) for l in GROUPS[k]]].max(1) for k in GN], 1); return np.concatenate([y, g], 1)
+Ytr, Yva, Yte = addg(Ytr), addg(Yva), addg(Yte)
+rng = np.random.default_rng(7); H = 256; W1 = (rng.standard_normal((384, H)) * np.sqrt(2 / 384)).astype(np.float32); b1 = np.zeros(H, np.float32); W2 = (rng.standard_normal((H, NL)) * np.sqrt(1 / H)).astype(np.float32); b2 = np.zeros(NL, np.float32)
+pos = Ytr.mean(0); pw = (np.clip((1 - pos) / np.maximum(pos, 1e-4), 1, 30) ** .5).astype(np.float32)
+sig = lambda z: 1 / (1 + np.exp(-z)); P_ = [W1, b1, W2, b2]; M_ = [np.zeros_like(p) for p in P_]; V_ = [np.zeros_like(p) for p in P_]
+def fwd(X): h = np.maximum(0, X @ W1 + b1); return h, sig(h @ W2 + b2)
 def f1(y, p): tp = (y * p).sum(); return 2 * tp / max(1, y.sum() + p.sum())
-for k in range(28): th[k] = max(np.arange(.05, .95, .01), key=lambda t: f1(Yva[:, k], Pva[:, k] > t))
-score = {LABELS[k]: round(f1(Yte[:, k], Pte[:, k] > th[k]), 3) for k in range(28)}; macro = round(float(np.mean(list(score.values()))), 3)
-print('test F1 per label', score); print('macro F1', macro)
-json.dump({'labels': LABELS, 'W': np.round(W.T, 5).tolist(), 'b': np.round(b, 5).tolist(), 'th': np.round(th, 3).tolist(), 'test_f1': score, 'macro_f1': macro,
-           'source': 'GoEmotions (Demszky et al. 2020), CC BY 4.0, simplified split; on all-MiniLM-L6-v2 sentence embeddings'}, open(OUT, 'w'))
+best = (-1, None); bs = 1024; step = 0
+for ep in range(40):   # mini-batch Adam on weighted logistic loss; keep the epoch with the best validation macro F1 (at 0.5)
+    idx = rng.permutation(len(Xtr))
+    for k in range(0, len(idx), bs):
+        j = idx[k:k + bs]; X, Y = Xtr[j], Ytr[j]; h, P = fwd(X); G = (P - Y) * (1 + (pw - 1) * Y) / len(j)
+        gW2 = h.T @ G + 1e-4 * W2; gb2 = G.sum(0); gh = (G @ W2.T) * (h > 0); gW1 = X.T @ gh + 1e-4 * W1; gb1 = gh.sum(0); step += 1
+        for p, g, m, v in zip(P_, [gW1, gb1, gW2, gb2], M_, V_): m *= .9; m += .1 * g; v *= .999; v += .001 * g * g; p -= 2e-3 * (m / (1 - .9 ** step)) / (np.sqrt(v / (1 - .999 ** step)) + 1e-8)
+    _, Pv = fwd(Xva); mf = np.mean([f1(Yva[:, q], Pv[:, q] > .5) for q in range(NL)])
+    if mf > best[0]: best = (mf, [p.copy() for p in P_])
+    if ep % 5 == 0: print('epoch', ep, 'val macro F1 @.5', round(float(mf), 3), flush=True)
+W1, b1, W2, b2 = best[1]; P_[:] = [W1, b1, W2, b2]
+_, Pva = fwd(Xva); _, Pte = fwd(Xte); th = np.zeros(NL)
+for k in range(NL): th[k] = max(np.arange(.05, .95, .01), key=lambda t: f1(Yva[:, k], Pva[:, k] > t))
+ALL = LABELS + ['group:' + g for g in GN]
+score = {ALL[k]: round(float(f1(Yte[:, k], Pte[:, k] > th[k])), 3) for k in range(NL)}; macro = round(float(np.mean([score[l] for l in LABELS])), 3); gmacro = round(float(np.mean([score['group:' + g] for g in GN])), 3)
+print('test F1', score); print('macro F1 (28)', macro, 'groups', gmacro)
+json.dump({'labels': LABELS, 'groups': GROUPS, 'outputs': ALL, 'W1': np.round(W1.T, 5).tolist(), 'b1': np.round(b1, 5).tolist(), 'W2': np.round(W2.T, 5).tolist(), 'b2': np.round(b2, 5).tolist(), 'th': np.round(th, 3).tolist(), 'test_f1': score, 'macro_f1': macro, 'group_macro_f1': gmacro,
+           'source': 'GoEmotions (Demszky et al. 2020), CC BY 4.0, simplified split; a 384-256-34 layer on all-MiniLM-L6-v2 sentence embeddings'}, open(OUT, 'w'))
 print('wrote', OUT)
