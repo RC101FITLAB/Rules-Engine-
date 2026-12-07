@@ -1,9 +1,5 @@
 {
  "by": "Astra (performances, wardrobe, Leda voice) for Jason Jenkins and Wick; player by Claude",
- "held": [
-  "log",
-  "ressikan"
- ],
  "wardrobes": {
   "bench": {
    "in": "bench_in.mp4",
@@ -44,6 +40,16 @@
    "in": "throne_in.mp4",
    "out": "throne_out.mp4",
    "frames": 33
+  },
+  "log": {
+   "in": "log_in.mp4",
+   "out": "log_out.mp4",
+   "frames": 33
+  },
+  "ressikan": {
+   "in": "ressikan_in.mp4",
+   "out": "ressikan_out.mp4",
+   "frames": 33
   }
  },
  "takes": {
@@ -52,7 +58,7 @@
    "wardrobe": "throne",
    "frames": 157,
    "fps": 24,
-   "audio": true,
+   "audio": false,
    "captions": null
   },
   "examiner": {
@@ -60,7 +66,7 @@
    "wardrobe": "rain",
    "frames": 157,
    "fps": 24,
-   "audio": true,
+   "audio": false,
    "captions": null
   },
   "faint": {
@@ -68,7 +74,7 @@
    "wardrobe": "goblets",
    "frames": 157,
    "fps": 24,
-   "audio": true,
+   "audio": false,
    "captions": null
   },
   "glass": {
@@ -76,7 +82,7 @@
    "wardrobe": "rain",
    "frames": 157,
    "fps": 24,
-   "audio": true,
+   "audio": false,
    "captions": null
   },
   "goodnight": {
@@ -84,7 +90,7 @@
    "wardrobe": "bench",
    "frames": 157,
    "fps": 24,
-   "audio": true,
+   "audio": false,
    "captions": null
   },
   "knocks": {
@@ -92,7 +98,7 @@
    "wardrobe": "tanagra",
    "frames": 157,
    "fps": 24,
-   "audio": true,
+   "audio": false,
    "captions": null
   },
   "lift": {
@@ -100,7 +106,7 @@
    "wardrobe": "swamp",
    "frames": 157,
    "fps": 24,
-   "audio": true,
+   "audio": false,
    "captions": null
   },
   "lookaway": {
@@ -108,7 +114,7 @@
    "wardrobe": "goblets",
    "frames": 157,
    "fps": 24,
-   "audio": true,
+   "audio": false,
    "captions": null
   },
   "notes": {
@@ -116,7 +122,7 @@
    "wardrobe": "bench",
    "frames": 157,
    "fps": 24,
-   "audio": true,
+   "audio": false,
    "captions": null
   },
   "reveal": {
@@ -158,7 +164,7 @@
    "wardrobe": "gallery",
    "frames": 157,
    "fps": 24,
-   "audio": true,
+   "audio": false,
    "captions": null
   },
   "route": {
@@ -166,7 +172,7 @@
    "wardrobe": "stop",
    "frames": 157,
    "fps": 24,
-   "audio": true,
+   "audio": false,
    "captions": null
   },
   "screw": {
@@ -174,7 +180,7 @@
    "wardrobe": "bench",
    "frames": 157,
    "fps": 24,
-   "audio": true,
+   "audio": false,
    "captions": null
   },
   "track": {
@@ -182,7 +188,7 @@
    "wardrobe": "goblets",
    "frames": 157,
    "fps": 24,
-   "audio": true,
+   "audio": false,
    "captions": null
   },
   "watch": {
@@ -190,7 +196,7 @@
    "wardrobe": "bench",
    "frames": 157,
    "fps": 24,
-   "audio": true,
+   "audio": false,
    "captions": null
   },
   "window": {
@@ -198,7 +204,79 @@
    "wardrobe": "rain",
    "frames": 157,
    "fps": 24,
+   "audio": false,
+   "captions": null
+  },
+  "log": {
+   "file": "log.mp4",
+   "wardrobe": "log",
+   "frames": 793,
+   "fps": 24,
    "audio": true,
+   "captions": [
+    [
+     0.29,
+     1.37,
+     "Personal log."
+    ],
+    [
+     2.37,
+     4.03,
+     "Six transports made port."
+    ],
+    [
+     5.71,
+     7.37,
+     "When they pinned this medal on me,"
+    ],
+    [
+     7.73,
+     9.93,
+     "I could still see Mara on the dock,"
+    ],
+    [
+     10.79,
+     11.87,
+     "counting children."
+    ],
+    [
+     12.93,
+     15.27,
+     "They dismissed her for a delay I ordered."
+    ],
+    [
+     15.95,
+     17.85,
+     "My signature is on the report."
+    ],
+    [
+     19.15,
+     21.21,
+     "At nine they read my citation."
+    ],
+    [
+     21.91,
+     24.53,
+     "At nine she gets five minutes to appeal."
+    ],
+    [
+     26.19,
+     28.49,
+     "Computer, send her this recording."
+    ],
+    [
+     30.13,
+     31.71,
+     "She ought to hear my voice say it."
+    ]
+   ]
+  },
+  "flute": {
+   "file": "flute.mp4",
+   "wardrobe": "ressikan",
+   "frames": 230,
+   "fps": 24,
+   "audio": false,
    "captions": null
   }
  },
@@ -303,6 +381,20 @@
     "goodnight"
    ],
    "primary": "goodnight"
+  },
+  "log": {
+   "wardrobe": "log",
+   "takes": [
+    "log"
+   ],
+   "primary": "log"
+  },
+  "ressikan": {
+   "wardrobe": "ressikan",
+   "takes": [
+    "flute"
+   ],
+   "primary": "flute"
   }
  }
 }
