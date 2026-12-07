@@ -1452,6 +1452,82 @@
    "sha256": "c7c3179abaf2490a6d0055111dcd2821aaf9542d75eec2563f0925cace564d79"
   },
   {
+   "file": "elena_physics_drift_01.mp4",
+   "state": "drift",
+   "fps": 24,
+   "frames": 108,
+   "loop": [
+    0,
+    108
+   ],
+   "source": "recorded",
+   "once": true,
+   "next": "idle",
+   "voice": null,
+   "cues": null,
+   "hold": null,
+   "weight": 1,
+   "accent": 62,
+   "sha256": "f8ea6b7083bbefbb06c1a95d66dda347f5a2251692d5c92f8fc05a2d9b8af6b9"
+  },
+  {
+   "file": "elena_physics_drop_01.mp4",
+   "state": "drop",
+   "fps": 24,
+   "frames": 80,
+   "loop": [
+    0,
+    80
+   ],
+   "source": "recorded",
+   "once": true,
+   "next": "idle",
+   "voice": null,
+   "cues": null,
+   "hold": null,
+   "weight": 1,
+   "accent": 22,
+   "sha256": "9b365541610b51d5dbfe776056003d547774752bb2665cb8ae8e683c0eb92205"
+  },
+  {
+   "file": "elena_physics_whip_left_01.mp4",
+   "state": "whip_left",
+   "fps": 24,
+   "frames": 63,
+   "loop": [
+    0,
+    63
+   ],
+   "source": "recorded",
+   "once": true,
+   "next": "idle",
+   "voice": null,
+   "cues": null,
+   "hold": null,
+   "weight": 1,
+   "accent": 23,
+   "sha256": "12fc76c4146ce2e9c0a5317d907aa3839532f53b496237765e8f7a38ad033003"
+  },
+  {
+   "file": "elena_physics_whip_right_01.mp4",
+   "state": "whip_right",
+   "fps": 24,
+   "frames": 68,
+   "loop": [
+    0,
+    68
+   ],
+   "source": "recorded",
+   "once": true,
+   "next": "idle",
+   "voice": null,
+   "cues": null,
+   "hold": null,
+   "weight": 1,
+   "accent": 25,
+   "sha256": "4319f3c2c89c1e2c7074555cb5ffd39512bbbe2bb96985680099ea364fd532b9"
+  },
+  {
    "file": "flick.mp4",
    "state": "flick",
    "fps": 24,

@@ -1,0 +1,17 @@
+{
+  "file": "elena_physics_whip_right_01.mp4",
+  "state": "whip_right",
+  "source": "recorded",
+  "fps": 24,
+  "frames": 68,
+  "weight": 1,
+  "play_once": true,
+  "next_state": "idle",
+  "loop_start_frame": 0,
+  "loop_end_frame_exclusive": 68,
+  "accent_frame": 25,
+  "neutral_hold_frames": {
+    "start": 6,
+    "end": 6
+  }
+}

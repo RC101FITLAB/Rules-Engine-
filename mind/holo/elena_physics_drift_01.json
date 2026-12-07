@@ -1,0 +1,17 @@
+{
+  "file": "elena_physics_drift_01.mp4",
+  "state": "drift",
+  "source": "recorded",
+  "fps": 24,
+  "frames": 108,
+  "weight": 1,
+  "play_once": true,
+  "next_state": "idle",
+  "loop_start_frame": 0,
+  "loop_end_frame_exclusive": 108,
+  "accent_frame": 62,
+  "neutral_hold_frames": {
+    "start": 6,
+    "end": 6
+  }
+}
