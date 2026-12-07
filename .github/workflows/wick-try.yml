@@ -1,0 +1,18 @@
+# Runs a Wick model through the page's own engine on GitHub's runner and prints its real replies (nothing edited).
+name: wick-try
+on:
+  workflow_dispatch:
+    inputs:
+      repo: { description: 'Hugging Face model repo', default: 'RC-101/wick' }
+permissions: { contents: read }
+jobs:
+  try:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: replies (seeded sampling, same settings as the page)
+        run: node --max-old-space-size=6000 mind/wick/try_in_engine.mjs mind/test/page.html https://huggingface.co/${{ github.event.inputs.repo }}/resolve/main/
+      - name: the untrained 135M the page uses today, for comparison
+        run: node --max-old-space-size=6000 mind/wick/try_in_engine.mjs mind/test/page.html https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct/resolve/main/
