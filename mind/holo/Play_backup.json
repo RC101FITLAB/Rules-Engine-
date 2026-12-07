@@ -1,0 +1,11 @@
+{
+ "file": "Play_backup.mp4",
+ "state": "gag",
+ "weight": 1,
+ "fps": 24,
+ "frames": 157,
+ "title": "A very small backup",
+ "playback": "one-shot",
+ "source": "Astra, Projection Play (finished one-shot)",
+ "accent_frame": 66
+}

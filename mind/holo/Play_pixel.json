@@ -1,0 +1,11 @@
+{
+ "file": "Play_pixel.mp4",
+ "state": "glitch",
+ "weight": 0.6,
+ "fps": 24,
+ "frames": 157,
+ "title": "One bad pixel",
+ "playback": "one-shot",
+ "source": "Astra, Projection Play (finished one-shot)",
+ "accent_frame": 74
+}

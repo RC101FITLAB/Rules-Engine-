@@ -1,0 +1,11 @@
+{
+ "file": "Play_cursor.mp4",
+ "state": "gag",
+ "weight": 1,
+ "fps": 24,
+ "frames": 157,
+ "title": "A stray cursor",
+ "playback": "one-shot",
+ "source": "Astra, Projection Play (finished one-shot)",
+ "accent_frame": 83
+}

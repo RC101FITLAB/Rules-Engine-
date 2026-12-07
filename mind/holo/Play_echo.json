@@ -1,0 +1,11 @@
+{
+ "file": "Play_echo.mp4",
+ "state": "gag",
+ "weight": 1,
+ "fps": 24,
+ "frames": 157,
+ "title": "Echo etiquette",
+ "playback": "one-shot",
+ "source": "Astra, Projection Play (finished one-shot)",
+ "accent_frame": 69
+}

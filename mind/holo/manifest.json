@@ -915,6 +915,150 @@
    "sha256": "777066e8662efc5fae2eab312317ee7dc22b2e1cfc8b0e7a33a2ec8ec9bada01"
   },
   {
+   "file": "Play_backup.mp4",
+   "state": "gag",
+   "fps": 24,
+   "frames": 157,
+   "loop": [
+    0,
+    157
+   ],
+   "source": "Astra, Projection Play (finished one-shot)",
+   "once": true,
+   "next": null,
+   "voice": null,
+   "cues": null,
+   "hold": null,
+   "weight": 1,
+   "sha256": "03a4770a791a84d0edb5f9539ee4027405a14ab2b84327b2bf89df4d2c17b942"
+  },
+  {
+   "file": "Play_buffer.mp4",
+   "state": "thinking",
+   "fps": 24,
+   "frames": 157,
+   "loop": [
+    0,
+    157
+   ],
+   "source": "Astra, Projection Play (finished one-shot)",
+   "once": true,
+   "next": null,
+   "voice": null,
+   "cues": null,
+   "hold": null,
+   "weight": 0.35,
+   "sha256": "743ca01d20d92dd92fee10b17ec439e6dd5f00f83dd35ef0950a440513aacdc4"
+  },
+  {
+   "file": "Play_cursor.mp4",
+   "state": "gag",
+   "fps": 24,
+   "frames": 157,
+   "loop": [
+    0,
+    157
+   ],
+   "source": "Astra, Projection Play (finished one-shot)",
+   "once": true,
+   "next": null,
+   "voice": null,
+   "cues": null,
+   "hold": null,
+   "weight": 1,
+   "sha256": "dcc43966778d9c6bc0acb59a94d9a701fecef38eda4545ef986eba977c992e60"
+  },
+  {
+   "file": "Play_echo.mp4",
+   "state": "gag",
+   "fps": 24,
+   "frames": 157,
+   "loop": [
+    0,
+    157
+   ],
+   "source": "Astra, Projection Play (finished one-shot)",
+   "once": true,
+   "next": null,
+   "voice": null,
+   "cues": null,
+   "hold": null,
+   "weight": 1,
+   "sha256": "e9b43e7d924b6a659e5e0814a1b4166aa2773fa293afb4cb84cded4a73250017"
+  },
+  {
+   "file": "Play_glass.mp4",
+   "state": "knock",
+   "fps": 24,
+   "frames": 157,
+   "loop": [
+    0,
+    157
+   ],
+   "source": "Astra, Projection Play (finished one-shot)",
+   "once": true,
+   "next": null,
+   "voice": null,
+   "cues": null,
+   "hold": null,
+   "weight": 1,
+   "sha256": "175439ae415980a4e5cfb50edbc89909450a9048b92265831c6c227c45f89b6c"
+  },
+  {
+   "file": "Play_pixel.mp4",
+   "state": "glitch",
+   "fps": 24,
+   "frames": 157,
+   "loop": [
+    0,
+    157
+   ],
+   "source": "Astra, Projection Play (finished one-shot)",
+   "once": true,
+   "next": null,
+   "voice": null,
+   "cues": null,
+   "hold": null,
+   "weight": 0.6,
+   "sha256": "31ca22d03f22c6c88bdd8d0751a3a1a0a9d4221569e1790910dd56d4dc3650e2"
+  },
+  {
+   "file": "Play_scan.mp4",
+   "state": "glitch",
+   "fps": 24,
+   "frames": 157,
+   "loop": [
+    0,
+    157
+   ],
+   "source": "Astra, Projection Play (finished one-shot)",
+   "once": true,
+   "next": null,
+   "voice": null,
+   "cues": null,
+   "hold": null,
+   "weight": 0.6,
+   "sha256": "231dbd644952e951ef53c0949c8bfccbc72fa927ea110c3d2de703a8c96bd8f3"
+  },
+  {
+   "file": "Play_undo.mp4",
+   "state": "gag",
+   "fps": 24,
+   "frames": 209,
+   "loop": [
+    0,
+    209
+   ],
+   "source": "Astra, Projection Play (finished one-shot)",
+   "once": true,
+   "next": null,
+   "voice": null,
+   "cues": null,
+   "hold": null,
+   "weight": 0.8,
+   "sha256": "c3833a02cf4aca56b1343ec42350d49f8a65560b1ae0d7d336f95296e799dd0c"
+  },
+  {
    "file": "cup_light.mp4",
    "state": "gentle",
    "fps": 24,

@@ -1,0 +1,11 @@
+{
+ "file": "Play_glass.mp4",
+ "state": "knock",
+ "weight": 1,
+ "fps": 24,
+ "frames": 157,
+ "title": "Knock knock",
+ "playback": "one-shot",
+ "source": "Astra, Projection Play (finished one-shot)",
+ "accent_frame": 73
+}
