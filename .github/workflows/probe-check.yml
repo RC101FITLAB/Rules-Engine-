@@ -1,0 +1,12 @@
+# Checks the lesson's brain probe on the real Wick weights, through the page's own engine (mind/wick/probe_check.mjs).
+name: probe-check
+on: { workflow_dispatch: {} }
+permissions: { contents: read }
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: node --max-old-space-size=6000 mind/wick/probe_check.mjs mind/test/page.html https://huggingface.co/RC-101/wick/resolve/main/
