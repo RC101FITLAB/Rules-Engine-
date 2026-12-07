@@ -1,0 +1,49 @@
+{
+ "file": "elena_P_watch_you_nod.mp4",
+ "state": "watch_you",
+ "variant": "nod",
+ "frames": 185,
+ "fps": 24,
+ "source": "recorded",
+ "weight": 1,
+ "playback": "loop",
+ "play_once": false,
+ "next_state": "idle",
+ "accent_frame": 28,
+ "emoji_cue": {
+  "beats": [
+   {
+    "event": "contact",
+    "frame": 28,
+    "portrait_xy": [
+     0.5,
+     0.48
+    ]
+   }
+  ]
+ },
+ "body_box": [
+  0.0741,
+  0.2625,
+  0.9278,
+  1.0
+ ],
+ "scale": 0.6,
+ "portrait_reference_box": [
+  0.2,
+  0.2,
+  0.8,
+  0.8
+ ],
+ "loop_start_frame": 28,
+ "loop_end_frame_exclusive": 94,
+ "hold_loop": {
+  "start_frame": 28,
+  "end_frame_exclusive": 94
+ },
+ "look_xy": [
+  0.5,
+  0.48
+ ],
+ "contact_kind": "viewer_attention"
+}
