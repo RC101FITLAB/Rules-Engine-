@@ -1,0 +1,14 @@
+{
+ "file": "Touch_lob.mp4",
+ "state": "touch",
+ "fps": 24,
+ "frames": 157,
+ "title": "A wrist-flick pass",
+ "accent_frame": 49,
+ "palm": [
+  0.18,
+  0.53
+ ],
+ "playback": "one-shot",
+ "source": "Astra, Touch Playground"
+}

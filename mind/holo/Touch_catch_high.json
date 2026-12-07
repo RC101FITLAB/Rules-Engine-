@@ -1,0 +1,14 @@
+{
+ "file": "Touch_catch_high.mp4",
+ "state": "touch",
+ "fps": 24,
+ "frames": 157,
+ "title": "High catch",
+ "accent_frame": 60,
+ "palm": [
+  0.21,
+  0.16
+ ],
+ "playback": "one-shot",
+ "source": "Astra, Touch Playground"
+}

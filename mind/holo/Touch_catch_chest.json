@@ -1,0 +1,14 @@
+{
+ "file": "Touch_catch_chest.mp4",
+ "state": "touch",
+ "fps": 24,
+ "frames": 157,
+ "title": "Two-hand catch",
+ "accent_frame": 52,
+ "palm": [
+  0.5,
+  0.58
+ ],
+ "playback": "one-shot",
+ "source": "Astra, Touch Playground"
+}

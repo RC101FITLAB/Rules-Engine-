@@ -1,0 +1,14 @@
+{
+ "file": "Touch_catch_low.mp4",
+ "state": "touch",
+ "fps": 24,
+ "frames": 157,
+ "title": "Low scoop",
+ "accent_frame": 46,
+ "palm": [
+  0.5,
+  0.76
+ ],
+ "playback": "one-shot",
+ "source": "Astra, Touch Playground"
+}

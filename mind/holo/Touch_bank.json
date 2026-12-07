@@ -1,0 +1,11 @@
+{
+ "file": "Touch_bank.mp4",
+ "state": "touch",
+ "fps": 24,
+ "frames": 157,
+ "title": "Bank with the throw",
+ "accent_frame": 42,
+ "palm": null,
+ "playback": "one-shot",
+ "source": "Astra, Touch Playground"
+}

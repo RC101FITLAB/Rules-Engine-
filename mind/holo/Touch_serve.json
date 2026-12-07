@@ -1,0 +1,14 @@
+{
+ "file": "Touch_serve.mp4",
+ "state": "touch",
+ "fps": 24,
+ "frames": 157,
+ "title": "A forward push pass",
+ "accent_frame": 57,
+ "palm": [
+  0.35,
+  0.52
+ ],
+ "playback": "one-shot",
+ "source": "Astra, Touch Playground"
+}

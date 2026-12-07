@@ -17,6 +17,7 @@
    "cues": null,
    "hold": null,
    "weight": 1,
+   "accent": null,
    "sha256": "fb34d829b129466ac463b9399617f9f43f423e5aa88c2e175bb6d583ed65b406"
   },
   {
@@ -35,6 +36,7 @@
    "cues": null,
    "hold": null,
    "weight": 1,
+   "accent": null,
    "sha256": "128a0f5b7ac94fa0df36dee0ddf3ea8987d68b993f9e8872dda2a4bc464b2079"
   },
   {
@@ -64,6 +66,7 @@
    ],
    "hold": null,
    "weight": 1,
+   "accent": null,
    "sha256": "29fd5b4a502279aa07eccaa99ad17427e711ad8259082b1f7ee4c0263f5dfbe3"
   },
   {
@@ -82,6 +85,7 @@
    "cues": null,
    "hold": null,
    "weight": 1,
+   "accent": null,
    "sha256": "96224476ef22b9e3d612ab944accbd3046e29ce96c5fb048aad7b29ba366b74b"
   },
   {
@@ -111,6 +115,7 @@
    ],
    "hold": null,
    "weight": 1,
+   "accent": null,
    "sha256": "342ce4ed5a8b76f5891805bc6a7dd49b300f3e2bb6fa21ff0e378cd4808d7901"
   },
   {
@@ -129,6 +134,7 @@
    "cues": null,
    "hold": null,
    "weight": 1,
+   "accent": null,
    "sha256": "4aa195f9482ceea2198b9aadb54344fba58d5a7a2b60d7ef1519840f723fd73e"
   },
   {
@@ -147,6 +153,7 @@
    "cues": null,
    "hold": null,
    "weight": 1,
+   "accent": null,
    "sha256": "141d3903cb6748fd6088de8cf6d1ea9b31b48dcf6b0cd156561a0d988c91a86d"
   },
   {
@@ -165,6 +172,7 @@
    "cues": null,
    "hold": null,
    "weight": 1,
+   "accent": null,
    "sha256": "4d79b2fc7be1a105f627c275fb7c4e9e33668c86d2777e482ce85766b4c2b6dc"
   },
   {
@@ -183,6 +191,7 @@
    "cues": null,
    "hold": null,
    "weight": 1,
+   "accent": null,
    "sha256": "252ae64476ddddfea35910ef4c97693cf2ba932318f77f60492eceadc833a629"
   },
   {
@@ -201,6 +210,7 @@
    "cues": null,
    "hold": null,
    "weight": 1,
+   "accent": null,
    "sha256": "8aecaddcc29392d23c89550c0f270bc1d799b0b8a361f1f5fca9df67dba3dbc6"
   },
   {
@@ -219,6 +229,7 @@
    "cues": null,
    "hold": null,
    "weight": 1,
+   "accent": null,
    "sha256": "3651d60ec25522c8be786701e214af41d6fc905dd65d6e6c633623efbc58e715"
   },
   {
@@ -237,6 +248,7 @@
    "cues": null,
    "hold": null,
    "weight": 1,
+   "accent": null,
    "sha256": "fc212c1095ba01cf04cad0d60bf022e40f76953fe8d00d17f9663f8fa7fd2661"
   },
   {
@@ -261,6 +273,7 @@
    "cues": null,
    "hold": null,
    "weight": 1,
+   "accent": null,
    "sha256": "f59cb9d15468d98399d64cf5cf982b85692341e84fa5d11051f8091ac5481993"
   },
   {
@@ -299,6 +312,7 @@
    ],
    "hold": null,
    "weight": 1,
+   "accent": null,
    "sha256": "61ae430f523f6682fb35355dcd41c81add1a10898c5d67d93b99cf797f24de13"
   },
   {
@@ -317,6 +331,7 @@
    "cues": null,
    "hold": null,
    "weight": 1,
+   "accent": null,
    "sha256": "d1bcfda398d2f6f9858f09a1b414a669e439b646e48e5aa52364ce611a75d385"
   },
   {
@@ -354,6 +369,7 @@
    ],
    "hold": null,
    "weight": 1,
+   "accent": null,
    "sha256": "bfc4dc2e339a3075e28db0a1e9df0a42ccc02b7fe660d9b527b6bc2c197fd246"
   },
   {
@@ -372,6 +388,7 @@
    "cues": null,
    "hold": null,
    "weight": 1,
+   "accent": null,
    "sha256": "efd7ec7dd9a30cbe460a22ec38a10b3c4649849c098e751e4453778547e6d972"
   },
   {
@@ -390,6 +407,7 @@
    "cues": null,
    "hold": null,
    "weight": 1,
+   "accent": null,
    "sha256": "f529439ad2fea42e8e3d3856dd51de04baa65103e9ee55543dd2d8739567421c"
   },
   {
@@ -408,6 +426,7 @@
    "cues": null,
    "hold": null,
    "weight": 1,
+   "accent": null,
    "sha256": "25f51b2c8a85785b842d698ac78324d017bdc99cf248dc31437f334572b75d6e"
   },
   {
@@ -426,6 +445,7 @@
    "cues": null,
    "hold": null,
    "weight": 1,
+   "accent": null,
    "sha256": "d4421912436def3c8b03eed795f7fe709cf3aaa01a8f860265ab63f0e7c18612"
   },
   {
@@ -444,6 +464,7 @@
    "cues": null,
    "hold": null,
    "weight": 1,
+   "accent": null,
    "sha256": "edecf552f8f3ccba2a6182806eb59704ad05a5928736d38da74e2dd1424f6348"
   },
   {
@@ -462,6 +483,7 @@
    "cues": null,
    "hold": null,
    "weight": 1,
+   "accent": null,
    "sha256": "855c7a91f94d67c3291396869263dbd3bf69b375cc5162c3f09b4b02f2bfd2b4"
   },
   {
@@ -480,6 +502,7 @@
    "cues": null,
    "hold": null,
    "weight": 1,
+   "accent": null,
    "sha256": "9a18e34def4548a45ddb1b9a42b77c9f8f14874042b4fd0e7d821f25dca9c9ea"
   },
   {
@@ -498,6 +521,7 @@
    "cues": null,
    "hold": null,
    "weight": 0.7,
+   "accent": 77,
    "sha256": "568314e486ebdec3159c19d503552ec7cbe73aeb676c512fb1a23bbfdd57ad22"
   },
   {
@@ -516,6 +540,7 @@
    "cues": null,
    "hold": null,
    "weight": 0.7,
+   "accent": 44,
    "sha256": "f0d7d32cb3659974cfbbe9d722d12c9ae7c91e45fa05b3060aabc8b130737079"
   },
   {
@@ -534,6 +559,7 @@
    "cues": null,
    "hold": null,
    "weight": 1,
+   "accent": 63,
    "sha256": "d02bd57635b27fb809f87cb5ed583c81f6c97a80ddafd6d526138edf3b6f0ad3"
   },
   {
@@ -552,6 +578,7 @@
    "cues": null,
    "hold": null,
    "weight": 1,
+   "accent": 86,
    "sha256": "9ff1e62e726657e32fc12aab89a7cd35cb4ecb9ef1054c53e24c23ae1ab561f4"
   },
   {
@@ -570,6 +597,7 @@
    "cues": null,
    "hold": null,
    "weight": 0.8,
+   "accent": 58,
    "sha256": "5b762a8932ae4edc1739f56f9b9d68710b230b8340e3d3ea814f842106e64675"
   },
   {
@@ -588,6 +616,7 @@
    "cues": null,
    "hold": null,
    "weight": 0.8,
+   "accent": 78,
    "sha256": "8cb807888b7018a3c6d11203539f31314d34f2fd8259450ea070a62708675802"
   },
   {
@@ -606,6 +635,7 @@
    "cues": null,
    "hold": null,
    "weight": 1,
+   "accent": 51,
    "sha256": "69257d5f4406ecb92466de1de201a4187b0fd248750a4b2807d407b06e6be096"
   },
   {
@@ -624,6 +654,7 @@
    "cues": null,
    "hold": null,
    "weight": 1,
+   "accent": 93,
    "sha256": "e721cb58c502197bd4915240f25bc62550069439e7b6c5b7aed4c4cc88b0f061"
   },
   {
@@ -642,6 +673,7 @@
    "cues": null,
    "hold": null,
    "weight": 0.7,
+   "accent": 90,
    "sha256": "778cfc736b23dfc1cac8686993e8c3205601b1133b10277484f3705e16f908b8"
   },
   {
@@ -660,6 +692,7 @@
    "cues": null,
    "hold": null,
    "weight": 1,
+   "accent": 76,
    "sha256": "8fa486546175c7d34c4987c4b43dd3878b5cbb5be33294913a2d21c931aaa9c7"
   },
   {
@@ -678,6 +711,7 @@
    "cues": null,
    "hold": null,
    "weight": 0.8,
+   "accent": 84,
    "sha256": "4983be421f16b4b2928ec1f3a532da5f3a58643ded7d1be8097f20003d1d0871"
   },
   {
@@ -696,6 +730,7 @@
    "cues": null,
    "hold": null,
    "weight": 0.8,
+   "accent": 79,
    "sha256": "a13344c2ef3bc51f574411f31c5f8146edbb3efd64c644cd6059b5f7329edd95"
   },
   {
@@ -714,6 +749,7 @@
    "cues": null,
    "hold": null,
    "weight": 1,
+   "accent": 87,
    "sha256": "6df5e83df2f70d9cf1cc913eb0c9ca1d5ce8cde6a9cd3ca20974597862be23c7"
   },
   {
@@ -732,6 +768,7 @@
    "cues": null,
    "hold": null,
    "weight": 0.4,
+   "accent": 81,
    "sha256": "0e4ddb03f78f1baf7a2ef47d25ff7cb0d8a01b38471cc5a6a4494bb0f0323b51"
   },
   {
@@ -750,6 +787,7 @@
    "cues": null,
    "hold": null,
    "weight": 0.25,
+   "accent": 87,
    "sha256": "8abbcf6329deb6abfd8ba4458111ac158a98fbc4f733ef8815cbc705f411cb74"
   },
   {
@@ -768,6 +806,7 @@
    "cues": null,
    "hold": null,
    "weight": 1,
+   "accent": 76,
    "sha256": "ad528c79217a6534ef660e0424ca6873a144382cb81076fd4acf068a00ecd5d7"
   },
   {
@@ -786,6 +825,7 @@
    "cues": null,
    "hold": null,
    "weight": 1,
+   "accent": 89,
    "sha256": "bc05fd6cdbec3ce9e26766bb0966572a07cfa924134c28dd6aba1f0a0ea5433d"
   },
   {
@@ -804,6 +844,7 @@
    "cues": null,
    "hold": null,
    "weight": 1,
+   "accent": 82,
    "sha256": "c1d3c85731e4de5d03fe69f727affaa506e880bd18d647119b3502ab7914f32b"
   },
   {
@@ -822,6 +863,7 @@
    "cues": null,
    "hold": null,
    "weight": 0.3,
+   "accent": 55,
    "sha256": "90c8b84e33d96c8a6ee8e77ae6621e70b919afd55682f9e2fc840890e111194c"
   },
   {
@@ -840,6 +882,7 @@
    "cues": null,
    "hold": null,
    "weight": 1,
+   "accent": 77,
    "sha256": "d62a36665769d55964c482d59e8f913780ad59e97f750e6d5ef41e1fa0c40ba6"
   },
   {
@@ -858,6 +901,7 @@
    "cues": null,
    "hold": null,
    "weight": 1,
+   "accent": 82,
    "sha256": "ca31b19c83b105a748b082f14de089a61ee33b39947f97ae4a64154e453158cb"
   },
   {
@@ -876,6 +920,7 @@
    "cues": null,
    "hold": null,
    "weight": 1,
+   "accent": 96,
    "sha256": "b66ead65b0c212c8ea41469c67fad1f159099f32649184e9438a7f66f0bbb760"
   },
   {
@@ -894,6 +939,7 @@
    "cues": null,
    "hold": null,
    "weight": 0.4,
+   "accent": 75,
    "sha256": "2e05b472aa8662b837b888cd234b8ff775ae9109eeeb2fa0e00539dea556f5bb"
   },
   {
@@ -912,6 +958,7 @@
    "cues": null,
    "hold": null,
    "weight": 0.7,
+   "accent": 73,
    "sha256": "777066e8662efc5fae2eab312317ee7dc22b2e1cfc8b0e7a33a2ec8ec9bada01"
   },
   {
@@ -930,6 +977,7 @@
    "cues": null,
    "hold": null,
    "weight": 1,
+   "accent": 66,
    "sha256": "03a4770a791a84d0edb5f9539ee4027405a14ab2b84327b2bf89df4d2c17b942"
   },
   {
@@ -948,6 +996,7 @@
    "cues": null,
    "hold": null,
    "weight": 0.35,
+   "accent": 56,
    "sha256": "743ca01d20d92dd92fee10b17ec439e6dd5f00f83dd35ef0950a440513aacdc4"
   },
   {
@@ -966,6 +1015,7 @@
    "cues": null,
    "hold": null,
    "weight": 1,
+   "accent": 83,
    "sha256": "dcc43966778d9c6bc0acb59a94d9a701fecef38eda4545ef986eba977c992e60"
   },
   {
@@ -984,6 +1034,7 @@
    "cues": null,
    "hold": null,
    "weight": 1,
+   "accent": 69,
    "sha256": "e9b43e7d924b6a659e5e0814a1b4166aa2773fa293afb4cb84cded4a73250017"
   },
   {
@@ -1002,6 +1053,7 @@
    "cues": null,
    "hold": null,
    "weight": 1,
+   "accent": 73,
    "sha256": "175439ae415980a4e5cfb50edbc89909450a9048b92265831c6c227c45f89b6c"
   },
   {
@@ -1020,6 +1072,7 @@
    "cues": null,
    "hold": null,
    "weight": 0.6,
+   "accent": 74,
    "sha256": "31ca22d03f22c6c88bdd8d0751a3a1a0a9d4221569e1790910dd56d4dc3650e2"
   },
   {
@@ -1038,6 +1091,7 @@
    "cues": null,
    "hold": null,
    "weight": 0.6,
+   "accent": 65,
    "sha256": "231dbd644952e951ef53c0949c8bfccbc72fa927ea110c3d2de703a8c96bd8f3"
   },
   {
@@ -1056,7 +1110,312 @@
    "cues": null,
    "hold": null,
    "weight": 0.8,
+   "accent": 101,
    "sha256": "c3833a02cf4aca56b1343ec42350d49f8a65560b1ae0d7d336f95296e799dd0c"
+  },
+  {
+   "file": "Touch_bank.mp4",
+   "state": "touch",
+   "fps": 24,
+   "frames": 157,
+   "loop": [
+    0,
+    157
+   ],
+   "source": "Astra, Touch Playground",
+   "once": true,
+   "next": null,
+   "voice": null,
+   "cues": null,
+   "hold": null,
+   "weight": 1,
+   "accent": 42,
+   "sha256": "9b65fc8c046267d18eb24bf2d495cab7851df8b66959572d43ce93cce3deefb4"
+  },
+  {
+   "file": "Touch_boop.mp4",
+   "state": "touch",
+   "fps": 24,
+   "frames": 157,
+   "loop": [
+    0,
+    157
+   ],
+   "source": "Astra, Touch Playground",
+   "once": true,
+   "next": null,
+   "voice": null,
+   "cues": null,
+   "hold": null,
+   "weight": 1,
+   "accent": 53,
+   "sha256": "6bf6682e27c7c489619f7fad9faae91d4efe0809122629a352f9977288b471cc"
+  },
+  {
+   "file": "Touch_brace.mp4",
+   "state": "touch",
+   "fps": 24,
+   "frames": 157,
+   "loop": [
+    0,
+    157
+   ],
+   "source": "Astra, Touch Playground",
+   "once": true,
+   "next": null,
+   "voice": null,
+   "cues": null,
+   "hold": null,
+   "weight": 1,
+   "accent": 43,
+   "sha256": "74698a07d90a39d4cf24bff5c52e07223bb95ce7516c2b55399038c719db7f39"
+  },
+  {
+   "file": "Touch_catch_chest.mp4",
+   "state": "touch",
+   "fps": 24,
+   "frames": 157,
+   "loop": [
+    0,
+    157
+   ],
+   "source": "Astra, Touch Playground",
+   "once": true,
+   "next": null,
+   "voice": null,
+   "cues": null,
+   "hold": null,
+   "weight": 1,
+   "accent": 52,
+   "sha256": "2a31638e3ad64b363d300a4896939d2f75daafc41395f8e2608b5768fd3e280f"
+  },
+  {
+   "file": "Touch_catch_high.mp4",
+   "state": "touch",
+   "fps": 24,
+   "frames": 157,
+   "loop": [
+    0,
+    157
+   ],
+   "source": "Astra, Touch Playground",
+   "once": true,
+   "next": null,
+   "voice": null,
+   "cues": null,
+   "hold": null,
+   "weight": 1,
+   "accent": 60,
+   "sha256": "7a0ced88d5182ad879052153e1aab5ed017a46b0140ef09e8b640214d6572343"
+  },
+  {
+   "file": "Touch_catch_low.mp4",
+   "state": "touch",
+   "fps": 24,
+   "frames": 157,
+   "loop": [
+    0,
+    157
+   ],
+   "source": "Astra, Touch Playground",
+   "once": true,
+   "next": null,
+   "voice": null,
+   "cues": null,
+   "hold": null,
+   "weight": 1,
+   "accent": 46,
+   "sha256": "e26544d5726eb56e1bd51c6199cefe7dbc8258840be16869b0918bfb97ea3841"
+  },
+  {
+   "file": "Touch_cheer.mp4",
+   "state": "touch",
+   "fps": 24,
+   "frames": 157,
+   "loop": [
+    0,
+    157
+   ],
+   "source": "Astra, Touch Playground",
+   "once": true,
+   "next": null,
+   "voice": null,
+   "cues": null,
+   "hold": null,
+   "weight": 1,
+   "accent": 57,
+   "sha256": "1b123cd368365a68f88c2f2fe76ac1dbd40f344e2a5495fafd08c33a631a608e"
+  },
+  {
+   "file": "Touch_dizzy.mp4",
+   "state": "touch",
+   "fps": 24,
+   "frames": 157,
+   "loop": [
+    0,
+    157
+   ],
+   "source": "Astra, Touch Playground",
+   "once": true,
+   "next": null,
+   "voice": null,
+   "cues": null,
+   "hold": null,
+   "weight": 1,
+   "accent": 71,
+   "sha256": "35f30d960fe969bfdab68213c823595b5be2d70c1102e6d6b6f9849221c8000c"
+  },
+  {
+   "file": "Touch_float.mp4",
+   "state": "touch",
+   "fps": 24,
+   "frames": 157,
+   "loop": [
+    0,
+    157
+   ],
+   "source": "Astra, Touch Playground",
+   "once": true,
+   "next": null,
+   "voice": null,
+   "cues": null,
+   "hold": null,
+   "weight": 1,
+   "accent": 55,
+   "sha256": "bd53d1ac07e98b11cf825b7dc760d0c0b75ef19e4590c9a114cb91167669ac03"
+  },
+  {
+   "file": "Touch_land.mp4",
+   "state": "touch",
+   "fps": 24,
+   "frames": 157,
+   "loop": [
+    0,
+    157
+   ],
+   "source": "Astra, Touch Playground",
+   "once": true,
+   "next": null,
+   "voice": null,
+   "cues": null,
+   "hold": null,
+   "weight": 1,
+   "accent": 37,
+   "sha256": "ae67a1c510ee83a8bf878eca18d0e875cb7dd3fa23dd726c43c562a736918037"
+  },
+  {
+   "file": "Touch_listen_touch.mp4",
+   "state": "touch",
+   "fps": 24,
+   "frames": 157,
+   "loop": [
+    0,
+    157
+   ],
+   "source": "Astra, Touch Playground",
+   "once": true,
+   "next": null,
+   "voice": null,
+   "cues": null,
+   "hold": null,
+   "weight": 1,
+   "accent": 60,
+   "sha256": "fc495b318a411ee9b412ef87d85ca2aaccc4539baeaf692f4a63294828e4d5d3"
+  },
+  {
+   "file": "Touch_lob.mp4",
+   "state": "touch",
+   "fps": 24,
+   "frames": 157,
+   "loop": [
+    0,
+    157
+   ],
+   "source": "Astra, Touch Playground",
+   "once": true,
+   "next": null,
+   "voice": null,
+   "cues": null,
+   "hold": null,
+   "weight": 1,
+   "accent": 49,
+   "sha256": "2ca4284aaa6e28f2b542664c7f3c3d7518204feaccbaeea9dad2264685510a07"
+  },
+  {
+   "file": "Touch_miss.mp4",
+   "state": "touch",
+   "fps": 24,
+   "frames": 157,
+   "loop": [
+    0,
+    157
+   ],
+   "source": "Astra, Touch Playground",
+   "once": true,
+   "next": null,
+   "voice": null,
+   "cues": null,
+   "hold": null,
+   "weight": 1,
+   "accent": 61,
+   "sha256": "aca0b24bfc535d7b726cfcb3682ebf7ee59a86bea137521f459028afc1591751"
+  },
+  {
+   "file": "Touch_peek.mp4",
+   "state": "touch",
+   "fps": 24,
+   "frames": 157,
+   "loop": [
+    0,
+    157
+   ],
+   "source": "Astra, Touch Playground",
+   "once": true,
+   "next": null,
+   "voice": null,
+   "cues": null,
+   "hold": null,
+   "weight": 1,
+   "accent": 52,
+   "sha256": "7a83ba1e111519e60d667fd2ce4384858e5c7ba8f609a4448641ceb0bd960b64"
+  },
+  {
+   "file": "Touch_point.mp4",
+   "state": "touch",
+   "fps": 24,
+   "frames": 157,
+   "loop": [
+    0,
+    157
+   ],
+   "source": "Astra, Touch Playground",
+   "once": true,
+   "next": null,
+   "voice": null,
+   "cues": null,
+   "hold": null,
+   "weight": 1,
+   "accent": 54,
+   "sha256": "c537c4faa5ed88a12234b06ba76f739f9611c6a11c3357a815ce1578d82eca63"
+  },
+  {
+   "file": "Touch_serve.mp4",
+   "state": "touch",
+   "fps": 24,
+   "frames": 157,
+   "loop": [
+    0,
+    157
+   ],
+   "source": "Astra, Touch Playground",
+   "once": true,
+   "next": null,
+   "voice": null,
+   "cues": null,
+   "hold": null,
+   "weight": 1,
+   "accent": 57,
+   "sha256": "9e38b720598274cb402452f369a0ae7fecf427768ca50a771a5a255e65842ebb"
   },
   {
    "file": "cup_light.mp4",
@@ -1089,6 +1448,7 @@
    ],
    "hold": null,
    "weight": 1,
+   "accent": null,
    "sha256": "c7c3179abaf2490a6d0055111dcd2821aaf9542d75eec2563f0925cace564d79"
   },
   {
@@ -1118,6 +1478,7 @@
    ],
    "hold": null,
    "weight": 1,
+   "accent": null,
    "sha256": "cbd17083c2f2886dc6eed2136c70929396548dc9113af97a9f1245c0b9cd0190"
   },
   {
@@ -1147,6 +1508,7 @@
    ],
    "hold": null,
    "weight": 1,
+   "accent": null,
    "sha256": "b10bac43745e0ad9fed0b873640829f3c85d4a468685e733dce8b56a61c40f83"
   },
   {
@@ -1180,6 +1542,7 @@
    ],
    "hold": null,
    "weight": 1,
+   "accent": null,
    "sha256": "98134069bb3bffd060760186493671587a73eb6acb3c4a24ee0ad0f3bd65c776"
   },
   {
@@ -1218,6 +1581,7 @@
     "on_cancel": "Continue from end_frame_exclusive to neutral."
    },
    "weight": 1,
+   "accent": null,
    "sha256": "fd1906d111b26cf67d346d1383bb4e424fb0de6c117f332683064fdda88e3b39"
   }
  ]

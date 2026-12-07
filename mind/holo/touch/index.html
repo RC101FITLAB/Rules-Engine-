@@ -1,0 +1,812 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="color-scheme" content="dark"><title>WICk at play</title>
+<style>
+*{box-sizing:border-box}html{background:#0c101b;color:#f4f0e8}body{margin:0;font:16px/1.45 system-ui, sans-serif;background:radial-gradient(ellipse at 29% 42%,#1c2536 0,#101523 45%,#0b101a 88%);min-height:100svh}.app{width:min(1050px,100%);margin:auto;min-height:100svh;padding:28px clamp(14px,4.4vw,62px);display:grid;grid-template-columns:minmax(0,1.22fr) minmax(0,1fr);gap:clamp(22px,5vw,78px);align-items:center}.instrument{min-width:0;position:relative;max-width:min(100%,calc(82svh * .74));width:100%;margin:auto;border:1px solid #546078;border-radius:20px;overflow:hidden;box-shadow:0 25px 90px #03050d88;background:#0d1324}.instrument canvas{display:block;width:100%;height:auto;aspect-ratio:20/27;touch-action:none;user-select:none;cursor:grab}.instrument canvas:active{cursor:grabbing}.bar{display:flex;justify-content:space-between;align-items:center;min-height:34px;padding:6px 14px;border-bottom:1px solid #334057;background:#141c2b;font:600 11px/1.3 ui-monospace,monospace;color:#b5c9dc;letter-spacing:.03em}.bar span:first-child{display:flex;align-items:center;gap:7px}.bar span:first-child::before{content:'';width:7px;height:7px;border-radius:50%;background:#a0efd6;box-shadow:0 0 9px #90ffda66}h1,h2,p{margin:0}h1{font:500 clamp(38px,5.5vw,72px)/1.04 Georgia,serif;letter-spacing:-.055em}h2{font:500 1.48rem/1.12 Georgia,serif;letter-spacing:-.025em;margin:20px 0 6px}.kind{font:600 12px/1 ui-monospace,monospace;letter-spacing:.09em;color:#a0efd6;margin-bottom:12px}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}button{font:inherit;min-height:42px;border-radius:8px;cursor:pointer;color:#e7e9ea;background:#191f2d;border:1px solid #3a475b;padding:8px 13px}button:hover{border-color:#92b3b3}button:focus-visible,canvas:focus-visible{outline:3px solid #9ce1c9;outline-offset:-3px}.modes{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:20px 0 0}.modes button{text-align:left;display:flex;align-items:center;gap:8px}.modes button[aria-pressed=true]{background:#a4eed2;color:#122a23;border-color:#b5f4db;font-weight:670}.glyph{width:16px;display:inline-grid;place-items:center;font:700 15px/1 ui-monospace,monospace}.hint{color:#c3ccda;max-width:38ch;min-height:4.2rem}.stat{color:#fee2ae;font:600 12px ui-monospace,monospace}.actions button{font-size:14px}.error{color:#ffc5a9}.error:empty{display:none}
+@media(max-width:650px){.app{display:flex;flex-direction:column;min-height:auto;gap:12px;padding:12px 14px 20px;max-width:460px}.panel{display:contents}.intro{order:0;display:flex;align-items:baseline;gap:10px;width:100%}.kind{margin:0;font-size:10px;order:2}h1{font-size:clamp(31px,7.5vw,39px)}.instrument{order:1;width:min(100%,calc(51svh * .74));max-width:none;border-radius:13px}.bar{min-height:26px;padding:4px 9px;font-size:10px}.modes{order:2;width:100%;grid-template-columns:repeat(4,1fr);gap:4px;margin:0}.modes button{display:block;text-align:center;font-size:13px;padding:5px 2px}.glyph{display:none}.details{order:3;width:100%}h2{font-size:1.3rem;margin:1px 0 4px}.hint{font-size:14px;min-height:0;max-width:100%}.actions{margin-top:8px}.actions button{min-height:40px}}
+</style><main class="app"><div class="instrument"><div class="bar"><span id="state" role="status">Free play</span><span class="stat" id="score"></span></div><canvas id="stage" width="800" height="1080" tabindex="0" aria-label="WICk’s touch playground. Drag the hologram or flick the ball. In Echo lights, keys 1, 2 and 3 play the pads."></canvas></div><section class="panel"><header class="intro"><p class="kind">TOUCH PLAYGROUND</p><h1>WICk at play</h1></header>
+<nav aria-label="Play mode" class="modes"><button data-mode="touch"><span class="glyph" aria-hidden="true">✧</span>Free play</button><button data-mode="catch"><span class="glyph" aria-hidden="true">●</span>Catch</button><button data-mode="hoops"><span class="glyph" aria-hidden="true">⊃</span>Bank shot</button><button data-mode="echo"><span class="glyph" aria-hidden="true">◇</span>Echo lights</button></nav>
+<div class="details"><h2 id="title"></h2><p class="hint" id="hint"></p><div class="actions"><button id="trick">Projection trick</button><button id="recall"></button><button id="pause">Pause</button></div><p id="error" class="error" role="status"></p></div></section></main>
+<script type="module">
+const units={};
+units["projector"]=(()=>{
+// All art coordinates use the same 360 × 640 portrait space, including pointer input.
+const W=360,H=640,TAU=2*Math.PI;
+const mint='#7dffe3', butter='#ffd68d', lilac='#c1a2ff', pink='#ff9fbd';
+const clip=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
+const ease=x=>{x=clip(x);return x*x*(3-2*x)};
+const ramp=(x,a,b)=>ease((x-a)/(b-a));
+const gate=(x,a,b,c,d)=>ramp(x,a,b)*(1-ramp(x,c,d));
+const mix=(a,b,t)=>a+(b-a)*t;
+function line(g,pts,color,width=1){
+ g.beginPath();g.moveTo(...pts[0]);for(const p of pts.slice(1))g.lineTo(...p);
+ g.strokeStyle=color;g.lineWidth=width;g.stroke();
+}
+function dot(g,x,y,r,color){
+ g.fillStyle=color;g.beginPath();g.arc(x,y,r,0,TAU);g.fill();
+}
+function ring(g,x,y,r,color,width=1,from=0,to=TAU){
+ g.beginPath();g.arc(x,y,Math.max(.1,r),from,to);g.strokeStyle=color;g.lineWidth=width;g.stroke();
+}
+function spark(g,x,y,k,color){
+ g.fillStyle=color;g.beginPath();g.moveTo(x,y-k);g.lineTo(x+k*.23,y-k*.24);g.lineTo(x+k,y);g.lineTo(x+k*.23,y+k*.24);g.lineTo(x,y+k);g.lineTo(x-k*.23,y+k*.24);g.lineTo(x-k,y);g.lineTo(x-k*.23,y-k*.24);g.closePath();g.fill();
+}
+function heart(g,x,y,s,color){
+ g.save();g.translate(x,y);g.scale(s,s);g.beginPath();g.moveTo(0,4);g.bezierCurveTo(-12,-3,-6,-9,0,-4);g.bezierCurveTo(6,-9,12,-3,0,4);g.fillStyle=color;g.fill();g.restore();
+}
+function pane(g,x,y,w,h,color){
+ g.fillStyle='#0e1323';g.strokeStyle=color;g.lineWidth=1.5;g.beginPath();g.roundRect(x,y,w,h,6);g.fill();g.stroke();
+}
+function mono(g,str,x,y,size,color){
+ g.font='600 '+size+'px monospace';g.textAlign='center';g.fillStyle=color;g.fillText(str,x,y);
+}
+function pop(g,x,y,age,color){
+ if(age<0||age>21)return;
+ g.save();g.globalAlpha*=1-age/22;
+ for(let i=0;i<9;i++){const a=i*TAU/9+.23;const r=5+age*(1.3+(i%3)*.38);
+ spark(g,x+Math.cos(a)*r,y+Math.sin(a)*r,Math.max(.8,4-age*.14),color)}
+ g.restore();
+}
+function point(scene,f,a){
+ const keys=scene[a];if(!keys?.length)return [180,340];
+ for(let i=1;i<keys.length;i++){if(f<=keys[i][0]){const [fa,x,y]=keys[i-1],[fb,xx,yy]=keys[i],t=ramp(f,fa,fb);return [mix(x,xx,t),mix(y,yy,t)]}}
+ return keys.at(-1).slice(1);
+}
+function thread(g,s,f,input){
+ const [ax,ay]=point(s,f,'track'),u=gate(f,31,51,86,101);
+ const held=input.down&&input.point, p=held?input.point:[ax,ay];
+ const y=398, pull=held?1:u;let x=mix(183,p[0],pull);
+ let ty=mix(y,p[1],pull);
+ if(!held&&input.point&&input.released!=null&&f>=input.released){
+  const age=f-input.released, spring=Math.cos(age*.38)*Math.exp(-age*.15);
+  x+=(input.point[0]-x)*spring;ty+=(input.point[1]-ty)*spring;
+ }
+ else if(!held&&f>88)ty+=Math.sin((f-88)*.47)*Math.exp(-(f-88)*.085)*15;
+ g.shadowBlur=7;g.shadowColor=mint;
+ g.strokeStyle=mint;g.lineWidth=1.6;g.beginPath();g.moveTo(0,y);g.quadraticCurveTo(x*.55,y+4,x,ty);g.quadraticCurveTo(mix(x,360,.5),y-3,360,y);g.stroke();
+ g.shadowBlur=0;spark(g,x,ty,3+4*pull,butter);
+ for(let k=1;k<=3;k++){g.save();g.globalAlpha*=.22/k;line(g,[[0,y+4*k],[x,ty+4*k],[360,y+4*k]],mint,1);g.restore()}
+}
+function double(g,s,f,input,v){
+ const t=gate(f,20,44,105,141),side=input.point?clip(input.point[0]/360,.18,.86):.84;
+ const cx=mix(180,side*360,t),cy=mix(330,input.point?clip(input.point[1],103,510):143,t),w=mix(340,115,t),h=w*1.52;
+ g.save();g.globalCompositeOperation='screen';g.globalAlpha*=t*.83;
+ g.drawImage(input.echoFrame||v,cx-w/2,cy-h/2,w,h);
+ g.restore();
+ if(t>.25){g.save();g.globalAlpha*=t;line(g,[[cx-w*.43,cy+h*.52],[cx-w*.43+8,cy+h*.52+4],[cx+w*.36,cy+h*.52+4]],lilac,1.1);
+ mono(g,'ECHO +'+(input.delay||8)+'f',cx,cy+h*.52+17,8,lilac);g.restore()}
+}
+function dust(g,s,f,input){
+ let [x,y]=point(s,f,'track');const manual=input.tap;
+ const kick=manual?manual.f:90;
+ if(manual){x=manual.x;y=manual.y}
+ const age=f-kick;
+ if(age<0){const w=1+.16*Math.sin(f*.3);spark(g,x,y,6*w,butter);dot(g,x,y,1.8,'white');
+ for(let i=1;i<4;i++)dot(g,x+2*i,y-3*i,.8,'#f9deba')}
+ else if(age<22)pop(g,x,y,age,butter);
+ else {const t=clip((age-22)/28);g.save();g.globalAlpha*=(1-t);g.translate(x-15*t,y-33*t);g.rotate(-t*.4);g.fillStyle=butter;g.fillRect(-2,-2,4,4);g.restore()}
+}
+function spinner(g,s,f,input){
+ const x=184,y=98,bonus=input.taps||0;const solved=f>=Math.max(43,96-bonus*13);
+ if(!solved){const r=16+Math.sin(f*.1)*2;
+ for(let i=0;i<10;i++){const a=i*TAU/10+f*(.09+.02*bonus);g.save();g.globalAlpha*=.18+.82*i/9;ring(g,x,y,r,mint,3,a,a+.3);g.restore()}
+ pane(g,x-42,y+28,84,20,'#667999');mono(g,'THINKING',x,y+42,10,'#ddedff');
+ }else{spark(g,x,y,15+2*Math.sin(f*.1),butter);dot(g,x,y+21,1.5,butter);mono(g,'AHA!',x,y+42,12,butter);
+ pop(g,x,y,f-Math.max(43,96-bonus*13),butter)}
+}
+function miniature(g,s,f,input,v){
+ const a=gate(f,18,47,118,143),loc=input.point||[85,492],x=loc[0],y=loc[1],w=76*a,h=100*a;
+ if(w<1)return;
+ g.save();g.globalAlpha*=a;
+ ring(g,x,y+2,w*.4,mint,1.3,0,Math.PI);
+ g.globalCompositeOperation='screen';
+ g.drawImage(input.echoFrame||v,x-w/2,y-h,w,h);
+ g.globalCompositeOperation='source-over';
+ for(let i=1;i<=4;i++){const k=i/5;g.save();g.globalAlpha*=.09;line(g,[[x,y+7],[x-w*.5+k*w,y-h*.86]],mint,.8);g.restore()}
+ spark(g,x,y+7,4,mint);mono(g,'BACKUP 01',x,y+25,8,mint);
+ if(f>66)heart(g,x+w*.38,y-h-3+3*Math.sin(f*.13),.7,pink);g.restore();
+}
+function tape(g,s,f,input){
+ const left=49,y=516,w=262;const reversing=f>=100&&f<126;
+ pane(g,left,y,w,39,reversing?lilac:mint);
+ // Editorial palindrome. The timeline marker itself unwinds with the recorded sneeze.
+ let t=f<100?f/100:f<126?1-(f-100)/26*.57:f<152?.43+(f-126)/26*.57:1;
+ line(g,[[left+37,y+20],[left+w-18,y+20]],'#495978',2);
+ for(let i=0;i<15;i++)line(g,[[left+38+i*14.5,y+17],[left+38+i*14.5,y+23]],'#596886',1);
+ const p=left+37+t*(w-55);line(g,[[p,y+11],[p,y+29]],butter,3);
+ mono(g,reversing?'◂◂':'▸',left+18,y+25,16,reversing?lilac:mint);
+ mono(g,reversing?'UNDO SNEEZE':'SNEEZE HISTORY',180,y+56,9,reversing?lilac:mint);
+}
+function glass(g,s,f,input){
+ const knocks=input.knocks||[];
+ const pulses=[...s.beats.map(([at,x,y])=>({f:at,x,y,reply:false})),...knocks.flatMap(k=>[k,{...k,f:k.f+12,reply:true}])];
+ for(const k of pulses){const age=f-k.f;if(age<0||age>33)continue;
+  const life=1-age/34;g.save();g.globalAlpha*=life;
+  for(let i=0;i<3;i++){const r=age*(1.45+i*.55)+3;ring(g,k.x,k.y,r,k.reply?butter:mint,2-i*.4)}
+  if(k.reply)spark(g,k.x,k.y,4*life,butter);g.restore()}
+}
+function cat(g,s,f,input){
+ const [px,py]=point(s,f,'track'),t=ramp(f,45,90),goal=input.point||[72,174];
+ const x=mix(goal[0],px,t),y=mix(goal[1],py,t)+Math.sin(f*.13)*(1-t)*6;
+ g.save();g.translate(x,y);g.rotate(-.10+.07*Math.sin(f*.12));
+ g.fillStyle='#131925';g.strokeStyle=mint;g.lineWidth=1.8;g.lineJoin='round';
+ const poly=pts=>{g.beginPath();g.moveTo(...pts[0]);for(const p of pts.slice(1))g.lineTo(...p);g.closePath();g.fill();g.stroke()};
+ if(t<.42){poly([[-9,-13],[11,1],[2,3],[6,12],[2,14],[-3,5],[-8,10]])}
+ else {poly([[-15,3],[-14,-15],[-5,-9],[6,-9],[14,-16],[15,4],[10,11],[-8,12]]);
+ line(g,[[-8,0],[-6,2],[-4,0]],butter,1.4);line(g,[[4,0],[6,2],[8,0]],butter,1.4);
+ line(g,[[-1,5],[1,5],[0,6]],pink,1);line(g,[[-10,5],[-20,3]],mint,1);line(g,[[10,5],[20,3]],mint,1);
+ const pets=input.taps||0;heart(g,19, -19-3*Math.sin(f*.13),.47+.06*Math.min(pets,4),pink)}
+ g.restore();
+}
+const effects={scan:thread,echo:double,pixel:dust,buffer:spinner,backup:miniature,undo:tape,glass,cursor:cat};
+function drawProjection(canvas,portrait,scene,frame,input={}){
+ const g=canvas.getContext('2d',{alpha:false});g.save();g.setTransform(canvas.width/W,0,0,canvas.height/H,0,0);
+ g.fillStyle='#07080b';g.fillRect(0,0,W,H);g.drawImage(portrait,0,0,W,H);
+ const level=gate(frame,6,23,scene.frames-23,scene.frames-7);
+ if(level>0){
+  g.save();g.globalAlpha=level;g.lineCap='round';
+  // Low-contrast raster and a travelling line keep the face readable.
+  g.fillStyle='rgba(94,175,214,.035)';for(let y=frame%5;y<H;y+=5)g.fillRect(0,y,W,.65);
+  const sweep=H-(frame*4.6%H);line(g,[[0,sweep],[W,sweep]],'rgba(130,226,255,.09)',.75);
+  effects[scene.id](g,scene,frame,input,portrait);g.restore();
+ }
+ g.restore();
+}
+
+return {drawProjection};})();
+units["stage"]=(()=>{
+const {drawProjection} = units["projector"];
+
+// Mount on a portrait canvas. The client owns scene selection and captions.
+function mountProjection(canvas,manifest,{asset=p=>p,onState=()=>{},onError=()=>{}}={}){
+ const movie=document.createElement('video');movie.muted=true;movie.playsInline=true;movie.preload='auto';
+ const poster=new Image();let scene=manifest.scenes[0],input={},running=false,epoch=0,raf=0;
+ let ring=[],last=-1,scrub=false,disposed=false,active=null;
+ const getFrame=()=>Math.max(0,Math.min(scene.frames-1,Math.floor(movie.currentTime*manifest.fps+1e-4)));
+ const rest=()=>{if(poster.naturalWidth)drawProjection(canvas,poster,scene,0)};
+ poster.onload=()=>{if(!running&&!disposed)rest()};poster.src=asset(manifest.poster);
+ const setState=s=>onState(s,scene);
+ function paint(){
+  if(movie.readyState<2)return;
+  const f=getFrame();
+  if(scene.id==='echo'||scene.id==='backup'){
+   if(last>f)ring=[];
+   if(f!==last){
+    const small=document.createElement('canvas');small.width=120;small.height=214;
+    small.getContext('2d').drawImage(movie,0,0,120,214);
+    ring.push({f,image:small});if(ring.length>21)ring.shift();
+   }
+   input.echoFrame=(ring.findLast(r=>r.f<=f-(input.delay||8))||ring[0])?.image;
+  }
+  last=f;drawProjection(canvas,movie,scene,f,input);
+ }
+ function loop(){if(!running)return;paint();raf=requestAnimationFrame(loop)}
+ function stop(){
+  epoch++;running=false;scrub=false;active=null;cancelAnimationFrame(raf);
+  movie.pause();movie.removeAttribute('src');movie.load();ring=[];last=-1;input={};rest();setState('rest');
+ }
+ function select(id){const item=manifest.scenes.find(s=>s.id===id);if(!item)throw Error('Unknown scene '+id);stop();scene=item;rest();setState('ready')}
+ async function play(){
+  if(disposed)return;
+  stop();const now=epoch;running=true;input={};movie.src=asset(scene.plate);
+  try{await movie.play();if(now!==epoch)return;setState('playing');loop()}
+  catch(error){if(now!==epoch)return;
+   if(error.name==='AbortError'&&scene.id==='undo'&&running){setState('playing');loop();return}
+   stop();onError(error)}
+ }
+ function pos(e){const b=canvas.getBoundingClientRect();return [Math.min(360,Math.max(0,(e.clientX-b.left)*360/b.width)),Math.min(640,Math.max(0,(e.clientY-b.top)*640/b.height))]}
+ function scrubTo(x){if(!Number.isFinite(movie.duration)||movie.readyState<1)return;
+  movie.currentTime=(7+Math.min(1,Math.max(0,x/360))*(scene.frames-18))/manifest.fps;}
+ function interact(kind,p){
+  if(disposed)return;
+  if(kind==='down'&&(!running||(scene.id==='glass'&&getFrame()>scene.frames-46)))void play();
+  if(!running)return;
+  const f=getFrame();
+  if(kind==='down'){
+   input.down=true;input.point=p;input.taps=(input.taps||0)+1;
+   if(scene.id==='echo')input.delay=4+Math.round(p[0]/360*12);
+   if(scene.id==='pixel')input.tap={x:p[0],y:p[1],f:Math.max(18,f)};
+   if(scene.id==='glass'){(input.knocks||=[]).push({x:p[0],y:p[1],f:Math.max(8,f)});input.knocks=input.knocks.slice(-24)}
+   if(scene.id==='undo'){scrub=true;movie.pause();scrubTo(p[0]);}
+  }else if(kind==='move'&&input.down){input.point=p;if(scrub)scrubTo(p[0]);}
+  else if(kind==='up'){input.down=false;input.released=f;
+   if(scrub){scrub=false;movie.play().catch(e=>{if(running)onError(e)});}
+  }
+  paint();
+ }
+ function down(e){if(active!==null)return;const p=pos(e);interact('down',p);active=e.pointerId;canvas.setPointerCapture(e.pointerId)}
+ function move(e){if(active===e.pointerId)interact('move',pos(e))}
+ function up(e){if(active!==e.pointerId)return;active=null;interact('up',pos(e))}
+ const ended=()=>{if(running&&!scrub)stop()};
+ const mediaError=()=>{if(running&&movie.error){const e=new Error(movie.error.message||'Could not decode the performance.');stop();onError(e)}};
+ const ready=()=>{if(scrub&&input.point){movie.pause();scrubTo(input.point[0])}};
+ const seeked=()=>{if(running)paint()};
+ movie.addEventListener('loadeddata',ready);movie.addEventListener('seeked',seeked);movie.addEventListener('ended',ended);movie.addEventListener('error',mediaError);
+ canvas.style.touchAction='none';canvas.addEventListener('pointerdown',down);canvas.addEventListener('pointermove',move);canvas.addEventListener('pointerup',up);canvas.addEventListener('pointercancel',up);
+ return {select,play,stop,interact,get frame(){return getFrame()},get running(){return running},
+  destroy(){disposed=true;stop();poster.onload=null;for(const [event,handler] of [['pointerdown',down],['pointermove',move],['pointerup',up],['pointercancel',up]])canvas.removeEventListener(event,handler);for(const [event,handler] of [['loadeddata',ready],['seeked',seeked],['ended',ended],['error',mediaError]])movie.removeEventListener(event,handler)}};
+}
+
+return {mountProjection};})();
+units["tricks"]=(()=>{
+const {mountProjection} = units["stage"];
+// Compose the existing responsive projection gags at WICk’s current stage
+// position. Input is mapped back into the original 360 × 640 portrait space.
+function makeTricks(manifest,asset,random,report){
+ const canvas=document.createElement('canvas'),out=document.createElement('canvas');
+ canvas.width=out.width=360;canvas.height=out.height=640;const g=out.getContext('2d');
+ let selected=null,active=false,weight=0,down=false,last=[],ready=false;
+ const player=mountProjection(canvas,manifest,{asset,onError:report,onState(state){
+  if(state==='playing'){ready=true;active=true}
+  else if(state==='rest'&&ready){active=false;ready=false;down=false}
+ }});
+ function stop(){active=false;ready=false;down=false;player.stop()}
+ function choose(id){
+  stop();let options=manifest.scenes.filter(s=>!last.includes(s.id));
+  if(!options.length)options=manifest.scenes;
+  selected=id?manifest.scenes.find(s=>s.id===id):options[Math.floor(random()*options.length)];
+  if(!selected)throw Error('Unknown projection trick');
+  last=[...last,selected.id].slice(-4);player.select(selected.id);active=true;void player.play();return selected;
+ }
+ function local(x,y,a){const dx=x-a.x,dy=y-a.y,c=Math.cos(a.angle),s=Math.sin(a.angle);
+  return [((dx*c+dy*s)/185+.5)*360,((-dx*s+dy*c)/329+.5)*640]}
+ function pointer(kind,x,y,a){
+  if(!active||!selected)return false;
+  const [px,py]=local(x,y,a);
+  if(kind==='down'){if(px<0||px>360||py<0||py>640)return false;down=true}
+  if(!down)return false;
+  player.interact(kind,[Math.max(0,Math.min(360,px)),Math.max(0,Math.min(640,py))]);
+  if(kind==='up')down=false;return true;
+ }
+ function blend(base,dt){
+  weight=Math.max(0,Math.min(1,weight+dt*(active&&ready?5.5:-5)));
+  if(weight<=0)return base;
+  g.globalAlpha=1;g.drawImage(base,0,0,360,640);g.globalAlpha=weight;g.drawImage(canvas,0,0);g.globalAlpha=1;
+  return out;
+ }
+ return {choose,stop,pointer,blend,get active(){return active},get scene(){return selected},destroy(){stop();player.destroy()}};
+}
+
+return {makeTricks};})();
+units["idle-selector"]=(()=>{
+// Matching rest poses let the player join short performances into a phrase.
+const intents = {
+  waiting:   {settle: 52, listen: 15, watch: 13, fidget: 13, amusement: 6, play: 1},
+  listening: {settle: 22, listen: 56, watch: 13, fidget: 3, amusement: 6},
+  curious:   {listen: 20, watch: 52, fidget: 15, settle: 7, amusement: 6},
+  playful:   {play: 34, amusement: 36, fidget: 17, watch: 8, settle: 5}
+};
+const follow = {
+  settle: {listen: 2, watch: 1}, listen: {settle: 2, amusement: 1},
+  watch: {listen: 1, amusement: 2, fidget: 1}, fidget: {settle: 2, amusement: 1},
+  amusement: {settle: 2, play: 1}, play: {amusement: 2, settle: 1}
+};
+function weighted(entries, random) {
+  let mark = random() * entries.reduce((n, [,w]) => n+w, 0);
+  for (const [key, w] of entries) { mark -= w; if (mark < 0) return key; }
+  return entries.at(-1)[0];
+}
+function makeIdleSelector(clips, random=Math.random) {
+  if (!clips.length) throw new Error('An idle collection needs at least one clip.');
+  const history = [], counts = new Map();
+  let previous, previousIntent, paired = false;
+  return {
+    next(intent='waiting') {
+      const weights = intents[intent];
+      if (!weights) throw new Error('Unknown idle intent: '+intent);
+      const eligible = clips.filter(c => weights[c.family]);
+      if (!eligible.length) throw new Error('No clips for '+intent);
+      // Honor the longest possible recent-history window, even with a custom subset.
+      let window = Math.min(6, eligible.length-1);
+      let pool = eligible;
+      while (window > 0) {
+        pool = eligible.filter(c => !history.slice(-window).includes(c.id));
+        if (pool.length) break;
+        window--;
+      }
+      if (!pool.length) pool = eligible;
+      const families = [...new Set(pool.map(c=>c.family))];
+      const available = families.length>1 ? families.filter(f=>f!==previous?.family) : families;
+      const canFollow = previous && !paired && previousIntent===intent;
+      const candidates = canFollow ? available.filter(f=>follow[previous.family]?.[f]) : [];
+      const join = candidates.length>0 && random() < (intent==='playful' ? .50 : .30);
+      const options = join ? candidates : available;
+      const family = weighted(options.map(f=>[f,join?follow[previous.family][f]:weights[f]]),random);
+      const variants = pool.filter(c=>c.family===family);
+      const least = Math.min(...variants.map(c=>counts.get(c.id)||0));
+      const fresh = variants.filter(c=>(counts.get(c.id)||0)===least);
+      const clip = fresh[Math.floor(random()*fresh.length)];
+      counts.set(clip.id,least+1);
+      history.push(clip.id); if (history.length>6) history.shift();
+      const pause = previous && !join ? (intent==='playful' ? .30+random()*1.55 : .65+random()*2.85) : 0;
+      previous=clip; previousIntent=intent; paired=join;
+      return {clip, linked:join, pauseSeconds:pause, rate:Math.round((.94+random()*.12)*1000)/1000};
+    },
+    breakPhrase(){ previousIntent=undefined; paired=false; }
+  };
+}
+
+return {intents,makeIdleSelector};})();
+units["reactions"]=(()=>{
+// Acting choices are grouped by what the visitor actually did. The second beat is
+// independently selected from compatible responses and is dropped on fresh input.
+const row=(opening,finish,light)=>({opening:opening.split(' '),finish:finish.split(' '),light});
+const reactions={
+ tap_face:row('boop nose_itch caught_looking question_brow','hide_smile long_blink shy_wave','spark'),
+ tap_hair:row('hair_tuck peek shoulder_reset question_brow','lost_in_thought almost_laugh quiet_breath','thread'),
+ tap_hand:row('listen_touch shy_wave hand_to_heart tiny_pinch','single_nod hide_smile quiet_breath','hand'),
+ tap_body:row('question_brow shoulder_reset single_nod tiny_shrug','quiet_breath hide_smile ear_lean','ripple'),
+ glass:row('follow_left follow_right ear_lean look_up','single_nod lost_in_thought shy_wave','ripple'),
+ double_tap:row('boop peekaboo peek caught_looking','almost_laugh hide_smile shy_wave','double'),
+ hold:row('listen_touch hand_to_heart long_blink ear_lean','quiet_breath single_nod lost_in_thought','heart'),
+ stroke:row('hair_tuck hide_smile listen_touch hand_to_heart','long_blink quiet_breath lost_in_thought','thread'),
+ lift:row('float look_up question_brow bank','ear_lean quiet_breath tiny_shrug','lift'),
+ wiggle:row('dizzy peek tiny_shrug almost_laugh','shoulder_reset long_blink hide_smile','orbit'),
+ set_down:row('land quiet_breath single_nod shoulder_reset','lost_in_thought look_down hand_to_heart','dust'),
+ toss_soft:row('float bank follow_left follow_right','quiet_breath single_nod look_down','lift'),
+ toss_medium:row('bank brace look_up float','land shoulder_reset tiny_shrug','trail'),
+ toss_fast:row('brace dizzy bank peek','land almost_laugh shoulder_reset','comet'),
+ wall:row('brace bank tiny_shrug caught_looking','shoulder_reset hide_smile ear_lean','double'),
+ ceiling:row('look_up brace peek float','long_blink question_brow shoulder_reset','spark'),
+ floor:row('land brace shoulder_reset tiny_shrug','quiet_breath almost_laugh single_nod','dust'),
+ recovery:row('dizzy shoulder_reset smooth_collar hair_tuck','quiet_breath hide_smile single_nod','orbit'),
+ offer:row('serve lob point look_down','shy_wave ear_lean question_brow','hand'),
+ grab_ball:row('look_down follow_right follow_left question_brow','ear_lean single_nod quiet_breath','spark'),
+ watch_ball:row('look_up follow_left follow_right point','single_nod ear_lean lost_in_thought','trail'),
+ catch_low:row('catch_low catch_chest','hide_smile single_nod hand_to_heart','catch'),
+ catch_high:row('catch_high catch_chest','question_brow almost_laugh single_nod','catch'),
+ return_ball:row('serve lob','shy_wave hide_smile single_nod','comet'),
+ receive:row('cheer single_nod shy_wave hand_to_heart','quiet_breath hide_smile ear_lean','heart'),
+ missed:row('miss tiny_shrug peek caught_looking','hide_smile shoulder_reset single_nod','dash'),
+ basket:row('cheer almost_laugh hand_to_heart shy_wave','single_nod hide_smile quiet_breath','stars'),
+ bank_shot:row('cheer tiny_shrug caught_looking almost_laugh','shy_wave hand_to_heart single_nod','stars'),
+ near_rim:row('miss question_brow tiny_shrug ear_lean','single_nod lost_in_thought hide_smile','dash'),
+ show_pattern:row('point follow_left follow_right count_fingers','ear_lean single_nod quiet_breath','pulse'),
+ pad_right:row('single_nod hide_smile shy_wave question_brow','ear_lean lost_in_thought quiet_breath','spark'),
+ pattern_win:row('cheer hand_to_heart almost_laugh shy_wave','single_nod peek hide_smile','stars'),
+ try_again:row('tiny_shrug tiny_pinch ear_lean point','single_nod hide_smile quiet_breath','ripple')
+};
+const idleTakes=['quiet_breath','long_blink','shoulder_reset','lost_in_thought','hair_tuck','look_down','thinking_lookup','hide_smile','ear_lean'];
+function makeDirector(random=Math.random){
+ let recent=[],pairHistory=[],lastIdle='';
+ function pick(list){const fresh=list.filter(id=>!recent.includes(id));const pool=fresh.length?fresh:list.filter(id=>id!==recent.at(-1));const choices=pool.length?pool:list;return choices[Math.floor(random()*choices.length)]}
+ return {
+  choose(event,detail={}){const r=reactions[event];if(!r)return null;
+   let optionsForGesture=r.opening;
+   if(event==='show_pattern'&&Number.isFinite(detail.x)){
+    optionsForGesture=detail.x<140?['point','follow_left']:detail.x>260?['follow_right']:['count_fingers'];
+   }
+   const first=pick(optionsForGesture);let options=r.finish.filter(id=>id!==first&&!pairHistory.includes(event+'/'+first+'/'+id));
+   if(!options.length)options=r.finish.filter(id=>id!==first);
+   const second=pick(options);recent=[...recent,first].slice(-5);
+   pairHistory=[...pairHistory,event+'/'+first+'/'+second].slice(-24);
+   return {event,first,second,light:r.light};
+  },
+  idle(){const id=pick(idleTakes.filter(x=>x!==lastIdle));recent=[...recent,id].slice(-5);lastIdle=id;return id;}
+ };
+}
+const combinationCount=()=>Object.values(reactions).reduce((n,r)=>n+r.opening.reduce((m,a)=>m+r.finish.filter(b=>b!==a).length,0),0);
+
+return {reactions,idleTakes,makeDirector,combinationCount};})();
+units["bridge"]=(()=>{
+const {makeDirector,reactions} = units["reactions"];
+function throwEvent(v){return v<85?'set_down':v<310?'toss_soft':v<750?'toss_medium':'toss_fast'}
+function makeHologramBridge({play,available=()=>true,random=Math.random}){
+ const director=makeDirector(random);let blocked=false;
+ function react(event,detail={}){
+  if(blocked||!available()||!reactions[event])return false;
+  play({...director.choose(event,detail),...detail});return true;
+ }
+ return {react,setBlocked(value){blocked=!!value},
+  // The existing emitter grip stores displacement per 16 ms. Convert once.
+  fromGrip(velocity,stageWidth){const k=62.5*400/Math.max(stageWidth,1);
+   const vx=velocity.x*k,vy=velocity.y*k;return react(throwEvent(Math.hypot(vx,vy)),{vx,vy})},
+  portraitTap(x,y){return react(y<.24?'tap_hair':y<.5?'tap_face':Math.abs(x-.5)>.23?'tap_hand':'tap_body')},
+  idle:()=>director.idle()};
+}
+
+return {throwEvent,makeHologramBridge};})();
+units["world"]=(()=>{
+const {throwEvent} = units["bridge"];
+const W=400,H=540,home={x:200,y:265};
+const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
+const speed=(x,y)=>Math.hypot(x,y);
+const pads=[{x:79,y:460},{x:200,y:460},{x:321,y:460}];
+function createWorld({onEvent=()=>{},random=Math.random}={}){
+ const a={...home,vx:0,vy:0,angle:0,spin:0};
+ const b={x:202,y:445,vx:0,vy:0,phase:'off',age:0,timer:0,bank:false,trail:[]};
+ const game={mode:'touch',score:0,best:0,turn:'',seq:[],pos:0,flash:-1,flashEnd:0,next:0,round:0,hoopX:286};
+ let time=0,touch=null,prevTap=null,lastImpact=-10,lastAction=0,thrown=0,air=false,relax=0,due=null,paused=false,serial=0,waitServe=false;
+ const bests={catch:0,hoops:0,echo:0};
+ function emit(event,x=a.x,y=a.y,power=.5,extra={}){
+  lastAction=time;onEvent({event,x,y,power,time,mode:game.mode,...extra});
+ }
+ const actorHit=(x,y)=>Math.abs(x-a.x)<77&&y>a.y-116&&y<a.y+124;
+ function zone(x,y){if(y<a.y-71)return 'tap_hair';if(y<a.y-3)return 'tap_face';if(Math.abs(x-a.x)>36&&y<a.y+100)return 'tap_hand';return 'tap_body'}
+ function parked(){Object.assign(b,{x:200,y:443,vx:0,vy:0,age:0,timer:0,phase:'ready',bank:false,trail:[]});waitServe=false}
+ function showSequence(){
+  game.turn='show';game.pos=0;game.flash=-1;game.next=time+.55;
+ }
+ function extend(){game.seq.push(Math.floor(random()*3));game.round=game.seq.length;showSequence()}
+ function mode(value){
+  if(!['touch','catch','hoops','echo'].includes(value))throw Error('Unknown mode');
+  touch=null;air=false;due=null;prevTap=null;waitServe=false;serial++;
+  Object.assign(a,{...home,vx:0,vy:0,angle:0,spin:0});
+  Object.assign(game,{mode:value,score:0,best:bests[value]||0,turn:'',seq:[],round:0,pos:0,flash:-1,hoopX:286});
+  parked();b.phase=value==='touch'||value==='echo'?'off':'ready';lastAction=time;
+  if(value==='echo')extend();else if(value!=='touch')emit('offer',b.x,b.y);
+ }
+ function score(){game.score++;bests[game.mode]=Math.max(game.score,bests[game.mode]||0);game.best=bests[game.mode]}
+ function tapPad(i){
+  if(game.turn!=='repeat')return;
+  game.flash=i;game.flashEnd=time+.28;
+  if(game.seq[game.pos]!==i){emit('try_again',pads[i].x,pads[i].y);game.turn='retry';game.pos=0;game.next=time+1;return}
+  game.pos++;if(game.pos===game.seq.length){score();emit('pattern_win',pads[i].x,pads[i].y,.9);game.turn='won';game.next=time+1.25}
+  else emit('pad_right',pads[i].x,pads[i].y);
+ }
+ function hitPad(x,y){return pads.findIndex(p=>speed(p.x-x,p.y-y)<43)}
+ function down(x,y){
+  if(paused||touch)return false;
+  if(game.mode==='echo'){const i=hitPad(x,y);if(i>=0){tapPad(i);return true}}
+  const grab=b.phase!=='off'&&b.phase!=='caught'&&b.phase!=='serving'&&speed(x-b.x,y-b.y)<32;
+  const kind=grab?'ball':actorHit(x,y)?'actor':'glass';
+  touch={kind,x,y,sx:x,sy:y,ox:x-a.x,oy:y-a.y,t:time,moved:0,drag:false,hold:false,flips:0,sign:0,path:0,vx:0,vy:0,trace:[{x,y,t:time}]};
+  if(kind==='actor'){a.vx=a.vy=0;air=false;due=null;}
+  if(grab){if(b.phase==='return'){score();emit('receive',x,y,.8)}else emit('grab_ball',x,y);b.phase='held';b.vx=b.vy=0;b.age=0;b.trail=[];b.bank=false;}
+  return true;
+ }
+ function move(x,y){
+  if(!touch||paused)return;const p=touch,dx=x-p.x,dy=y-p.y;
+  p.path+=speed(dx,dy);p.moved=Math.max(p.moved,speed(x-p.sx,y-p.sy));
+  if(Math.abs(dx)>2){const dir=Math.sign(dx);if(p.sign&&dir!==p.sign)p.flips++;p.sign=dir}
+  p.x=x;p.y=y;p.trace.push({x,y,t:time});p.trace=p.trace.filter(o=>time-o.t<.17).slice(-24);
+  if(p.kind==='actor'&&p.moved>9){
+   if(!p.drag){p.drag=true;emit('lift',x,y)}
+   a.x=clamp(x-p.ox,76,W-76);a.y=clamp(y-p.oy,122,H-143);a.angle=clamp(a.angle+dx*.001,-.33,.33);
+   if(p.flips>=3&&!p.wiggled){p.wiggled=true;emit('wiggle',a.x,a.y,.8)}
+  }else if(p.kind==='ball'){b.x=clamp(x,12,W-12);b.y=clamp(y,12,H-13)}
+ }
+ function releaseVelocity(p){
+  const old=p.trace.find(o=>time-o.t<=.14&&time-o.t>=.018)||p.trace.at(-2);
+  if(!old||time-old.t>.18)return [0,0];const dt=Math.max(1/90,time-old.t);
+  const vx=(p.x-old.x)/dt,vy=(p.y-old.y)/dt,n=speed(vx,vy),k=n>1450?1450/n:1;
+  return [vx*k,vy*k];
+ }
+ function up(x,y,cancel=false){
+  if(!touch)return;const p=touch;if(!cancel&&(p.x!==x||p.y!==y))move(x,y);
+  touch=null;if(cancel){if(p.kind==='ball')parked();a.vx=a.vy=0;return}
+  const [vx,vy]=releaseVelocity(p),v=speed(vx,vy);
+  if(p.kind==='ball'){
+   if(p.moved<7||v<45){b.phase='loose';b.vx=0;b.vy=0}
+   else{b.phase='out';b.vx=vx;b.vy=vy;emit('watch_ball',x,y,Math.min(1,v/900))}
+   b.age=0;b.timer=0;return;
+  }
+  if(p.kind==='actor'&&p.drag){
+   if(v<85&&p.path<90&&time-p.t>.42){emit('stroke',x,y);relax=time+.9;return}
+   a.vx=vx*.66;a.vy=vy*.66;a.spin=clamp(vx/750,-1.35,1.35);air=v>85;thrown=v;relax=time+1.8;
+   emit(throwEvent(v),a.x,a.y,Math.min(1,v/1000),{vx,vy});return;
+  }
+  if(p.hold)return;
+  const double=prevTap&&time-prevTap.t<.34&&speed(x-prevTap.x,y-prevTap.y)<34;
+  emit(double?'double_tap':p.kind==='actor'?zone(x,y):'glass',x,y);
+  prevTap=double?null:{x,y,t:time};
+ }
+ function throwBack(){
+  if(b.phase!=='caught')return;
+  b.phase='serving';b.timer=0;waitServe=true;emit('return_ball',a.x,a.y+.2*100,.8);
+ }
+ function releaseBall(){
+  if(!waitServe||b.phase!=='serving')return;
+  waitServe=false;b.phase='return';b.age=0;b.timer=0;
+  const target=clamp(200+(random()-.5)*170,55,345),duration=1.02;
+  b.vx=(target-b.x)/duration;b.vy=(435-b.y-.5*620*duration*duration)/duration;
+ }
+ // Host animation markers can release the ball exactly on the visible hand opening.
+ function cue(type,x,y){
+  if((b.phase==='caught'||b.phase==='serving')&&Number.isFinite(x)&&Number.isFinite(y)){b.x=x;b.y=y}
+  if(type==='release')releaseBall();
+ }
+ function stepBall(dt){
+  if(['off','ready','held'].includes(b.phase))return;
+  b.age+=dt;b.timer+=dt;
+  if(b.phase==='caught'){if(b.timer>.99)throwBack();return}
+  if(b.phase==='serving'){if(b.timer>1.75)releaseBall();return}
+  const oldY=b.y,oldX=b.x;b.vy+=620*dt;b.x+=b.vx*dt;b.y+=b.vy*dt;
+  if(b.x<11||b.x>W-11){b.x=clamp(b.x,11,W-11);b.vx*=-.76;b.bank=true}
+  if(b.y<12){b.y=12;b.vy=Math.abs(b.vy)*.63}
+  if(game.mode==='catch'&&b.phase==='out'&&b.age>.045&&Math.abs(b.x-a.x)<60&&Math.abs(b.y-a.y)<80){
+   const high=b.y<a.y-8;b.phase='caught';b.timer=0;b.vx=b.vy=0;b.trail=[];
+   emit(high?'catch_high':'catch_low',b.x,b.y,.8);return;
+  }
+  if(game.mode==='hoops'&&b.phase==='out'&&oldY<135&&b.y>=135&&b.vy>0){
+   const at=oldX+(b.x-oldX)*(135-oldY)/(b.y-oldY),dx=Math.abs(at-game.hoopX);
+   if(dx<26){score();emit(b.bank?'bank_shot':'basket',at,135,1);game.hoopX=game.hoopX>200?103:292;b.phase='scored';b.timer=0}
+   else if(dx<44){emit('near_rim',at,135);b.vx+=Math.sign(at-game.hoopX)*72;b.vy*=-.45;b.bank=true}
+  }
+  if(b.y>=H-42&&b.vy>0){b.y=H-42;b.vy*=-.52;b.vx*=.71;
+   if(b.phase==='out'||b.phase==='return'){emit('missed',b.x,b.y,.45);b.phase='loose';b.timer=0}
+  }
+  if((b.phase==='loose'||b.phase==='scored')&&b.timer>1.8||b.age>7)parked();
+ }
+ function step(dt){
+  if(paused)return;time+=dt;
+  if(touch?.kind==='actor'&&!touch.drag&&!touch.hold&&time-touch.t>.56){touch.hold=true;emit('hold',touch.x,touch.y)}
+  if(!touch||touch.kind!=='actor'){
+   if(air){a.vy+=225*dt;a.x+=a.vx*dt;a.y+=a.vy*dt;
+    let impact='';if(a.x<76||a.x>W-76){a.x=clamp(a.x,76,W-76);a.vx*=-.49;impact='wall'}
+    if(a.y<122){a.y=122;a.vy=Math.abs(a.vy)*.48;impact='ceiling'}
+    if(a.y>H-143){a.y=H-143;a.vy=-Math.abs(a.vy)*.36;a.vx*=.74;impact='floor';if(Math.abs(a.vy)<55)air=false}
+    a.vx*=Math.exp(-dt*1.2);a.angle=clamp(a.angle+a.spin*dt,-.42,.42);a.spin*=Math.exp(-dt*2.9);
+    if(impact&&time-lastImpact>.40){lastImpact=time;emit(impact,a.x,a.y,clamp(thrown/1000,.25,1))}
+    if(!air&&thrown>420)due=time+.40;
+   }else if(time>relax){const k=1-Math.exp(-dt*2.3);a.x+=(home.x-a.x)*k;a.y+=(home.y-a.y)*k}
+   a.angle*=Math.exp(-dt*2.5);
+  }
+  if(due&&time>=due){due=null;emit('recovery')}
+  stepBall(dt);
+  if(game.mode==='echo'){
+   if(time>game.flashEnd)game.flash=-1;
+   if(game.turn==='show'&&time>=game.next){
+    if(game.pos>=game.seq.length){game.turn='repeat';game.pos=0;game.flash=-1}
+    else{const i=game.seq[game.pos++];game.flash=i;game.flashEnd=time+.45;game.next=time+.75;emit('show_pattern',pads[i].x,pads[i].y)}
+   }else if(game.turn==='retry'&&time>=game.next)showSequence();
+   else if(game.turn==='won'&&time>=game.next)extend();
+  }
+ }
+ return {a,b,game,mode,down,move,up,cue,step,parked,replay(){if(game.mode==='echo')showSequence()},get time(){return time},get held(){return touch?.kind},get pointer(){return touch},get idleAge(){return time-lastAction},get serial(){return serial},
+  pause(){up(0,0,true);paused=true},resume(){paused=false},get paused(){return paused}};
+}
+
+return {W,pads,createWorld,H,home};})();
+units["performer"]=(()=>{
+// The previous visible portrait is captured at interrupt time; it remains behind
+// the incoming video through its first decoded frames, even on a cold media load.
+function makePerformer(manifest,source,report=()=>{}){
+ const plate=document.createElement('canvas'),prior=document.createElement('canvas');
+ plate.width=prior.width=300;plate.height=prior.height=534;
+ const g=plate.getContext('2d'),prev=prior.getContext('2d'),poster=new Image();
+ let video=null,visible=null,gen=0,fade=0,fadeLength=.17,clock=0,current=null,pending=null,done=null,cue=null,fired=false;
+ const lookup=new Map(manifest.clips.map(c=>[c.id,c]));
+ poster.onload=()=>{if(!visible){g.drawImage(poster,0,0,plate.width,plate.height);prev.drawImage(plate,0,0)}};
+ poster.src=source(manifest.poster);
+ function dispose(v){if(v){v.pause();v.removeAttribute('src');v.load()}}
+ function stop(){
+  gen++;dispose(video);video=null;visible=null;current=null;pending=null;done=null;cue=null;
+  g.clearRect(0,0,plate.width,plate.height);if(poster.naturalWidth)g.drawImage(poster,0,0,plate.width,plate.height);
+ }
+ function play(id,{purpose='action',onDone=null,onCue=null,rate=1}={}){
+  const meta=lookup.get(id);if(!meta)throw Error('Missing performance '+id);
+  const token=++gen;prev.clearRect(0,0,prior.width,prior.height);prev.drawImage(plate,0,0);
+  dispose(video);const v=document.createElement('video');video=v;visible=null;current=meta;pending=id;
+  done=onDone;cue=onCue;fired=false;v.muted=true;v.playsInline=true;v.preload='auto';
+  const accent=meta.accentFrame/24;
+  const start=['idle','oneShot'].includes(purpose)?0:purpose==='serve'?Math.max(.12,accent-.68):purpose==='catch'?Math.max(.12,accent-.24):purpose==='follow'?Math.max(.16,accent-1.18):Math.max(.22,accent-.67);
+  const end=['idle','oneShot'].includes(purpose)?meta.frames/24-.035:Math.min(meta.frames/24-.15,accent+(purpose==='follow'?1.28:purpose==='catch'?.9:1.13));
+  let started=false;
+  const fail=e=>{if(token===gen){const cb=done;stop();report(e instanceof Error?e:new Error('Cannot decode '+id));cb?.()}};
+  async function begin(){if(started||token!==gen)return;started=true;
+   try{v.playbackRate=rate;await v.play();if(token!==gen)return;
+    fade=clock;fadeLength=purpose==='idle'?.29:.16;visible={v,end};pending=null;
+   }catch(e){fail(e)}}
+  v.onerror=fail;v.onloadeddata=()=>{if(token!==gen)return;
+   if(start>.02){v.onseeked=begin;v.currentTime=Math.min(start,Math.max(0,v.duration-.18))}else begin()};
+  v.src=source(meta.file);v.load();
+ }
+ function update(dt){
+  clock+=dt;if(!visible)return;
+  const {v,end}=visible;if(v.readyState>=2){
+   const t=Math.min(1,(clock-fade)/fadeLength);g.globalAlpha=1;g.drawImage(prior,0,0);
+   g.globalAlpha=t*t*(3-2*t);g.drawImage(v,0,0,plate.width,plate.height);g.globalAlpha=1;
+   if(!fired&&current&&v.currentTime*24>=current.accentFrame){fired=true;cue?.(current)}
+  }
+  if(v.ended||v.currentTime>=end){const cb=done;done=null;cue=null;visible=null;dispose(video);video=null;current=null;cb?.()}
+ }
+ return {plate,play,update,stop,register(meta){if(!meta?.id||!meta.file||!Number.isFinite(meta.frames)||meta.frames<1)throw Error('Invalid performance');lookup.set(meta.id,meta)},get performing(){return !!current},get clip(){return current},get frame(){return visible?visible.v.currentTime*24:current?.accentFrame||0},get pending(){return pending}};
+}
+
+return {makePerformer};})();
+units["renderer"]=(()=>{
+const {W,H,pads} = units["world"];
+const TAU=2*Math.PI,mint='#91f4d8',amber='#ffca81',iris='#c6aaff',rose='#ffaebc';
+const colors=[mint,amber,iris],rgb=['145,244,216','255,202,129','198,170,255'];
+function circle(g,x,y,r,color,stroke=0){g.beginPath();g.arc(x,y,Math.max(.01,r),0,TAU);if(stroke){g.strokeStyle=color;g.lineWidth=stroke;g.stroke()}else{g.fillStyle=color;g.fill()}}
+function ellipse(g,x,y,rx,ry,color,width){g.beginPath();g.ellipse(x,y,Math.max(.1,rx),Math.max(.1,ry),0,0,TAU);g.strokeStyle=color;g.lineWidth=width;g.stroke()}
+function path(g,points,color,width=1,closed=false){g.beginPath();g.moveTo(...points[0]);for(const p of points.slice(1))g.lineTo(...p);if(closed)g.closePath();g.strokeStyle=color;g.lineWidth=width;g.stroke()}
+function star(g,x,y,k,color){g.fillStyle=color;g.beginPath();g.moveTo(x,y-k);g.quadraticCurveTo(x+1,y-1,x+k,y);g.quadraticCurveTo(x+1,y+1,x,y+k);g.quadraticCurveTo(x-1,y+1,x-k,y);g.quadraticCurveTo(x-1,y-1,x,y-k);g.fill()}
+function heart(g,x,y,k,color){g.save();g.translate(x,y);g.scale(k,k);g.fillStyle=color;g.beginPath();g.moveTo(0,5);g.bezierCurveTo(-13,-4,-5,-11,0,-5);g.bezierCurveTo(5,-11,13,-4,0,5);g.fill();g.restore()}
+function handPosition(actor,clip,frame){
+ let at=clip?.palm||[.50,.76];
+ const path=clip?.palmTrack;
+ if(path?.length&&Number.isFinite(frame)){
+  at=path.at(-1).slice(1);
+  for(let i=1;i<path.length;i++)if(frame<=path[i][0]){
+   const [fa,x,y]=path[i-1],[fb,xx,yy]=path[i],t=Math.max(0,(frame-fa)/(fb-fa));
+   at=[x+(xx-x)*t,y+(yy-y)*t];break;
+  }
+ }
+ const [fx,fy]=at,dx=(fx-.5)*185,dy=(fy-.5)*329,c=Math.cos(actor.angle),s=Math.sin(actor.angle);
+ return {x:actor.x+dx*c-dy*s,y:actor.y+dx*s+dy*c};
+}
+function makeRenderer(canvas){
+ const g=canvas.getContext('2d',{alpha:false}),mask=document.createElement('canvas'),base=document.createElement('canvas');
+ mask.width=300;mask.height=534;base.width=W*2;base.height=H*2;
+ const mg=mask.getContext('2d'),bg=base.getContext('2d');bg.scale(2,2);
+ const fade=mg.createLinearGradient(0,0,0,534);fade.addColorStop(0,'transparent');fade.addColorStop(.08,'#fff');fade.addColorStop(.79,'#fff');fade.addColorStop(1,'transparent');mg.fillStyle=fade;mg.fillRect(0,0,300,534);
+ mg.globalCompositeOperation='destination-in';const edge=mg.createLinearGradient(0,0,300,0);for(const [n,c] of [[0,'transparent'],[.12,'white'],[.88,'white'],[1,'transparent']])edge.addColorStop(n,c);mg.fillStyle=edge;mg.fillRect(0,0,300,534);
+ const skin=document.createElement('canvas');skin.width=300;skin.height=534;const sk=skin.getContext('2d');
+ const grad=bg.createRadialGradient(195,228,7,205,277,365);grad.addColorStop(0,'#1c253e');grad.addColorStop(.58,'#101929');grad.addColorStop(1,'#080e1a');bg.fillStyle=grad;bg.fillRect(0,0,W,H);
+ bg.lineWidth=.8;for(let i=0;i<5;i++){bg.beginPath();bg.arc(200,218,119+i*44,0,TAU);bg.strokeStyle=i===1?'#23304a':'#1c263b';bg.stroke()}
+ for(let i=0;i<69;i++){const x=(i*137.43+13)%W,y=(i*i*11.77+17)%H;circle(bg,x,y,i%6===0?1.1:.65,i%6===0?'#69748b':'#414c62')}
+ for(let x=0;x<W;x+=24){path(bg,[[x,495],[x-14,527]],'#18243a',.6)}
+ path(bg,[[0,495],[W,495]],'#2e3d56',.65);
+ let fx=[],motion=[],orb=[],lastSample=0;
+ function burst(e,light){
+  fx.push({...e,light});if(fx.length>28)fx.shift();
+ }
+ function reset(){fx=[];motion=[];orb=[];lastSample=0}
+ function paintFx(f,now){
+  const age=now-f.time,life=1-age/.95;if(life<=0)return;
+  g.save();g.globalAlpha=life;const x=f.x,y=f.y,p=f.power||.5;
+  const c=['stars','comet','dust','double'].includes(f.light)?amber:['heart','thread','orbit'].includes(f.light)?iris:mint;
+  const d=age*(34+p*27);
+  if(['ripple','double','catch','pulse','hand'].includes(f.light)){ellipse(g,x,y,3+d,3+d*.9,c,1.2);if(f.light!=='ripple')ellipse(g,x,y,2+d*.68,2+d*.61,c,.8)}
+  if(f.light==='heart'){for(let i=0;i<3;i++)heart(g,x+(i-1)*d*.42,y-d-6*Math.cos(i),(.32+i*.08)*life+.19,rose)}
+  if(f.light==='stars'||f.light==='spark'){for(let i=0;i<(f.light==='stars'?12:6);i++){const k=i*2.4+.52;star(g,x+Math.cos(k)*d,y+Math.sin(k)*d+(f.light==='stars'?age*age*22:0),life*(i%3+2),i%2?c:iris)}}
+  if(f.light==='thread'||f.light==='orbit'){for(let i=0;i<3;i++){g.beginPath();g.ellipse(x,y,d+5+i*3,4+d*.31,i*.48+age,age+i,age+i+3.9);g.strokeStyle=i%2?mint:c;g.lineWidth=1;g.stroke()}}
+  if(['lift','dash','dust','trail','comet'].includes(f.light)){for(let i=0;i<9;i++){const k=i*2.4,dx=Math.cos(k),dy=Math.sin(k);const yy=f.light==='dust'?-Math.abs(dy)*d*.5:dy*d;path(g,[[x+dx*d*.75,y+yy*.75],[x+dx*d,y+yy]],c,1.5)}}
+  g.restore();
+ }
+ function symbol(x,y,i,k,color){
+  if(i===0)circle(g,x,y,k,color,2);else if(i===1)path(g,[[x,y-k],[x+k,y+k*.75],[x-k,y+k*.75]],color,2,true);
+  else path(g,[[x,y-k],[x+k,y],[x,y+k],[x-k,y]],color,2,true);
+ }
+ function draw(world,portrait){
+  const {a,b,game,time}=world;g.setTransform(canvas.width/W,0,0,canvas.height/H,0,0);
+  g.drawImage(base,0,0,W,H);g.lineCap='round';const ex=200,ey=466;
+  // The emitter stays put when the character is dragged out of alignment.
+  const beam=g.createLinearGradient(0,ey,0,a.y-65);beam.addColorStop(0,'rgba(142,181,254,.16)');beam.addColorStop(.8,'rgba(111,147,251,.014)');beam.addColorStop(1,'transparent');
+  g.fillStyle=beam;g.beginPath();g.moveTo(ex,ey);g.lineTo(a.x-82,a.y-37);g.lineTo(a.x+82,a.y-37);g.closePath();g.fill();
+  const light=(Math.sin(time*1.55)+1)*.5;for(const k of [-1,1])path(g,[[ex,ey],[a.x+k*(51+light*10),a.y+65-light*42]],'rgba(140,192,248,.18)',.8);
+  ellipse(g,ex,ey+5,43,7,'#374359',1);ellipse(g,ex,ey+2,28,5,mint,.85);ellipse(g,ex,ey,12,2.9,'#a9dcff',1.6);
+  if(time-lastSample>.025){lastSample=time;motion.push({x:a.x,y:a.y,t:time});if(b.phase!=='off')orb.push({x:b.x,y:b.y,t:time,phase:b.phase})}
+  motion=motion.filter(z=>time-z.t<.27);orb=orb.filter(z=>time-z.t<.23);
+  if(Math.hypot(a.vx,a.vy)>170&&motion.length>2){path(g,motion.map(z=>[z.x,z.y+105]),'rgba(198,170,255,.42)',2.2)}
+  sk.globalCompositeOperation='copy';sk.drawImage(portrait,0,0,300,534);sk.globalCompositeOperation='destination-in';sk.drawImage(mask,0,0);
+  g.save();g.translate(a.x,a.y);g.rotate(a.angle);g.globalCompositeOperation='screen';g.drawImage(skin,-92.5,-164.5,185,329);g.restore();
+  if(game.mode==='hoops'){const x=game.hoopX;
+   path(g,[[x-42,111],[x+42,111],[x+42,130]],'#8493b0',2);
+   ellipse(g,x,135,32,6,amber,2.2);for(let j=-2;j<=2;j++)path(g,[[x+j*13,138],[x+j*9+4,157],[x+j*6,166]],'#a79a94',.9);
+   path(g,[[x-20,157],[x+21,157]],'#a79a94',.8)}
+  if(game.mode==='echo'){
+   pads.forEach((p,i)=>{const lit=game.flash===i;circle(g,p.x,p.y,29,lit?'rgba('+rgb[i]+',.34)':'#121c2c');circle(g,p.x,p.y,29,colors[i],lit?2.6:1);
+    if(lit)circle(g,p.x,p.y,34,colors[i],1);symbol(p.x,p.y,i,10,colors[i]);});
+  }
+  if(b.phase!=='off'){
+   if(['out','return','loose','scored'].includes(b.phase))for(const q of orb){if(q.phase!==b.phase)continue;g.save();g.globalAlpha=Math.max(0,1-(time-q.t)/.23)*.37;circle(g,q.x,q.y,3.5,mint);g.restore()}
+   const x=b.x,y=b.y,glow=g.createRadialGradient(x,y,.5,x,y,25);glow.addColorStop(0,'rgba(149,255,224,.65)');glow.addColorStop(.48,'rgba(99,243,211,.20)');glow.addColorStop(1,'transparent');g.fillStyle=glow;g.fillRect(x-25,y-25,50,50);
+   const ball=g.createRadialGradient(x-4,y-5,1,x,y,11);ball.addColorStop(0,'#efffdf');ball.addColorStop(.38,'#94f9d0');ball.addColorStop(1,'#2e9e9a');circle(g,x,y,10.5,ball);ellipse(g,x,y,13.2,5.5,'#d6ffe3',.8);
+   if(b.phase==='ready'){g.save();g.globalAlpha=.35;ellipse(g,x,y,18+3*Math.sin(time*3),18+3*Math.sin(time*3),mint,.85);g.restore()}
+  }
+  const finger=world.pointer;if(finger){const r=13+Math.min(1,(time-finger.t)*1.8)*7;g.save();g.globalAlpha=.63;circle(g,finger.x,finger.y,r,mint,.8);g.restore()}
+  fx=fx.filter(f=>time-f.time<.95);for(const e of fx){
+   if(e.event==='show_pattern'&&time-e.time<.41){const t=(time-e.time)/.41,idx=e.x<140?0:e.x>260?2:1;
+    const x=(a.x-14)*(1-t)+e.x*t,y=(a.y+43)*(1-t)+e.y*t-37*Math.sin(Math.PI*t);star(g,x,y,4,colors[idx])}
+   paintFx(e,time);
+  }
+ }
+ return {draw,burst,reset};
+}
+
+return {handPosition,makeRenderer};})();
+units["playground"]=(()=>{
+const {createWorld,W,H,pads} = units["world"];
+const {makePerformer} = units["performer"];
+const {makeRenderer,handPosition} = units["renderer"];
+const {makeDirector} = units["reactions"];
+const {makeTricks} = units["tricks"];
+const {makeIdleSelector,intents} = units["idle-selector"];
+function mountPlayground(canvas,manifest,{asset=p=>p,onEvent=()=>{},onStatus=()=>{},onError=()=>{},random=Math.random}={}){
+ const actor=makePerformer(manifest,asset,onError),render=makeRenderer(canvas),director=makeDirector(random);
+ const idles=makeIdleSelector(manifest.clips.filter(c=>c.origin==='Living Idles'),random);
+ const tricks=makeTricks(manifest.projection,asset,random,onError);
+ let trickTouch=false,doubleCount=0,mood='waiting',scripted=false,active=null,disposed=false,paused=false,modeName='touch',ticket=0,raf=0,last=performance.now(),acc=0,lockedUntil=0,queued=null,idleAt=0,code='',world;
+ function idle(){if(paused||disposed||scripted)return;const beat=idles.next(mood);actor.play(beat.clip.id,{purpose:'idle',rate:beat.rate,onDone:()=>{idleAt=world.time+beat.pauseSeconds}})}
+ function animate(d,e){
+  const n=++ticket,special=e.event==='return_ball'?'serve':e.event.startsWith('catch_')?'catch':'action';
+  lockedUntil=world.time+(['toss_fast','toss_medium','brace','pattern_win','basket','bank_shot','receive'].includes(e.event)?.56:.20);
+  const rate=special==='serve'||special==='catch'?1:(.98+Math.max(0,e.power-.5)*.26+random()*.06);
+  actor.play(d.first,{purpose:special,rate,onCue:()=>{if(n===ticket&&special==='serve'){
+   const p=handPosition(world.a,actor.clip,actor.frame);world.cue('release',p.x,p.y)}},
+   onDone:()=>{if(n!==ticket||paused)return;actor.play(d.second,{purpose:'follow',onDone:()=>{if(n===ticket)idleAt=world.time+.24+random()*.85}})}});
+ }
+ function signal(e){
+  idles.breakPhrase();
+  const d=director.choose(e.event,e);if(!d)return;
+  render.burst(e,d.light);if(e.event==='double_tap'&&modeName==='touch'&&++doubleCount%3===0){tricks.choose();status();return}
+  onEvent({...e,opening:d.first,followThrough:d.second});
+  const visualOnly=(world?.b.phase==='serving'||world?.b.phase==='caught')&&
+    !['return_ball','catch_high','catch_low'].includes(e.event);
+  if(visualOnly)return;
+  if(['floor','wall','ceiling','recovery'].includes(e.event)&&world.time<lockedUntil){queued={d,e};return}
+  queued=null;animate(d,e);
+ }
+ world=createWorld({random,onEvent:signal});
+ function status(){
+  const {game,b}=world;
+  const state=paused?'Paused':tricks.active?tricks.scene.title:game.mode==='echo'?(game.turn==='show'?'Watch WICk’s lights':game.turn==='repeat'?'Your turn':game.turn==='retry'?'Watch once more':'Pattern complete'):
+    game.mode==='catch'?(b.phase==='caught'?'She caught it':b.phase==='serving'?'Here it comes':b.phase==='return'?'Catch her return':b.phase==='held'?'Flick toward WICk':b.phase==='ready'?'Your serve':'Ball in play'):
+    game.mode==='hoops'?(b.phase==='scored'?'Basket!':b.phase==='held'?'Aim above the hoop':'Shoot on the way down'):'Free play';
+  const next=[game.mode,game.score,game.best,game.round,game.pos,state].join('|');if(code!==next){code=next;onStatus({mode:game.mode,score:game.score,best:game.best,round:game.round,state,trick:tricks.active?tricks.scene:null})}
+ }
+ function tick(now){
+  if(disposed||paused)return;
+  const dt=Math.min(.055,Math.max(0,(now-last)/1000));last=now;acc+=dt;
+  while(acc>=1/120){world.step(1/120);acc-=1/120}
+  if(queued&&world.time>=lockedUntil){const {e,d}=queued;queued=null;animate(d,e)}
+  if(!actor.performing&&world.time>=idleAt)idle();
+  actor.update(dt);
+  if(actor.clip&&['caught','serving'].includes(world.b.phase)){const p=handPosition(world.a,actor.clip,actor.frame);const k=1-Math.exp(-dt*20);world.cue('follow',world.b.x+(p.x-world.b.x)*k,world.b.y+(p.y-world.b.y)*k)}
+  render.draw(world,tricks.blend(actor.plate,dt));status();raf=requestAnimationFrame(tick);
+ }
+ function select(value){
+  if(disposed)return;abortInput();tricks.stop();scripted=false;if(!paused)world.resume();ticket++;actor.stop();queued=null;lockedUntil=0;render.reset();idleAt=world.time+.10;
+  modeName=value;world.mode(value);code='';if(paused){ticket++;actor.stop()}status();
+ }
+ function abortInput(){if(active!==null){world.up(0,0,true);if(canvas.hasPointerCapture(active))canvas.releasePointerCapture(active);active=null}}
+ function suspend(){
+  if(paused||disposed)return;tricks.stop();scripted=false;paused=true;ticket++;abortInput();world.pause();actor.stop();queued=null;cancelAnimationFrame(raf);code='';status();
+ }
+ function resume(){
+  if(!paused||disposed)return;paused=false;last=performance.now();acc=0;idleAt=0;world.resume();code='';raf=requestAnimationFrame(tick);
+ }
+ const position=e=>{const r=canvas.getBoundingClientRect();return {x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*H/r.height}};
+ function down(e){if(active!==null||paused||e.button!==0)return;const p=position(e);
+  trickTouch=tricks.pointer('down',p.x,p.y,world.a);
+  if(trickTouch||world.down(p.x,p.y)){active=e.pointerId;canvas.setPointerCapture(active);e.preventDefault()}}
+ function move(e){if(e.pointerId!==active)return;const p=position(e);if(trickTouch)tricks.pointer('move',p.x,p.y,world.a);else world.move(p.x,p.y);e.preventDefault()}
+ function up(e){if(e.pointerId!==active)return;const p=position(e);if(trickTouch){tricks.pointer('up',p.x,p.y,world.a);trickTouch=false}else world.up(p.x,p.y,e.type==='pointercancel'||e.type==='lostpointercapture');active=null;}
+ function recall(){if(paused||scripted)return;
+  if(modeName==='echo'){world.replay();code='';status()}
+  else if(modeName==='catch'||modeName==='hoops'){abortInput();world.parked();signal({event:'offer',x:world.b.x,y:world.b.y,power:.5,time:world.time,mode:modeName})}
+  else select('touch');
+ }
+ function key(e){if(paused)return;const ix=['1','2','3'].indexOf(e.key);
+  if(modeName==='echo'&&ix>=0){const p=pads[ix];world.down(p.x,p.y);world.up(p.x,p.y);e.preventDefault()}
+  else if(e.key==='Enter'&&modeName==='touch'){world.down(world.a.x,world.a.y-36);world.up(world.a.x,world.a.y-36);e.preventDefault()}
+ }
+ const listeners=[['pointerdown',down],['pointermove',move],['pointerup',up],['pointercancel',up],['lostpointercapture',up],['keydown',key]];
+ for(const [k,fn] of listeners)canvas.addEventListener(k,fn);
+ canvas.style.touchAction='none';canvas.width=800;canvas.height=1080;
+ select('touch');raf=requestAnimationFrame(tick);
+ function perform(meta,onComplete=()=>{}){
+  if(paused||disposed)return false;
+  actor.register(meta);abortInput();tricks.stop();scripted=true;world.pause();queued=null;const n=++ticket;
+  actor.play(meta.id,{purpose:'oneShot',onDone(){if(n!==ticket)return;scripted=false;world.resume();idleAt=world.time+.12;onComplete()}});return true;
+ }
+ function playTrick(id){if(disposed||paused||scripted||modeName!=='touch')return false;abortInput();tricks.choose(id);code='';status();return true}
+ return {select,recall,suspend,resume,perform,playTrick,setIdleMood(value){if(!Object.hasOwn(intents,value))throw Error('Unknown idle mood');mood=value},get mode(){return modeName},get suspended(){return paused},
+  destroy(){if(disposed)return;suspend();disposed=true;for(const [k,fn] of listeners)canvas.removeEventListener(k,fn);tricks.destroy();actor.stop()}};
+}
+
+return {mountPlayground};})();
+const {mountPlayground}=units.playground;
+const manifest={"title": "WICk at play", "fps": 24, "width": 720, "height": 1280, "restFramesAtEachEnd": 6, "frameOrigin": 0, "poster": "neutral.jpg", "clips": [{"id": "quiet_breath", "label": "Breathe out", "origin": "Living Idles", "family": "settle", "frames": 157, "accentFrame": 89, "file": "media/quiet_breath.mp4"}, {"id": "long_blink", "label": "A slow blink", "origin": "Living Idles", "family": "settle", "frames": 157, "accentFrame": 76, "file": "media/long_blink.mp4"}, {"id": "shoulder_reset", "label": "Ease a shoulder", "origin": "Living Idles", "family": "settle", "frames": 157, "accentFrame": 82, "file": "media/shoulder_reset.mp4"}, {"id": "lost_in_thought", "label": "A passing thought", "origin": "Living Idles", "family": "settle", "frames": 157, "accentFrame": 87, "file": "media/lost_in_thought.mp4"}, {"id": "ear_lean", "label": "Lean in close", "origin": "Living Idles", "family": "listen", "frames": 157, "accentFrame": 86, "file": "media/ear_lean.mp4"}, {"id": "single_nod", "label": "I’m following", "origin": "Living Idles", "family": "listen", "frames": 157, "accentFrame": 77, "file": "media/single_nod.mp4"}, {"id": "question_brow", "label": "Questioning tilt", "origin": "Living Idles", "family": "listen", "frames": 157, "accentFrame": 76, "file": "media/question_brow.mp4"}, {"id": "thinking_lookup", "label": "Found the word", "origin": "Living Idles", "family": "listen", "frames": 157, "accentFrame": 96, "file": "media/thinking_lookup.mp4"}, {"id": "follow_left", "label": "Follow left", "origin": "Living Idles", "family": "watch", "frames": 157, "accentFrame": 58, "file": "media/follow_left.mp4"}, {"id": "follow_right", "label": "Follow right", "origin": "Living Idles", "family": "watch", "frames": 157, "accentFrame": 78, "file": "media/follow_right.mp4"}, {"id": "look_down", "label": "Check the console", "origin": "Living Idles", "family": "watch", "frames": 157, "accentFrame": 84, "file": "media/look_down.mp4"}, {"id": "look_up", "label": "Something overhead", "origin": "Living Idles", "family": "watch", "frames": 157, "accentFrame": 79, "file": "media/look_up.mp4"}, {"id": "hair_tuck", "label": "Tuck a stray curl", "origin": "Living Idles", "family": "fidget", "frames": 157, "accentFrame": 51, "file": "media/hair_tuck.mp4"}, {"id": "smooth_collar", "label": "Straighten the collar", "origin": "Living Idles", "family": "fidget", "frames": 157, "accentFrame": 82, "file": "media/smooth_collar.mp4"}, {"id": "count_fingers", "label": "Counting it out", "origin": "Living Idles", "family": "fidget", "frames": 157, "accentFrame": 63, "file": "media/count_fingers.mp4"}, {"id": "hand_to_heart", "label": "Hand to heart", "origin": "Living Idles", "family": "fidget", "frames": 157, "accentFrame": 93, "file": "media/hand_to_heart.mp4"}, {"id": "hide_smile", "label": "Trying to keep a straight face", "origin": "Living Idles", "family": "amusement", "frames": 157, "accentFrame": 90, "file": "media/hide_smile.mp4"}, {"id": "almost_laugh", "label": "An almost-laugh", "origin": "Living Idles", "family": "amusement", "frames": 157, "accentFrame": 77, "file": "media/almost_laugh.mp4"}, {"id": "caught_looking", "label": "Caught looking", "origin": "Living Idles", "family": "amusement", "frames": 157, "accentFrame": 44, "file": "media/caught_looking.mp4"}, {"id": "tiny_shrug", "label": "Who, me?", "origin": "Living Idles", "family": "amusement", "frames": 157, "accentFrame": 73, "file": "media/tiny_shrug.mp4"}, {"id": "peekaboo", "label": "Peekaboo", "origin": "Living Idles", "family": "play", "frames": 157, "accentFrame": 87, "file": "media/peekaboo.mp4"}, {"id": "tiny_pinch", "label": "A tiny pinch", "origin": "Living Idles", "family": "play", "frames": 157, "accentFrame": 75, "file": "media/tiny_pinch.mp4"}, {"id": "nose_itch", "label": "An inconvenient itch", "origin": "Living Idles", "family": "play", "frames": 157, "accentFrame": 81, "file": "media/nose_itch.mp4"}, {"id": "shy_wave", "label": "A shy little wave", "origin": "Living Idles", "family": "play", "frames": 157, "accentFrame": 55, "file": "media/shy_wave.mp4"}, {"id": "brace", "label": "Fast throw", "origin": "Touch Playground", "frames": 157, "accentFrame": 43, "file": "media/brace.mp4"}, {"id": "bank", "label": "Bank with the throw", "origin": "Touch Playground", "frames": 157, "accentFrame": 42, "file": "media/bank.mp4"}, {"id": "float", "label": "Weightless drift", "origin": "Touch Playground", "frames": 157, "accentFrame": 55, "file": "media/float.mp4"}, {"id": "land", "label": "Land and steady herself", "origin": "Touch Playground", "frames": 157, "accentFrame": 37, "file": "media/land.mp4"}, {"id": "dizzy", "label": "A dizzy recovery", "origin": "Touch Playground", "frames": 157, "accentFrame": 71, "file": "media/dizzy.mp4"}, {"id": "catch_low", "label": "Low scoop", "origin": "Touch Playground", "frames": 157, "accentFrame": 46, "file": "media/catch_low.mp4", "palmTrack": [[18, 0.5, 0.93], [32, 0.52, 0.935], [46, 0.5, 0.76], [61, 0.52, 0.88], [76, 0.49, 0.96]], "palm": [0.5, 0.76]}, {"id": "catch_high", "label": "High catch", "origin": "Touch Playground", "frames": 157, "accentFrame": 60, "file": "media/catch_high.mp4", "palmTrack": [[18, 0.21, 0.9], [32, 0.2, 0.69], [46, 0.18, 0.35], [61, 0.21, 0.16], [76, 0.24, 0.21], [94, 0.22, 0.32], [112, 0.23, 0.55]], "palm": [0.21, 0.16]}, {"id": "catch_chest", "label": "Two-hand catch", "origin": "Touch Playground", "frames": 157, "accentFrame": 52, "file": "media/catch_chest.mp4", "palmTrack": [[18, 0.49, 0.82], [32, 0.5, 0.64], [46, 0.5, 0.58], [61, 0.5, 0.6], [76, 0.5, 0.64], [94, 0.52, 0.73]], "palm": [0.5, 0.58]}, {"id": "serve", "label": "A forward push pass", "origin": "Touch Playground", "frames": 157, "accentFrame": 57, "file": "media/serve.mp4", "palmTrack": [[18, 0.33, 0.93], [32, 0.32, 0.74], [46, 0.34, 0.61], [57, 0.35, 0.52], [66, 0.35, 0.54], [76, 0.36, 0.63], [94, 0.34, 0.79]], "palm": [0.35, 0.52]}, {"id": "lob", "label": "A wrist-flick pass", "origin": "Touch Playground", "frames": 157, "accentFrame": 49, "file": "media/lob.mp4", "palmTrack": [[18, 0.21, 0.96], [32, 0.18, 0.7], [40, 0.17, 0.63], [49, 0.18, 0.53], [61, 0.21, 0.57], [76, 0.22, 0.7], [94, 0.23, 0.92]], "palm": [0.18, 0.53]}, {"id": "miss", "label": "Just missed", "origin": "Touch Playground", "frames": 157, "accentFrame": 61, "file": "media/miss.mp4"}, {"id": "cheer", "label": "That went in", "origin": "Touch Playground", "frames": 157, "accentFrame": 57, "file": "media/cheer.mp4"}, {"id": "point", "label": "Your move", "origin": "Touch Playground", "frames": 157, "accentFrame": 54, "file": "media/point.mp4"}, {"id": "boop", "label": "A boop on the glass", "origin": "Touch Playground", "frames": 157, "accentFrame": 53, "file": "media/boop.mp4"}, {"id": "listen_touch", "label": "Someone at the glass", "origin": "Touch Playground", "frames": 157, "accentFrame": 60, "file": "media/listen_touch.mp4"}, {"id": "peek", "label": "Hide and peek", "origin": "Touch Playground", "frames": 157, "accentFrame": 52, "file": "media/peek.mp4"}], "projection": {"title": "Projection Play", "fps": 24, "width": 720, "height": 1280, "space": [360, 640], "restFramesAtEachEnd": 6, "frameOrigin": 0, "poster": "neutral.jpg", "scenes": [{"id": "scan", "title": "Loose thread", "premise": "Tug a scan line out of WICk’s sweater.", "hint": "Drag across the portrait, then let go.", "gesture": "drag_release", "frames": 157, "accentFrame": 65, "track": [[0, 177, 398], [30, 177, 398], [46, 220, 430], [65, 280, 404], [78, 305, 381], [92, 285, 389]], "beats": [], "plate": "tricks/scan.mp4"}, {"id": "echo", "title": "Echo etiquette", "premise": "A delayed copy keeps missing its cue.", "hint": "Tap beside her to move the echo and change its delay.", "gesture": "place_echo", "frames": 157, "accentFrame": 69, "track": [], "beats": [], "plate": "tricks/echo.mp4"}, {"id": "pixel", "title": "One bad pixel", "premise": "One itinerant pixel picks exactly the wrong landing spot.", "hint": "Tap the glass to pop the pixel there.", "gesture": "pop", "frames": 157, "accentFrame": 74, "track": [[0, 52, 51], [24, 81, 112], [43, 160, 200], [60, 185, 303], [77, 186, 308], [91, 188, 316]], "beats": [], "plate": "tricks/pixel.mp4"}, {"id": "buffer", "title": "A thought is loading", "premise": "Even WICk gets impatient with her own spinner.", "hint": "Tap to give her thought a little processing power.", "gesture": "boost", "frames": 157, "accentFrame": 56, "track": [], "beats": [], "plate": "tricks/buffer.mp4"}, {"id": "backup", "title": "A very small backup", "premise": "She waves to the pocket edition of herself.", "hint": "Drag the little backup around the glass.", "gesture": "move_copy", "frames": 157, "accentFrame": 66, "track": [], "beats": [], "plate": "tricks/backup.mp4"}, {"id": "undo", "title": "Undo that sneeze", "premise": "An AI with version history can undo a sneeze. Unfortunately, she can redo it too.", "hint": "Drag left or right to scrub her sneeze history.", "gesture": "scrub", "frames": 209, "accentFrame": 101, "track": [], "beats": [], "plate": "tricks/undo.mp4"}, {"id": "glass", "title": "Knock knock", "premise": "There’s someone on the other side of the projection.", "hint": "Tap a rhythm. The glass taps it back in gold.", "gesture": "knock", "frames": 157, "accentFrame": 73, "track": [], "beats": [[61, 209, 462], [83, 207, 470]], "plate": "tricks/glass.mp4"}, {"id": "cursor", "title": "A stray cursor", "premise": "She takes in a stray pointer. It turns out to be a cat.", "hint": "Place the stray with a touch. Tap again to give it some love.", "gesture": "pet", "frames": 157, "accentFrame": 83, "track": [[0, 84, 210], [53, 140, 450], [70, 246, 535], [84, 252, 545], [101, 231, 525], [122, 215, 503]], "beats": [], "plate": "tricks/cursor.mp4"}]}},assets={},el=id=>document.getElementById(id);
+const modes={
+ touch:['Give her a little lift','Tap her hair, hold a hand to the glass, or drag and let go. A slow release lets her drift. A fast flick sends her bouncing.','Recenter'],
+ catch:['A game of catch','Grab the glowing ball below WICk and flick it toward her. She catches it and tosses it back. Touch the returning ball to finish the exchange.','Recall ball'],
+ hoops:['Shoot the hoop','Flick the ball up so it drops through the amber hoop. Try bouncing it off a side wall first. The hoop changes sides after each basket.','Recall ball'],
+ echo:['Follow her lights','Watch the circle, triangle and diamond. When it’s your turn, tap them in the same order. Each round adds a light.','Show the pattern']
+};
+const buttons=[...document.querySelectorAll('[data-mode]')];let userPaused=false;
+const stage=mountPlayground(el('stage'),manifest,{asset:p=>assets[p]||p,onStatus(v){
+ el('state').textContent=v.state;
+ el('hint').textContent=v.trick?v.trick.hint:modes[v.mode][1];
+ el('score').textContent=v.mode==='touch'?'':v.mode==='echo'?'Round '+v.round:'Score '+v.score+' · Best '+v.best;
+},onError(e){el('error').textContent=e.message}});
+function choose(m){el('trick').hidden=m!=='touch';stage.select(m);if(userPaused){stage.resume();userPaused=false;el('pause').textContent='Pause'}
+ el('title').textContent=modes[m][0];el('hint').textContent=modes[m][1];el('recall').textContent=modes[m][2];el('error').textContent='';
+ buttons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===m)))}
+el('trick').onclick=()=>{if(userPaused){userPaused=false;stage.resume();el('pause').textContent='Pause'}stage.playTrick()};
+buttons.forEach(b=>b.onclick=()=>choose(b.dataset.mode));el('recall').onclick=()=>{if(userPaused){userPaused=false;stage.resume();el('pause').textContent='Pause'}stage.recall()};
+el('pause').onclick=()=>{userPaused=!userPaused;if(userPaused)stage.suspend();else stage.resume();el('pause').textContent=userPaused?'Resume':'Pause'};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stage.suspend();else if(!userPaused)stage.resume()});choose('touch');
+</script></html><script>/* Rules Engine: open a mode from the link (?mode=catch|hoops|echo|touch). Added by Claude; Astra's page is otherwise unchanged. */
+addEventListener('load',()=>{const m=new URLSearchParams(location.search).get('mode');if(m){const b=document.querySelector('button[data-mode="'+m+'"]');if(b)setTimeout(()=>b.click(),300);}});</script>
