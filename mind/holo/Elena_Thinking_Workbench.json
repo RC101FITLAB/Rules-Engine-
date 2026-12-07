@@ -1,0 +1,28 @@
+{
+  "file": "Elena_Thinking_Workbench.mp4",
+  "source": "recorded",
+  "state": "thinking",
+  "fps": 24,
+  "width": 720,
+  "height": 1280,
+  "frames": 95,
+  "duration_seconds": 3.9583333333333335,
+  "loop_start_frame": 0,
+  "loop_end_frame_exclusive": 95,
+  "rest_hold_frames_each_end": 6,
+  "sha256": "855c7a91f94d67c3291396869263dbd3bf69b375cc5162c3f09b4b02f2bfd2b4",
+  "source_sha256": "5f8cb0eb37dc921a5611eecf40863dd993a14e31b11e8015e2c47d5f05b62106",
+  "neutral_sha256": "aaef24b380db7d85a8a152fdf6325fd2f9621a133e5d7ee88796aaa32918cc52",
+  "review": "Her gaze and chin drop toward the bench in concentration, then lift to meet the viewer. The return retraces the clean opening movement.",
+  "raw_file": "Elena_Thinking_Workbench_Raw.mp4",
+  "request_id": "01a24f2f-8800-7210-a0dd-e73b2edb6850",
+  "director_reference": "Elena_Says_Wheelie_Take_2.mp4",
+  "qa": {
+    "frames_decoded": 95,
+    "first_to_neutral_mae_gray": 1.425,
+    "last_to_neutral_mae_gray": 1.405,
+    "first_to_last_mae_gray": 0.319,
+    "measurement": "mean absolute gray-level difference, 90x160 thumbnails",
+    "audio_streams": 0
+  }
+}

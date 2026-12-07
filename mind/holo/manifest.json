@@ -1,0 +1,89 @@
+{
+ "by": "Astra (performances, Elena v2 face) for Jason Jenkins and Wick; player by Claude",
+ "clips": [
+  {
+   "file": "Elena_Gentle_Laugh.mp4",
+   "state": "laugh",
+   "fps": 24,
+   "frames": 157,
+   "loop": [
+    0,
+    157
+   ],
+   "source": "recorded",
+   "sha256": "4aa195f9482ceea2198b9aadb54344fba58d5a7a2b60d7ef1519840f723fd73e"
+  },
+  {
+   "file": "Elena_Idle_Blink.mp4",
+   "state": "idle",
+   "fps": 24,
+   "frames": 76,
+   "loop": [
+    0,
+    76
+   ],
+   "source": "recorded",
+   "sha256": "4d79b2fc7be1a105f627c275fb7c4e9e33668c86d2777e482ce85766b4c2b6dc"
+  },
+  {
+   "file": "Elena_Idle_Breath.mp4",
+   "state": "idle",
+   "fps": 24,
+   "frames": 157,
+   "loop": [
+    0,
+    157
+   ],
+   "source": "recorded",
+   "sha256": "252ae64476ddddfea35910ef4c97693cf2ba932318f77f60492eceadc833a629"
+  },
+  {
+   "file": "Elena_Listening_Lean.mp4",
+   "state": "listening",
+   "fps": 24,
+   "frames": 117,
+   "loop": [
+    0,
+    117
+   ],
+   "source": "recorded",
+   "sha256": "3651d60ec25522c8be786701e214af41d6fc905dd65d6e6c633623efbc58e715"
+  },
+  {
+   "file": "Elena_Thinking_Recall.mp4",
+   "state": "thinking",
+   "fps": 24,
+   "frames": 157,
+   "loop": [
+    0,
+    157
+   ],
+   "source": "recorded",
+   "sha256": "edecf552f8f3ccba2a6182806eb59704ad05a5928736d38da74e2dd1424f6348"
+  },
+  {
+   "file": "Elena_Thinking_Workbench.mp4",
+   "state": "thinking",
+   "fps": 24,
+   "frames": 95,
+   "loop": [
+    0,
+    95
+   ],
+   "source": "recorded",
+   "sha256": "855c7a91f94d67c3291396869263dbd3bf69b375cc5162c3f09b4b02f2bfd2b4"
+  },
+  {
+   "file": "Elena_Warm_Smile.mp4",
+   "state": "warm",
+   "fps": 24,
+   "frames": 157,
+   "loop": [
+    0,
+    157
+   ],
+   "source": "recorded",
+   "sha256": "9a18e34def4548a45ddb1b9a42b77c9f8f14874042b4fd0e7d821f25dca9c9ea"
+  }
+ ]
+}

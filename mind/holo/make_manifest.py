@@ -1,0 +1,11 @@
+# Builds mind/holo/manifest.json from Astra's clip JSON files (copied next to their .mp4 files). Run after adding a batch.
+import json, glob, os, hashlib
+here = os.path.dirname(os.path.abspath(__file__)); clips = []
+for f in sorted(glob.glob(os.path.join(here, '*.json'))):
+    if f.endswith('manifest.json'): continue
+    j = json.load(open(f)); mp4 = os.path.join(here, j['file'])
+    if not os.path.exists(mp4): continue
+    clips.append({'file': j['file'], 'state': j['state'], 'fps': j.get('fps', 24), 'frames': j['frames'], 'loop': [j.get('loop_start_frame', 0), j.get('loop_end_frame_exclusive', j['frames'])],
+                  'source': j.get('source', 'recorded'), 'sha256': hashlib.sha256(open(mp4, 'rb').read()).hexdigest()})
+json.dump({'by': 'Astra (performances, Elena v2 face) for Jason Jenkins and Wick; player by Claude', 'clips': clips}, open(os.path.join(here, 'manifest.json'), 'w'), indent=1)
+print(len(clips), 'clips:', sorted(set(c['state'] for c in clips)))

@@ -1,0 +1,28 @@
+{
+  "file": "Elena_Thinking_Recall.mp4",
+  "source": "recorded",
+  "state": "thinking",
+  "fps": 24,
+  "width": 720,
+  "height": 1280,
+  "frames": 157,
+  "duration_seconds": 6.541666666666667,
+  "loop_start_frame": 0,
+  "loop_end_frame_exclusive": 157,
+  "rest_hold_frames_each_end": 6,
+  "sha256": "edecf552f8f3ccba2a6182806eb59704ad05a5928736d38da74e2dd1424f6348",
+  "source_sha256": "34550ea7b8c4765b9f923fe356919e9e24fa38261a50c2960c7938cace8307ea",
+  "neutral_sha256": "aaef24b380db7d85a8a152fdf6325fd2f9621a133e5d7ee88796aaa32918cc52",
+  "review": "She looks up, pauses over the thought, then brings her eyes back with a small knowing smile.",
+  "raw_file": "Elena_Thinking_Recall_Raw.mp4",
+  "request_id": "01a24f2f-8808-77d3-99b5-def69c095aba",
+  "director_reference": "Elena_Says_Wheelie_Take_2.mp4",
+  "qa": {
+    "frames_decoded": 157,
+    "first_to_neutral_mae_gray": 1.431,
+    "last_to_neutral_mae_gray": 1.413,
+    "first_to_last_mae_gray": 0.309,
+    "measurement": "mean absolute gray-level difference, 90x160 thumbnails",
+    "audio_streams": 0
+  }
+}

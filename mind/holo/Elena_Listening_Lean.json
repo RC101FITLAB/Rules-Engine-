@@ -1,0 +1,40 @@
+{
+  "file": "Elena_Listening_Lean.mp4",
+  "source": "recorded",
+  "state": "listening",
+  "fps": 24,
+  "width": 720,
+  "height": 1280,
+  "frames": 117,
+  "duration_seconds": 4.875,
+  "loop_start_frame": 0,
+  "loop_end_frame_exclusive": 117,
+  "rest_hold_frames_each_end": 6,
+  "sha256": "3651d60ec25522c8be786701e214af41d6fc905dd65d6e6c633623efbc58e715",
+  "source_sha256": "75c783150258bdd044f6067e742a0945ec31e04075cd4345370303306f2cbce6",
+  "neutral_sha256": "aaef24b380db7d85a8a152fdf6325fd2f9621a133e5d7ee88796aaa32918cc52",
+  "review": "She leans in, tilts her head, holds eye contact and answers with a small closed-mouth smile. The speech-like motion in the raw take was removed.",
+  "raw_file": "Elena_Listening_Lean_Raw.mp4",
+  "edit_frames": [
+    44,
+    94,
+    9
+  ],
+  "qa": {
+    "frames_detected": 117,
+    "frames_decoded": 117,
+    "first_to_neutral_mae_gray": 0.97,
+    "last_to_neutral_mae_gray": 0.99,
+    "first_to_last_mae_gray": 0.44,
+    "eye_aperture_min_median": [
+      0.194,
+      0.362
+    ],
+    "mouth_aperture_max_relative_to_eye_span": 0.034,
+    "head_roll_range_degrees": 26.3,
+    "face_scale_range_pct_of_median": 32.28,
+    "nose_y_range_pixels_at_270x480": 51.01
+  },
+  "request_id": "01a24f25-b56b-7b91-8767-5c052e4d6c75",
+  "director_reference": "Elena_Says_Wheelie_Take_2.mp4"
+}

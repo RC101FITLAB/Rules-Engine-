@@ -1,0 +1,28 @@
+{
+  "file": "Elena_Gentle_Laugh.mp4",
+  "source": "recorded",
+  "state": "laugh",
+  "fps": 24,
+  "width": 720,
+  "height": 1280,
+  "frames": 157,
+  "duration_seconds": 6.541666666666667,
+  "loop_start_frame": 0,
+  "loop_end_frame_exclusive": 157,
+  "rest_hold_frames_each_end": 6,
+  "sha256": "4aa195f9482ceea2198b9aadb54344fba58d5a7a2b60d7ef1519840f723fd73e",
+  "source_sha256": "bb260a7375ffddd9c439d315262bc6e2bd1a5aa2ab958e7aa62bf5643c8dbd77",
+  "neutral_sha256": "aaef24b380db7d85a8a152fdf6325fd2f9621a133e5d7ee88796aaa32918cc52",
+  "review": "A small shoulder lift and pursed lips break into a toothy chuckle. She glances sideways and settles back with a grin.",
+  "raw_file": "Elena_Gentle_Laugh_Raw.mp4",
+  "request_id": "01a24f2f-87e5-79f0-b697-d97af35d2c98",
+  "director_reference": "Elena_Says_Wheelie_Take_2.mp4",
+  "qa": {
+    "frames_decoded": 157,
+    "first_to_neutral_mae_gray": 1.419,
+    "last_to_neutral_mae_gray": 1.4,
+    "first_to_last_mae_gray": 0.34,
+    "measurement": "mean absolute gray-level difference, 90x160 thumbnails",
+    "audio_streams": 0
+  }
+}

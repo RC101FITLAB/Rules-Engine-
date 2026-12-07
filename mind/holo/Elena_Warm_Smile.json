@@ -1,0 +1,28 @@
+{
+  "file": "Elena_Warm_Smile.mp4",
+  "source": "recorded",
+  "state": "warm",
+  "fps": 24,
+  "width": 720,
+  "height": 1280,
+  "frames": 157,
+  "duration_seconds": 6.541666666666667,
+  "loop_start_frame": 0,
+  "loop_end_frame_exclusive": 157,
+  "rest_hold_frames_each_end": 6,
+  "sha256": "9a18e34def4548a45ddb1b9a42b77c9f8f14874042b4fd0e7d821f25dca9c9ea",
+  "source_sha256": "637622c9c31dec06c9374628275f3a492996017895b69035981d472354920468",
+  "neutral_sha256": "aaef24b380db7d85a8a152fdf6325fd2f9621a133e5d7ee88796aaa32918cc52",
+  "review": "She holds eye contact as her cheeks lift into a broad smile, tips her head to one side, then eases back into the rest pose.",
+  "raw_file": "Elena_Warm_Smile_Raw.mp4",
+  "request_id": "01a24f2f-87b7-76f2-82ee-26347c1d9f94",
+  "director_reference": "Elena_Says_Wheelie_Take_2.mp4",
+  "qa": {
+    "frames_decoded": 157,
+    "first_to_neutral_mae_gray": 1.433,
+    "last_to_neutral_mae_gray": 1.426,
+    "first_to_last_mae_gray": 0.396,
+    "measurement": "mean absolute gray-level difference, 90x160 thumbnails",
+    "audio_streams": 0
+  }
+}

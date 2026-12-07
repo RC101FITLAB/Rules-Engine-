@@ -1,0 +1,40 @@
+{
+  "file": "Elena_Idle_Blink.mp4",
+  "source": "recorded",
+  "state": "idle",
+  "fps": 24,
+  "width": 720,
+  "height": 1280,
+  "frames": 76,
+  "duration_seconds": 3.1666666666666665,
+  "loop_start_frame": 0,
+  "loop_end_frame_exclusive": 76,
+  "rest_hold_frames_each_end": 6,
+  "sha256": "4d79b2fc7be1a105f627c275fb7c4e9e33668c86d2777e482ce85766b4c2b6dc",
+  "source_sha256": "b97ce4ecd5a682d1cc2f9884314bf524bfa97b3547a6b27ee27b95d1172af577",
+  "neutral_sha256": "aaef24b380db7d85a8a152fdf6325fd2f9621a133e5d7ee88796aaa32918cc52",
+  "review": "A short, quiet wait with two eyelid dips and a return to eye contact; the prop excursion in the raw take was removed.",
+  "raw_file": "Elena_Idle_Blink_Raw.mp4",
+  "edit_frames": [
+    20,
+    109,
+    7
+  ],
+  "qa": {
+    "frames_detected": 76,
+    "frames_decoded": 76,
+    "first_to_neutral_mae_gray": 0.96,
+    "last_to_neutral_mae_gray": 0.99,
+    "first_to_last_mae_gray": 0.4,
+    "eye_aperture_min_median": [
+      0.23,
+      0.353
+    ],
+    "mouth_aperture_max_relative_to_eye_span": 0.016,
+    "head_roll_range_degrees": 3.98,
+    "face_scale_range_pct_of_median": 8.56,
+    "nose_y_range_pixels_at_270x480": 3.44
+  },
+  "request_id": "01a24f25-b535-7a00-9276-eada04c41ccf",
+  "director_reference": "Elena_Says_Wheelie_Take_2.mp4"
+}

@@ -1,0 +1,36 @@
+{
+  "file": "Elena_Idle_Breath.mp4",
+  "source": "recorded",
+  "state": "idle",
+  "fps": 24,
+  "width": 720,
+  "height": 1280,
+  "frames": 157,
+  "duration_seconds": 6.541666666666667,
+  "loop_start_frame": 0,
+  "loop_end_frame_exclusive": 157,
+  "rest_hold_frames_each_end": 6,
+  "sha256": "252ae64476ddddfea35910ef4c97693cf2ba932318f77f60492eceadc833a629",
+  "source_sha256": "3d8cd10c10273f60b9384f2e684e782fa05494bf78f11a57c2a788fb87005c46",
+  "neutral_sha256": "aaef24b380db7d85a8a152fdf6325fd2f9621a133e5d7ee88796aaa32918cc52",
+  "review": "An occasional deep breath: shoulders rise, chin lifts, lips part briefly, then she exhales into a small smile.",
+  "raw_file": "Elena_Idle_Breath_Raw.mp4",
+  "edit_frames": null,
+  "qa": {
+    "frames_detected": 157,
+    "frames_decoded": 157,
+    "first_to_neutral_mae_gray": 0.96,
+    "last_to_neutral_mae_gray": 0.98,
+    "first_to_last_mae_gray": 0.39,
+    "eye_aperture_min_median": [
+      0.213,
+      0.325
+    ],
+    "mouth_aperture_max_relative_to_eye_span": 0.115,
+    "head_roll_range_degrees": 5.95,
+    "face_scale_range_pct_of_median": 7.7,
+    "nose_y_range_pixels_at_270x480": 75.43
+  },
+  "request_id": "01a24f25-b4cf-7ff0-9db8-f1a0e4ddf9e4",
+  "director_reference": "Elena_Says_Wheelie_Take_2.mp4"
+}
