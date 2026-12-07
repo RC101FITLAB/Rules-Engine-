@@ -1,0 +1,28 @@
+{
+  "file": "Elena_Concern.mp4",
+  "source": "recorded",
+  "state": "concern",
+  "fps": 24,
+  "width": 720,
+  "height": 1280,
+  "frames": 156,
+  "duration_seconds": 6.5,
+  "loop_start_frame": 0,
+  "loop_end_frame_exclusive": 156,
+  "rest_hold_frames_each_end": 6,
+  "sha256": "128a0f5b7ac94fa0df36dee0ddf3ea8987d68b993f9e8872dda2a4bc464b2079",
+  "source_sha256": "1277a5414bc515ebf41a868ab9a8088b3c552db26e4fa67052020b0e14379287",
+  "neutral_sha256": "aaef24b380db7d85a8a152fdf6325fd2f9621a133e5d7ee88796aaa32918cc52",
+  "review": "Elena\u2019s brows draw together as she leans in and gives the listener her full attention. The edit uses the return from the worried expression in both directions.",
+  "raw_file": "Elena_Concern_Raw.mp4",
+  "request_id": "01a24f44-08b5-7bd2-bfb6-9d9eaa2c22c2",
+  "director_reference": "Elena_Says_Wheelie_Take_2.mp4",
+  "qa": {
+    "frames_decoded": 156,
+    "first_to_neutral_mae_gray": 1.43,
+    "last_to_neutral_mae_gray": 1.412,
+    "first_to_last_mae_gray": 0.387,
+    "measurement": "mean absolute gray-level difference, 90x160 thumbnails",
+    "audio_streams": 0
+  }
+}

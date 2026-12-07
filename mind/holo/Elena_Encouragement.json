@@ -1,0 +1,28 @@
+{
+  "file": "Elena_Encouragement.mp4",
+  "source": "recorded",
+  "state": "encourage",
+  "fps": 24,
+  "width": 720,
+  "height": 1280,
+  "frames": 147,
+  "duration_seconds": 6.125,
+  "loop_start_frame": 0,
+  "loop_end_frame_exclusive": 147,
+  "rest_hold_frames_each_end": 6,
+  "sha256": "96224476ef22b9e3d612ab944accbd3046e29ce96c5fb048aad7b29ba366b74b",
+  "source_sha256": "6604c01b7093cd724d4ef1a4aee3aff737870a8388c131091062caeff35f894e",
+  "neutral_sha256": "aaef24b380db7d85a8a152fdf6325fd2f9621a133e5d7ee88796aaa32918cc52",
+  "review": "A small smile reaches her eyes and holds before easing back. The edit uses the closed-mouth portion of the take.",
+  "raw_file": "Elena_Encouragement_Raw.mp4",
+  "request_id": "01a24f44-0ca2-7cb2-a7c8-b2b173db1e46",
+  "director_reference": "Elena_Says_Wheelie_Take_2.mp4",
+  "qa": {
+    "frames_decoded": 147,
+    "first_to_neutral_mae_gray": 1.43,
+    "last_to_neutral_mae_gray": 1.408,
+    "first_to_last_mae_gray": 0.317,
+    "measurement": "mean absolute gray-level difference, 90x160 thumbnails",
+    "audio_streams": 0
+  }
+}

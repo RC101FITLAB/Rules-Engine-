@@ -1,0 +1,28 @@
+{
+  "file": "Elena_Gentle_Nod.mp4",
+  "source": "recorded",
+  "state": "nod",
+  "fps": 24,
+  "width": 720,
+  "height": 1280,
+  "frames": 157,
+  "duration_seconds": 6.541666666666667,
+  "loop_start_frame": 0,
+  "loop_end_frame_exclusive": 157,
+  "rest_hold_frames_each_end": 6,
+  "sha256": "141d3903cb6748fd6088de8cf6d1ea9b31b48dcf6b0cd156561a0d988c91a86d",
+  "source_sha256": "5e991b118057174b2004dbdd5594f432e94807f61b4c41bd1e9210647cd76bbb",
+  "neutral_sha256": "aaef24b380db7d85a8a152fdf6325fd2f9621a133e5d7ee88796aaa32918cc52",
+  "review": "A smile and blink lead into one distinct downward nod, then Elena raises her chin and settles.",
+  "raw_file": "Elena_Gentle_Nod_Raw.mp4",
+  "request_id": "01a24f44-08a6-7331-8361-bd6803872e79",
+  "director_reference": "Elena_Says_Wheelie_Take_2.mp4",
+  "qa": {
+    "frames_decoded": 157,
+    "first_to_neutral_mae_gray": 1.428,
+    "last_to_neutral_mae_gray": 1.415,
+    "first_to_last_mae_gray": 0.312,
+    "measurement": "mean absolute gray-level difference, 90x160 thumbnails",
+    "audio_streams": 0
+  }
+}

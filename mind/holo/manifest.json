@@ -2,6 +2,30 @@
  "by": "Astra (performances, Elena v2 face) for Jason Jenkins and Wick; player by Claude",
  "clips": [
   {
+   "file": "Elena_Concern.mp4",
+   "state": "concern",
+   "fps": 24,
+   "frames": 156,
+   "loop": [
+    0,
+    156
+   ],
+   "source": "recorded",
+   "sha256": "128a0f5b7ac94fa0df36dee0ddf3ea8987d68b993f9e8872dda2a4bc464b2079"
+  },
+  {
+   "file": "Elena_Encouragement.mp4",
+   "state": "encourage",
+   "fps": 24,
+   "frames": 147,
+   "loop": [
+    0,
+    147
+   ],
+   "source": "recorded",
+   "sha256": "96224476ef22b9e3d612ab944accbd3046e29ce96c5fb048aad7b29ba366b74b"
+  },
+  {
    "file": "Elena_Gentle_Laugh.mp4",
    "state": "laugh",
    "fps": 24,
@@ -12,6 +36,18 @@
    ],
    "source": "recorded",
    "sha256": "4aa195f9482ceea2198b9aadb54344fba58d5a7a2b60d7ef1519840f723fd73e"
+  },
+  {
+   "file": "Elena_Gentle_Nod.mp4",
+   "state": "nod",
+   "fps": 24,
+   "frames": 157,
+   "loop": [
+    0,
+    157
+   ],
+   "source": "recorded",
+   "sha256": "141d3903cb6748fd6088de8cf6d1ea9b31b48dcf6b0cd156561a0d988c91a86d"
   },
   {
    "file": "Elena_Idle_Blink.mp4",
@@ -48,6 +84,42 @@
    ],
    "source": "recorded",
    "sha256": "3651d60ec25522c8be786701e214af41d6fc905dd65d6e6c633623efbc58e715"
+  },
+  {
+   "file": "Elena_Speak_Consider.mp4",
+   "state": "speak",
+   "fps": 24,
+   "frames": 127,
+   "loop": [
+    0,
+    127
+   ],
+   "source": "recorded",
+   "sha256": "f529439ad2fea42e8e3d3856dd51de04baa65103e9ee55543dd2d8739567421c"
+  },
+  {
+   "file": "Elena_Speak_Explain.mp4",
+   "state": "speak",
+   "fps": 24,
+   "frames": 120,
+   "loop": [
+    0,
+    120
+   ],
+   "source": "recorded",
+   "sha256": "25f51b2c8a85785b842d698ac78324d017bdc99cf248dc31437f334572b75d6e"
+  },
+  {
+   "file": "Elena_Speak_Reassure.mp4",
+   "state": "speak",
+   "fps": 24,
+   "frames": 144,
+   "loop": [
+    0,
+    144
+   ],
+   "source": "recorded",
+   "sha256": "d4421912436def3c8b03eed795f7fe709cf3aaa01a8f860265ab63f0e7c18612"
   },
   {
    "file": "Elena_Thinking_Recall.mp4",

@@ -1,0 +1,35 @@
+{
+  "file": "Elena_Speak_Explain.mp4",
+  "source": "recorded",
+  "state": "speak",
+  "variant": "explain",
+  "fps": 24,
+  "frames": 120,
+  "width": 720,
+  "height": 1280,
+  "duration_seconds": 5.0,
+  "loop_start_frame": 0,
+  "loop_end_frame_exclusive": 120,
+  "rest_hold_frames_each_end": 6,
+  "sha256": "25f51b2c8a85785b842d698ac78324d017bdc99cf248dc31437f334572b75d6e",
+  "neutral_sha256": "aaef24b380db7d85a8a152fdf6325fd2f9621a133e5d7ee88796aaa32918cc52",
+  "motion_source": "../batch_01_idle_listening/clips/Elena_Idle_Breath.mp4",
+  "motion_source_sha256": "252ae64476ddddfea35910ef4c97693cf2ba932318f77f60492eceadc833a629",
+  "method": "Authored torso motion and registered upper-face footage over Elena v2; lower face held at neutral.",
+  "review": "Elena lifts her chest and one shoulder on the first beat, glances down toward the work, then settles back.",
+  "qa": {
+    "mouth_test_box_xywh": [
+      287,
+      642,
+      184,
+      90
+    ],
+    "max_mouth_mae_gray": 1.935,
+    "max_rest_hold_mae_gray_90x160": 1.622,
+    "first_to_neutral_mae_gray_90x160": 1.62,
+    "last_to_neutral_mae_gray_90x160": 1.622,
+    "first_to_last_mae_gray_90x160": 0.118,
+    "frames_decoded": 120,
+    "audio_streams": 0
+  }
+}

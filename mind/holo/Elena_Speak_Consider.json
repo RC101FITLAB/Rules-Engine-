@@ -1,0 +1,35 @@
+{
+  "file": "Elena_Speak_Consider.mp4",
+  "source": "recorded",
+  "state": "speak",
+  "variant": "consider",
+  "fps": 24,
+  "frames": 127,
+  "width": 720,
+  "height": 1280,
+  "duration_seconds": 5.291666666666667,
+  "loop_start_frame": 0,
+  "loop_end_frame_exclusive": 127,
+  "rest_hold_frames_each_end": 6,
+  "sha256": "f529439ad2fea42e8e3d3856dd51de04baa65103e9ee55543dd2d8739567421c",
+  "neutral_sha256": "aaef24b380db7d85a8a152fdf6325fd2f9621a133e5d7ee88796aaa32918cc52",
+  "motion_source": "../batch_02_thinking_warmth/clips/Elena_Thinking_Workbench.mp4",
+  "motion_source_sha256": "855c7a91f94d67c3291396869263dbd3bf69b375cc5162c3f09b4b02f2bfd2b4",
+  "method": "Authored torso motion and registered upper-face footage over Elena v2; lower face held at neutral.",
+  "review": "She shifts her weight onto one shoulder and lowers her eyes for a measured aside, then looks back up.",
+  "qa": {
+    "mouth_test_box_xywh": [
+      287,
+      642,
+      184,
+      90
+    ],
+    "max_mouth_mae_gray": 1.922,
+    "max_rest_hold_mae_gray_90x160": 1.64,
+    "first_to_neutral_mae_gray_90x160": 1.616,
+    "last_to_neutral_mae_gray_90x160": 1.639,
+    "first_to_last_mae_gray_90x160": 0.128,
+    "frames_decoded": 127,
+    "audio_streams": 0
+  }
+}
