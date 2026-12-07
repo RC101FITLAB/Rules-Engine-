@@ -1,0 +1,7 @@
+# Lets Cloudflare build Wick's voice relay straight from this folder (Settings → Build → connect the GitHub repo, root directory
+# mind/voice), so nothing has to be copied or pasted on a phone. keep_vars keeps anything set in the dashboard; the secret FAL_KEY
+# is never in this repo.
+name = "wick-voice"
+main = "worker.js"
+compatibility_date = "2025-06-01"
+keep_vars = true
