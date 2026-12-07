@@ -1,0 +1,20 @@
+name: meaning-model
+# Fetches Wick's translator, the small "meaning" model all-MiniLM-L6-v2 (Apache-2.0, sentence-transformers; ONNX export by Xenova),
+# into mind/meaning/ so Rules Engine can load it from its own site. Run once by hand.
+on: { workflow_dispatch: {} }
+permissions: { contents: write }
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          set -e; B=https://huggingface.co/Xenova/all-MiniLM-L6-v2/resolve/main
+          curl -fsSL $B/onnx/model_quantized.onnx -o mind/meaning/model_quantized.onnx
+          curl -fsSL $B/vocab.txt -o mind/meaning/vocab.txt
+          curl -fsSL $B/tokenizer_config.json -o mind/meaning/tokenizer_config.json
+          curl -fsSL $B/config.json -o mind/meaning/config.json
+          ls -la mind/meaning; sha256sum mind/meaning/* | tee mind/meaning/SHA256SUMS
+      - run: |
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add mind/meaning && git commit -m "Wick's translator: all-MiniLM-L6-v2 (Apache-2.0) quantized ONNX" && git push
