@@ -1,0 +1,76 @@
+{
+ "file": "elena_T_home_stretch_01.mp4",
+ "state": "home_stretch",
+ "family": "T",
+ "variant": "T_home_stretch_01",
+ "source": "recorded",
+ "render_method": "fal image-to-video, normalized and annotated",
+ "fal_request_id": "01a254ed-aca4-7d82-a56d-f51db6875068",
+ "fal_endpoint": "minimax/h3-max/image-to-video",
+ "fps": 24,
+ "frames": 120,
+ "weight": 1,
+ "play_once": true,
+ "once": true,
+ "playback": "one-shot",
+ "loop": [
+  0,
+  120
+ ],
+ "loop_start_frame": 0,
+ "loop_end_frame_exclusive": 120,
+ "next": "idle",
+ "next_state": "idle",
+ "neutral_hold_frames": {
+  "start": 6,
+  "end": 6
+ },
+ "full_body": true,
+ "framing": "full-body",
+ "description": "She reaches up, stretches overhead and opens into a yawn.",
+ "emoji_cue": {
+  "beats": [
+   {
+    "event": "stretch_peak",
+    "frame": 50,
+    "portrait_xy": [
+     0.5333,
+     0.0187
+    ]
+   },
+   {
+    "event": "yawn",
+    "frame": 69,
+    "portrait_xy": [
+     0.5111,
+     0.2
+    ]
+   }
+  ]
+ },
+ "cues": [
+  {
+   "event": "stretch_peak",
+   "frame": 50,
+   "portrait_xy": [
+    0.5333,
+    0.0187
+   ]
+  },
+  {
+   "event": "yawn",
+   "frame": 69,
+   "portrait_xy": [
+    0.5111,
+    0.2
+   ]
+  }
+ ],
+ "sha256": "9d25266265ab6f1f5d87103b1fe9ed5cf95103029ce2652e9dd0eba2bef1bf63",
+ "figure_box": [
+  0.0,
+  0.119,
+  1.0,
+  0.912
+ ]
+}
