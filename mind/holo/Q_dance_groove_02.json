@@ -1,1 +1,39 @@
-{"file":"Q_dance_groove_02.mp4","state":"dance_groove","variant":2,"source":"recorded","fps":24,"frames":119,"playback":"loop","play_once":false,"loop_start_frame":15,"loop_end_frame_exclusive":39,"weight":1,"rest_frames":{"start":6,"end":6},"emoji_cue":{"beats":[]},"beat_frames":[15,27,39],"bpm":120.0,"accent_frame":15}
+{
+ "file": "Q_dance_groove_02.mp4",
+ "state": "dance_groove",
+ "variant": 2,
+ "source": "recorded",
+ "fps": 24,
+ "frames": 119,
+ "playback": "loop",
+ "play_once": false,
+ "loop_start_frame": 15,
+ "loop_end_frame_exclusive": 39,
+ "weight": 1,
+ "rest_frames": {
+  "start": 6,
+  "end": 6
+ },
+ "emoji_cue": {
+  "beats": []
+ },
+ "beat_frames": [
+  15,
+  27,
+  39
+ ],
+ "bpm": 120.0,
+ "accent_frame": 15,
+ "full_body": true,
+ "figure_box": [
+  0.244,
+  0.275,
+  0.756,
+  0.856
+ ],
+ "color_gain": [
+  0.898,
+  1.019,
+  1.099
+ ]
+}

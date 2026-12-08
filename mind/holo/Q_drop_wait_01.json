@@ -29,5 +29,17 @@
   "start_frame": 35,
   "end_frame_exclusive": 99
  },
- "accent_frame": 35
+ "accent_frame": 35,
+ "full_body": true,
+ "figure_box": [
+  0.289,
+  0.275,
+  0.711,
+  0.856
+ ],
+ "color_gain": [
+  0.898,
+  1.019,
+  1.099
+ ]
 }

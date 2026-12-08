@@ -20,5 +20,11 @@
  "projection": "baked",
  "next_state": "idle",
  "full_body": true,
- "note": "Astra, WICk Six Dances (photoreal Kling take); clean version (no baked projection), drawn by the player shader as a full-body take"
+ "note": "Astra, WICk Six Dances (photoreal Kling take); clean version (no baked projection), drawn by the player shader as a full-body take",
+ "figure_box": [
+  0.0,
+  0.0,
+  1.0,
+  1.0
+ ]
 }

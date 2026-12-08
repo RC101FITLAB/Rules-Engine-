@@ -20,5 +20,11 @@
  "projection": "clean",
  "next_state": "idle",
  "full_body": true,
- "note": "Astra, WICk Shuffle (photoreal Kling take, retimed to the dancer's feet); clean version, drawn by the player shader as a full-body take"
+ "note": "Astra, WICk Shuffle (photoreal Kling take, retimed to the dancer's feet); clean version, drawn by the player shader as a full-body take",
+ "figure_box": [
+  0.0,
+  0.025,
+  1.0,
+  0.862
+ ]
 }

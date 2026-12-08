@@ -1,1 +1,48 @@
-{"file":"Q_music_stops_02.mp4","state":"music_stops","variant":2,"source":"recorded","fps":24,"frames":117,"playback":"one-shot","play_once":true,"loop_start_frame":0,"loop_end_frame_exclusive":117,"weight":1,"rest_frames":{"start":6,"end":6},"emoji_cue":{"beats":[{"event":"freeze","frame":28,"portrait_xy":[0.5197,0.4742]}]},"beat_frames":[15,27],"bpm":120.0,"accent_frame":28}
+{
+ "file": "Q_music_stops_02.mp4",
+ "state": "music_stops",
+ "variant": 2,
+ "source": "recorded",
+ "fps": 24,
+ "frames": 117,
+ "playback": "one-shot",
+ "play_once": true,
+ "loop_start_frame": 0,
+ "loop_end_frame_exclusive": 117,
+ "weight": 1,
+ "rest_frames": {
+  "start": 6,
+  "end": 6
+ },
+ "emoji_cue": {
+  "beats": [
+   {
+    "event": "freeze",
+    "frame": 28,
+    "portrait_xy": [
+     0.5197,
+     0.4742
+    ]
+   }
+  ]
+ },
+ "beat_frames": [
+  15,
+  27
+ ],
+ "bpm": 120.0,
+ "accent_frame": 28,
+ "scale": 0.693,
+ "portrait_reference_box": [
+  0.165,
+  0.217,
+  0.858,
+  0.91
+ ],
+ "fit_note": "v4.4: waist-up framing, her head at 69% of her usual portrait; scaled back to it (measured from her head width at 0.3 s and 1 s)",
+ "color_gain": [
+  0.898,
+  1.019,
+  1.099
+ ]
+}

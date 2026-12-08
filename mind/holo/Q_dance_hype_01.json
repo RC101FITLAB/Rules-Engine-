@@ -1,1 +1,41 @@
-{"file":"Q_dance_hype_01.mp4","state":"dance_hype","variant":1,"source":"recorded","fps":24,"frames":119,"playback":"loop","play_once":false,"loop_start_frame":25,"loop_end_frame_exclusive":73,"weight":1,"rest_frames":{"start":6,"end":6},"emoji_cue":{"beats":[]},"beat_frames":[25,37,49,61,73],"bpm":120.0,"accent_frame":25}
+{
+ "file": "Q_dance_hype_01.mp4",
+ "state": "dance_hype",
+ "variant": 1,
+ "source": "recorded",
+ "fps": 24,
+ "frames": 119,
+ "playback": "loop",
+ "play_once": false,
+ "loop_start_frame": 25,
+ "loop_end_frame_exclusive": 73,
+ "weight": 1,
+ "rest_frames": {
+  "start": 6,
+  "end": 6
+ },
+ "emoji_cue": {
+  "beats": []
+ },
+ "beat_frames": [
+  25,
+  37,
+  49,
+  61,
+  73
+ ],
+ "bpm": 120.0,
+ "accent_frame": 25,
+ "full_body": true,
+ "figure_box": [
+  0.122,
+  0.194,
+  0.878,
+  0.862
+ ],
+ "color_gain": [
+  0.898,
+  1.019,
+  1.099
+ ]
+}
