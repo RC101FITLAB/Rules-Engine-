@@ -1,44 +1,45 @@
 {
-  "file": "cup_light.mp4",
-  "source": "recorded",
-  "id": "cup_light",
-  "state": "gentle",
-  "playback": "one-shot",
-  "loop": false,
-  "width": 720,
-  "height": 1280,
-  "fps": 24,
-  "frames": 118,
-  "duration_seconds": 4.9167,
-  "rest_hold_frames_each_end": 6,
-  "loop_start_frame": 0,
-  "loop_end_frame_exclusive": 118,
-  "sha256": "c7c3179abaf2490a6d0055111dcd2821aaf9542d75eec2563f0925cace564d79",
-  "neutral_sha256": "aaef24b380db7d85a8a152fdf6325fd2f9621a133e5d7ee88796aaa32918cc52",
-  "suggested_trigger": "Gentle reply.",
-  "emoji_cue": {
-    "frame_basis": "zero-based final player frames at 24 fps",
-    "coordinates": "normalized unmirrored full portrait from top left; approximate visible hand landmark",
-    "beats": [
-      {
-        "event": "open",
-        "frame": 42,
-        "seconds": 1.75,
-        "portrait_xy": [
-          0.701,
-          0.785
-        ],
-        "landmark": "screen-right cupped palm",
-        "light_portrait_xy": [
-          0.505,
-          0.79
-        ]
-      }
+ "file": "cup_light.mp4",
+ "source": "recorded",
+ "id": "cup_light",
+ "state": "gentle",
+ "playback": "one-shot",
+ "loop": false,
+ "width": 720,
+ "height": 1280,
+ "fps": 24,
+ "frames": 118,
+ "duration_seconds": 4.9167,
+ "rest_hold_frames_each_end": 6,
+ "loop_start_frame": 0,
+ "loop_end_frame_exclusive": 118,
+ "sha256": "c7c3179abaf2490a6d0055111dcd2821aaf9542d75eec2563f0925cace564d79",
+ "neutral_sha256": "aaef24b380db7d85a8a152fdf6325fd2f9621a133e5d7ee88796aaa32918cc52",
+ "suggested_trigger": "Gentle reply.",
+ "emoji_cue": {
+  "frame_basis": "zero-based final player frames at 24 fps",
+  "coordinates": "normalized unmirrored full portrait from top left; approximate visible hand landmark",
+  "beats": [
+   {
+    "event": "open",
+    "frame": 42,
+    "seconds": 1.75,
+    "portrait_xy": [
+     0.701,
+     0.785
+    ],
+    "landmark": "screen-right cupped palm",
+    "light_portrait_xy": [
+     0.505,
+     0.79
     ]
-  },
-  "qa": {
-    "frames_decoded": 118,
-    "audio_streams": 0,
-    "max_rest_frame_mae_gray": 1.595
-  }
+   }
+  ]
+ },
+ "qa": {
+  "frames_decoded": 118,
+  "audio_streams": 0,
+  "max_rest_frame_mae_gray": 1.595
+ },
+ "face_fit": 1.038
 }

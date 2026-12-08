@@ -7,5 +7,6 @@
  "title": "Knock knock",
  "playback": "one-shot",
  "source": "Astra, Projection Play (finished one-shot)",
- "accent_frame": 73
+ "accent_frame": 73,
+ "face_fit": 1.046
 }
