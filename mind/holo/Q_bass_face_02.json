@@ -1,0 +1,1 @@
+{"file":"Q_bass_face_02.mp4","state":"bass_face","variant":2,"source":"recorded","fps":24,"frames":115,"playback":"one-shot","play_once":true,"loop_start_frame":0,"loop_end_frame_exclusive":115,"weight":1,"rest_frames":{"start":6,"end":6},"emoji_cue":{"beats":[{"event":"bass_accent","frame":39,"portrait_xy":[0.5235,0.4687]}]},"beat_frames":[23,39,55],"bpm":90.0,"accent_frame":39}

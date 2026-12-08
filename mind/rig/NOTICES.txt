@@ -1,0 +1,2 @@
+The standalone Pose Room includes Three.js by the three.js authors, used under the MIT license. See THREE-LICENSE.txt.
+The facial mesh uses MediaPipe facial landmark indexing and triangle connectivity from Google's MediaPipe project. See MEDIAPIPE-LICENSE.txt. The photographed appearance comes from the WICk/Elena project reference clips.

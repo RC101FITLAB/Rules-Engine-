@@ -1,0 +1,33 @@
+{
+ "file": "Q_drop_wait_02.mp4",
+ "state": "drop_wait",
+ "variant": 2,
+ "source": "recorded",
+ "fps": 24,
+ "frames": 121,
+ "playback": "loop",
+ "play_once": false,
+ "loop_start_frame": 23,
+ "loop_end_frame_exclusive": 71,
+ "weight": 1,
+ "rest_frames": {
+  "start": 6,
+  "end": 6
+ },
+ "emoji_cue": {
+  "beats": []
+ },
+ "beat_frames": [
+  23,
+  35,
+  47,
+  59,
+  71
+ ],
+ "bpm": 120.0,
+ "hold_loop": {
+  "start_frame": 23,
+  "end_frame_exclusive": 71
+ },
+ "accent_frame": 23
+}
