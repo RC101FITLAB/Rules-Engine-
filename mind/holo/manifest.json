@@ -34,6 +34,8 @@
    "reply": null,
    "fx": null,
    "playback": null,
+   "beats": null,
+   "bpm": null,
    "sha256": "a81c5522fe69d54d0aab420cea721edf025f11c6a1c54bca32cf71a0cdc30a60"
   },
   {
@@ -69,6 +71,8 @@
    "reply": null,
    "fx": null,
    "playback": null,
+   "beats": null,
+   "bpm": null,
    "sha256": "1a0443560043b8c8e850cdfba8e66d16797b103b947bcfa2edc2f2ff1dc5c13d"
   },
   {
@@ -115,6 +119,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "7d359327cf96f140e49858332fa7cc5331abe44ab9f6b4f1268048e88577389d"
   },
   {
@@ -150,6 +156,8 @@
    "reply": null,
    "fx": null,
    "playback": null,
+   "beats": null,
+   "bpm": null,
    "sha256": "f53c6bbf55cbb1a73f33c5e355dedcdb71017cadc52870f6fab131af1900c8c9"
   },
   {
@@ -196,6 +204,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "c0cece44cdf5be40b5196e88f115b995e1c4b0da03712f3f0b8cc9ba91173d6e"
   },
   {
@@ -231,6 +241,8 @@
    "reply": null,
    "fx": null,
    "playback": null,
+   "beats": null,
+   "bpm": null,
    "sha256": "e60e78877d2ed0987b3f8e1a0bea2ee32358f7bcc1fd39bd3fb2879d50c46f48"
   },
   {
@@ -266,6 +278,8 @@
    "reply": null,
    "fx": null,
    "playback": null,
+   "beats": null,
+   "bpm": null,
    "sha256": "a798fd8b0b544dd2762365a8aa3d0dc0474738eb8ceaebd0dbeb841f12a333fa"
   },
   {
@@ -301,6 +315,8 @@
    "reply": null,
    "fx": null,
    "playback": null,
+   "beats": null,
+   "bpm": null,
    "sha256": "66d5335a4bc72bd51dd72c1ab233e2fef7875e6a4c3cbc925ac9eb213892972b"
   },
   {
@@ -336,6 +352,8 @@
    "reply": null,
    "fx": null,
    "playback": null,
+   "beats": null,
+   "bpm": null,
    "sha256": "b000c7a1dea4d91cba76bbeed73544fe49cbb001835c3b8a92eabf564ca7da21"
   },
   {
@@ -371,6 +389,8 @@
    "reply": null,
    "fx": null,
    "playback": null,
+   "beats": null,
+   "bpm": null,
    "sha256": "46eb145b012d7e0bb61579cb40fcc34eadd3cefb8df26fae1e2cef2367834e51"
   },
   {
@@ -406,6 +426,8 @@
    "reply": null,
    "fx": null,
    "playback": null,
+   "beats": null,
+   "bpm": null,
    "sha256": "3263e183fd44143be9cbc87357cde6a8ee9b45675c3b2b72f76afa39bfcced16"
   },
   {
@@ -441,6 +463,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "0dfec9c5559b92746eae2ad7435b2a70f479211910bd53e9ea761cc3a0b1ba9a"
   },
   {
@@ -482,6 +506,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "99fe3a9da71d419a61b62216c0f0dd1235e5414c8fe92a4a4fca970dc8838754"
   },
   {
@@ -537,6 +563,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "97e31e2607d4055a23c758b24676fdb460af0fa6c82d71bf369768a424d35da5"
   },
   {
@@ -572,6 +600,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "dd06547d218dc5d1853eb072ab7afbfa27faed7e0b025c9c1ccddf693eb85b3b"
   },
   {
@@ -626,6 +656,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "fc240ca86a1e9c046ac2840bcc003790ee0b73709752ffff915472dad3f02fe2"
   },
   {
@@ -661,6 +693,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "82d92758e2c298d1b6313d907a63871aceaa7f6351fcb71d23d35f8b05ecfb86"
   },
   {
@@ -696,6 +730,8 @@
    "reply": null,
    "fx": null,
    "playback": null,
+   "beats": null,
+   "bpm": null,
    "sha256": "b045b0fb6762a4dda9fab13fe2e59c0f2712218e2802f2c138b5877b523636d4"
   },
   {
@@ -731,6 +767,8 @@
    "reply": null,
    "fx": null,
    "playback": null,
+   "beats": null,
+   "bpm": null,
    "sha256": "575923d4bc09d06c45e8ce794655216e500eed6881214475c8d7fc4511f5b14f"
   },
   {
@@ -766,6 +804,8 @@
    "reply": null,
    "fx": null,
    "playback": null,
+   "beats": null,
+   "bpm": null,
    "sha256": "6c1a46c81edd97a20d8d650d3b65614f5d76561e363fa50372de093b7b9e2b5d"
   },
   {
@@ -801,6 +841,8 @@
    "reply": null,
    "fx": null,
    "playback": null,
+   "beats": null,
+   "bpm": null,
    "sha256": "681980c91ceb2b3766d5266c7c956121bc13f207b55fe3be73793b4c10fedbe9"
   },
   {
@@ -836,6 +878,8 @@
    "reply": null,
    "fx": null,
    "playback": null,
+   "beats": null,
+   "bpm": null,
    "sha256": "99d7b21b260efe160ab7bc470f3cc8f7083cad0631f960109ca1cb303657e791"
   },
   {
@@ -871,6 +915,8 @@
    "reply": null,
    "fx": null,
    "playback": null,
+   "beats": null,
+   "bpm": null,
    "sha256": "3dee4227c4c9fb16ad2eed771da73a404b4cd0cd126fccaa46cf94a642edc6e3"
   },
   {
@@ -906,6 +952,8 @@
    "reply": null,
    "fx": null,
    "playback": null,
+   "beats": null,
+   "bpm": null,
    "sha256": "cb8369094f4bb9a6c08635e88406a14afa67fb873ed78cceb173454dfe610ccb"
   },
   {
@@ -941,6 +989,8 @@
    "reply": null,
    "fx": null,
    "playback": null,
+   "beats": null,
+   "bpm": null,
    "sha256": "3398a6df4caddc9c2cdf13f1a8d288a7f758510e53c247f314c2004d7bf0517d"
   },
   {
@@ -976,6 +1026,8 @@
    "reply": null,
    "fx": null,
    "playback": null,
+   "beats": null,
+   "bpm": null,
    "sha256": "bc711df9cf7672eeac6542cbb45de06d3d3fb0528b28e4a3ea7a06c81e922b5b"
   },
   {
@@ -1011,6 +1063,8 @@
    "reply": null,
    "fx": null,
    "playback": null,
+   "beats": null,
+   "bpm": null,
    "sha256": "fbef587fc690fa60baaa669dffdaa9684a93d77158093e8712b796876e583855"
   },
   {
@@ -1046,6 +1100,8 @@
    "reply": null,
    "fx": null,
    "playback": null,
+   "beats": null,
+   "bpm": null,
    "sha256": "8fa4fe07b9139424216c2d576c4b8c080aa686b39409b936005c9e3fbb111f6d"
   },
   {
@@ -1081,6 +1137,8 @@
    "reply": null,
    "fx": null,
    "playback": null,
+   "beats": null,
+   "bpm": null,
    "sha256": "d269b356935405b062e2a8314a91e7bbb36fda563f7be60cfd5378732aa645a7"
   },
   {
@@ -1116,6 +1174,8 @@
    "reply": null,
    "fx": null,
    "playback": null,
+   "beats": null,
+   "bpm": null,
    "sha256": "a737c40c5af64be7d8887f4c7f4dd7f817dc171da92cad2150ba8ac1ba3b1c6a"
   },
   {
@@ -1151,6 +1211,8 @@
    "reply": null,
    "fx": null,
    "playback": null,
+   "beats": null,
+   "bpm": null,
    "sha256": "b0037f611dbc14562b765ad605365ee6c32c04ab9bccfed330f9de684edca90a"
   },
   {
@@ -1186,6 +1248,8 @@
    "reply": null,
    "fx": null,
    "playback": null,
+   "beats": null,
+   "bpm": null,
    "sha256": "186730bb77134d2b4eaa2e8824e9a33bd342109a6ed5329c13c60a4e253a7309"
   },
   {
@@ -1221,6 +1285,8 @@
    "reply": null,
    "fx": null,
    "playback": null,
+   "beats": null,
+   "bpm": null,
    "sha256": "5e9f4c0d467cd1e0c57e338e0a4f75f2fc42dce3697509681ef0ee72d5a964d2"
   },
   {
@@ -1256,6 +1322,8 @@
    "reply": null,
    "fx": null,
    "playback": null,
+   "beats": null,
+   "bpm": null,
    "sha256": "737b32dac2fd37c3f0a43a60c172d6a62be37d24fc061fc5dc6c59a1cd864d74"
   },
   {
@@ -1291,6 +1359,8 @@
    "reply": null,
    "fx": null,
    "playback": null,
+   "beats": null,
+   "bpm": null,
    "sha256": "1fbf9b4b89594541c9afbae6cb621ea8883b84be6ee4e8fc884068b24edb2dba"
   },
   {
@@ -1326,6 +1396,8 @@
    "reply": null,
    "fx": null,
    "playback": null,
+   "beats": null,
+   "bpm": null,
    "sha256": "b72ab8b1249417ffbd9e5959181c843c94997e47b5767cab62553c14bfb738d7"
   },
   {
@@ -1361,6 +1433,8 @@
    "reply": null,
    "fx": null,
    "playback": null,
+   "beats": null,
+   "bpm": null,
    "sha256": "a64bb8a52655f8aed0ae7a8bf672bf58c9159d90c3ce7ba95c8837e469c66b13"
   },
   {
@@ -1396,6 +1470,8 @@
    "reply": null,
    "fx": null,
    "playback": null,
+   "beats": null,
+   "bpm": null,
    "sha256": "966fdba01454e64a580fbe5372a990115ada8fb40caf757b830403e59e5faab7"
   },
   {
@@ -1431,6 +1507,8 @@
    "reply": null,
    "fx": null,
    "playback": null,
+   "beats": null,
+   "bpm": null,
    "sha256": "25f24fd58954c7c6f2756c7326bc38b30ca7ada319eca68530709c31c2fe58d0"
   },
   {
@@ -1466,6 +1544,8 @@
    "reply": null,
    "fx": null,
    "playback": null,
+   "beats": null,
+   "bpm": null,
    "sha256": "35c5585fa18591a62d5e876c59a22dbef6b92d9c3452449bbc55fcbe8bf09ef2"
   },
   {
@@ -1501,6 +1581,8 @@
    "reply": null,
    "fx": null,
    "playback": null,
+   "beats": null,
+   "bpm": null,
    "sha256": "348bdd8cb868226849dbb5b2be74b92c62a72677bba3094c011376795f786fd8"
   },
   {
@@ -1536,6 +1618,8 @@
    "reply": null,
    "fx": null,
    "playback": null,
+   "beats": null,
+   "bpm": null,
    "sha256": "7635f4f0e7da963102f8757dc0cc31f6edd56a28b76e3146837d8363bf0077f8"
   },
   {
@@ -1571,6 +1655,8 @@
    "reply": null,
    "fx": null,
    "playback": null,
+   "beats": null,
+   "bpm": null,
    "sha256": "88fde62683c5fab0940bbb8349c15eb180ff29de952326e758466e101e256c65"
   },
   {
@@ -1606,6 +1692,8 @@
    "reply": null,
    "fx": null,
    "playback": null,
+   "beats": null,
+   "bpm": null,
    "sha256": "7fa616f4a0a05b482f23eb8a1f15ae9ac909a63ee1fb2b543e967b7133466c51"
   },
   {
@@ -1641,6 +1729,8 @@
    "reply": null,
    "fx": null,
    "playback": null,
+   "beats": null,
+   "bpm": null,
    "sha256": "3cb839d8cd68aece07cfd744ab62c12988d7256fa54fcd5a686b62c4a7bd4b75"
   },
   {
@@ -1676,6 +1766,8 @@
    "reply": null,
    "fx": null,
    "playback": null,
+   "beats": null,
+   "bpm": null,
    "sha256": "f4a7a71c36fe4df91d500a84bb39a27445f6fb7c766ad37a5084f3498cd2c4ae"
   },
   {
@@ -1711,6 +1803,8 @@
    "reply": null,
    "fx": null,
    "playback": null,
+   "beats": null,
+   "bpm": null,
    "sha256": "b9db8fde61717b81fb11268224ccefd739e007bf4cc753331f53d3be62fea35c"
   },
   {
@@ -1746,6 +1840,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "c91bf4918f02bd0140945179b3bd8b34721c3421ac8b3f46f86f5b333882aaa2"
   },
   {
@@ -1781,6 +1877,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "9ab77d4d9bceee9ceebca38d89c94830a5a1aefcc927df0c6a487ed4ee39ce69"
   },
   {
@@ -1816,6 +1914,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "5c68031156314ac4ead6b8523dc3c272d3c015f2ed56c578f64deb5f1bc0d62f"
   },
   {
@@ -1851,6 +1951,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "6b7487bfecdbd34a85bce71bc33738afa5ef7228897eb7251d4c9299829a42bc"
   },
   {
@@ -1886,6 +1988,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "0486bd146a5f0ed55c8610cfeb265e96d48acdd85e24308d5eab6f4ae192ae8b"
   },
   {
@@ -1921,6 +2025,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "ff16b445b039bac7b3955bb4bf925dd87a23161856179725cf694db8fd779729"
   },
   {
@@ -1956,6 +2062,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "2f013827e727485f46d91b91a8f54c9c7a1238c774f0dcd15b8a331def764d33"
   },
   {
@@ -1991,6 +2099,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "99a20c468d84656d0ebbbcc0767724bce4915588952e50f18e9950cdb3597d0c"
   },
   {
@@ -2026,6 +2136,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "4653085092a39975365ecedfd2554cf782dd52e2cbb01b229ca5e24497ca56b6"
   },
   {
@@ -2061,6 +2173,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "412a157359d5be3f95591a67c4322acc3ff01bc0c57c862493c52cf882345f6e"
   },
   {
@@ -2096,6 +2210,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "d34dc734c6d1a5bc05272e2841ac4aef657820fc2445ff6930c4008c432f84b1"
   },
   {
@@ -2131,6 +2247,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "ec15e63b938a9562aa23878968377846fb9e39af69b3444adfcc2978d74e39a9"
   },
   {
@@ -2166,6 +2284,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "67e71cac87aba6fe568496a1f5ea5a7bb4c017a7cd35b81b5a1de706635f528f"
   },
   {
@@ -2201,6 +2321,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "e06e265cb49cc3d31052776ee6ae6b6cf80756e7931dc492d8011f1266d55e3c"
   },
   {
@@ -2236,6 +2358,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "54910d65b31ae457d938c999c8e16d04ba0c1c487193ce409c74a8591ad99c50"
   },
   {
@@ -2271,6 +2395,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "933eabdd4a2ee98bd485742d798b2c7e86c6f8eabcc78d6510643693c9ab5b7b"
   },
   {
@@ -2306,6 +2432,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "89aa07dde5fdd6cf02424ae10c349086bf8dd84e779a89eef72896fd7c8ae807"
   },
   {
@@ -2341,6 +2469,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "19cbb544a86ec2fd836e802206fbc70568b5387cf50dc8e26989dc1d0abe8da8"
   },
   {
@@ -2376,6 +2506,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "04cf1ee98921752659ab73d8f93c8b62c1b75889b62af06bf6b7bda1b8d80a97"
   },
   {
@@ -2411,6 +2543,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "fa43baa22536926c20bed13cb481fdd4794294337c87fdb2bddef0a1730070d3"
   },
   {
@@ -2446,6 +2580,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "0805e14f8f8d69e4117902a16dca302972ddc7ce5eac1b37039beaf3b56b4662"
   },
   {
@@ -2481,6 +2617,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "e874a9dd85b3cc24a7876dfaac2049611421940a4298385ea08e4dac49ecc9f3"
   },
   {
@@ -2516,6 +2654,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "de041b32e9b69f4fbffa593f933c546d24248e07a21509fce06ef145ff9d0a02"
   },
   {
@@ -2551,6 +2691,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "97410ceae3ad89126342038be9fe955a13c5bb89bc7c8de30593ad9e70037c09"
   },
   {
@@ -2601,6 +2743,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "ccada7b8e8b27145b779bf223d0d7fafa6be42c23b207aa6094e18403d9f1fea"
   },
   {
@@ -2734,6 +2878,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "eabb754c789726515e00318f19811fce0fdd3225b2356c238a2858b16b327804"
   },
   {
@@ -2872,6 +3018,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "2dc096fb847d3994b6abbb0db1fd01efb932a2e409baa9ec9187ae811e87c311"
   },
   {
@@ -3017,6 +3165,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "db7aa9e3a2547f400b16aeac544403815629c4b2f4111c6577150e734a7235b4"
   },
   {
@@ -3180,6 +3330,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "f77256badbf1b380e2a8da26a4c93e657474449d4e73a579d57799a6451cff26"
   },
   {
@@ -3348,6 +3500,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "97e554eb6e1c49257626c1810d6a3433d39b8d6d49e63f697ce556c71403ad4e"
   },
   {
@@ -3526,6 +3680,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "54e2e2dbfc04b255193f7d6c3fedd8a9c2e1b9428475cfeee265371f6a062c62"
   },
   {
@@ -3644,6 +3800,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "c5ef85fb68307045d2efc5a0410022de1ed39c0b78a24f50b2b559f30b72734b"
   },
   {
@@ -3799,6 +3957,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "3d5b6e09bd2ccf5082f36aebbbd5ee08591525fb7b0e5323191b0d7e244677c0"
   },
   {
@@ -3959,6 +4119,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "3c0c3989fa935796fdce89b2f5295c55c27c670abbfd12a9b03b6d8be375c7bf"
   },
   {
@@ -4079,6 +4241,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "b934b506a9aceb996594f44c12a31e846dcfcd336a6f0704053361042df97601"
   },
   {
@@ -4219,6 +4383,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "e937464deee492979ca17d3eae78ce8a7588c166110ad0f3e653a264a8e88efe"
   },
   {
@@ -4354,6 +4520,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "5aa630215e2e8122c325aed1c6db996939163ef3c084d1271319f035855b12a8"
   },
   {
@@ -4507,6 +4675,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "f4fbc0f75645e5ed7d63eebb8d2043713750938debad5205d9660ade6658cce3"
   },
   {
@@ -4665,6 +4835,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "23ad9e9a1c3e6d5e3df3e5d8cb6a5f9df0bb11c60a1ad4d70862c8f12a33bd48"
   },
   {
@@ -4848,6 +5020,8 @@
    "reply": null,
    "fx": null,
    "playback": "loop",
+   "beats": null,
+   "bpm": null,
    "sha256": "e2ecee17cd283f8fc972b10833b1f98cf3f4b8bb22885977c9be97bd68aab4fe"
   },
   {
@@ -4996,6 +5170,8 @@
    "reply": null,
    "fx": null,
    "playback": "loop",
+   "beats": null,
+   "bpm": null,
    "sha256": "b12047fe27c3bf0430809a808ad203ad18f78caece6237249e9241eedd834a2f"
   },
   {
@@ -5134,6 +5310,8 @@
    "reply": null,
    "fx": null,
    "playback": "loop",
+   "beats": null,
+   "bpm": null,
    "sha256": "86f2f8e816896d15b13bd077949d7ddd8b54b1b78865c01f77c7a829d53c17a0"
   },
   {
@@ -5476,6 +5654,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "2bf4306a10d69b86ae0ebad88f05f6c570f8a3195ecc5cc42673188bb2e3444b"
   },
   {
@@ -5808,6 +5988,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "23e8ce1cbd7db9654138e51558574bf53c284cb3feae37fd2340f6727cfd643a"
   },
   {
@@ -6225,6 +6407,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "109b8598c907ad05fcd749ca1b64eb8f21c08ce047692a1326bfaef5de405205"
   },
   {
@@ -6260,6 +6444,8 @@
    "reply": null,
    "fx": null,
    "playback": "loop",
+   "beats": null,
+   "bpm": null,
    "sha256": "a889b159b2f07ac0b6d1812c086c77af6288a78c53cfdea1aee299907d10bb19"
   },
   {
@@ -6295,6 +6481,8 @@
    "reply": null,
    "fx": null,
    "playback": "loop",
+   "beats": null,
+   "bpm": null,
    "sha256": "8104e0425c329a950ab321ba39fcc5ad209cc005327bed5beaf3cc8e76c35d7d"
   },
   {
@@ -6330,6 +6518,8 @@
    "reply": null,
    "fx": null,
    "playback": "loop",
+   "beats": null,
+   "bpm": null,
    "sha256": "58a31bba314729a9d4acb8039abb8e83df4df789ff40127f3b7999294fceb9ea"
   },
   {
@@ -6377,6 +6567,8 @@
    "reply": null,
    "fx": null,
    "playback": "loop",
+   "beats": null,
+   "bpm": null,
    "sha256": "1eebeb018e0d1236880075449b8203d574f7307110be84c5d18c66cacf8f29ce"
   },
   {
@@ -6424,6 +6616,8 @@
    "reply": null,
    "fx": null,
    "playback": "loop",
+   "beats": null,
+   "bpm": null,
    "sha256": "80102de72dc0da90b401749e015207a6c141db10ccd4cc0e97feb99d2817e01f"
   },
   {
@@ -6471,6 +6665,8 @@
    "reply": null,
    "fx": null,
    "playback": "loop",
+   "beats": null,
+   "bpm": null,
    "sha256": "2339f4afea3261a176d6b6dd08945eeabd729ef05bc2c24427d892f8dcef3d4f"
   },
   {
@@ -6518,6 +6714,8 @@
    "reply": null,
    "fx": null,
    "playback": "loop",
+   "beats": null,
+   "bpm": null,
    "sha256": "c0c1d6c092e9991a2aee73c0c59fccd868174b001e40b4a164ceeebb7a7fbf59"
   },
   {
@@ -6565,6 +6763,8 @@
    "reply": null,
    "fx": null,
    "playback": "loop",
+   "beats": null,
+   "bpm": null,
    "sha256": "1e18bb58d7c4dc7dc27d0b1a6b01afd4bc2238ced3f7c59bfd3aff6da698be4a"
   },
   {
@@ -6612,6 +6812,8 @@
    "reply": null,
    "fx": null,
    "playback": "loop",
+   "beats": null,
+   "bpm": null,
    "sha256": "bf31b482819a50e877e9c869449e121a91d14a4d74f9c5e4e36007915437966d"
   },
   {
@@ -6659,6 +6861,8 @@
    "reply": null,
    "fx": null,
    "playback": "loop",
+   "beats": null,
+   "bpm": null,
    "sha256": "62be783d0901a5e84c2c78beef6acd703771272f06ceae312374e53005ccbe45"
   },
   {
@@ -6706,6 +6910,8 @@
    "reply": null,
    "fx": null,
    "playback": "loop",
+   "beats": null,
+   "bpm": null,
    "sha256": "8b10f77202bae53a6ae2a10b12de3eb104329744376247bc37ab1a266d8cf98c"
   },
   {
@@ -6753,6 +6959,8 @@
    "reply": null,
    "fx": null,
    "playback": "loop",
+   "beats": null,
+   "bpm": null,
    "sha256": "fe5a1610a7ccede8121b4e15341cba585e5db0badffd2bcbccce79e655f28b9f"
   },
   {
@@ -6800,6 +7008,8 @@
    "reply": null,
    "fx": null,
    "playback": "loop",
+   "beats": null,
+   "bpm": null,
    "sha256": "be83dd85955d319cd139d5adadada5b92b08e8f1a41f8a8e4de81193c3b6da30"
   },
   {
@@ -6847,6 +7057,8 @@
    "reply": null,
    "fx": null,
    "playback": "loop",
+   "beats": null,
+   "bpm": null,
    "sha256": "3646854fd4f16c8205165bc01d9b5cfd3bfc2fc204836c64ff9fccff38d03300"
   },
   {
@@ -6894,6 +7106,8 @@
    "reply": null,
    "fx": null,
    "playback": "loop",
+   "beats": null,
+   "bpm": null,
    "sha256": "159b00470c561b68cc6c36457ecc9a075622435f342ad006394c1b2dd48fdf9e"
   },
   {
@@ -6941,6 +7155,8 @@
    "reply": null,
    "fx": null,
    "playback": "loop",
+   "beats": null,
+   "bpm": null,
    "sha256": "629f01b66136565dd7767d2f90db614978f68ce14378de968fd68ae6a5726e36"
   },
   {
@@ -6988,6 +7204,8 @@
    "reply": null,
    "fx": null,
    "playback": "loop",
+   "beats": null,
+   "bpm": null,
    "sha256": "2b6a77e3356bba6e07ee717a3c87c94ea87db0587e31acf2016a7e8df6ef347d"
   },
   {
@@ -7035,6 +7253,8 @@
    "reply": null,
    "fx": null,
    "playback": "loop",
+   "beats": null,
+   "bpm": null,
    "sha256": "bdd215cd1273bdba5f0c754a81625f5fabc6c8339b9694f20f570f7b67124cfc"
   },
   {
@@ -7082,6 +7302,8 @@
    "reply": null,
    "fx": null,
    "playback": "loop",
+   "beats": null,
+   "bpm": null,
    "sha256": "5d3d70eed59cb61014e356af33cf1000f189a4b485f7b373e3adafd92265901b"
   },
   {
@@ -7129,6 +7351,8 @@
    "reply": null,
    "fx": null,
    "playback": "loop",
+   "beats": null,
+   "bpm": null,
    "sha256": "c66a726541f7d84ef3a1b910ae08ba4deef547dedce5989286796ee3a656aeae"
   },
   {
@@ -7176,6 +7400,8 @@
    "reply": null,
    "fx": null,
    "playback": "loop",
+   "beats": null,
+   "bpm": null,
    "sha256": "e5c3b971c3fc308ea4ec2e829f6bc7f2913e4c33c52729c5c24f3f8f9b829c80"
   },
   {
@@ -7223,6 +7449,8 @@
    "reply": null,
    "fx": null,
    "playback": "loop",
+   "beats": null,
+   "bpm": null,
    "sha256": "00e31487a6237d67570ec1f6bd3026fbdec3b92cc8852bf7baa4d2a398002763"
   },
   {
@@ -7270,6 +7498,8 @@
    "reply": null,
    "fx": null,
    "playback": "loop",
+   "beats": null,
+   "bpm": null,
    "sha256": "26367ef3f3105f04e6643447adc4ee5a19bbd63be81339b68907b145c33df5ab"
   },
   {
@@ -7317,6 +7547,8 @@
    "reply": null,
    "fx": null,
    "playback": "loop",
+   "beats": null,
+   "bpm": null,
    "sha256": "13009e71adbc71ee7b451389378bf6a7dc5f06a7b1f5cf8c7e6b87c64d353274"
   },
   {
@@ -7364,6 +7596,8 @@
    "reply": null,
    "fx": null,
    "playback": "loop",
+   "beats": null,
+   "bpm": null,
    "sha256": "012c0c8ae8b37cde2d4bcd07448e1a75c171aa875aa3f7c1126a7b43c80bfa52"
   },
   {
@@ -7411,6 +7645,8 @@
    "reply": null,
    "fx": null,
    "playback": "loop",
+   "beats": null,
+   "bpm": null,
    "sha256": "f0eaf922d4eaee9225e6a444d78253891909d83fd5b18150d6dc43f54b2641ee"
   },
   {
@@ -7458,6 +7694,8 @@
    "reply": null,
    "fx": null,
    "playback": "loop",
+   "beats": null,
+   "bpm": null,
    "sha256": "c6848113f124b92c85780c949a98b34f19a0c0115241780205a59549cb8c060e"
   },
   {
@@ -7505,6 +7743,8 @@
    "reply": null,
    "fx": null,
    "playback": "loop",
+   "beats": null,
+   "bpm": null,
    "sha256": "f5ff78de3f3bb3513c9f5d9fe072921b7ef74e9e9818d1a72988b0fe52a73479"
   },
   {
@@ -7552,6 +7792,8 @@
    "reply": null,
    "fx": null,
    "playback": "loop",
+   "beats": null,
+   "bpm": null,
    "sha256": "7d4af4525b91b92e9bc204e9ebf5b1d5e743e816474f40424b6ead6d8eb39238"
   },
   {
@@ -7587,6 +7829,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "a8fe8494e2267bc89dd1c9083d1b4c12ad7a9e30efa69bf1de2f8157ee03f290"
   },
   {
@@ -7622,6 +7866,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "453be5df1c33f0712175429cc5aa48615f53ed07cd03806a06e0de4492bf1b64"
   },
   {
@@ -7661,6 +7907,8 @@
     "runtime": true
    },
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "b694a80bd612cf746d6f79c4fe8cab5f28fa3f30fffc26b40f96346a3c595b3f"
   },
   {
@@ -7700,6 +7948,8 @@
     "runtime": true
    },
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "37fc5111587d25df8de3b12e9f4ea2c80350dc78c77acbe2d2adfc5eaa879be6"
   },
   {
@@ -7735,6 +7985,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "3ea5ebe13202f2e782f3fb903303083d60b16d3b644a1842e3f59cee380abc41"
   },
   {
@@ -7770,6 +8022,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "38c8ce7daff045f39b937ed293a339972e63998c3144d85f3ce9c8e0ab7f5b4c"
   },
   {
@@ -7805,6 +8059,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "23965d7a249d21362414ecfe198ca3a87b80c7cbe604db0c8b5334773312727a"
   },
   {
@@ -7849,6 +8105,8 @@
    "reply": null,
    "fx": null,
    "playback": "loop",
+   "beats": null,
+   "bpm": null,
    "sha256": "83df485d8260fa3900d666233286773c3aad6f69af6948847fd7982b69d6d130"
   },
   {
@@ -7893,6 +8151,8 @@
    "reply": null,
    "fx": null,
    "playback": "loop",
+   "beats": null,
+   "bpm": null,
    "sha256": "71b02fc5dcd8b787eb4531df70f52a6db8bc5fc5d754d4f6d9a6a99eecb22f14"
   },
   {
@@ -7937,6 +8197,8 @@
    "reply": null,
    "fx": null,
    "playback": "loop",
+   "beats": null,
+   "bpm": null,
    "sha256": "d7bef36cf9793382caa332aa005f3482da88d7a4dbcf91d7d60809e197a6be0a"
   },
   {
@@ -7972,6 +8234,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "77d568830bd9fbf5a6e772b503236e236f949fbb7c74eb243679cc1fdd70f2f6"
   },
   {
@@ -8007,6 +8271,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "18439b4abd421fddf62b4f034d5d5db1bd669aee883a1102b6e1e2bd89c5c7d5"
   },
   {
@@ -8046,6 +8312,8 @@
     "runtime": true
    },
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "c1327922fe465d75f61ca29eb7834f0095cad81f1982e7831972179cdc260747"
   },
   {
@@ -8085,6 +8353,8 @@
     "runtime": true
    },
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "65b0b5ab56ef1b259751733e13d9a464373ba87a05dca4cc34401afd0b80ebeb"
   },
   {
@@ -8120,6 +8390,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "a0c30f540e079f3f56832a93675357abe1220d89ac523a52c4b398beaf6baf5b"
   },
   {
@@ -8155,6 +8427,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "85ddd618b338f689d53885601a19dde45a9c089dba35a0b432e5a164324ff539"
   },
   {
@@ -8190,6 +8464,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "9444b4543a2f47d071f20253e5af79b92cece4b45a92c0905edbd78990eee256"
   },
   {
@@ -8237,6 +8513,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "9719d3b2785efd952332dcbe969ee8fca6cf295518251ec313eb7abc669ec0be"
   },
   {
@@ -8284,6 +8562,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "b8b0bc0e8ae146f0acdd9f6239c08f68c971f9e91a5c90081b08bfd6fd643b2b"
   },
   {
@@ -8331,6 +8611,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "4cd3889139d4993e1aff9c9fec5b91090c1bec4f542a260ea6223d7a1cea4759"
   },
   {
@@ -8378,6 +8660,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "bc2cc0f1be969fb810b859e6998442a89f36b39c24146d64ce55524725620d08"
   },
   {
@@ -8425,6 +8709,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "191e944d859d6e634d9aa0a2d2c55c13f82970ec566b75073b790e5ecc5399dd"
   },
   {
@@ -8472,6 +8758,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "7d7d1208aa2d41af1b67b6a16dd6f20ac7c35008c1053e01ceb8587c6c954201"
   },
   {
@@ -8543,6 +8831,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "d2d32f70dfc95b493b6dc31cfa700e3a2efeccc7168e23bb3a36c18f612d7260"
   },
   {
@@ -8629,6 +8919,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "f5104f373278c9f15643ce1dbca97efa480224d9f39cb675d6eabd22f4ba252c"
   },
   {
@@ -8715,6 +9007,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "bb614459a37ed4232990bdf1144e0dbf3ad6b84719abe300c0a19879490f899a"
   },
   {
@@ -8908,6 +9202,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "fb246666d9f0ab8366b1c5aed3d9764aaf4af7bf37fa1a9647eb661f12ac14c6"
   },
   {
@@ -9091,6 +9387,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "cc6492dce10388cd8b0a4fd5e0a91f504ec4178095c2fa478842683490eebee7"
   },
   {
@@ -9251,6 +9549,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "4e3fa6950c7e0c66dd7b44f920d12ff57e502a4ccec993b8eb21aa78d0c4c3ed"
   },
   {
@@ -9446,6 +9746,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "8245808164c13c7a3cdc93a88be01a9b49d6dd732ff3813cfd1fe153d9f3264d"
   },
   {
@@ -9581,6 +9883,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "c12b5e0d1ff47544ebb2fa23674f828fea9341298b5a6136c1d7b005bfe2a732"
   },
   {
@@ -9726,6 +10030,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "b3c1fa2ee5f0891132b5c51e9824d8845853ff6234a10135b400c221abab0d55"
   },
   {
@@ -9761,6 +10067,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "bf523f18c8ff47acec7071b91a909512c147ba8d2e9032045e6fea2fa911a0c7"
   },
   {
@@ -9796,6 +10104,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "d040246723d92b9e5c2c893c4deca8a19d7aa0b8e670dbde2bd56553198f823a"
   },
   {
@@ -9911,6 +10221,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "60ae22a3e2518b886262646c29ad10a26592bf7431b7d8f7d751b7a347a51de0"
   },
   {
@@ -10091,6 +10403,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "311b7c9a70a175f4dfde4fd3e90d9d510cac2cfb1925ce819e5902c99161f3dd"
   },
   {
@@ -10226,6 +10540,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "a97ddb1c6047c025ec74ccf84f367cc2ea48d8b6cd79945a01d9cb8040946b1a"
   },
   {
@@ -10389,6 +10705,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "fac3bca547ed796296d8003229fcf9a67c3f7be3273ec8ceff62b32cd4aaae6a"
   },
   {
@@ -10527,6 +10845,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "e0d9681efe4ae2a3dec7945fd7788337154cef423326981c9a22860c0dafa463"
   },
   {
@@ -10680,6 +11000,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "75817f37bf4153aa66abb1ba246f377fca8eaad0f5934c9f7bd6408521ff3e9f"
   },
   {
@@ -10715,6 +11037,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "b044ae10a7b7f4c6724cc5beec9de16a69775b7cc31faab24fbba57026d2d94d"
   },
   {
@@ -10891,6 +11215,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "4850e8a35d183d9e2c9ebf2ccf09e6eee77e83c2e872a3ac64252191090072bb"
   },
   {
@@ -10926,6 +11252,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "a9dbe2295768ab824846e03eeaf205b91235c898826e0dedff60085eae5de70a"
   },
   {
@@ -10996,6 +11324,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "6ae5b1e290dff9ac6554783f4e42dc829664d98550f09b924f0770b417e88aea"
   },
   {
@@ -11126,6 +11456,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "2d89819819d694b725e14aebfae7e46ae7b555f84e25f0caf2d67203c9b57df9"
   },
   {
@@ -11251,6 +11583,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "2c0968ef1588cc402b1be07032f5f808900bf4ee07a6bf3ea55892cd8283d3af"
   },
   {
@@ -11321,6 +11655,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "9f08bfddaad29aae38aa16c05a865a398db0e325b135d887e36d7c3ba213999b"
   },
   {
@@ -11499,6 +11835,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "544b578d29e1c86166313ebbe1f6a0f7be754df733ddf527241943fabca94b02"
   },
   {
@@ -11543,6 +11881,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "9f9d388703104e29e0d2719d0ed56cad0b699d2ac57f988d17d7d87a73b29ecb"
   },
   {
@@ -11716,6 +12056,8 @@
    "reply": "tap_echo_reply",
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "84e1fc50bd581319ebd70358ebeeb2c748e2447313bef6d9ba39181619a38134"
   },
   {
@@ -11760,6 +12102,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "3465933de12ace12ee7e091c1870a06dafed04ebb60be96d2c8ea665cfb316c5"
   },
   {
@@ -12179,6 +12523,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "35d6b43adbe84a12fbc48338a0495b1c5a8e7a5d486d344609809fda4c214c74"
   },
   {
@@ -12658,6 +13004,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "83be1203fee3af017a9dd580b77cda70343139f325640970e2741c55798cebb0"
   },
   {
@@ -13017,6 +13365,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "18b5d0d20e80c474e896fdf07bbd5e2aa090e4eda81081b77777d08e795e702b"
   },
   {
@@ -13331,6 +13681,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "69f5d2acaee7c51c25c7a4c485e1ff9a4ceae3d6932bbcd6318e18b5d6719d10"
   },
   {
@@ -13690,6 +14042,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "17566b91bd42cd39dabdbe0c8204f80ea8ff2d7ae3c624f0d9e52e616df20a19"
   },
   {
@@ -14034,6 +14388,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "9641e32ec891f9d9df0d5c47dcae35395eadd750b87ac418e3606014108f7a44"
   },
   {
@@ -14483,6 +14839,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "9d6b7dbfd406c905523634a6aec0e6f4383d4a9fd654ec248b0912783a977896"
   },
   {
@@ -14842,6 +15200,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "58156aafc01409e8aeaae3472754caa4fb6c170d66a06363cc12acdc084fed93"
   },
   {
@@ -15081,6 +15441,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "348464d56b007384714f1f0b672568cdf1537c12e19a67340761c7bdfca34fe1"
   },
   {
@@ -15425,6 +15787,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "b67f5aea53e88f8bdf6b8bad73831d8c57101145ddf3863edf9a548be901a4fe"
   },
   {
@@ -15799,6 +16163,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "bff267cf4bb2c7506487120ce2d9993482e322ea64fc3d80f710bb1fbdf80598"
   },
   {
@@ -16098,6 +16464,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "41fabb5c210f760848e373cbc2fd8a308eb8a550bd1a90a2e9847d2efca45278"
   },
   {
@@ -16412,6 +16780,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "906a1d9636e091826d1a74dd9e3817dcde8a335aae4a77560c5c3d838140e567"
   },
   {
@@ -16680,6 +17050,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "839da8f6a0c7bf45b4ee9071d4c20479dda7c725639782d05074c7002a017850"
   },
   {
@@ -17023,6 +17395,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "8f0bd1c30c2266dcd2ff71e827e3de4f736e60714377fef18f0379a02d8e8dcf"
   },
   {
@@ -17396,6 +17770,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "2fe3b4bd001afb3a419b327eaf48b597b3f0034674e8dcad9c391ddf444c6b6e"
   },
   {
@@ -17784,6 +18160,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "dfbb0a3ff93ab8b4ae8f5837096f4998c77665f5e919cc7a1fffa3b6b8998a79"
   },
   {
@@ -18187,6 +18565,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "71c2b19db405e10da75799d006b05a3b1717f3217d2079a64271ad0b41d2789f"
   },
   {
@@ -18500,6 +18880,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "fccadc4f9f768244d0d3ca8139b02233d41059ad34fbbc07df91b464054ea71d"
   },
   {
@@ -18783,6 +19165,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "cbf1260129843e452586d93a842fba17887d03da3188f3c136910514f3ef4927"
   },
   {
@@ -19292,6 +19676,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "4b33643334f5d56ab4c9ee101cf25c8dd0cec1f310369a6a368e91ccb84230b0"
   },
   {
@@ -19771,6 +20157,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "b06d1de0e1ac89c8b17c3279b232f99af9c9f1be70dffb6d34b65c86f8b80e45"
   },
   {
@@ -20235,6 +20623,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "4cc90fe46292648d8ad3f3b2bb008f4ab340300e42b1c5af30e44e1f7ece176e"
   },
   {
@@ -20639,6 +21029,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "c89dfefdc85fd3115e68c1423aae221cb25c85aaee61f94a06f50a1eaa90d2c3"
   },
   {
@@ -21276,6 +21668,8 @@
    "reply": null,
    "fx": null,
    "playback": "loop",
+   "beats": null,
+   "bpm": null,
    "sha256": "68009bcfb7a3ef5f5e23724085f671d1c91daa5169a66355d2a60ea4a28c6d5f"
   },
   {
@@ -21868,6 +22262,8 @@
    "reply": null,
    "fx": null,
    "playback": "loop",
+   "beats": null,
+   "bpm": null,
    "sha256": "6e6da2016523c01ef9ef40836d1855d5bc345d2f7f3adf7323d43d368f5a8f0b"
   },
   {
@@ -22490,6 +22886,8 @@
    "reply": null,
    "fx": null,
    "playback": "loop",
+   "beats": null,
+   "bpm": null,
    "sha256": "7fb875fb04f176b25cac401392b9d0744cd4409fe3516512cb8cc583c0832429"
   },
   {
@@ -23067,6 +23465,8 @@
    "reply": null,
    "fx": null,
    "playback": "loop",
+   "beats": null,
+   "bpm": null,
    "sha256": "4c335b6dca8eae5ff4f77ab2cad26c72b7eeb1437d5cc579ffdb9020c221eccf"
   },
   {
@@ -23694,6 +24094,8 @@
    "reply": null,
    "fx": null,
    "playback": "loop",
+   "beats": null,
+   "bpm": null,
    "sha256": "cb80bf2cfe1bf5eba8ce853ae167150408a2f54fabc866ecf82b4c607184208f"
   },
   {
@@ -24396,6 +24798,8 @@
    "reply": null,
    "fx": null,
    "playback": "loop",
+   "beats": null,
+   "bpm": null,
    "sha256": "430659e45116b14d1737826040da5e853555f6010a72b49dda906d99d65e58d6"
   },
   {
@@ -24702,6 +25106,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "ea1a9d5388e88fac4c630cbf891fb4d2c3907e30e32dc4340e805db928d51d00"
   },
   {
@@ -25353,6 +25759,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "ffcb04f474706ac0b00847b68ada86f85f655375d3cef8f24304dcec696422f4"
   },
   {
@@ -25764,6 +26172,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "35d14e2a0c889bb57b7bb2cbc61a5029a3d18eef9eecb209bd9fe979538f675d"
   },
   {
@@ -26115,6 +26525,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "d837dbca02a744c9e87b7f631d0c5b4c2ca7b95dd38feda0bc7be11790e0ae59"
   },
   {
@@ -26712,6 +27124,8 @@
    "reply": null,
    "fx": null,
    "playback": "loop",
+   "beats": null,
+   "bpm": null,
    "sha256": "138d47ea2abeea4effc715771dcf3343da289f6bf23d7993ffba6651db837611"
   },
   {
@@ -27534,6 +27948,8 @@
    "reply": null,
    "fx": null,
    "playback": "loop",
+   "beats": null,
+   "bpm": null,
    "sha256": "f26b9eedc5aa9dc7b6bc12f5213da8e233fded73ad0f1df616c94f67257bdf72"
   },
   {
@@ -28146,6 +28562,8 @@
    "reply": null,
    "fx": null,
    "playback": "loop",
+   "beats": null,
+   "bpm": null,
    "sha256": "a670f75fb9d9a203ee93f9156dcdd3a7a358973821a4bcaa39a0cda5448dc08c"
   },
   {
@@ -28437,6 +28855,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "f691ef6e1e677fae6efea0cf56b92e9689c5fb15cb30765da2d2792093d12740"
   },
   {
@@ -29088,6 +29508,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "3d3388a07d27c66f8ac2973ea6296b1f61bb050f02ebbdd96e01f85b63dc736f"
   },
   {
@@ -29424,6 +29846,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "863d84ac3dc393dc2126d4cbd01e1cf833dc467582fb8f5c062a81e744013f3c"
   },
   {
@@ -29820,6 +30244,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "cd03b4605a2341b819357db33819abc3a4da99bfd9677be9af96bc030cee963b"
   },
   {
@@ -30314,6 +30740,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "bad0c5c35defeb2641904bbe4a11657cc9740ea828bc570304ecb9499afc0645"
   },
   {
@@ -30973,6 +31401,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "b32c36d213fdbc5e1521114d3be88d0bff5ef7094b5dfcbcc39e71e44e1effe6"
   },
   {
@@ -31407,6 +31837,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "04fcbc298e694d54fcf9edacb1017ad9a1700fb4c445ea9d5f7690c5ef1c9f01"
   },
   {
@@ -31766,6 +32198,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "ef438cb8dc331d0e2e8d30fc6516f579fe8ccc34de170ba5bf2cbe6527702c56"
   },
   {
@@ -32155,6 +32589,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "25d1b9c5d1d84a458590f264e42bc013fab2e3d8d050d5fff00cf3cd75facbb6"
   },
   {
@@ -32514,6 +32950,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "3d2e65400c53a5812975a101126d0921163bf6f6378e2657e6b3ad730d253815"
   },
   {
@@ -32873,6 +33311,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "d702debd23251a51d3232eb69cfa488fc6367052fbe21c940e12f09abd88d143"
   },
   {
@@ -33167,6 +33607,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "70b2005ab86db8bfaa20235d97f8b4e52ce579e9c16901a05d6f43414d87418b"
   },
   {
@@ -33526,6 +33968,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "7d97115c53f69be7403b31164d4a5b8f969c7a835a63276820e06327bcd8c508"
   },
   {
@@ -34197,6 +34641,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "c7f099b6936a73e7a6edc500d2f1a2ab6e077bbf01a724135e1cd31c9f426338"
   },
   {
@@ -35396,6 +35842,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "28d15023eaf0f6626f0c46aac02114a5168307d5c221d138972abb4d2bf2d4fa"
   },
   {
@@ -36625,6 +37073,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "f29d93958d087962f35658ed162a6b07d313580fb95f94a7ad526a97e93c69b2"
   },
   {
@@ -37284,6 +37734,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "8b1c6bd8e24e26ac36e1600a7ed145bb61fbf0d7763b3eb0aa41e32f40e47fcd"
   },
   {
@@ -37943,6 +38395,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "e5c109e8d6d48bff611e1ce99841f10966a2498477f472bcb1425b9bf9d753ed"
   },
   {
@@ -37998,6 +38452,8 @@
    "reply": null,
    "fx": null,
    "playback": "loop",
+   "beats": null,
+   "bpm": null,
    "sha256": "b06175a9a5bcc7b65031bd4997bc76aceee1e69c3f710a39e39a0ea6bd85545f"
   },
   {
@@ -38053,6 +38509,8 @@
    "reply": null,
    "fx": null,
    "playback": "loop",
+   "beats": null,
+   "bpm": null,
    "sha256": "81f224c9396baa3c2b3f579e76e3eae05ca9bee48cbe36857d21aae7d488a24d"
   },
   {
@@ -38366,6 +38824,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "55756c807846b4279c2ca2869567e4d6d40ab229d0da662e7444540da49f6585"
   },
   {
@@ -38664,6 +39124,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "32fb827ba0f2e6ea2af7e0dc6feabe3cbbf9f8f5aa0c81831c08410e37547cc8"
   },
   {
@@ -38962,6 +39424,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "7305ff86aa2fb295e83ac9772cb5a89159da5559f628f5b5d54c14a55d4fe51a"
   },
   {
@@ -39310,6 +39774,8 @@
    "reply": null,
    "fx": null,
    "playback": null,
+   "beats": null,
+   "bpm": null,
    "sha256": "3954bc22a9010d076c6f4290c2c1e60e6c588db0e68cf906bb6da0516de5ac10"
   },
   {
@@ -39653,6 +40119,8 @@
    "reply": null,
    "fx": null,
    "playback": null,
+   "beats": null,
+   "bpm": null,
    "sha256": "b1b6fd7830de17c4a79ea0e39bc6f926d25b4702b5c7add8a94573b8eb60bc03"
   },
   {
@@ -39688,6 +40156,8 @@
    "reply": null,
    "fx": null,
    "playback": null,
+   "beats": null,
+   "bpm": null,
    "sha256": "bab437a9f113576ad43d81f4f9c2c8f3012e42316d6be9a58ec174fe2dcef5a8"
   },
   {
@@ -39723,6 +40193,8 @@
    "reply": null,
    "fx": null,
    "playback": null,
+   "beats": null,
+   "bpm": null,
    "sha256": "d9cee17896edb1c0adcba1369bae9c8b15c7dcd2a3f5d0f46d923a1dfeef10d4"
   },
   {
@@ -39758,6 +40230,8 @@
    "reply": null,
    "fx": null,
    "playback": null,
+   "beats": null,
+   "bpm": null,
    "sha256": "4e35393c9f8796f272ddc9173156f79a08ca5d7a5a707f6d0dec40133ccb3127"
   },
   {
@@ -39793,6 +40267,8 @@
    "reply": null,
    "fx": null,
    "playback": null,
+   "beats": null,
+   "bpm": null,
    "sha256": "ae02f5335864c6d5dceaf683ae7b42e8261893dc9a4dfb85652bc4e5f08857ee"
   },
   {
@@ -40071,6 +40547,8 @@
    "reply": null,
    "fx": null,
    "playback": null,
+   "beats": null,
+   "bpm": null,
    "sha256": "3587a6e84549933193351d8537a76e41a1888dbd4db0a9dfb64d8fd6ef9fe874"
   },
   {
@@ -40394,6 +40872,8 @@
    "reply": null,
    "fx": null,
    "playback": null,
+   "beats": null,
+   "bpm": null,
    "sha256": "bb0ab3d791851ccf8587c51589c59cb4aabd426f06bdb6a43cf81594d039971c"
   },
   {
@@ -40722,6 +41202,8 @@
    "reply": null,
    "fx": null,
    "playback": null,
+   "beats": null,
+   "bpm": null,
    "sha256": "365e12e47aa6731334796e989300bb35c1982598cba080f8df185e82a6643bc6"
   },
   {
@@ -40910,6 +41392,8 @@
    "reply": null,
    "fx": null,
    "playback": null,
+   "beats": null,
+   "bpm": null,
    "sha256": "e9f7d29f168e687b9b264b0cacd99a34e5a24a4db76df351f0dade4a7bac3ec3"
   },
   {
@@ -41055,6 +41539,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "f33dab27fbbbe2faeefb6002c7de202bde9b256eb78dedb5a64c5eee729134a6"
   },
   {
@@ -41215,6 +41701,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "2dd9c72e905408f108d55f430e6f7c0cae826f65673d6ad6735691499d846bd4"
   },
   {
@@ -41360,6 +41848,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "5ec8fdd75c6983bcdca7ff13d235d50a002ebeb9bfba41da0a2257cf8e86d465"
   },
   {
@@ -41520,6 +42010,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "1fce7fe57e6575f591e27389cff5e772761effc3c82bf54576d6124447b24360"
   },
   {
@@ -41670,6 +42162,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "ce8162b3e7cf551d27530680c011c82f69c8d900b68a36736b31ca1862272626"
   },
   {
@@ -41845,6 +42339,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "ed367b1bbf5817d0b56498ba9b3c16d71d1a2d294d80c9e480490d07261c3708"
   },
   {
@@ -42005,6 +42501,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "4f65248bd5247bf723e0542e8271e43824e092db2d35cb6506eaaaa145428dd7"
   },
   {
@@ -42170,6 +42668,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "65968fea30d7ba9bb517093cfecd9afb872b068419d8d4e79f0e6f195044172c"
   },
   {
@@ -42265,6 +42765,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "448f2036261ee9e057c556b67f31fdd413b86345f2db37cf63c1ff85b104ec62"
   },
   {
@@ -42450,6 +42952,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "ec7003cbac86311517356dd959805101811cf8af875a0695b78b1da1a832a0c3"
   },
   {
@@ -42485,6 +42989,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "097761dcb5f13fe8ae5557c3122bb600d84f511bb65aa9a46301d8d506b5d705"
   },
   {
@@ -42520,6 +43026,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "be001669958ba89fe21eee49a540667755305f80a87c50af9ebfa86b83fbd344"
   },
   {
@@ -42555,6 +43063,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "7bbbef991e8d51cc8e50420ad0b3ddd99bd5f45252f2b208aa1c690d9938d9e9"
   },
   {
@@ -42590,6 +43100,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "abe8360f901e4ce7e545074b0743e812f7929802c8da8263d609365be4618752"
   },
   {
@@ -42625,6 +43137,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "50248e571d92bd0f870f8d7b69d3c383e8c8ffe889f4d89e8430234c710ed717"
   },
   {
@@ -42660,6 +43174,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "1f9684388f91c47f5536963a0fb356c47a8cf0a9f3e498fdbfcabbbd1734fa01"
   },
   {
@@ -42695,6 +43211,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "7737389b9dba60dfe926f81fb763dad581646ba674430e41b74a2c81950c25d2"
   },
   {
@@ -42730,6 +43248,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "03d84e3e838abee0ca2cc63e48b2eeeac620e4456aefed278e022c61a3f60e46"
   },
   {
@@ -42765,6 +43285,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "387be2d91b21b762e446a492706d40b2a72893437e2ec4a59bf6b5980b955f0e"
   },
   {
@@ -42800,6 +43322,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "1336bd4aefff6b745e86210a4e548c48e810aa55f60859e1ad0262f083172522"
   },
   {
@@ -42835,6 +43359,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "714e98549794713b903cac957c0d4f8b2e256dabf735e9ae442efa84b22485e1"
   },
   {
@@ -42870,6 +43396,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "c4e7efa46f91ed516733c22009894a78043040d2f84d8295ccdb3ed069a71238"
   },
   {
@@ -42905,6 +43433,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "d6d21a855272f4dbe374ad03035970089be379b2b38b91fe9e8f3e3154545da5"
   },
   {
@@ -42940,6 +43470,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "9870828a2d05c27a91a987ef8cc4695bb1f27f32b4c7023f8ae80a4ec53600a3"
   },
   {
@@ -42975,6 +43507,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "634d431dc18b821ccdbe8f62d8c14bc4cccf96b6a7db06fc57089bb40106e0bd"
   },
   {
@@ -43010,6 +43544,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "f95f3279c6b970a8ed96d6e686914f751a63c7415352709cab86d576b8bb17a4"
   },
   {
@@ -43045,6 +43581,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "ba1dee014d990768a21d9eb4021d0b763fd40e5fdf30498238e56e25c8f1bf58"
   },
   {
@@ -43190,6 +43728,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "58cf9698afe0aeda5ab1d399f84cd8342c513d92e9026913e1c2248f6ac96522"
   },
   {
@@ -43355,6 +43895,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "d9f6290a0296308ea6c762c762daeffa962eb7f846c45cc7a16acce1af58f5de"
   },
   {
@@ -43475,6 +44017,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "cae05ee8ebbfc72145cd5881c983d82edece12cdf16f0fa75c2263761ec0daca"
   },
   {
@@ -43655,6 +44199,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "97064d732e30a68c0ac3492f61014b9b54d899b8f7434fce1ff909e1a6074dde"
   },
   {
@@ -43785,6 +44331,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "cb1548500d2749666bc9b6da0e5cc4d6e04852824c2a5e42ebd9c95c1c053435"
   },
   {
@@ -43960,6 +44508,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "504c429022e49b09dfa6c1df0a6e6be9888f38467b9d25260a3e9bd84b516dc9"
   },
   {
@@ -44100,6 +44650,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "ed05d2ea8e751825089bf873822d67ee3a9692a7462146c7497d46e79bbf4643"
   },
   {
@@ -44273,6 +44825,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "9a06d2ec6673232a85ecff3778500b869055296b9a00f005c57817beaf0ce23b"
   },
   {
@@ -44436,6 +44990,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "1bd93160a9023b9fef70bc9480361f8a9117691011a30819d3e2840af1569c35"
   },
   {
@@ -44601,6 +45157,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "e58cc52194434f1e7a7c7adbab73b8f00733449ab3853ca3d8261f88aa200444"
   },
   {
@@ -44766,6 +45324,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "9e013761e370322ed78a22620fb67e0e54b24839e63ca693f138703aa7100604"
   },
   {
@@ -44916,6 +45476,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "208bffd4607c1814cfa3aefeb4f4b32fff5103d39c9b8ead7fd9bdf24508dfe5"
   },
   {
@@ -45051,6 +45613,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "1d51c713a18303bad8401d03903b44dd730018dc97928fe5cb23662078074813"
   },
   {
@@ -45196,6 +45760,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "8a00841f9aa5209fd85f4d8d9a50d5cdc281c31c62b75b32412e14072972ba46"
   },
   {
@@ -45366,6 +45932,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "4451ff37c7eaddb6fc67f8ffa110ff6c0d1653d5b3df249338a6b7237bda889e"
   },
   {
@@ -45521,6 +46089,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "cd726642dbfe75822308f439d93787de4fdf5e1cd3a91a8a0c46ae23188f9557"
   },
   {
@@ -45681,6 +46251,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "b2726112e440886793230637ab501e5d9a3fcfb56983f30d1e66fd012845c54f"
   },
   {
@@ -45766,6 +46338,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "cca9220fdff38035da320db903da9e58aafaa5a15fad3bf46bd507d1737c4751"
   },
   {
@@ -45901,6 +46475,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "3bbaef750599ce185c29184b743f1862802da254e52e87e43304a62c1d47522d"
   },
   {
@@ -46016,6 +46592,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "b6a9cae58077cb70eeb0da531756fcbe8a392a3beb9722d97e2bfe20bbf44df9"
   },
   {
@@ -46181,6 +46759,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "4d5813bf0d4dc7fadf49ecc0c25a4d09732fead0956ef3d8e50bd4a6771911a2"
   },
   {
@@ -46346,6 +46926,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "3eb95538eee1beee480ecae99cd8003b39faf16ed4ee413c4af37ac514fb8fa6"
   },
   {
@@ -46506,6 +47088,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "4066a3a9b28b36a12e218a01666e54c25ca9191988b83018dc85ff6c6592236a"
   },
   {
@@ -46681,6 +47265,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "9029a2d0713535138100340a0bd85f7f974a7225af80210427c49867b0319f2b"
   },
   {
@@ -46796,6 +47382,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "6ca786c8bc8156d71b965c8f4c7064ffa6671cc2c6016aec3f9f3090e7919fa5"
   },
   {
@@ -46906,6 +47494,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "2d17d12a1ebe02f92c0f42c21e6d9217b38c6c9805cea1b41dab175d8d033b66"
   },
   {
@@ -47046,6 +47636,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "eaab6667466c7a4699716efb4abf4dd2de27deea0c1ceef1bd59fa71ffed0d4e"
   },
   {
@@ -47181,6 +47773,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "8b29c8c98783bab09a7bbc33e34ba00ce560aef693d05384c0d33af91eb568c2"
   },
   {
@@ -47351,6 +47945,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "920a34fefbe4de5ed47bc7f8b9234f7d74a9838dbc77578c32ee69a061bb81ea"
   },
   {
@@ -47516,6 +48112,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "5a3dea2b0358d776686f5b5fa88d1be756a8bdc2fe188e68bde2383e71a99833"
   },
   {
@@ -47611,6 +48209,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "1d30a4bf72dc831ceffe2046a5b8e84bdc75a367f6016f9100be89b4eed35734"
   },
   {
@@ -47716,6 +48316,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "6b6874e09e85d041cca3ee79e258e1c90c36afac4d2676ce8013b56368b86901"
   },
   {
@@ -47836,6 +48438,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "469c4122d618b2d804a06a5ba0ca3021b48c459b3bdbd5fb609432a2e415091a"
   },
   {
@@ -47921,6 +48525,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "21e8b687e64ce47f89f5bc73e52874d13b74817b579546bf6366903217a705b4"
   },
   {
@@ -47968,6 +48574,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "035a0e99d13c6ce55c16c919bfdca135b1d399ab7c159b9fa01624519e49610b"
   },
   {
@@ -48015,6 +48623,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "84aaec680c8dc10dfaf9c2ffbe0d5822cb2a4e8a5e5a74c02146f4994006aee5"
   },
   {
@@ -48062,6 +48672,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "d2343c871e090ff486b291d364dc46dfdc3d9ed88cd392fb2079978c550d052d"
   },
   {
@@ -48109,6 +48721,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "c8facf82a904160bf416df2c763c88478df519935f65f726a9dc141fab13483c"
   },
   {
@@ -48156,6 +48770,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "76febe53af83996fc3ea183910fa89decdfc5308bc571c6503a86a02545b25c7"
   },
   {
@@ -48203,6 +48819,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "6abdf7b75f2df8b7f6bf1a9b18a397d3c3f1ffa55ce6428cedf8e8a87d262e80"
   },
   {
@@ -48250,6 +48868,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "62e120b9f3385c2593ef9a6ca327f264400e2fa5d76f1db8de2f98787bc3d17e"
   },
   {
@@ -48297,6 +48917,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "d824c63faa246dafc5da90a8b1117738f475f57a52d2e1e247ccb1c59264e9dc"
   },
   {
@@ -48344,6 +48966,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "a090a77a96145c00da38e4b426859a4aee3eba6da616122f420f332820997bfd"
   },
   {
@@ -48391,6 +49015,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "f33bd1b7416f96119a0d0cf602d0848c07b3fea909c8f1f006c38683fa928558"
   },
   {
@@ -48438,6 +49064,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "53270a6216e6e6ce420110cc4d55e543963e76f2887804f14f0bb586f6cbae01"
   },
   {
@@ -48485,6 +49113,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "d66aa03de59f0c5f264e771351d1ebc43f50a9850554374a0b04e179ba926648"
   },
   {
@@ -48532,6 +49162,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "b2c3326ec46f5311424a7b23429691abaa92ef88f08f492b5b6d53d0eabfdcb3"
   },
   {
@@ -48579,6 +49211,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "0d370f854258e5662ca93b01fafde4c3a27880c34642179dd0ca14cc038e24dd"
   },
   {
@@ -48626,6 +49260,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "914ba9cb4f087e87d2938ba8004072043092dfd64bcdc83cef5d281fba01f2d1"
   },
   {
@@ -48673,6 +49309,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "e902ab922576d7efd18060b6fa160e6044631104bd4c785a45148595d94dd435"
   },
   {
@@ -48720,6 +49358,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "616ff34398f13b125c2306f6d9e6ca455e7c0f33cf7a43585e261e6cc149bbbf"
   },
   {
@@ -48767,6 +49407,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "9ed7073244936476147863b53f37b37987faf513e35d94384b36754d3d95eb30"
   },
   {
@@ -48814,6 +49456,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "438758f9c569a36573eb247731ac6245382b22d61cc4ae74accc2f77d2e9300d"
   },
   {
@@ -48861,6 +49505,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "938c2d32c93b717350672c0da9e74fc2f82bfae6223136e67765186eca5bdee0"
   },
   {
@@ -49036,6 +49682,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "068e5aeea17e7d387f8c6cbb58de510ff3af0008c50e378c89fe9642758d0e57"
   },
   {
@@ -49191,6 +49839,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "90e5acb27d35c1b4bffcf3362fd17b0f81e312eed74dd0da6d24aac44603f9c2"
   },
   {
@@ -49336,6 +49986,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "f61d60a5b9300fbae7885404c2b185b37d6d8d0a688f045ece0fcadf2a1f8435"
   },
   {
@@ -49486,6 +50138,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "b7834b49639423207d4b0faed7b268a66cbf7f2750111441a0efeeeb1be6627c"
   },
   {
@@ -49631,6 +50285,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "7651111c8e29680cc46425dd5da393fcb322dd1423015569737712b45bf1b90b"
   },
   {
@@ -49811,6 +50467,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "76f170eb7d60c4d8113aa0c2ad9050fe02598533c1a57bf76c30630bf62e050a"
   },
   {
@@ -49946,6 +50604,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "536d677a7ca70ef18dbd656e48965f47a856b674abde9c25ca4fae1b211ca4d1"
   },
   {
@@ -50086,6 +50746,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "c3ce88d165a6e72a00c0dcae011f5b5e608c9fdf5984bdfbf84136b9e70e561c"
   },
   {
@@ -50221,6 +50883,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "60238ec453f5d81f07417f0d8d52a6dc40d93ce6a854cd4ceb0bf6130aa9c43f"
   },
   {
@@ -50371,6 +51035,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "51ea25ac75a95e92f57b03359eff8fb3f91d6ddab916325595322185ba57397a"
   },
   {
@@ -50521,6 +51187,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "c613fc5aba510a1f92c767f575143c35c28362f25a017a45407e3470c6152c75"
   },
   {
@@ -50681,6 +51349,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "2dce15d5fbe34d6b76b0282c2bdddf7762c630a65c69c1b7b3925a106ba86de9"
   },
   {
@@ -50841,6 +51511,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "bfe2f66e204b4b8299fe7065a3ed366c22364926fdae93125908c060710505a0"
   },
   {
@@ -50986,6 +51658,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "b8363eac67ced43cc440b31b6e05a04ed4c11556b83a7f6a3430a541dbe58623"
   },
   {
@@ -51021,6 +51695,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "811ed1e7fecf5c62297bc6e023905d3294e3661da64e4c2bbad83457655dbb6e"
   },
   {
@@ -51056,6 +51732,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "05d88faece3938874fd531dff3307c32a4fe1dcb6724d3546f442ac03faef2a8"
   },
   {
@@ -51094,6 +51772,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "7d6ff9830225b4ff03e758b4d4648fa29e67f85e7423c91a787baac393c7596a"
   },
   {
@@ -51132,6 +51812,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "5ca0cb5d2e97e5b68bb1e07f12c7dfaf79af982766d7355981df626bc6e35b9c"
   },
   {
@@ -51170,6 +51852,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "a85415ee284307b81090bb7670611500cc8522ffbc803751a3b5211c457ba563"
   },
   {
@@ -51208,6 +51892,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "61824865e123f305efce603033b437836be5c728f2b0e41ec84c9fa1b7f78aae"
   },
   {
@@ -51249,6 +51935,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "e671795e1182fca0c4ad249183e2b815e3d2999752f20a0bf329ea9a1d1bc58d"
   },
   {
@@ -51290,6 +51978,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "559b8e14adfdc90b185e8878e88b5b264245843bc96894c2b7e8d2e06ed65913"
   },
   {
@@ -51331,6 +52021,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "ae98a616a05728a0e96ed163463e59a1917674eb3ee6877fb8e00d75d0fcd36b"
   },
   {
@@ -51366,6 +52058,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "33ccd295edec35e34f9f22868f25c81d20ffbe84e34a5a6a7b909ba0239772fa"
   },
   {
@@ -51401,6 +52095,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "a5cbd3688493480dabc93bfc44a61cd442ede54a94597d2ec052378e4f248fff"
   },
   {
@@ -51436,6 +52132,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "a386786befa50c36364496d5a1b0dbcb2cb58e4057cfb2eeab3a2d5e0b624ec6"
   },
   {
@@ -51471,6 +52169,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "db3399980f4ae3bd8217369e677fed8c4e7d59487d84a343b0a3a4554f108a07"
   },
   {
@@ -51506,6 +52206,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "05bb65aa7c6c823dd0226abd7856605b96ed207e3d225e93f94af4196e677437"
   },
   {
@@ -51541,6 +52243,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "9e3a0f9e6a40acb4c752f821eb5d76ca8c830f590fbec7584adadb7af711ddfb"
   },
   {
@@ -51576,6 +52280,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "da6613ae95bc556164d1b4c4aea065e5a4de0857490f1456d58b0d8b02713707"
   },
   {
@@ -51611,6 +52317,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "d6e77ce6de598172ff7c356d8215c884795570a848982ddbd6c23caeb296dace"
   },
   {
@@ -51646,6 +52354,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "f497888388614a39fa253f9a96a9fea3ce5f0aac2cac72dd83c30f81962af5f4"
   },
   {
@@ -51681,6 +52391,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "9e52fa1b69cdf160f9bd9fe8842e00cb0a653c26eaf453c4b3fbfe471677cf48"
   },
   {
@@ -51716,6 +52428,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "613d9eed5da214075514681c40c4c31e5117a071dc7d41373cae9af45fcc3d1c"
   },
   {
@@ -51751,6 +52465,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "ed177dbb69d9e0649a1afd642c60b57f1db8d69cf40dce8784aeab9dbde10f8b"
   },
   {
@@ -51786,6 +52502,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "586506c699d0bc59d3cbbbecd9d321f965bdecc8ee799656b3cabad629c553d5"
   },
   {
@@ -51821,6 +52539,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "436539d7071e47aefe8d7bec702590307f9e1d5bb63a9f87c5ecdee14a120400"
   },
   {
@@ -51856,6 +52576,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "5e1a7c388ba6b28239ebcf545657f22280e5b74c09290e193c97b822c23ee60c"
   },
   {
@@ -51891,6 +52613,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "732b2a4486741b092fc181e5a004f3302228508a1dce2110f992329548c80904"
   },
   {
@@ -51926,6 +52650,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "e42337533d344a3c819e224c509db9b25656a5bd0ee9259402121dc0839c7b05"
   },
   {
@@ -51961,6 +52687,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "fc5baacccd53b201c590ed710a45521d2f25f09bf81cd861e6bc68aba3702ab1"
   },
   {
@@ -51996,6 +52724,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "90abaf58e6e373b37e220e6ab65a67022e9aa6173bf511fd8733dfa44bf40d55"
   },
   {
@@ -52031,6 +52761,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "0a483241418dc2667a33a32148295fe6437a7a423839f95a6c0af42cd56c2e85"
   },
   {
@@ -52066,6 +52798,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "d591e3e0c437f8eddcca8d0e472648bde512539d1f9f6ae26053067df91d5453"
   },
   {
@@ -52101,6 +52835,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "11b6afe48ba509bde0010933f594c7439afd4ce7e4b4e03f4dd8e7d6bdc7dd54"
   },
   {
@@ -52136,6 +52872,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "d188caa2a26b474b6df28303f2f598811cedeb6bad1250493e98e6e535cf1df1"
   },
   {
@@ -52171,6 +52909,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "8c489fe3234c3f8fbe3ca88056af1a2ae7faec02be78a4390a4194a95be4b363"
   },
   {
@@ -52206,6 +52946,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "738d746e6cab0af63fda7844cbaaf190f8c454cb01267866ab3507976303964d"
   },
   {
@@ -52241,6 +52983,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "115fa9383372afcd35669090d52342b6097395f0707467bcda55c0c4283c434b"
   },
   {
@@ -52276,6 +53020,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "c8ab463729165bee2dbf2d156b123b9f65c8c926d53aa67eaa3455f1beb3fb0a"
   },
   {
@@ -52311,6 +53057,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "d26c069d11c663a083c4396afb89e26cd3144af2ba2f1f877c22f1434088f02c"
   },
   {
@@ -52346,6 +53094,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "bc92480071a79b3577f91629c12ed32f20712e61cd3e27938bd9234942129cae"
   },
   {
@@ -52381,6 +53131,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "4d9a0e871d1860281f1930ea04f230a4e01005ade90963d0e16d19fe6bb012d2"
   },
   {
@@ -52416,6 +53168,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "ad4b22e8ea7941a911dc25b78885f00518935b05e224165fe403ca46291695ab"
   },
   {
@@ -52451,6 +53205,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "111f23525c690234faf380121810de6ee82b4266454534b7b34255dd0a6c7ba2"
   },
   {
@@ -52486,6 +53242,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "a8252ebd8fcd92a85f76f80911e50e3a0cebff98ba33cd47f91b078389ef264e"
   },
   {
@@ -52521,6 +53279,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "bfbc10ff0a78e7978f3c6b1527b472865cdba12728cd1929c6eaf099b98907fe"
   },
   {
@@ -52556,6 +53316,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "ec30ad1045f4d73c405df63f29aa3cf716ed572ab22ae6894f09d86b02cf1c96"
   },
   {
@@ -52591,6 +53353,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "37b6dab57c216100a516ab0cd13e97074f4372749bccf306472de2a5eb4274ae"
   },
   {
@@ -52626,6 +53390,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "10575ce4d8237414f4beab768a45bf6e0c6e3abbdba5fcc5c28bd5d9aca3a0a1"
   },
   {
@@ -52661,6 +53427,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "7727fb3f052cd57d8a29d1c2899ceb04ae05f177ef7819e061f703097cede34d"
   },
   {
@@ -52696,6 +53464,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "304c7d1b0efa7b848e2bba1c78d83fc66b09d7c6c4f05409ea5a4410c44aaeee"
   },
   {
@@ -52731,6 +53501,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "7ec14eaac3d73f9ed35cb60ddf7be13b08e3cc3487d1882d17fa2554f6000ac1"
   },
   {
@@ -52766,6 +53538,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "5fe5ba6b48b748277b08fdc760dac397dfee52e90040a2e813d5bb77b0c14aba"
   },
   {
@@ -52801,6 +53575,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "a466dddb185c66a1647e6ae02b9e822c48539c05c49dedb3ef145ec0ed5914f2"
   },
   {
@@ -52836,6 +53612,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "1c825ff9fe2b9847ff8d8851bf10c60adaeda99b21326dfc3fa28854e0d440cc"
   },
   {
@@ -52871,6 +53649,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "a9be5af3f842a7b6058e6cdb7b8ef9977ff9a3a446ef1891eaad82cafecfa663"
   },
   {
@@ -52906,6 +53686,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "3c7e0fa3471317839a3974168cfc60df5803a5ace03c1dacf66a9562a534ac22"
   },
   {
@@ -52941,6 +53723,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "629a8497ec535bf7d320dd7b8c6d60bcd937029502fb0f95971e01b8046e64d9"
   },
   {
@@ -52976,6 +53760,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "2fe2498430939dcfd4fbf77384247b086c0b930d4449dcb8471f787c796cd147"
   },
   {
@@ -53011,6 +53797,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "e1b88f500d190bfd7fd1972106f2fc228fbcdb91b03d72014e56487904c26636"
   },
   {
@@ -53046,6 +53834,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "f9342c595c328d3fd683f4043030b9edf2fe2982f7c9eb7ca0f9165d4e8b2e0b"
   },
   {
@@ -53081,6 +53871,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "82145eecd3f27b1535b628d29358f47d5d395ea11c06e451369986ec248fb694"
   },
   {
@@ -53116,6 +53908,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "609ddfe0c08e9f91aea7c396489f51fca2703ce87460a63f80cad68d66879fad"
   },
   {
@@ -53151,6 +53945,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "082b87dc1365091677cae90ab734178d95470453f1b868b622c38ccc05f1655c"
   },
   {
@@ -53186,6 +53982,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "faadcc14f496b0fc9fb56d1f01710b53c57820d54ed99a9adf2afcca0c5212f5"
   },
   {
@@ -53221,6 +54019,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "9217a33cd117cdc5de52bf7e7d50a6754464724d725a942d24e390bae3b73cc7"
   },
   {
@@ -53256,6 +54056,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "72192e914b0cdaf3451bf4f48a007d287aaaa3f4efb076566df85222aef6d81f"
   },
   {
@@ -53291,6 +54093,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "56e0374cc4187111c5e8e266599f572fab62cef120538b98c3a33fe7ada45b29"
   },
   {
@@ -53326,6 +54130,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "58a4b81a8bd88c421901d52adabf3f1b8c4fc58f1b22a78bc76cdcef57d1e8dd"
   },
   {
@@ -53361,6 +54167,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "481246fb65ac1232a43665b8186119384fa05a2269d7713b6bf08d5eedc268c5"
   },
   {
@@ -53396,6 +54204,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "36f8074849e290050d091ed343c1a88fca551e76ecfbf74d112b55ba4877f389"
   },
   {
@@ -53431,6 +54241,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "5a57d4570eccd5d4e360eba27f07f227e41eb2574ae3832a6607947c894c7374"
   },
   {
@@ -53466,6 +54278,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "82364272e9caca878fc4fed4a6b2c13dca96b15b022870231de2f1bfe16f8925"
   },
   {
@@ -53501,6 +54315,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "8087c053b08fcd744c271a18f46261c2dd4d820933ff7b6d113eac83c7d724e5"
   },
   {
@@ -53536,6 +54352,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "38cf04f488713c8c918e63857a2a0618caa21b73650b6f6a0c79f0775726108f"
   },
   {
@@ -53571,6 +54389,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "d3c2ef8458e3e76fec8d642556c12406b1c346dde78c06d9dd4568be30d6b1a4"
   },
   {
@@ -53606,6 +54426,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "f925f3395e7042ca9eb886687a71ac4043d73758ad3d4ef0d10cd7bffec47649"
   },
   {
@@ -53641,6 +54463,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "2b42a70d5067a0a0f1b44362744e5167c4b83518f4646034f3bb78533d89c1a5"
   },
   {
@@ -53676,6 +54500,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "11fa5aba44982594e65bdd8fbc8cac1f0d6c6a34ff2d1ac1541e18258cf0b822"
   },
   {
@@ -53711,6 +54537,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "aaa4d43194f8770267df31a3826290601b26bc81973780a23f965ac57f0b164c"
   },
   {
@@ -53746,6 +54574,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "f13d55b3deb2461dffdd52837b9abb0a50d7d64cc1b31ee5630820334134aa22"
   },
   {
@@ -53987,6 +54817,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "f875f915500040a12e8b375c61138f8a540855aee9d5cfeb5b3d2f0c737a6765"
   },
   {
@@ -54228,6 +55060,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "d2e61305e2b0ea31b849119fe32264088aedfa251d4b0edd3e4d1a5dcf61b225"
   },
   {
@@ -54469,6 +55303,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "dcbf3699ff6ca1bedd9fad041065c3c7aa2c2510a921d905380c4f275caf7a4d"
   },
   {
@@ -54710,6 +55546,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "8f28521aff2b1ce82b0594d8eeebfe59446e0cba5dcb01f6ae5447d678b1e55a"
   },
   {
@@ -54951,6 +55789,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "341e367bbad4f1dbe71a8afacae44887ebabe9edbb55d219ed5eb25560e704cd"
   },
   {
@@ -55192,6 +56032,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "364f67270d1101ec0996606e991718a7a00cbe11e3f7d326653f684d16979658"
   },
   {
@@ -55433,6 +56275,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "fed52f9b75498b3676b160329cb282c93910346d476779cf8cf64cb5041a98c5"
   },
   {
@@ -55674,6 +56518,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "970555c071a0ea58a178751597d0f248aef83d832c473703e785bc06f27a18d9"
   },
   {
@@ -55915,6 +56761,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "fc12d41275fe33f156ccd1bd0263c2f3a21499507a9854efc12d43288021d2a2"
   },
   {
@@ -56156,6 +57004,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "86ec8f5125a2448ddf0a6a9c27f3020765071448e6dcdd78a5c91249553de9e4"
   },
   {
@@ -56397,6 +57247,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "6362b904f3763ec45f783783dd6395ee38e58bea1d19fbce648a34b876ae41dd"
   },
   {
@@ -56638,6 +57490,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "18ba078b1957e5f5fdfcf218bca68f60c31e9c23440de859c4d07c2e0bef2c05"
   },
   {
@@ -56879,6 +57733,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "37ec36800094a9a01aa776cd945e82b0d0a320516d37a296f5a609f2c4eb28b1"
   },
   {
@@ -57120,6 +57976,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "d2cb8db54aa0bc88a23267c556f767a8694d09178721e548ea3dacd68c6d237f"
   },
   {
@@ -57361,6 +58219,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "677c81409e8d2270bbd4c50709a4ce2f1db424dee7f63c9cb557f3e76eff70e4"
   },
   {
@@ -57602,6 +58462,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "95164ce3221e0a43dfdaadcf1bd3de5fd93797da18af15e4c553e01279688eb1"
   },
   {
@@ -57846,6 +58708,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "e2edf017bd9decef6d30e3151aef6e07881022607470745b7d22e653e6e1ece8"
   },
   {
@@ -58090,6 +58954,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "f60d7a199270c2f64c612ab1c10f07837676de37654d11f060da04ddba027ac1"
   },
   {
@@ -58334,6 +59200,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "824d74dde9b91d11c9a002f37f15ec25f75a8f7315dff155f336ef5d79f1ab35"
   },
   {
@@ -58578,6 +59446,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "4bff184fd9656ce544fe04620d90e5d8f58024b9b9c824afde5b4094abaca8fb"
   },
   {
@@ -58823,6 +59693,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "595e9b613f622c66fe269a7f4758b7155916e32d63b931a11c99bde080b42ca9"
   },
   {
@@ -59068,6 +59940,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "e2c633b0907a96833847522a4b550429a6bd8d3742b140a20725ef011bc8d091"
   },
   {
@@ -59313,6 +60187,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "8c621e3660d22b5627e51849ed235a9d92da54273e314043983f208b355383dc"
   },
   {
@@ -59558,6 +60434,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "7248be648cbf132f6a72ba1b237d42244e042af108017d8bbf98dd012d847b49"
   },
   {
@@ -59799,6 +60677,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "9b999bdde1c73c8391dace08c308c85bdc2b2533b47afc1ca5606b42832a2fc9"
   },
   {
@@ -60040,6 +60920,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "74de4f496ecb5f44daa88fce55ae4e1f41de25bd228bee29838fbcda2cde2ac9"
   },
   {
@@ -60281,6 +61163,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "7068a9a714df6845a6bda580f9e229d811b40291b2cc440cde4bafec6a7021cb"
   },
   {
@@ -60522,6 +61406,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "7ba692728f5d84e1de3ad61989f71c0f7a929b98061d72403a54336a48ed3fd1"
   },
   {
@@ -60763,6 +61649,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "2bc7176acde0bf532602c36e469538100163cc8492cc1344a7449b961df3ac70"
   },
   {
@@ -61004,6 +61892,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "5a2e64942cc6d90ba0a45056fae85c20abbca4b9f813499484c1a80bef372c61"
   },
   {
@@ -61245,6 +62135,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "07f80eb4d3ac725ec64526a0017898538e5359acf12c02c65e1e55d8be84537a"
   },
   {
@@ -61486,6 +62378,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "4a5b01809bf042809b4d2d355d4f33c0e8bd7dfbea49d991264c2f0ba7510f61"
   },
   {
@@ -61727,6 +62621,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "845d5f3527ede0aa985beb4a48274481e46da0760727b19927b388de59d51b0d"
   },
   {
@@ -61968,6 +62864,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "68718f62f716046b4d69877506f79d1a49dd8831f82189b1c795cab6a7698fbf"
   },
   {
@@ -62209,6 +63107,8 @@
    "reply": null,
    "fx": null,
    "playback": "loop",
+   "beats": null,
+   "bpm": null,
    "sha256": "17da51faa51e456cc68c4f2f62ccfcd357fc3e4d2a72e8f72e13b6c8b43d7741"
   },
   {
@@ -62450,6 +63350,8 @@
    "reply": null,
    "fx": null,
    "playback": "loop",
+   "beats": null,
+   "bpm": null,
    "sha256": "152f1bc513cec643652c6f111475cd7869d12270596c5ff011bcf9b8372bb6da"
   },
   {
@@ -62691,6 +63593,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "0a16c881321a321933e2d9ceb3e0d4064f33dc4e240904a759c767bdba4c6668"
   },
   {
@@ -62932,6 +63836,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "d3c0a94c4a114dbd63a3a74ab3d5066e4011f00a3eec3f55560cb7fddbaef1e0"
   },
   {
@@ -63173,6 +64079,8 @@
    "reply": null,
    "fx": null,
    "playback": "loop",
+   "beats": null,
+   "bpm": null,
    "sha256": "e9b017188a979f3555ad6507aa8f4662ec2e56bc68fdd0d9b94bac8589394b80"
   },
   {
@@ -63414,6 +64322,8 @@
    "reply": null,
    "fx": null,
    "playback": "loop",
+   "beats": null,
+   "bpm": null,
    "sha256": "ec53d0459fefd76862ac11dc4641075f60f4bdd0feaeb5c72c99c04d46235723"
   },
   {
@@ -63655,6 +64565,8 @@
    "reply": null,
    "fx": null,
    "playback": "loop",
+   "beats": null,
+   "bpm": null,
    "sha256": "a25263b919d29c1c7617f051c880f3412f6ca00fb54c7c8c658c4079efd62fc7"
   },
   {
@@ -63896,6 +64808,8 @@
    "reply": null,
    "fx": null,
    "playback": "loop",
+   "beats": null,
+   "bpm": null,
    "sha256": "2b0d6c011dbc2ea7858444b341104cfb576309d3043a10904d7a6acd9625c7fd"
   },
   {
@@ -64137,6 +65051,8 @@
    "reply": null,
    "fx": null,
    "playback": "loop",
+   "beats": null,
+   "bpm": null,
    "sha256": "37fba74473499d3bef419caddf0a501469efcce0fdb8404f996e87d833a9c1ee"
   },
   {
@@ -64378,6 +65294,8 @@
    "reply": null,
    "fx": null,
    "playback": "loop",
+   "beats": null,
+   "bpm": null,
    "sha256": "664fbdc53ad4a626fed2661fd6d75d82f2f731cb79a6ce35365fa47fe798f23f"
   },
   {
@@ -64619,6 +65537,8 @@
    "reply": null,
    "fx": null,
    "playback": "loop",
+   "beats": null,
+   "bpm": null,
    "sha256": "2f049357c6630606b43beb111e89c62e0cc4963eba048a1f77c42f6db163ae36"
   },
   {
@@ -64860,6 +65780,8 @@
    "reply": null,
    "fx": null,
    "playback": "loop",
+   "beats": null,
+   "bpm": null,
    "sha256": "5fb3be9bcfe620bc588ae3e577c41770bba7aafe376a6911f62fc191cdbffda9"
   },
   {
@@ -65101,6 +66023,8 @@
    "reply": null,
    "fx": null,
    "playback": "loop",
+   "beats": null,
+   "bpm": null,
    "sha256": "a9d3158d26b90cc15ff538c80abb1993389900ff08a9cdc9875994e8cf66a60d"
   },
   {
@@ -65342,6 +66266,8 @@
    "reply": null,
    "fx": null,
    "playback": "loop",
+   "beats": null,
+   "bpm": null,
    "sha256": "f34d4d4c1aea1baf24a8481dba9ba0c6f1454c67369a8748463191a3d7729190"
   },
   {
@@ -65583,6 +66509,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "8f5f41f1ee4161ea794f16112ee82fd0b3eb58f57ba4a89aa43a3d8336d52a84"
   },
   {
@@ -65824,6 +66752,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "dc54710ed045f81b3a5d4a9dd1c86a979a71c9d533490d3c31cd7b5aefd20c48"
   },
   {
@@ -65864,6 +66794,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "fd242456d0606f771e3379a3a00bd40a53009ea6ea230ecad4b0ad2a5cd0e488"
   },
   {
@@ -65904,6 +66836,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "e78aba21664159b3547e0a2d47da73629022ca3838955cb27aeaa1a834eb9609"
   },
   {
@@ -65944,6 +66878,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "6bde199d043e625a26a19cb999675e3cf38eacea31ab58544213560fbb0cc4cb"
   },
   {
@@ -65984,6 +66920,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "781008a4ac77cb84c5e27f1d391104e9f05fdce0aa488e5d8381711ce68be8f8"
   },
   {
@@ -66024,6 +66962,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "6c932533c01e85ca0e838664754838c5feed166332c894dc02c65cec64028283"
   },
   {
@@ -66064,6 +67004,8 @@
    "reply": null,
    "fx": null,
    "playback": "loop",
+   "beats": null,
+   "bpm": null,
    "sha256": "b9466375fb300d8acb726b7675fe1baee6d8b870f8e9ac85e9f7d0616526f031"
   },
   {
@@ -66104,6 +67046,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "a1a0137d33f27777b7d60638500fa5dc60902d38172b7f6fea205f90d077a5f8"
   },
   {
@@ -66144,6 +67088,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "35d474052cd714d732a9452100c5421b01e72fce1c1ede9abd530bcaed96eff6"
   },
   {
@@ -66184,6 +67130,8 @@
    "reply": null,
    "fx": null,
    "playback": "loop",
+   "beats": null,
+   "bpm": null,
    "sha256": "70c34fd0b167707d0a2b89aa5788427accbe880f5770d42a93c51a03f580f672"
   },
   {
@@ -66224,6 +67172,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "8a491c6e8236b8a6553b45b3b2fe754aef1539be19d09a5f5076a9f61954aadb"
   },
   {
@@ -66264,6 +67214,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "2bb527f6305384663b11fdb868f96c0976a76a2e82146b8e0d9144120460762c"
   },
   {
@@ -66304,6 +67256,8 @@
    "reply": null,
    "fx": null,
    "playback": "loop",
+   "beats": null,
+   "bpm": null,
    "sha256": "d93c7362d58c4292224bb393fa689e1369320c3a8f55592c65ad8c0b19ae7e81"
   },
   {
@@ -66344,6 +67298,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "4a2f88194076349ca3b319861c8684d855073cce57831e7a80b4a42812d32ea2"
   },
   {
@@ -66384,6 +67340,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "541dc188d92e65027e434f67d3d4a1bdfc851416e8576589b93cbc5f96c3a4ff"
   },
   {
@@ -66424,6 +67382,8 @@
    "reply": null,
    "fx": null,
    "playback": "loop",
+   "beats": null,
+   "bpm": null,
    "sha256": "17b62156fa20335e6106415b59e2e56866c1bf59f4ffcce7a063140b046e4d12"
   },
   {
@@ -66464,6 +67424,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "a304b05a88127e672a35811722ca986dc09d8510c9ac4ec3989e276dc04a1ef3"
   },
   {
@@ -66504,6 +67466,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "3d46dbd852997edd313505b117686843e3bdd6fd41b5538c1f1a2083aeb3daa9"
   },
   {
@@ -66544,6 +67508,8 @@
    "reply": null,
    "fx": null,
    "playback": "loop",
+   "beats": null,
+   "bpm": null,
    "sha256": "228a7abf313be7f386411eaf41451b005df83dc15c98e241af0d1cd7509e83f8"
   },
   {
@@ -66584,6 +67550,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "52a5eec30363a075bc106b7866c43e55c9ae3cdf670046acb1d37fc584428d55"
   },
   {
@@ -66624,6 +67592,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "a0d5d4563aa751341a2dc86f7bb0be2256ba4f3dcb75962402d1b34b044c6e0e"
   },
   {
@@ -66664,6 +67634,8 @@
    "reply": null,
    "fx": null,
    "playback": "loop",
+   "beats": null,
+   "bpm": null,
    "sha256": "2412cdde0adff1f84e2d1a16bde4e20b2edc34d351d5902da5b357665d9d6955"
   },
   {
@@ -66704,6 +67676,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "f6674c288340efd814cf6a1d68c44c18f6f2d5b9daca51a0b6f5a1c620df221d"
   },
   {
@@ -66744,6 +67718,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "467cf90f3222ef1f7168a41b3f29b9d523f9f3667f57e3c350c6f5584f65f5c8"
   },
   {
@@ -66784,6 +67760,8 @@
    "reply": null,
    "fx": null,
    "playback": "loop",
+   "beats": null,
+   "bpm": null,
    "sha256": "f2337664b18c2c056d4ff2150a1df58942837c4693afe18c0b15e2ee264c36c9"
   },
   {
@@ -66824,6 +67802,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "648d0628332b0795d56540d2bf58e105f70c8554dc298aa97195a0115dabece3"
   },
   {
@@ -66864,6 +67844,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "393f7b465203d82e8e700d11ff3246deba741dc9e28b12e4490f62c03ce1a985"
   },
   {
@@ -66904,6 +67886,8 @@
    "reply": null,
    "fx": null,
    "playback": "loop",
+   "beats": null,
+   "bpm": null,
    "sha256": "cfa7e9716a3c7db3c53f7801c0665c173c2337594c21a88e7cdaa9b86294dee3"
   },
   {
@@ -66944,6 +67928,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "4cda9f52854868acf2e836b718ddd33ca337bdc7ff2be24ae5073b2b696377f3"
   },
   {
@@ -66984,6 +67970,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "9e8915a601510ce36ee67101f43a42b2ab14fd628cad90d9b075850385a41fb5"
   },
   {
@@ -67024,6 +68012,8 @@
    "reply": null,
    "fx": null,
    "playback": "loop",
+   "beats": null,
+   "bpm": null,
    "sha256": "41667bcd85857157be39924c2827377550f17ddcd4f843f47bc4d285c46582ab"
   },
   {
@@ -67064,6 +68054,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "f0f653e2d8c9a7690e6701bf29299eb7465dbbba77a748765daa6c9f111e89f3"
   },
   {
@@ -67104,6 +68096,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "992037fb15d42593e0bc1af0d80e56c6d25862c6e7da3f45ac919c02cbaa04ee"
   },
   {
@@ -67144,6 +68138,8 @@
    "reply": null,
    "fx": null,
    "playback": "loop",
+   "beats": null,
+   "bpm": null,
    "sha256": "908802411cd4c027c1309797ab73d466a5340e11ff5ebcab9112b29b86f89d31"
   },
   {
@@ -67184,6 +68180,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "543c39676ff266201d43b92fc2078980e7449dc04b5afe74380e05b110469af1"
   },
   {
@@ -67224,6 +68222,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "9eb3049c04443db4ce80330052eb09a44c46b41a20183f854228f1108f04531c"
   },
   {
@@ -67264,6 +68264,8 @@
    "reply": null,
    "fx": null,
    "playback": "loop",
+   "beats": null,
+   "bpm": null,
    "sha256": "99b994ab7553427e13416e7616e4a7770ba7ce4220e34ca126ba4b4eadc59cde"
   },
   {
@@ -67304,6 +68306,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "0605ff725ef2350b94e4d04aae81cc0aebb4f96c4555a357d530e6c31b28929f"
   },
   {
@@ -67344,6 +68348,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "c1313892612c53373ea7328d7b5aec6c1dbfcb4e63a9980d376841ef5906ec4a"
   },
   {
@@ -67384,6 +68390,8 @@
    "reply": null,
    "fx": null,
    "playback": "loop",
+   "beats": null,
+   "bpm": null,
    "sha256": "26735245d13fe6aef89d7796e242070685d1281b64527f0111e093eba363a035"
   },
   {
@@ -67424,6 +68432,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "b2f7aeac6b1df898622e5ba0b0dbf217ee7c537cdde505c5d41dea2342ce4674"
   },
   {
@@ -67464,6 +68474,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "ffa5cb3e9f5e7c95d702f24845c11bca464fd2b461a860a8914464f0f8e2e981"
   },
   {
@@ -67504,6 +68516,8 @@
    "reply": null,
    "fx": null,
    "playback": "loop",
+   "beats": null,
+   "bpm": null,
    "sha256": "a1a6c9d91aef8b1f145b1d9e9fe499ac65878f164d198e09d2342999bc834977"
   },
   {
@@ -67544,6 +68558,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "cb83e405e106e89bd571d9cee25ab78075ed64f05b896b2286b6c977fec26edf"
   },
   {
@@ -67584,6 +68600,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "0dfff0e847b97c90c4a7e25c2175a8e40b522e878dc06692b6c17abac018c0f1"
   },
   {
@@ -67624,6 +68642,8 @@
    "reply": null,
    "fx": null,
    "playback": "loop",
+   "beats": null,
+   "bpm": null,
    "sha256": "002c06d5884f2faae68f75112549c0513a60e5113dd259014e78c864a7c35c60"
   },
   {
@@ -67664,6 +68684,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "58a495571d53a2f0a4acc2438bfd1af3d78142df12e7d80d21c8c1155e729a82"
   },
   {
@@ -67704,6 +68726,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "4e6700f30b6daa73848ca0c4ff7bc951b7021ce371143915479a302679100fbc"
   },
   {
@@ -67744,6 +68768,8 @@
    "reply": null,
    "fx": null,
    "playback": "loop",
+   "beats": null,
+   "bpm": null,
    "sha256": "bcb09868bbcdc54caa964d2c4aec741d6535ae197acb33458c0c5dcad9b34bf6"
   },
   {
@@ -67784,6 +68810,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "cf1c510dd0bbf4a5132069b9b7af2d759b58eba01fff45ac8e3af7e6a7bbd7f2"
   },
   {
@@ -67824,6 +68852,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "687794608483d173727eb39bffde2846663e01b67fec645456c66942cb335a8d"
   },
   {
@@ -67864,6 +68894,8 @@
    "reply": null,
    "fx": null,
    "playback": "loop",
+   "beats": null,
+   "bpm": null,
    "sha256": "0e359f1370fb930c70dba975b788205a3067aa3f5485101035b44282fcb4a651"
   },
   {
@@ -67904,6 +68936,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "4ee0151b8e006b71e706d53bdb9ea900bf128376a618353e6cecef4adb0ecc39"
   },
   {
@@ -67944,6 +68978,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "85299a19146bb7ae90a958e0a3ebb42fae3bad6f6c6abf9ebd50710e7490efb2"
   },
   {
@@ -67984,6 +69020,8 @@
    "reply": null,
    "fx": null,
    "playback": "loop",
+   "beats": null,
+   "bpm": null,
    "sha256": "1e4920e966e8b50c25ce8cf0073d55ab7d41b43eb87b5f593499077d1696e60b"
   },
   {
@@ -68024,6 +69062,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "ef9ee26b10ffbd8373fa38949196a1e5a9f728485d1f3b842fd4c3a274c96ec2"
   },
   {
@@ -68064,6 +69104,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "f550421b9ec48cef284b7ae2f8fe06f3bbe4618855a7647d76a4bd3f0c82ba26"
   },
   {
@@ -68104,6 +69146,8 @@
    "reply": null,
    "fx": null,
    "playback": "loop",
+   "beats": null,
+   "bpm": null,
    "sha256": "b54145c5016201f78e7165f713cdecd4f79e1026acf456f05b9aed474bd24ed6"
   },
   {
@@ -68144,6 +69188,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "28b48d90442261ba3755b0ea6f72858b655203cc2f6ec29311832d341d473e1d"
   },
   {
@@ -68184,6 +69230,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "6eb1aa85379fe69a42ba716d7e0737d1bfbaa8641bef92fe3e299b1e8ed3c296"
   },
   {
@@ -68224,6 +69272,8 @@
    "reply": null,
    "fx": null,
    "playback": "loop",
+   "beats": null,
+   "bpm": null,
    "sha256": "4bbc028f267a58cb863cbb2bc7230b4730c1f8db738d632ba24a749919eb8d80"
   },
   {
@@ -68264,6 +69314,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "3b19199d0073c564a3eba69009edf78701f67383f662412d0ccc923d621892ed"
   },
   {
@@ -68304,6 +69356,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "96f1be0fe42681c009512c8faa898b64b07c34bce8e387521dd04c96431644e2"
   },
   {
@@ -68344,6 +69398,8 @@
    "reply": null,
    "fx": null,
    "playback": "loop",
+   "beats": null,
+   "bpm": null,
    "sha256": "75562c47e6627e8158c9c3f6b95ee3074f752a3c27ea3b9335464d7ad4616374"
   },
   {
@@ -68384,6 +69440,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "e679dc6e5b7071f9f8b13ed02aaf00c478351652c693bb7ea66e89822ceadb97"
   },
   {
@@ -68424,6 +69482,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "45457da1b77fa56c357c19265dbafeb32da76cab9fb353b9122688a9fe5d29fb"
   },
   {
@@ -68464,6 +69524,8 @@
    "reply": null,
    "fx": null,
    "playback": "loop",
+   "beats": null,
+   "bpm": null,
    "sha256": "8c975cebdd45286ec35212e8d823dec813e92a6b1bea73bcd26e5927bdf39196"
   },
   {
@@ -68504,6 +69566,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "3d79d126efd97a00af101f6be646bc13bcd2e00cb220a5bffb938f9cd3ecc80b"
   },
   {
@@ -68544,6 +69608,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "e061da35e4c51c950bbb5dbcaf0103b33f3ede38a82498d62dcab914c1eb256d"
   },
   {
@@ -68584,6 +69650,8 @@
    "reply": null,
    "fx": null,
    "playback": "loop",
+   "beats": null,
+   "bpm": null,
    "sha256": "746cdf5e04e005f394e5078040cce888652a71abb262572ad8ad43357bc5331f"
   },
   {
@@ -68624,6 +69692,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "39673ac008a4dbb4acb01b6518182745df37dc9b55a6576b69d92ecfe80df3f5"
   },
   {
@@ -68664,6 +69734,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "bb3e56eb3f90d42247862d6dc6b6698cd78c749f811268712dbeca830c546356"
   },
   {
@@ -68704,6 +69776,8 @@
    "reply": null,
    "fx": null,
    "playback": "loop",
+   "beats": null,
+   "bpm": null,
    "sha256": "7c9691d44dc13bbd6aa4a513a5af860e67fbeaa2a6ebf0cd8eab5b2139541f58"
   },
   {
@@ -68744,6 +69818,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "5063636a76fa0030c720242a93af3efd83ecca25d18f0bc69c716d0e23c08616"
   },
   {
@@ -68784,6 +69860,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "d6273b50da20ed0dbacfa108c10c413ca2281f5b2b22e397961b1558e955e7fb"
   },
   {
@@ -68824,6 +69902,8 @@
    "reply": null,
    "fx": null,
    "playback": "loop",
+   "beats": null,
+   "bpm": null,
    "sha256": "2bbbb7835e4c6990c70ab59d92e1d1b1f3799a76c94a46488450761b5c95d7eb"
   },
   {
@@ -68864,6 +69944,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "6b62b6498d913da8dc02085b8394881e18625b2fc6b7c3ae6bd114581c646f8f"
   },
   {
@@ -68910,6 +69992,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "3215a3e68ea15005161af4b2895b02e3406f97c3ea3c15b4e303d14e9869b1b4"
   },
   {
@@ -68956,6 +70040,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "d820d629379ed079b2e80e206d132ef834a064b48da409ff0fd40c75f31661ce"
   },
   {
@@ -69006,6 +70092,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "bec7bf929b9de2c0a536b52bd0519710b436f973bbadb494316bad6bf06e7abe"
   },
   {
@@ -69061,6 +70149,8 @@
    "reply": null,
    "fx": null,
    "playback": "one-shot",
+   "beats": null,
+   "bpm": null,
    "sha256": "8b40bd3a40fde83e70955a1baf8c6d76fe7ca0efed8b18925c8321e664a8bdda"
   }
  ]
