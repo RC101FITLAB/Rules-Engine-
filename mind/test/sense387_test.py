@@ -28,7 +28,7 @@ async def main():
     out=[]
     for k in range(58):
       await pg.wait_for_timeout(300); r=await pg.evaluate("()=>{const v=[...document.querySelectorAll('video')].find(v=>v.src.startsWith('blob:'));const s=window.__sense||{};return [+v.currentTime.toFixed(1),s.name,s.sib,s.conf,s.F1,s.F2,s.f0]}"); out.append(r)
-      if k in (6,16,26): await pg.screenshot(path=f'/home/claude/shots/v387_sense_{k}.png')
+      if k in (6,16,26,44): await pg.screenshot(path=f'/home/claude/shots/v388_sense_{k}.png')
     print(out)
     print('errors', errs[:3]); await b.close()
 asyncio.run(main())
