@@ -1,0 +1,35 @@
+{
+  "file": "elena_S_idle_settle_01.mp4",
+  "state": "idle_settle",
+  "family": "S",
+  "variant": "S_idle_settle_01",
+  "source": "recorded",
+  "render_method": "fal image-to-video with local timing and framing",
+  "fal_request_id": "01a254c7-857e-7aa0-a25b-f8a7724053d5",
+  "fal_endpoint": "minimax/h3-max/image-to-video",
+  "fps": 24,
+  "frames": 168,
+  "weight": 1,
+  "play_once": true,
+  "once": true,
+  "playback": "one-shot",
+  "loop": [
+    0,
+    168
+  ],
+  "loop_start_frame": 0,
+  "loop_end_frame_exclusive": 168,
+  "next_state": "idle",
+  "next": "idle",
+  "neutral_hold_frames": {
+    "start": 6,
+    "end": 6
+  },
+  "full_body": false,
+  "framing": "portrait",
+  "emoji_cue": {
+    "beats": []
+  },
+  "cues": [],
+  "sha256": "dcd7037ebb7b9e18089f0a4c3c6cedcc6f20744da4364ebb9b2419c41f210f19"
+}

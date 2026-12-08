@@ -1,0 +1,35 @@
+{
+  "file": "elena_S_idle_long_02.mp4",
+  "state": "idle_long",
+  "family": "S",
+  "variant": "S_idle_long_02",
+  "source": "recorded",
+  "render_method": "fal image-to-video with local timing and framing",
+  "fal_request_id": "01a254c7-662a-7d12-8bac-45235c1bcf3e",
+  "fal_endpoint": "minimax/h3-max/image-to-video",
+  "fps": 24,
+  "frames": 312,
+  "weight": 1,
+  "play_once": true,
+  "once": true,
+  "playback": "one-shot",
+  "loop": [
+    0,
+    312
+  ],
+  "loop_start_frame": 0,
+  "loop_end_frame_exclusive": 312,
+  "next_state": "idle",
+  "next": "idle",
+  "neutral_hold_frames": {
+    "start": 6,
+    "end": 6
+  },
+  "full_body": false,
+  "framing": "portrait",
+  "emoji_cue": {
+    "beats": []
+  },
+  "cues": [],
+  "sha256": "bf748541e46b12574279ea718628d8d5affac3b2a798c898c356ae15e702ad91"
+}

@@ -1,0 +1,169 @@
+{
+  "file": "elena_S_idle_wander_01.mp4",
+  "state": "idle_wander",
+  "family": "S",
+  "variant": "S_idle_wander_01",
+  "source": "recorded",
+  "render_method": "fal image-to-video with local timing and framing",
+  "fal_request_id": "01a254c7-6691-7d83-b17d-d072deb149ac",
+  "fal_endpoint": "minimax/h3-max/image-to-video",
+  "fps": 24,
+  "frames": 288,
+  "weight": 1,
+  "play_once": true,
+  "once": true,
+  "playback": "one-shot",
+  "loop": [
+    0,
+    288
+  ],
+  "loop_start_frame": 0,
+  "loop_end_frame_exclusive": 288,
+  "next_state": "idle",
+  "next": "idle",
+  "neutral_hold_frames": {
+    "start": 6,
+    "end": 6
+  },
+  "full_body": false,
+  "framing": "portrait",
+  "emoji_cue": {
+    "beats": [
+      {
+        "event": "gaze_hold",
+        "frame": 55,
+        "end_frame_exclusive": 101,
+        "target": "upper_left",
+        "look_xy": [
+          -0.25,
+          -0.24
+        ],
+        "portrait_xy": [
+          0.505,
+          0.383
+        ]
+      },
+      {
+        "event": "gaze_hold",
+        "frame": 141,
+        "end_frame_exclusive": 180,
+        "target": "lower_right",
+        "look_xy": [
+          1.18,
+          0.8
+        ],
+        "portrait_xy": [
+          0.505,
+          0.383
+        ]
+      },
+      {
+        "event": "gaze_hold",
+        "frame": 205,
+        "end_frame_exclusive": 241,
+        "target": "upper_left",
+        "look_xy": [
+          -0.22,
+          -0.27
+        ],
+        "portrait_xy": [
+          0.505,
+          0.383
+        ]
+      }
+    ]
+  },
+  "cues": [
+    {
+      "event": "gaze_hold",
+      "frame": 55,
+      "end_frame_exclusive": 101,
+      "target": "upper_left",
+      "look_xy": [
+        -0.25,
+        -0.24
+      ],
+      "portrait_xy": [
+        0.505,
+        0.383
+      ]
+    },
+    {
+      "event": "gaze_hold",
+      "frame": 141,
+      "end_frame_exclusive": 180,
+      "target": "lower_right",
+      "look_xy": [
+        1.18,
+        0.8
+      ],
+      "portrait_xy": [
+        0.505,
+        0.383
+      ]
+    },
+    {
+      "event": "gaze_hold",
+      "frame": 205,
+      "end_frame_exclusive": 241,
+      "target": "upper_left",
+      "look_xy": [
+        -0.22,
+        -0.27
+      ],
+      "portrait_xy": [
+        0.505,
+        0.383
+      ]
+    }
+  ],
+  "look_holds": [
+    {
+      "event": "gaze_hold",
+      "frame": 55,
+      "end_frame_exclusive": 101,
+      "target": "upper_left",
+      "look_xy": [
+        -0.25,
+        -0.24
+      ],
+      "portrait_xy": [
+        0.505,
+        0.383
+      ]
+    },
+    {
+      "event": "gaze_hold",
+      "frame": 141,
+      "end_frame_exclusive": 180,
+      "target": "lower_right",
+      "look_xy": [
+        1.18,
+        0.8
+      ],
+      "portrait_xy": [
+        0.505,
+        0.383
+      ]
+    },
+    {
+      "event": "gaze_hold",
+      "frame": 205,
+      "end_frame_exclusive": 241,
+      "target": "upper_left",
+      "look_xy": [
+        -0.22,
+        -0.27
+      ],
+      "portrait_xy": [
+        0.505,
+        0.383
+      ]
+    }
+  ],
+  "look_xy": [
+    -0.25,
+    -0.24
+  ],
+  "sha256": "6b1689565477a787007f731f7d2bd14abc51d4d601a8a571841752f7a78222e9"
+}

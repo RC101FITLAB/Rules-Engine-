@@ -1,0 +1,53 @@
+{
+  "file": "elena_R_mindread_drama_03.mp4",
+  "state": "mindread_drama",
+  "family": "R",
+  "variant": "R_mindread_drama_03",
+  "source": "recorded",
+  "render_method": "fal image-to-video with local timing and framing",
+  "fal_request_id": "01a254c7-4a56-7d62-8a47-6ea08a524ac1",
+  "fal_endpoint": "minimax/h3-max/image-to-video",
+  "fps": 24,
+  "frames": 66,
+  "weight": 1,
+  "play_once": true,
+  "once": true,
+  "playback": "one-shot",
+  "loop": [
+    0,
+    66
+  ],
+  "loop_start_frame": 0,
+  "loop_end_frame_exclusive": 66,
+  "next_state": "idle",
+  "next": "idle",
+  "neutral_hold_frames": {
+    "start": 6,
+    "end": 6
+  },
+  "full_body": false,
+  "framing": "portrait",
+  "emoji_cue": {
+    "beats": [
+      {
+        "event": "temple_touch",
+        "frame": 30,
+        "portrait_xy": [
+          0.25,
+          0.4
+        ]
+      }
+    ]
+  },
+  "cues": [
+    {
+      "event": "temple_touch",
+      "frame": 30,
+      "portrait_xy": [
+        0.25,
+        0.4
+      ]
+    }
+  ],
+  "sha256": "d640750966202bba9ea06dcf33e397f631047a401b131bdb1958c2f5e43db38f"
+}

@@ -1,0 +1,228 @@
+{
+ "file": "elena_R_tiny_hop_01.mp4",
+ "state": "tiny_hop",
+ "family": "R",
+ "variant": "R_tiny_hop_01",
+ "source": "recorded",
+ "render_method": "fal image-to-video with local timing and framing",
+ "fal_request_id": "01a254c7-4ac4-7b82-b517-cde0a79719a8",
+ "fal_endpoint": "minimax/h3-max/image-to-video",
+ "fps": 24,
+ "frames": 26,
+ "weight": 1,
+ "play_once": true,
+ "once": true,
+ "playback": "one-shot",
+ "loop": [
+  0,
+  26
+ ],
+ "loop_start_frame": 0,
+ "loop_end_frame_exclusive": 26,
+ "next_state": "idle",
+ "next": "idle",
+ "neutral_hold_frames": {
+  "start": 5,
+  "end": 5
+ },
+ "full_body": true,
+ "framing": "full_body",
+ "emoji_cue": {
+  "beats": [
+   {
+    "event": "takeoff",
+    "frame": 8,
+    "portrait_xy": [
+     0.4167,
+     0.918
+    ]
+   },
+   {
+    "event": "apex",
+    "frame": 13,
+    "portrait_xy": [
+     0.4097,
+     0.8633
+    ]
+   },
+   {
+    "event": "landing",
+    "frame": 18,
+    "portrait_xy": [
+     0.5868,
+     0.9141
+    ]
+   }
+  ]
+ },
+ "cues": [
+  {
+   "event": "takeoff",
+   "frame": 8,
+   "portrait_xy": [
+    0.4167,
+    0.918
+   ]
+  },
+  {
+   "event": "apex",
+   "frame": 13,
+   "portrait_xy": [
+    0.4097,
+    0.8633
+   ]
+  },
+  {
+   "event": "landing",
+   "frame": 18,
+   "portrait_xy": [
+    0.5868,
+    0.9141
+   ]
+  }
+ ],
+ "feet_xy": [
+  [
+   0,
+   0.4236,
+   0.9102
+  ],
+  [
+   1,
+   0.4236,
+   0.9102
+  ],
+  [
+   2,
+   0.4236,
+   0.9102
+  ],
+  [
+   3,
+   0.4236,
+   0.9102
+  ],
+  [
+   4,
+   0.4236,
+   0.9102
+  ],
+  [
+   5,
+   0.4236,
+   0.9102
+  ],
+  [
+   6,
+   0.426,
+   0.9141
+  ],
+  [
+   7,
+   0.4598,
+   0.9141
+  ],
+  [
+   8,
+   0.4167,
+   0.918
+  ],
+  [
+   9,
+   0.4145,
+   0.907
+  ],
+  [
+   10,
+   0.4059,
+   0.8864
+  ],
+  [
+   11,
+   0.4028,
+   0.8738
+  ],
+  [
+   12,
+   0.4053,
+   0.8633
+  ],
+  [
+   13,
+   0.4097,
+   0.8633
+  ],
+  [
+   14,
+   0.4097,
+   0.8651
+  ],
+  [
+   15,
+   0.4097,
+   0.87
+  ],
+  [
+   16,
+   0.4097,
+   0.8751
+  ],
+  [
+   17,
+   0.4144,
+   0.8895
+  ],
+  [
+   18,
+   0.5868,
+   0.9141
+  ],
+  [
+   19,
+   0.5035,
+   0.9141
+  ],
+  [
+   20,
+   0.4223,
+   0.9141
+  ],
+  [
+   21,
+   0.5903,
+   0.9141
+  ],
+  [
+   22,
+   0.5903,
+   0.9141
+  ],
+  [
+   23,
+   0.5903,
+   0.9141
+  ],
+  [
+   24,
+   0.5903,
+   0.9141
+  ],
+  [
+   25,
+   0.5903,
+   0.9141
+  ]
+ ],
+ "jump_frames": {
+  "takeoff": 8,
+  "apex": 13,
+  "landing": 18
+ },
+ "sha256": "e61cd3d57e49fc54179ba3a51fcc0534dc9e78edf331dd1450567f9219ae95ae",
+ "figure_box": [
+  0.311,
+  0.019,
+  0.7,
+  0.912
+ ]
+}

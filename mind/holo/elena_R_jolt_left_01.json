@@ -1,0 +1,35 @@
+{
+  "file": "elena_R_jolt_left_01.mp4",
+  "state": "jolt_left",
+  "family": "R",
+  "variant": "R_jolt_left_01",
+  "source": "recorded",
+  "render_method": "fal image-to-video with local timing and framing",
+  "fal_request_id": "01a254c7-00d2-7701-973d-56fca6097a5c",
+  "fal_endpoint": "minimax/h3-max/image-to-video",
+  "fps": 24,
+  "frames": 26,
+  "weight": 1,
+  "play_once": true,
+  "once": true,
+  "playback": "one-shot",
+  "loop": [
+    0,
+    26
+  ],
+  "loop_start_frame": 0,
+  "loop_end_frame_exclusive": 26,
+  "next_state": "idle",
+  "next": "idle",
+  "neutral_hold_frames": {
+    "start": 5,
+    "end": 5
+  },
+  "full_body": false,
+  "framing": "portrait",
+  "emoji_cue": {
+    "beats": []
+  },
+  "cues": [],
+  "sha256": "c926526b1ed7e6131a8ad954b889efa318f461643840784a5e74f8219510885f"
+}
