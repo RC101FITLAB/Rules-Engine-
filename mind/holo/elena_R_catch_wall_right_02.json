@@ -25,7 +25,6 @@
   "start": 5,
   "end": 5
  },
- "full_body": true,
  "framing": "portrait",
  "emoji_cue": {
   "beats": [
@@ -233,10 +232,12 @@
  ],
  "accent_frame": 12,
  "sha256": "790aaabed13e72eebc2ba3670bdaa67b1bdba0c832e08042377cded811a359cb",
- "figure_box": [
-  0.078,
-  0.1,
-  0.978,
-  0.881
- ]
+ "scale": 0.5158,
+ "portrait_reference_box": [
+  0.2253,
+  0.0291,
+  0.7411,
+  0.5449
+ ],
+ "note": "v4.21: framed like her portrait (Jason: these played as a smaller full body); scale/portrait_reference_box from her face: cheek width and face top vs the idle portraits (/tmp/qr/face.py method), land_floor set by eye (face too small to measure)"
 }

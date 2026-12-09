@@ -58321,8 +58321,13 @@
    "weight": 1,
    "accent": 12,
    "variant": "R_catch_wall_left_01",
-   "scale": null,
-   "ref": null,
+   "scale": 0.5249,
+   "ref": [
+    0.2236,
+    0.027,
+    0.7485,
+    0.5519
+   ],
    "hand": [
     [
      0,
@@ -58520,13 +58525,8 @@
    "beats": null,
    "bpm": null,
    "ears": null,
-   "body": true,
-   "box": [
-    0.022,
-    0.1,
-    1.0,
-    0.881
-   ],
+   "body": null,
+   "box": null,
    "tint": null,
    "fit": null,
    "prop": null,
@@ -58561,8 +58561,13 @@
    "weight": 1,
    "accent": 12,
    "variant": "R_catch_wall_left_02",
-   "scale": null,
-   "ref": null,
+   "scale": 0.5158,
+   "ref": [
+    0.226,
+    0.0307,
+    0.7418,
+    0.5465
+   ],
    "hand": [
     [
      0,
@@ -58760,13 +58765,8 @@
    "beats": null,
    "bpm": null,
    "ears": null,
-   "body": true,
-   "box": [
-    0.022,
-    0.1,
-    1.0,
-    0.881
-   ],
+   "body": null,
+   "box": null,
    "tint": null,
    "fit": null,
    "prop": null,
@@ -58801,8 +58801,13 @@
    "weight": 1,
    "accent": 12,
    "variant": "R_catch_wall_right_01",
-   "scale": null,
-   "ref": null,
+   "scale": 0.5068,
+   "ref": [
+    0.2283,
+    0.0328,
+    0.7351,
+    0.5396
+   ],
    "hand": [
     [
      0,
@@ -59000,13 +59005,8 @@
    "beats": null,
    "bpm": null,
    "ears": null,
-   "body": true,
-   "box": [
-    0.0,
-    0.094,
-    0.978,
-    0.881
-   ],
+   "body": null,
+   "box": null,
    "tint": null,
    "fit": null,
    "prop": null,
@@ -59041,8 +59041,13 @@
    "weight": 1,
    "accent": 12,
    "variant": "R_catch_wall_right_02",
-   "scale": null,
-   "ref": null,
+   "scale": 0.5158,
+   "ref": [
+    0.2253,
+    0.0291,
+    0.7411,
+    0.5449
+   ],
    "hand": [
     [
      0,
@@ -59240,13 +59245,8 @@
    "beats": null,
    "bpm": null,
    "ears": null,
-   "body": true,
-   "box": [
-    0.078,
-    0.1,
-    0.978,
-    0.881
-   ],
+   "body": null,
+   "box": null,
    "tint": null,
    "fit": null,
    "prop": null,
@@ -62515,8 +62515,13 @@
    "weight": 1,
    "accent": null,
    "variant": "R_land_floor_01",
-   "scale": null,
-   "ref": null,
+   "scale": 0.42,
+   "ref": [
+    0.2633,
+    0.0566,
+    0.6833,
+    0.4766
+   ],
    "hand": null,
    "look": null,
    "feet": [
@@ -62714,13 +62719,8 @@
    "beats": null,
    "bpm": null,
    "ears": null,
-   "body": true,
-   "box": [
-    0.156,
-    0.119,
-    0.844,
-    0.919
-   ],
+   "body": null,
+   "box": null,
    "tint": null,
    "fit": null,
    "prop": null,
@@ -62755,8 +62755,13 @@
    "weight": 1,
    "accent": null,
    "variant": "R_land_floor_02",
-   "scale": null,
-   "ref": null,
+   "scale": 0.42,
+   "ref": [
+    0.2633,
+    0.0566,
+    0.6833,
+    0.4766
+   ],
    "hand": null,
    "look": null,
    "feet": [
@@ -62954,13 +62959,8 @@
    "beats": null,
    "bpm": null,
    "ears": null,
-   "body": true,
-   "box": [
-    0.289,
-    0.069,
-    0.711,
-    0.919
-   ],
+   "body": null,
+   "box": null,
    "tint": null,
    "fit": null,
    "prop": null,
