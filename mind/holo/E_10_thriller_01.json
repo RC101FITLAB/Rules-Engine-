@@ -1,0 +1,28 @@
+{
+ "file": "E_10_thriller_01.mp4",
+ "state": "dance_evo",
+ "variant": 10,
+ "source": "recorded",
+ "fps": 24,
+ "frames": 166,
+ "playback": "one-shot",
+ "play_once": true,
+ "weight": 1,
+ "loop_start_frame": 0,
+ "loop_end_frame_exclusive": 166,
+ "next": "idle",
+ "next_state": "idle",
+ "title": "Thriller",
+ "wardrobe": "standard",
+ "projection": "baked",
+ "full_body": true,
+ "figure_box": [
+  0.0,
+  0.569,
+  1.0,
+  0.94
+ ],
+ "render_method": "Source motion transfer",
+ "reference": "Jason’s recording of Evolution of Dance (Judson Laipply), source 111.9s for 7s (cue_sheet.csv)",
+ "note": "Astra, WICk Evolution of Dance (Dec 9 2026). Re-framed for the player: 30 to 24 fps, shifted 20 px so her usual centre is the frame centre, scaled to 1080 wide, set low in a 1080x1920 portrait; figure_box top = median head row, bottom = 95th percentile feet row (pixels > 28/255)"
+}

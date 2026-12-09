@@ -1,0 +1,28 @@
+{
+ "file": "E_26_macarena_01.mp4",
+ "state": "dance_evo",
+ "variant": 26,
+ "source": "recorded",
+ "fps": 24,
+ "frames": 114,
+ "playback": "one-shot",
+ "play_once": true,
+ "weight": 1,
+ "loop_start_frame": 0,
+ "loop_end_frame_exclusive": 114,
+ "next": "idle",
+ "next_state": "idle",
+ "title": "Macarena",
+ "wardrobe": "standard",
+ "projection": "baked",
+ "full_body": true,
+ "figure_box": [
+  0.0,
+  0.539,
+  1.0,
+  0.942
+ ],
+ "render_method": "Source motion transfer",
+ "reference": "Jason’s recording of Evolution of Dance (Judson Laipply), source 303.2s for 4.8s (cue_sheet.csv)",
+ "note": "Astra, WICk Evolution of Dance (Dec 9 2026). Re-framed for the player: 30 to 24 fps, shifted 8 px so her usual centre is the frame centre, scaled to 1080 wide, set low in a 1080x1920 portrait; figure_box top = median head row, bottom = 95th percentile feet row (pixels > 28/255)"
+}
