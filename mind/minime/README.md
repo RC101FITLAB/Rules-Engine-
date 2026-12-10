@@ -15,3 +15,13 @@ The game never touches the field's cells. It draws its own tower, built from its
 When she plays, each goal also shows as her command through `holo.cmd` (v4.41+): `mini.walk(slow)`, `mini.climb(code)`, `mini.fight(creature)`, `mini.throw(code)`, `mini.fetch(bit)`, `mini.kick()`, `mini.goHome()`, `mini.wave()`, `mini.restore(code)`.
 
 **0.2.0, see-through solo play** (`"overlay": true` in version.json): in `start('wick')` the game draws no backdrop. Rules Engine's field shows through, the tower is a faint ghost, and only the code near her is lit, by her own light. The root and everything in it has `pointer-events: none`, so every tap reaches Rules Engine. She rides in the lower part of the field, away from the console, a little smaller. If `start('you')` is called while she plays, it switches back to the full opaque game with controls.
+
+**0.3.0, she plays on her real code** (Rules Engine v4.43 addendum): in `start('wick')`, when `api.code` exists, the ghost tower is gone and the world is `api.code.blocks()`.
+- Each column's contiguous bands make a code face she climbs. The letters of the names in each band are her holds, as dense as the band's `fill`, and code with `live: 0` crumbles. The top of each stack is a ledge, and `geo.floor` is the ground.
+- She is `api.figureH` tall, with a fixed camera (1 px = 1 world unit).
+- When `api.projected`, there's no emitter, core chips or dark halo: Wick projects her.
+- Her hand plants call `code.touch` ("mini.grip()"), and so do her landings ("mini.land()"). Strikes that land on code call `code.hit` ("mini.<move>()").
+- Ripping uses `code.rip` and gives back the real piece, which she carries and throws with `move`. A piece goes `home()` when its token is gone.
+- She calls `code.restore()` on the walk home, before `'end'`.
+- The layout is re-read every 2 s.
+- Calling `start('you')` during solo play restores her code and switches straight to the full game.
