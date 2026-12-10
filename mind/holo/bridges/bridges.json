@@ -1,0 +1,55 @@
+{
+ "by": "RIFE v4.6 bridges from Elena_Idle_Breath f0 to each tap take at accent-8 (Claude, critics: shared/wick-hologram-review/gemini-2026-12-09/)",
+ "bridges": {
+  "Touch_peek.mp4": {
+   "file": "bridges/bridge_Touch_peek.mp4",
+   "frames": 3,
+   "to": 44
+  },
+  "Idle2_almost_laugh.mp4": {
+   "file": "bridges/bridge_Idle2_almost_laugh.mp4",
+   "frames": 3,
+   "to": 69
+  },
+  "Idle2_shy_wave.mp4": {
+   "file": "bridges/bridge_Idle2_shy_wave.mp4",
+   "frames": 6,
+   "to": 47
+  },
+  "Idle2_hand_to_heart.mp4": {
+   "file": "bridges/bridge_Idle2_hand_to_heart.mp4",
+   "frames": 6,
+   "to": 85
+  },
+  "Touch_listen_touch.mp4": {
+   "file": "bridges/bridge_Touch_listen_touch.mp4",
+   "frames": 6,
+   "to": 52
+  },
+  "Idle2_caught_looking.mp4": {
+   "file": "bridges/bridge_Idle2_caught_looking.mp4",
+   "frames": 6,
+   "to": 36
+  },
+  "Idle2_long_blink.mp4": {
+   "file": "bridges/bridge_Idle2_long_blink.mp4",
+   "frames": 6,
+   "to": 68
+  },
+  "Touch_boop.mp4": {
+   "file": "bridges/bridge_Touch_boop.mp4",
+   "frames": 6,
+   "to": 45
+  },
+  "Idle2_lost_in_thought.mp4": {
+   "file": "bridges/bridge_Idle2_lost_in_thought.mp4",
+   "frames": 6,
+   "to": 79
+  },
+  "Idle2_quiet_breath.mp4": {
+   "file": "bridges/bridge_Idle2_quiet_breath.mp4",
+   "frames": 6,
+   "to": 81
+  }
+ }
+}
