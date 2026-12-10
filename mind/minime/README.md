@@ -25,3 +25,12 @@ When she plays, each goal also shows as her command through `holo.cmd` (v4.41+):
 - She calls `code.restore()` on the walk home, before `'end'`.
 - The layout is re-read every 2 s.
 - Calling `start('you')` during solo play restores her code and switches straight to the full game.
+
+**0.4.0, cursor form** (Jason's idea, from the brief `from-claude/2026-12-10_1730_to-minime-chat-cursor.md`): on a code face, DODGE dives her into the line and she becomes a blinking block cursor in her colours. In the air, ↑ + DODGE does the same in front of code.
+- Slow stick: she steps char by char and line by line.
+- Hard stick: she streaks through the text, crosses into neighbouring blocks, and pops out of the block's edge. A block she meets while still pushing catches her straight back in.
+- HIT edits the text, in a 5-beat rhythm: punch deletes a character (it flies out with an impact ring), punch, kick flips the case of the word, punch, and the finisher retypes the word letter by letter with slow motion.
+- Creatures hiding in the text take the hits and wake up hurt. GRAB yanks the word out as a token. JUMP or DODGE pops her out. She can't be hurt while she's inside the text.
+- The code heals back to the exact original line afterwards.
+- On Wick's real code, every edit is sent to Rules Engine as `code.hit`: `mini.del("x")`, `mini.flip("word")`, `mini.retype("old","new")`. Moving between lines sends `code.touch` as `mini.cursor()`.
+- In solo play she sometimes dives into the code she's climbing, types along it, lands a 5-hit edit combo, and flies out.
