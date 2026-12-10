@@ -1,11 +1,12 @@
 {
  "file": "Play_buffer.mp4",
  "state": "thinking",
- "weight": 0.35,
+ "weight": 0.05,
  "fps": 24,
  "frames": 157,
  "title": "A thought is loading",
  "playback": "one-shot",
  "source": "Astra, Projection Play (finished one-shot)",
- "accent_frame": 56
+ "accent_frame": 56,
+ "note": "v4.23 first-pass review: weight 0.05: a loading spinner is baked into the picture"
 }
