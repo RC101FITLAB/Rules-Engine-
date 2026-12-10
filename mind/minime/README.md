@@ -11,3 +11,5 @@ Built in its own chat from the WICk Movement Lab and loaded by Rules Engine v4.4
 Events sent: `grab`, `punch`, `stomp`, `hurt`, and `end` with the score (5 per creature beaten, 1 per piece of code ripped, plus height climbed).
 
 The game never touches the field's cells. It draws its own tower, built from its own source code.
+
+When she plays, each goal also shows as her command through `holo.cmd` (v4.41+): `mini.walk(slow)`, `mini.climb(code)`, `mini.fight(creature)`, `mini.throw(code)`, `mini.fetch(bit)`, `mini.kick()`, `mini.goHome()`, `mini.wave()`, `mini.restore(code)`.
