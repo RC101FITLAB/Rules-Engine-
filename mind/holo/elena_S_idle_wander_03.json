@@ -1,127 +1,128 @@
 {
-  "file": "elena_S_idle_wander_03.mp4",
-  "state": "idle_wander",
-  "family": "S",
-  "variant": "S_idle_wander_03",
-  "source": "recorded",
-  "render_method": "fal image-to-video with local timing and framing",
-  "fal_request_id": "01a254c7-857e-7a01-8bc6-32a82ed7a426",
-  "fal_endpoint": "minimax/h3-max/image-to-video",
-  "fps": 24,
-  "frames": 312,
-  "weight": 1,
-  "play_once": true,
-  "once": true,
-  "playback": "one-shot",
-  "loop": [
-    0,
-    312
-  ],
-  "loop_start_frame": 0,
-  "loop_end_frame_exclusive": 312,
-  "next_state": "idle",
-  "next": "idle",
-  "neutral_hold_frames": {
-    "start": 6,
-    "end": 6
-  },
-  "full_body": false,
-  "framing": "portrait",
-  "emoji_cue": {
-    "beats": [
-      {
-        "event": "gaze_hold",
-        "frame": 44,
-        "end_frame_exclusive": 120,
-        "target": "keyboard",
-        "look_xy": [
-          0.49,
-          1.37
-        ],
-        "portrait_xy": [
-          0.505,
-          0.383
-        ]
-      },
-      {
-        "event": "gaze_hold",
-        "frame": 153,
-        "end_frame_exclusive": 190,
-        "target": "left",
-        "look_xy": [
-          -0.29,
-          0.52
-        ],
-        "portrait_xy": [
-          0.505,
-          0.383
-        ]
-      }
+ "file": "elena_S_idle_wander_03.mp4",
+ "state": "idle_wander",
+ "family": "S",
+ "variant": "S_idle_wander_03",
+ "source": "recorded",
+ "render_method": "fal image-to-video with local timing and framing",
+ "fal_request_id": "01a254c7-857e-7a01-8bc6-32a82ed7a426",
+ "fal_endpoint": "minimax/h3-max/image-to-video",
+ "fps": 24,
+ "frames": 312,
+ "weight": 0.5,
+ "play_once": true,
+ "once": true,
+ "playback": "one-shot",
+ "loop": [
+  0,
+  312
+ ],
+ "loop_start_frame": 0,
+ "loop_end_frame_exclusive": 312,
+ "next_state": "idle",
+ "next": "idle",
+ "neutral_hold_frames": {
+  "start": 6,
+  "end": 6
+ },
+ "full_body": false,
+ "framing": "portrait",
+ "emoji_cue": {
+  "beats": [
+   {
+    "event": "gaze_hold",
+    "frame": 44,
+    "end_frame_exclusive": 120,
+    "target": "keyboard",
+    "look_xy": [
+     0.49,
+     1.37
+    ],
+    "portrait_xy": [
+     0.505,
+     0.383
     ]
-  },
-  "cues": [
-    {
-      "event": "gaze_hold",
-      "frame": 44,
-      "end_frame_exclusive": 120,
-      "target": "keyboard",
-      "look_xy": [
-        0.49,
-        1.37
-      ],
-      "portrait_xy": [
-        0.505,
-        0.383
-      ]
-    },
-    {
-      "event": "gaze_hold",
-      "frame": 153,
-      "end_frame_exclusive": 190,
-      "target": "left",
-      "look_xy": [
-        -0.29,
-        0.52
-      ],
-      "portrait_xy": [
-        0.505,
-        0.383
-      ]
-    }
-  ],
-  "look_holds": [
-    {
-      "event": "gaze_hold",
-      "frame": 44,
-      "end_frame_exclusive": 120,
-      "target": "keyboard",
-      "look_xy": [
-        0.49,
-        1.37
-      ],
-      "portrait_xy": [
-        0.505,
-        0.383
-      ]
-    },
-    {
-      "event": "gaze_hold",
-      "frame": 153,
-      "end_frame_exclusive": 190,
-      "target": "left",
-      "look_xy": [
-        -0.29,
-        0.52
-      ],
-      "portrait_xy": [
-        0.505,
-        0.383
-      ]
-    }
-  ],
-  "look_xy": [
+   },
+   {
+    "event": "gaze_hold",
+    "frame": 153,
+    "end_frame_exclusive": 190,
+    "target": "left",
+    "look_xy": [
+     -0.29,
+     0.52
+    ],
+    "portrait_xy": [
+     0.505,
+     0.383
+    ]
+   }
+  ]
+ },
+ "cues": [
+  {
+   "event": "gaze_hold",
+   "frame": 44,
+   "end_frame_exclusive": 120,
+   "target": "keyboard",
+   "look_xy": [
     0.49,
     1.37
-  ],
-  "sha256": "90159f8a35603ac7472d5bdff698d15747d834a0818deb8a86e50eb39b80cb10"
+   ],
+   "portrait_xy": [
+    0.505,
+    0.383
+   ]
+  },
+  {
+   "event": "gaze_hold",
+   "frame": 153,
+   "end_frame_exclusive": 190,
+   "target": "left",
+   "look_xy": [
+    -0.29,
+    0.52
+   ],
+   "portrait_xy": [
+    0.505,
+    0.383
+   ]
+  }
+ ],
+ "look_holds": [
+  {
+   "event": "gaze_hold",
+   "frame": 44,
+   "end_frame_exclusive": 120,
+   "target": "keyboard",
+   "look_xy": [
+    0.49,
+    1.37
+   ],
+   "portrait_xy": [
+    0.505,
+    0.383
+   ]
+  },
+  {
+   "event": "gaze_hold",
+   "frame": 153,
+   "end_frame_exclusive": 190,
+   "target": "left",
+   "look_xy": [
+    -0.29,
+    0.52
+   ],
+   "portrait_xy": [
+    0.505,
+    0.383
+   ]
+  }
+ ],
+ "look_xy": [
+  0.49,
+  1.37
+ ],
+ "sha256": "90159f8a35603ac7472d5bdff698d15747d834a0818deb8a86e50eb39b80cb10",
+ "note": "v4.22: weight 0.5: measured motion 0.78 grey levels/frame at 8 fps, 68% of moments nearly still (Jason: long lifeless stares)"
 }

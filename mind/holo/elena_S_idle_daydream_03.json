@@ -1,35 +1,36 @@
 {
-  "file": "elena_S_idle_daydream_03.mp4",
-  "state": "idle_daydream",
-  "family": "S",
-  "variant": "S_idle_daydream_03",
-  "source": "recorded",
-  "render_method": "fal image-to-video with local timing and framing",
-  "fal_request_id": "01a254c7-857f-7811-995b-532732d4b1e6",
-  "fal_endpoint": "minimax/h3-max/image-to-video",
-  "fps": 24,
-  "frames": 360,
-  "weight": 1,
-  "play_once": true,
-  "once": true,
-  "playback": "one-shot",
-  "loop": [
-    0,
-    360
-  ],
-  "loop_start_frame": 0,
-  "loop_end_frame_exclusive": 360,
-  "next_state": "idle",
-  "next": "idle",
-  "neutral_hold_frames": {
-    "start": 6,
-    "end": 6
-  },
-  "full_body": false,
-  "framing": "portrait",
-  "emoji_cue": {
-    "beats": []
-  },
-  "cues": [],
-  "sha256": "5aa1e980734438194c07d962a44c00ba742a8583e90e33dbf8a7993eb1562cc2"
+ "file": "elena_S_idle_daydream_03.mp4",
+ "state": "idle_daydream",
+ "family": "S",
+ "variant": "S_idle_daydream_03",
+ "source": "recorded",
+ "render_method": "fal image-to-video with local timing and framing",
+ "fal_request_id": "01a254c7-857f-7811-995b-532732d4b1e6",
+ "fal_endpoint": "minimax/h3-max/image-to-video",
+ "fps": 24,
+ "frames": 360,
+ "weight": 0.5,
+ "play_once": true,
+ "once": true,
+ "playback": "one-shot",
+ "loop": [
+  0,
+  360
+ ],
+ "loop_start_frame": 0,
+ "loop_end_frame_exclusive": 360,
+ "next_state": "idle",
+ "next": "idle",
+ "neutral_hold_frames": {
+  "start": 6,
+  "end": 6
+ },
+ "full_body": false,
+ "framing": "portrait",
+ "emoji_cue": {
+  "beats": []
+ },
+ "cues": [],
+ "sha256": "5aa1e980734438194c07d962a44c00ba742a8583e90e33dbf8a7993eb1562cc2",
+ "note": "v4.22: weight 0.5: measured motion 0.58 grey levels/frame at 8 fps, 82% of moments nearly still (Jason: long lifeless stares)"
 }
