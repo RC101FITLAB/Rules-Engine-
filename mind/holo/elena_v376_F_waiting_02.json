@@ -1,1 +1,18 @@
-{"file":"elena_v376_F_waiting_02.mp4","state":"waiting","variant":"F_waiting_02","source":"recorded","fps":24,"frames":119,"weight":1,"play_once":true,"playback":"one-shot","loop_start_frame":0,"loop_end_frame_exclusive":119,"next_state":"idle","neutral_hold_frames":{"start":6,"end":6}}
+{
+ "file": "elena_v376_F_waiting_02.mp4",
+ "state": "waiting",
+ "variant": "F_waiting_02",
+ "source": "recorded",
+ "fps": 24,
+ "frames": 119,
+ "weight": 0,
+ "play_once": true,
+ "playback": "one-shot",
+ "loop_start_frame": 0,
+ "loop_end_frame_exclusive": 119,
+ "next_state": "idle",
+ "neutral_hold_frames": {
+  "start": 6,
+  "end": 6
+ }
+}
