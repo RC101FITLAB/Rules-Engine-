@@ -34,3 +34,12 @@ When she plays, each goal also shows as her command through `holo.cmd` (v4.41+):
 - The code heals back to the exact original line afterwards.
 - On Wick's real code, every edit is sent to Rules Engine as `code.hit`: `mini.del("x")`, `mini.flip("word")`, `mini.retype("old","new")`. Moving between lines sends `code.touch` as `mini.cursor()`.
 - In solo play she sometimes dives into the code she's climbing, types along it, lands a 5-hit edit combo, and flies out.
+
+**0.5.0, from Jason's first cursor UAT:**
+- **Getting into the code:** ↑ + DODGE in front of code (standing or in the air), or ↓ + DODGE while standing on top of a code block.
+- **Fast travel:** it now starts as a steerable glide (170) and builds to 430 the longer you push.
+- **Fighting from inside:** creatures hiding in the code glow red near the cursor, and can't see her while she's in the text. Hitting their letters shows damage and makes them writhe. At zero they are purged from the inside and their code pours into her.
+- **Holding a word:** GRAB in the text takes the word into her hands, and its letters orbit the cursor. HIT then whips it through the text, wider on the big beats. GRAB again throws it: it homes on the nearest hidden creature, or flies where the stick points, ploughing letters out of the lines it crosses.
+- **On Wick's real code:** taking and whipping send `code.hit` as `mini.take("w")` and `mini.whip("w")`.
+- **Code weapons outside the text:** the held code is swung through big arcs (sweep, uppercut, overhead chop) with afterimages, and a tiny piece becomes a chain of itself. GRAB throws are aimed at the nearest enemy.
+- **Climbing:** holding ↑ at a blank line hops her up to the next holds automatically.
