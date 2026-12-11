@@ -49,3 +49,10 @@ When she plays, each goal also shows as her command through `holo.cmd` (v4.41+):
 - `start('wick')` (overlay or real-code) is unchanged: she plays her own world or your real code, never the brain game.
 - On a win the module sends `onEvent('won', {event:'won', reward:'word:<w>', word, from, question, kept, time_ms, speedrun})`. It shows the win screen for 8 s, then finishes, which sends `end` with points, and hands back to Rules Engine.
 - Her kept words are in the game's store under `wick.words`. Rules Engine's keepsake store is the source of truth inside Rules Engine (see the hub note of 2026-12-10 23:50).
+
+## 0.7.0 (2026-12-11): opening, guided start, token guardian
+- **Opening:** `start('you')` begins with a cold open. Wick sits at the prompt, red static spreads, then the camera dives to the Wire. It runs 7 s the first time and 5 s after that, and a tap skips it.
+- **Corruption to smash:** red static covers real rows of code. Clearing it grows her. Some patches can only be cleared from inside the code (cursor form).
+- **Guided first minutes, no text:** the buttons she needs glow. The steps are: smash → a token-mite → climb → dive in and clean a deep patch. Nothing is locked.
+- **Token guardian** at the top of Tokens: a long word she really said, fusing in her real BPE merge order. The merges were computed with `engine.js`'s Tokenizer and her `tokenizer.json`. Beating it opens the gate to Memory.
+- `start('wick')` is unchanged.
