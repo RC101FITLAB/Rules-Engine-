@@ -77,3 +77,12 @@ When she plays, each goal also shows as her command through `holo.cmd` (v4.41+):
 - **Corrupted words:** the words she was least sure of (her real top-candidate odds) are written corrupted. They break loose and attack her. They can be juggled and they come back if left alone.
 - **Context full:** at 1024 the real line 119 `throw new Error('context full')` fires. An eviction wave sweeps all of Memory, and only being inside the code protects her. Then `reset()` (line 115) clears it.
 - **How to win:** the wave has to start with no corrupted words left. Winning opens the gate to Weights.
+
+## 0.9.0 (2026-12-11): Weights' guardian, THE LAST LAYER
+- **Body:** a monolith built from the real layer-loop code (`engine.js` lines 121–136). Her 32 recorded layers run up its spine as rungs, and each rung lights as hard as that layer fired, measured against that layer's own strongest recorded firing.
+- **Strikes:** each word she chose climbs to the top, where a fist strikes:
+  - it **slams** when her last two layers fired above her median (a ring locks onto her, the fist drops, sends shockwaves along the floor, then sticks for a moment so she can hit it);
+  - otherwise it **sweeps** across at her height.
+- **Phase 2:** the second fist joins, triggered by read-in pieces that fire hard.
+- **Phase 3:** the two layers that fired hardest on each word arc out of their rung and down across the arena, labelled DUCK or JUMP.
+- **Win:** opens the gate to the Prompt.
