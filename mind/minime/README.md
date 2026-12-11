@@ -70,3 +70,10 @@ When she plays, each goal also shows as her command through `holo.cmd` (v4.41+):
   - climb arrows sit on a real wall;
   - the mite spawns on screen;
   - DODGE only glows while the mite winds up.
+
+## 0.8.0 (2026-12-11): Memory's guardian, CONTEXT FULL
+- **The memory wall:** her memory (1024 slots, `maxT` in `engine.js`) fills on the wall behind her with the words from her recorded runs. Each fill starts by re-reading her system prompt, as after a real `reset()`.
+- **Attention beams:** her real attention fires as beams, from the slot she looked back at (her strongest head in layer 17, which is mostly slot 0) through the slot being written. The beams are timed to a 1.2 s pulse and land on it.
+- **Corrupted words:** the words she was least sure of (her real top-candidate odds) are written corrupted. They break loose and attack her. They can be juggled and they come back if left alone.
+- **Context full:** at 1024 the real line 119 `throw new Error('context full')` fires. An eviction wave sweeps all of Memory, and only being inside the code protects her. Then `reset()` (line 115) clears it.
+- **How to win:** the wave has to start with no corrupted words left. Winning opens the gate to Weights.
