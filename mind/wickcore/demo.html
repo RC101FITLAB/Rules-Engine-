@@ -1,0 +1,12 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>WICk core and emitter</title>
+<style>html,body{margin:0;background:#06090c;height:100%}canvas{display:block;width:100%;height:100%}</style></head><body><canvas id="c"></canvas>
+<script type="module">
+import { WickLook } from './wickcore.mjs';
+const c = document.getElementById('c'), g = c.getContext('2d'), L = [new WickLook(), new WickLook(), new WickLook()];
+function size() { const d = devicePixelRatio || 1; c.width = innerWidth * d; c.height = innerHeight * d; g.setTransform(d, 0, 0, d, 0, 0); } addEventListener('resize', size); size();
+setInterval(() => { for (const l of L) { const r = Math.random(); r < .55 ? l.fire('script') : r < .85 ? l.fire('brain') : l.fire('hand'); if (Math.random() < .25) l.call('script', 'brain'); } }, 140);
+setInterval(() => L.forEach(l => l.flash()), 3700);
+function frame(t) { g.clearRect(0, 0, innerWidth, innerHeight); const W = innerWidth, H = innerHeight, x = W / 2 + Math.sin(t / 900) * W * .15;
+  [[1.6, .22], [2.4, .5], [3.6, .8]].forEach(([cell, fy], k) => L[k].draw(g, x + (k - 1) * 20, H * fy - 30, { cell, fps: 24, coneTop: H * fy - 30 - cell * 40 }));
+  requestAnimationFrame(frame); } requestAnimationFrame(frame);
+</script></body></html>
