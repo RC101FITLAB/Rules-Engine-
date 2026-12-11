@@ -43,3 +43,9 @@ When she plays, each goal also shows as her command through `holo.cmd` (v4.41+):
 - **On Wick's real code:** taking and whipping send `code.hit` as `mini.take("w")` and `mini.whip("w")`.
 - **Code weapons outside the text:** the held code is swung through big arcs (sweep, uppercut, overhead chop) with afterimages, and a tiny piece becomes a chain of itself. GRAB throws are aimed at the nearest enemy.
 - **Climbing:** holding ↑ at a blank line hops her up to the next holds automatically.
+
+## 0.6.0 (2026-12-10 23:59 CT): Inner Brain slice
+- `start('you')` now plays the full game, **WICk: Inner Brain**. The world is built from `mind/engine.js` (bundled in the module as of today's main) in 5 regions: Wire, Tokens, Memory, 32 Weights layers, Prompt. Recorded traces from `shared/minime-game/traces/conscience` bring it to life. The conscience boss is at the top.
+- `start('wick')` (overlay or real-code) is unchanged: she plays her own world or your real code, never the brain game.
+- On a win the module sends `onEvent('won', {event:'won', reward:'word:<w>', word, from, question, kept, time_ms, speedrun})`. It shows the win screen for 8 s, then finishes, which sends `end` with points, and hands back to Rules Engine.
+- Her kept words are in the game's store under `wick.words`. Rules Engine's keepsake store is the source of truth inside Rules Engine (see the hub note of 2026-12-10 23:50).
