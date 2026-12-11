@@ -56,3 +56,17 @@ When she plays, each goal also shows as her command through `holo.cmd` (v4.41+):
 - **Guided first minutes, no text:** the buttons she needs glow. The steps are: smash → a token-mite → climb → dive in and clean a deep patch. Nothing is locked.
 - **Token guardian** at the top of Tokens: a long word she really said, fusing in her real BPE merge order. The merges were computed with `engine.js`'s Tokenizer and her `tokenizer.json`. Beating it opens the gate to Memory.
 - `start('wick')` is unchanged.
+
+## 0.7.1 (2026-12-11): critic fixes to the opening, guide and guardian
+- **Guardian:** after a strike, a piece now hangs at her height for 0.9 s, which is the window to hit back. It also orbits lower, has a visible body, and its HP is capped at 8.
+- **Guardian words:** its words are recorded from `engine.js`'s own `bpe()` on her real pre-split, then checked against `encode()`.
+- **Opening:**
+  - the static is the real corruption patches appearing from the top down;
+  - her real console line shows at the top;
+  - it lands framed on her and the first patch;
+  - on the first run, touching the controls doesn't skip it, and nothing can skip it before 2.5 s.
+- **Guide:**
+  - the dive step shows "↑ + DODGE" above her;
+  - climb arrows sit on a real wall;
+  - the mite spawns on screen;
+  - DODGE only glows while the mite winds up.
