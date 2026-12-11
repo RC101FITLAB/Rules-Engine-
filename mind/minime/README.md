@@ -96,3 +96,12 @@ When she plays, each goal also shows as her command through `holo.cmd` (v4.41+):
 - **The ending:** after the conscience is beaten, a 7.5 s pull-back runs over her whole brain. Clean light runs up every line, she's the prompt cursor again at the top, and it fades to "she is Wick again". The module finishes 8 s after `won`.
 - **Words she already has:** the won word now skips any word already in Rules Engine's `wick.rewards.words` (the source of truth), as well as the game's own `wick.words`.
 - `engine.js` copy updated to main (the 32-layer header).
+
+## 1.0.1 (2026-12-11): fixes from the v4.55 UAT (purist #14, breaker note)
+- **Narrow screens** (under 560 px, e.g. 390×800):
+  - the centred status lines (region counter, guardian readouts, memory counter) move below the top HUD band, so they no longer overprint "WICk v…" or the timer;
+  - the function ticker is hidden;
+  - the right-hand label shortens to "line N".
+- **Long lines are clipped to the screen with "…":** the opening console line, her live reply, the conscience's question, the guardian subtitles and the win screen.
+- **The memory wall and the last layer's body stay below the HUD band.** The beam's slot label is capped at 13 px, and guardian titles get a dark backing.
+- **three.js:** the module still carries its own three.js (r170), and the wire form carries r172; they never share objects. The module now clears and restores three's one-copy flag around its own load, so the "Multiple instances of Three.js" warning no longer appears in either load order (tested: 0 warnings, and the wire form's flag stays '172').
