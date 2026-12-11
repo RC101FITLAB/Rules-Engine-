@@ -1,5 +1,5 @@
 /* Rules Engine mind: a small language model run entirely in JavaScript, written so every step can be shown.
-   Model: SmolLM2-135M-Instruct (Hugging Face, Apache-2.0), a Llama-style transformer: 30 layers, 576 wide, 9 attention heads sharing 3 key/value heads.
+   Model: Wick (RC-101/wick), SmolLM2-360M-Instruct (Hugging Face, Apache-2.0) fine-tuned: a Llama-style transformer, 32 layers, 960 wide, 15 attention heads sharing 5 key/value heads. (Earlier versions ran SmolLM2-135M: 30 layers, 576 wide, 9 heads.)
    Weights arrive as safetensors (bf16) and are squeezed to 8-bit integers per row as they stream in (about 135 MB in memory).
    Works in a Web Worker (the browser) and in Node (the tests). No libraries. */
 (function (root) {
