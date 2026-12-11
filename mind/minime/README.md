@@ -86,3 +86,13 @@ When she plays, each goal also shows as her command through `holo.cmd` (v4.41+):
 - **Phase 2:** the second fist joins, triggered by read-in pieces that fire hard.
 - **Phase 3:** the two layers that fired hardest on each word arc out of their rung and down across the arena, labelled DUCK or JUMP.
 - **Win:** opens the gate to the Prompt.
+
+## 1.0.0 (2026-12-11): the whole game
+- **CONTEXT FULL uses the real full-memory recording.** That's `shared/minime-game/traces/memory/full_1.jsonl.gz`: one conversation from empty memory until `'context full'`, slots 0–1023.
+  - Beams point at the real slot she looked back at.
+  - The corrupted words are the ones she was least sure of in that conversation.
+  - "she says" shows her live reply, including how she loops from about slot 730.
+  - At the throw, it shows the question she was reading and never got to answer.
+- **The ending:** after the conscience is beaten, a 7.5 s pull-back runs over her whole brain. Clean light runs up every line, she's the prompt cursor again at the top, and it fades to "she is Wick again". The module finishes 8 s after `won`.
+- **Words she already has:** the won word now skips any word already in Rules Engine's `wick.rewards.words` (the source of truth), as well as the game's own `wick.words`.
+- `engine.js` copy updated to main (the 32-layer header).
