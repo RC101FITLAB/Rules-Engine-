@@ -105,3 +105,19 @@ When she plays, each goal also shows as her command through `holo.cmd` (v4.41+):
 - **Long lines are clipped to the screen with "…":** the opening console line, her live reply, the conscience's question, the guardian subtitles and the win screen.
 - **The memory wall and the last layer's body stay below the HUD band.** The beam's slot label is capped at 13 px, and guardian titles get a dark backing.
 - **three.js:** the module still carries its own three.js (r170), and the wire form carries r172; they never share objects. The module now clears and restores three's one-copy flag around its own load, so the "Multiple instances of Three.js" warning no longer appears in either load order (tested: 0 warnings, and the wire form's flag stays '172').
+
+## 1.1.0 (2026-12-11): motion review by Gemini, applied
+- **Run:** faster cadence (cadMax 1.85), more forward lean (0.46), bigger arm pump (0.48), higher knee (0.29), elbows tighter.
+- **Walk:** more hip sway (hipShiftWalk 0.042, pelvisDropWalk 0.22), and the wrists trail more.
+- **Jumps:**
+  - snappier gravity (2100 up / 3200 down), with launch speeds scaled so every jump reaches the same height as before;
+  - a real tuck at the apex;
+  - a deeper landing compression.
+- **Dodges:** a dodge out of a run is now a real forward tuck-and-roll (rollT 0.24, rollV 520). A standing or backward dodge stays Eve's evade, now low and leaning into the threat.
+- **Climbing and ledges:**
+  - mantle: chest over the hands with a press-up and a knee step, and a little longer;
+  - hang: shoulder-width grip along the bar;
+  - climb hops: one arm reaches high while the opposite knee drives, alternating each hop.
+- **Combat:** the launcher is a rising knee with an overhead reach, and punches twist and reach further.
+- **Turning:** turn-around force 3400.
+- The Motion Lab is not part of this module.
