@@ -159,3 +159,12 @@ When she plays, each goal also shows as her command through `holo.cmd` (v4.41+):
   - the host-size and field-NaN guards.
 - **Boredom routine:** `start('wick', ms, {mood:'bored'})` leans her solo play towards pastimes, exploring and break-and-fix.
 - **Telemetry helper:** `telemetry.mjs` is an optional helper for feeding live token, memory and layer events (see hub `shared/minime-game/release-1.5.0/HOST_INTEGRATION.md`). Without it the climb replays her recorded run.
+
+**1.6.0** (2026-12-12, Mini-Me game chat, Jason's 17:07 ask):
+- **Start:** `start('you')` goes straight into the newer climb, with no card. The original campaign stays available with `start('you', 0, {campaign:'inner'})`.
+- **More of her real recordings in the climb:**
+  - Each climb's summit uses a different one of her four recorded question-and-answer runs.
+  - Entering a region shows what it really is, with its engine.js lines.
+  - At the console, her recorded top-5 next-word choices are shown for the word she's printing.
+  - After the win, one of her recorded replies to herself for that question appears (from the Inner Brain conscience traces).
+- **Hosted without the live model** (most visitors): the climb replays her recording until real host text arrives, so the prompt fight always has words. Labels say REPLAY or HOST truthfully.

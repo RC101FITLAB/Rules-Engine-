@@ -5416,7 +5416,7 @@ const WickBlade = (() => {
   return {intersects,hook:tetherHead,profile,carryMode,paintClass,ring,magnetic,isWord,sample,sweep,paint,block};
 })();
 
-var VERSION="1.5.0",CSS=`
+var VERSION="1.6.0",CSS=`
 .mm.micro-possessed .ascent-tools,.mm.micro-possessed .sector-controls,.mm.micro-possessed .settle-control{display:none!important}
 
   .mm{position:absolute;inset:0;z-index:4;background:#0a0d11;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;font-family:ui-monospace,Menlo,Consolas,"DejaVu Sans Mono",monospace;color:.mm [data-mm="cfe"]0ee}
@@ -11279,7 +11279,8 @@ function finaleOverlay(c){
     c.fillText(f.word,w/2,h*.42);
     c.font='11px monospace';c.fillStyle='#b9e2eb';
     fillFit(c,f.ph==='out'?'she keeps it':'she brings it home',w/2,h*.42+26);
-    if(f.from&&f.ph==='out'){c.fillStyle='rgba(185,226,235,.7)';fillFit(c,'“'+f.from+'”',w/2,h*.42+44);}
+    if(f.ph==='out'&&f.tell){c.fillStyle='rgba(224,200,243,.85)';fillFit(c,'she tells herself: “'+f.tell+'”',w/2,h*.42+44);}
+    else if(f.from&&f.ph==='out'){c.fillStyle='rgba(185,226,235,.7)';fillFit(c,'“'+f.from+'”',w/2,h*.42+44);}
   }
   c.restore();
 }
@@ -11287,11 +11288,68 @@ function finaleOverlay(c){
 // 1.4's ascent ends by rewriting the premise: the reply she just read (recorded, or live from the host) -> word reward -> finale
 function ascentWin(){
   if(GAME.ascentWon)return;const t=GAME.tower;GAME.ascentWon=true;   /* not GAME.won: that flag drives the Inner Brain win screen */
-  const reply=String((t?.liveQuestion&&t?.weatherText)||t?.replayReply||'').trim().slice(-600);
-  if(reply){BOSS.said.push(reply);BOSS.q={q:t?.liveQuestion||t?.replayQuestion||''};}
+  const host=t?.hostText&&t?.weatherText;
+  const reply=String(host?t.weatherText:(t?.replayRun?.reply||t?.replayReply||'')).trim().slice(-600);
+  if(reply){BOSS.said.push(reply);BOSS.q={q:host?(t.liveQuestion||''):(t?.replayRun?.q||t?.replayQuestion||'')};}
   const W2=earnWord();
   EMIT('won',{event:'won',reward:'word:'+W2.word,word:W2.word,from:W2.from,question:W2.q,kept:W2.all,time_ms:Math.round(GAME.t*1e3),speedrun:GAME.t<600,campaign:'ascent'});
   finaleStart('ascent');
+  GAME.finale.tell=ascentTell(BOSS.q&&BOSS.q.q);   /* her recorded reply to herself for this question */
+}
+
+// ════════════════════════════════════════════════════════════════
+//  More of her real recordings in the climb (Jason, 2026-12-12 17:07):
+//  - each climb's summit uses a different one of her recorded question/answer runs
+//    (PACK.life: the four runs with full per-layer firing), freshest first;
+//  - entering a region shows what that part of her brain really is, with its engine.js lines;
+//  - at the console, her real next-word choices for the word she is printing (the recorded top 5);
+//  - after the premise rewrite, one of her recorded replies to herself for that same question
+//    (the conscience "tell" traces from Inner Brain, PACK.mind).
+//  Nothing here is written by Claude except the labels; every quote and number is a recording.
+// ════════════════════════════════════════════════════════════════
+const ASCENT_ZONES={TOKENS:'tokens',MEMORY:'memory',LAYERS:'weights',CONSOLE:'prompt'};
+function ascentChooseRun(){
+  const t=GAME.tower;if(!t)return;   /* hosted or not: until live telemetry arrives the climb replays a recording */
+  const runs=PACK.life.filter(r=>r.q&&r.toks.some(k=>k.c&&k.f?.length===32&&Number.isInteger(k.m)));if(!runs.length)return;
+  let seen={};try{seen=JSON.parse(MMSTORE.getItem('ascent.runs')||'{}');}catch{}
+  const pick=[...runs].sort((a,b)=>(seen[a.id]||0)-(seen[b.id]||0)+(Math.random()-.5)*1e-3)[0];
+  seen[pick.id]=Date.now();MMSTORE.setItem('ascent.runs',JSON.stringify(seen));
+  t.replayRun=pick;t.replayQuestion=pick.q;t.replayReply=pick.reply;t.runIndex=runs.indexOf(pick);
+  t.stream=pick.toks.filter(k=>k.c&&k.f?.length===32&&Number.isInteger(k.m));t.serial=0;
+  try{if(typeof loadRecordedMemory==='function'&&GAME.sector)loadRecordedMemory(GAME.sector,t);}catch{}
+  t.metaSeen=new Set();t.metaCard=null;
+}
+{const go=startAscent;startAscent=function(){const r=go.apply(this,arguments);ascentChooseRun();return r;};}
+// one of her recorded replies to herself for this question
+function ascentTell(q){
+  const tells=(PACK.mind||[]).filter(r=>r.q===q&&/_tell_/.test(r.id)&&r.reply);
+  return tells.length?tells[Math.floor(Math.random()*tells.length)].reply:'';
+}
+function drawAscentMeta(c){
+  const t=GAME.tower;if(!t)return;
+  // region card: what this part of her brain is, from the same descriptions Inner Brain uses
+  const key=ASCENT_ZONES[t.zone];
+  if(key&&!t.metaSeen?.has(key)){(t.metaSeen??=new Set()).add(key);const st=STAGES.find(s=>s.key===key);
+    if(st)t.metaCard={st,at:NOW};}
+  const card=t.metaCard;
+  if(card&&NOW-card.at<4.2){
+    const a=clamp(Math.min((NOW-card.at)*3,(4.2-(NOW-card.at))*1.5),0,1),[r,g,b]=card.st.rgb,y=CAM.H*.30;
+    const lines=card.st.ranges.map(([x,z])=>x+'–'+z).join(', ');
+    c.save();c.globalAlpha=a;c.textAlign='center';c.textBaseline='alphabetic';
+    c.fillStyle='rgba(8,14,18,.72)';c.fillRect(CAM.W*.08,y-22,CAM.W*.84,58);
+    c.font='700 15px ui-monospace, Menlo, monospace';c.fillStyle=`rgb(${r},${g},${b})`;c.fillText(card.st.name,CAM.W/2,y);
+    c.font='11px ui-monospace, Menlo, monospace';c.fillStyle='#d9ecef';fillFit(c,card.st.sub,CAM.W/2,y+16);
+    c.fillStyle='rgba(156,199,232,.75)';fillFit(c,'engine.js lines '+lines,CAM.W/2,y+30);c.restore();
+  }
+  // at the console: the real top-5 she chose from for the word being printed
+  const k=t.choice;
+  if(t.zone==='CONSOLE'&&k&&Array.isArray(k.a)&&k.a.length&&!GAME.finale){
+    const parts=k.a.slice(0,5).map(([w,p])=>JSON.stringify(String(w).trim()||'␣').slice(1,-1)+' '+Math.round(p*100)+'%');
+    c.save();c.textAlign='center';c.font='10px ui-monospace, Menlo, monospace';
+    c.fillStyle='rgba(8,14,18,.6)';c.fillRect(0,CAM.H-46,CAM.W,30);
+    c.fillStyle='rgba(156,199,232,.8)';fillFit(c,'her choices for this word (recorded)',CAM.W/2,CAM.H-34);
+    c.fillStyle='#fff1d2';fillFit(c,parts.join('  ·  '),CAM.W/2,CAM.H-21);c.restore();
+  }
 }
 
 // The grip angle is the only actuated joint. Every other link is a rubbery
@@ -12203,7 +12261,7 @@ function connectTelemetry(t){
       if(t.macro){Object.assign(t.macro,{typed:'',consumed:0,waiting:[],locks:[],printed:new Map(),hostEnded:false});t.words=[];}
     }else if(event.type==='end'&&t.macro){
       t.macro.hostEnded=true;
-    }else if(event.type==='token'&&typeof event.text==='string'){
+    }else if(event.type==='token'&&typeof event.text==='string'){t.hostText=true;
       if(t.macro)t.macro.hostEnded=false;
       t.tokenSerial=(t.tokenSerial||0)+1;t.lastToken=event.text;t.weatherText=((t.weatherText||'')+event.text).slice(-2400);
       if(/[.!?]/.test(event.text)){const phrase=t.weatherText.match(/[^.!?]+[.!?]\s*$/u);if(phrase)recordedClause(t,phrase[0]);}(t.tokensSeen??=[]).push(event.text);if(t.tokensSeen.length>6)t.tokensSeen.shift();const b=t.blocks.find(b=>b.kind==='token'&&b.id===Math.abs(event.id||0)%15);
@@ -12264,7 +12322,7 @@ function terminalLayout(c,t){
   c.font=font+'px monospace';
   const advance=c.measureText('M').width,cols=Math.max(10,Math.floor((W*.925-x)/advance));
   const line=Math.max(12,font*1.23),rows=Math.max(2,Math.floor(H*.147/line));
-  const text=t.thought?t.macro?.typed||'':t.weatherText||'',prompt=t.live?(t.liveQuestion||''):t.replayQuestion||'';
+  const text=t.thought?t.macro?.typed||'':t.weatherText||'',prompt=t.live&&t.hostText?(t.liveQuestion||''):t.replayQuestion||'';
   const lines=[''],points=[];let r=0,col=0;
   for(let i=0;i<text.length;i++){
     const ch=text[i];
@@ -12344,7 +12402,7 @@ function paintNativeField(c,t){
   if(a.text&&a.prompt){c.font='8px monospace';c.fillStyle='#a18b6f';c.fillText(a.prompt,a.x,H*.093);}
   c.font='9px monospace';c.fillStyle='#a0b7b5';c.fillText('>',W*.045,H*.279);c.fillStyle='#d3ac75';c.fillRect(W*.087,H*.257,2,H*.025);
   c.fillStyle='#889792';c.fillText('mic   '+(a.text?'again  ':'')+'quit',W*.70,H*.279);
-  c.font='8px monospace';c.fillStyle='#a3b3ab';c.fillText('THINKING  WICk  ·  '+(t.live?'host':'recorded')+'  ·  '+(t.lastToken||t.choice?.x||'ready'),W*.04,H*.989);
+  c.font='8px monospace';c.fillStyle='#a3b3ab';c.fillText('THINKING  WICk  ·  '+(t.live&&t.hostText?'host':'recorded')+'  ·  '+(t.lastToken||t.choice?.x||'ready'),W*.04,H*.989);
   c.restore();
 }
 function recordedClause(t,text){
@@ -12616,7 +12674,7 @@ function drawThought(c,t){
   for(const k of h.hazards){c.fillStyle='#e3ba91';c.font='bold '+Math.max(10,23*z)+'px monospace';c.fillText(k.ch,sx(k.x),sy(k.y));}
   if(!h.exposed&&!GAME.code&&!t.macro?.mix){
     c.textAlign='left';c.font='10px monospace';c.fillStyle='#cddddd';
-    c.fillText(h.stage===1?(t.live?'CONSOLE / HOST':t.replayQuestion||'CONSOLE'):'If I forget, am I lost?',9,88);
+    c.fillText(h.stage===1?(t.live&&t.hostText?'CONSOLE / HOST':t.replayQuestion||'CONSOLE'):'If I forget, am I lost?',9,88);
     c.fillStyle='#98b6bd';c.fillText(h.typed.slice(-48)+'▏',9,101);
     c.textAlign='center';
   }
@@ -12702,7 +12760,7 @@ function initAscent(s){
       if(!t.host.closest('.l20q')?.querySelector('.l20q-src.live:not(.off)'))return;
       for(const record of records)for(const node of record.addedNodes){
         if(node.nodeName==='I'||node.nodeType===3){
-          const piece=node.textContent;if(!piece)continue;
+          const piece=node.textContent;if(!piece)continue;t.hostText=true;
           t.weatherText=((t.weatherText||'')+piece).slice(-2400);
           if(t.zone==='CONSOLE')addOutput(t,piece);
         }
@@ -12774,7 +12832,7 @@ function loadRecordedMemory(s,t){
   for(const [slot,text] of t.observedSlots)if(!s.mapState.slots.has(slot))s.mapState.slots.set(slot,text);
 }
 function recordChoice(s,t){
-  if(t.live||!t.stream.length)return;
+  if((t.live&&t.hostText)||!t.stream.length)return;   /* hosted: replay her recording until real host text arrives (most visitors never load the live model) */
   if(!t.seeded){loadRecordedMemory(s,t);t.seeded=true;}
   // At summit restart the recorded answer so print, layer strengths and writes
   // have the same token identity. Real inter-token timing is in milliseconds.
@@ -12855,7 +12913,7 @@ function drawAscent(c){
     paintHousing(c,b,x,y,z);t.visible++;
     if(b.kind==='console'){
       const head=sx(clamp(PLAYER.x-120,15,REAL.W-224));
-      c.fillStyle='#82b9c1';c.font='9px monospace';c.fillText(t.live?'CONSOLE / HOST':'CONSOLE / REPLAY',head,y+13*z);
+      c.fillStyle='#82b9c1';c.font='9px monospace';c.fillText(t.live&&t.hostText?'CONSOLE / HOST':'CONSOLE / REPLAY',head,y+13*z);
       c.fillStyle='#c8e8dd';c.font='12px monospace';c.fillText((t.transcript||'').slice(-25)+' ▌',head,y+32*z);
       continue;
     }
@@ -16443,7 +16501,7 @@ uniform vec3 uRim; uniform float uRimK; uniform float uTime; uniform float uFlic
       const survivor=WORLD.bugs.find(b=>b.name===p.megaBurst.target&&!b.dead);
       if(survivor)paintCreature(c,survivor);
     }
-    if(GAME.sector||GAME.credits||GAME.tower){drawLock(c,p);if(BRAIN_ON&&!GAME.tower)drawBrainHUD(c);}
+    if(GAME.sector||GAME.credits||GAME.tower){drawLock(c,p);if(BRAIN_ON&&!GAME.tower)drawBrainHUD(c);if(GAME.tower&&!GAME.credits)drawAscentMeta(c);}
     /* restored from 1.1.0 (Jason 2026-12-12): the real readouts — function ticker, engine.js line, timer, climb bar, teach prompts */
     let P2=PLAYER,top=16;if(GAME.sector||GAME.credits||GAME.tower)return;if(c.font="11px ui-monospace, Menlo, Consolas, monospace",c.textBaseline="top",GAME.overlay){drawCombo(c,PLAYER);return}if(drawCoreMeter(c,top),drawCombo(c,PLAYER),drawLock(c,PLAYER),TEACH.cur){let t2=TEACH.cur;t2.t+=1/60;let a=Math.min(1,t2.t*4,(t2.dur-t2.t)*2);if(t2.t>t2.dur)TEACH.cur=TEACH.q.shift()||null;else{c.save(),c.globalAlpha=a,c.textAlign="center",c.textBaseline="top",c.font="600 12px ui-monospace, Menlo, monospace";let maxW=Math.min(CAM.W-36,420),lines=[],ln="";for(let wd of t2.s.split(" ")){let tr2=ln?ln+" "+wd:wd;c.measureText(tr2).width>maxW&&ln?(lines.push(ln),ln=wd):ln=tr2}lines.push(ln);let y3=CAM.H*.14+22,w2=Math.max(...lines.map(l=>c.measureText(l).width))+24,h=lines.length*16+10;c.fillStyle="rgba(6,12,14,0.85)",c.fillRect(CAM.W/2-w2/2,y3-6,w2,h),c.strokeStyle="rgba(150,255,215,0.5)",c.strokeRect(CAM.W/2-w2/2,y3-6,w2,h),c.fillStyle="#c8ffe9",lines.forEach((l,i)=>c.fillText(l,CAM.W/2,y3+i*16)),c.restore()}}let pct=clamp(GAME.maxY/WORLD.summitY,0,1);c.textAlign="right",c.fillStyle="rgba(205,225,240,0.85)",c.fillText(`${GAME.won?"SUMMIT  ":""}${fmt(GAME.t)}`,CAM.W-58,top),c.fillStyle="rgba(156,199,232,0.55)";let line=currentLine();c.fillText(`${BRAIN_ON&&CAM.W>=560?"engine.js ":""}line ${line}${BRAIN_ON?"":" \u2192 1"}  ${Math.round(pct*100)}%`,CAM.W-58,top+15),GAME.best&&c.fillText(`best ${fmt(GAME.best)}`,CAM.W-58,top+30),c.textAlign="left";let bx=CAM.W-8,by0=top+52,by1=CAM.H-230;if(by1>by0+30){c.fillStyle="rgba(156,199,232,0.15)",c.fillRect(bx,by0,2,by1-by0),c.fillStyle=COL.jade,c.fillRect(bx,lerp(by1,by0,pct),2,by1-lerp(by1,by0,pct)),c.fillStyle="#eef6ff",c.fillRect(bx-3,lerp(by1,by0,clamp(PLAYER.y/WORLD.summitY,0,1))-1,8,2);for(let k2 of WORLD.ckpts)c.fillStyle=k2.on?COL.jade:"rgba(156,199,232,0.35)",c.fillRect(bx-2,lerp(by1,by0,k2.y/WORLD.summitY),6,1)}GAME.quiet&&(GAME.introMsg=0),GAME.introMsg>0&&(GAME.introMsg-=1/60,c.textAlign="center",c.font="600 13px ui-monospace, Menlo, monospace",c.globalAlpha=Math.min(1,GAME.introMsg),c.fillStyle="#c8ffe9",c.fillText("COMPILED DOWN \xB7 collect code to grow",CAM.W/2,CAM.H*.2+20),c.globalAlpha=1,c.textAlign="left"),GAME.started&&GAME.t<6&&!GAME.won&&!GAME.quiet&&!BRAIN_ON&&(c.textAlign="center",c.font="600 14px ui-monospace, Menlo, monospace",c.globalAlpha=clamp(6-GAME.t,0,1)*(.7+.3*Math.sin(NOW*5)),c.fillStyle="#eef6ff",c.fillText("CLIMB \u2191 TO LINE 1",CAM.W/2,CAM.H*.2),c.globalAlpha=1,c.textAlign="left");let y2=top+26;if(!(BRAIN_ON&&CAM.W<560))for(let i=TICK.length-1;i>=Math.max(0,TICK.length-3);i--){let t2=TICK[i],a=clamp(1-t2.t/1.4,0,1);a<=0||(c.fillStyle=COL[t2.col]||COL.jade,c.globalAlpha=.15+.45*a,c.fillText(`\u25B8 ${t2.n}()  L${t2.li+1}`,12,y2),y2+=13)}c.globalAlpha=1,BRAIN_ON&&drawBrainHUD(c),GAME.won&&!BRAIN_ON&&(c.textAlign="center",c.font="600 15px ui-monospace, Menlo, monospace",c.fillStyle="rgba(238,246,255,0.95)",c.fillText(`you climbed the whole program in ${fmt(GAME.t)}`,CAM.W/2,CAM.H*.22),c.font="11px ui-monospace, Menlo, monospace",c.fillStyle="rgba(156,199,232,0.8)",c.fillText("the boss fight with the live AI brain arrives in the next build",CAM.W/2,CAM.H*.22+22),c.textAlign="left")
   }function lineNo(li2){return li2>=ALLSRC.length?121+Math.floor((li2-ALLSRC.length)/40)%15:li2>=BOFF?li2-BOFF+1:li2+1}function currentLine(){for(let p3 of query("p",PLAYER.x-1,PLAYER.y,PLAYER.x+1,PLAYER.y+50)){let r=clamp(Math.floor((p3.y+p3.h-PADY-PLAYER.y-30)/LH),0,p3.rows.length-1);return lineNo(p3.rows[r].li)}let p2=WORLD.panels.reduce((a,b)=>Math.abs(b.y-PLAYER.y)<Math.abs((a?a.y:1e9)-PLAYER.y)?b:a,null);return p2?lineNo(p2.rows[0].li):SRC.length}let HINTS=[],TEACH={seen:new Set,q:[],cur:null};function teach(id2,s,dur=3.5){if(GAME.quiet||TEACH.seen.has(id2))return;TEACH.seen.add(id2);let t2={s,dur,t:0};TEACH.cur?TEACH.q.push(t2):TEACH.cur=t2}function introShrink(){T("introShrink",1,"white"),GROW.target=.62,GROW.level=Math.floor((.62-GROW.min)/.1),GROW.ckK=.62;let P2=PLAYER;GROW.scans.push({t:0,dur:1.3,big:!0,lvl:!0}),GROW.waves.push({x:P2.x,y:P2.y+30,t:0,amp:10});for(let i=0;i<26;i++){let a=Math.random()*TAU;FX.dust.push({x:P2.x,y:P2.y+30,vx:Math.cos(a)*260,vy:Math.sin(a)*260,t:0,life:.7,r:2})}WICK.HOLO.glitchT=.4,GAME.introMsg=3.5,SFX.boom()}let HANDPOS=V3();function boot(){T("boot",1,"amber"),measure(),resize(),makeTile(),HAIR.init($id("hair")),buildWorld(),HINTS.push({x:24,y:300,t:"hold \u2191 on code to climb it \xB7 every glyph is a hold"},{x:24,y:282,t:"jump into walls \xB7 jump again to flip"},{x:24,y:264,t:"GRAB rips code out \xB7 GRAB again to throw"},{x:24,y:246,t:"hold HIT to charge an orb"},{x:24,y:228,t:"GROW: grab a glowing function name, or beat code creatures, and absorb their code"}),renderer=wickRenderer({canvas:glc,alpha:!0,antialias:!0,powerPreference:"high-performance"}),renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.75)),renderer.outputColorSpace=Je,renderer.setClearColor(0,0),scene=new rc,camera=new Js(16,1,50,5e4),scene.add(new ep(13624575,2102799,1.15));let key=new mp(16774118,1.7);key.position.set(-.6,1,1.3),scene.add(key);let rim=new mp(7332095,1.6);rim.position.set(.4,.7,-1),scene.add(rim);let meta=JSON.parse(ASSET_META);WICK=buildWick(meta,ASSET_BIN,ASSET_TEX),WICK.mesh.userData.wickActor=WICK,RIG=new Rig(meta,WICK.bones),charRoot=new jl,pivot=new jl,model=new jl,charRoot.add(pivot),pivot.add(model),model.add(WICK.mesh),scene.add(charRoot),PLAYER=new Player,model.scale.setScalar(PLAYER.s),CAM.x=PLAYER.x,CAM.y=PLAYER.y+60,CAM.ay=PLAYER.y,GROW.k=GROW.target=1,PK=1,PS=1,resize(),MM.dbg={PLAYER,WORLD,IN,GAME,CAM,TUNE,RIG,LIFE,GROW,MOTES,SLOW,CHIPS,FREEG,sx:x=>sx(x),sy:y2=>sy(y2),cellAt,BOSS,STAGES,LIVE,BR,OPEN,CORR,GUIDE,GUARD,corrBox,MEMG,LAYG,END},STEP?(last=0,frame(0)):RAF(frame)}function interruptRest(e){
@@ -17149,22 +17207,5 @@ function drawPlanLabel2(c){
   c.fillStyle='#9fe9d0';c.textAlign='center';c.fillText(PLAN.label,sx(PLAYER.x),sy(PLAYER.y+TUNE.H*PK*1.35));c.restore();
 }
 
-return{get P(){return PLAYER},ascentWin,startCredits,startSector,startAscent,cursorEnter,routeRoot,setExtraction,GAME,CAM,IN,HOOK,AUTO,WORLD,GROW,REAL,sx,sy,startGame,autoStart,autoStop,autoFinish,restoreCode,realWorld,realRefresh,get renderer(){return renderer},setHome(x){AUTO.homeX=x}}}// Both campaigns are playable from Rules Engine (Jason, 2026-12-12): the 1.4 climb and the original Inner Brain.
-function campaignCard(root,G,mm){
-  const d=document.createElement('div');d.setAttribute('data-mm','campaign');
-  d.style.cssText='position:absolute;inset:0;z-index:40;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:rgba(6,12,16,.82);font:12px ui-monospace,Menlo,monospace;color:#cfe9e2;pointer-events:auto';
-  const pick=(title,sub,go)=>{const b=document.createElement('button');
-    b.style.cssText='width:min(78%,300px);padding:14px 12px;background:#0f2128;border:1px solid #57c4a0;color:#e9fff7;font:600 15px ui-monospace,Menlo,monospace;border-radius:6px;text-align:left';
-    b.innerHTML=title+'<div style="font:400 11px ui-monospace,Menlo,monospace;color:#9cc7c0;margin-top:5px">'+sub+'</div>';
-    let done=false;const fire=e=>{e.preventDefault();e.stopPropagation();if(done)return;done=true;d.remove();try{go();}catch(err){console.warn('[minime] campaign',err);}};
-    b.addEventListener('pointerup',fire);b.addEventListener('click',fire);
-    for(const ev of ['pointerdown','touchstart','mousedown'])b.addEventListener(ev,e=>e.stopPropagation());
-    d.appendChild(b);};
-  const head=document.createElement('div');head.textContent='WICk \u00B7 choose a way in';head.style.cssText='font:700 16px ui-monospace,Menlo,monospace;color:#c8ffe9;margin-bottom:4px';d.appendChild(head);
-  pick('Climb her brain','the full ascent \u00B7 Tiny WICk \u00B7 the prompt fight \u00B7 credits',()=>{const O=mm&&mm.dbg&&mm.dbg.OPEN;if(O)O.on=false;G.startAscent();});   /* the Inner Brain cold open stops when she goes the other way */
-  pick('Inner Brain','the original campaign \u00B7 guardians \u00B7 CONTEXT FULL \u00B7 her conscience',()=>{});
-  root.appendChild(d);
-}
-
-var MiniMe=class{constructor(api){this.api=api||{},this.on=!1,this.driver=null,this.x=null,this.y=null,this.version=VERSION,this.g=null}async start(who,ms2,opts){this.starting&&await this.starting.catch(()=>{});let done;this.starting=new Promise(r=>done=r);try{return await this.start2(who,ms2,opts)}finally{this.starting=null,done()}}async start2(who,ms2,opts){try{if(this.on)return who==="you"&&this.driver!=="you"?await this.takeOver()!==!1:!0;let host=this.api.host;if(!host)return!1;if(await loadAssets(this.api.base||"./"),!document.getElementById("minime-css")){let st2=document.createElement("style");st2.id="minime-css",st2.textContent=CSS,document.head.appendChild(st2)}let root=document.createElement("div");root.className="mm"+(this.api.field?" host-field":"")+(who==="wick"?" auto overlay":""),root.innerHTML=HTML,host.appendChild(root),this.root=root,this.mm={hostApi:this.api,alive:!0,offs:[],raf:0,qs:who==="wick"?"?mute=0&world=game":"?mute=0"},this.g=createGame(root,this.mm);let G2=this.g;this.on=!0,this.driver=who,this.ended=!1,this.points=0,G2.HOOK.ev=(ev,d2)=>{if(ev!=="climb"){if(ev==="ending"){this.wonT||(this.wonT=setTimeout(()=>this.finish(),8e3));return}try{this.api.onEvent&&this.api.onEvent(ev,d2)}catch{}}},$x(root,"xbtn").addEventListener("click",e=>{e.stopPropagation(),this.stop(!1)}),G2.GAME.quiet=who==="wick",G2.HOOK.noKeys=who==="wick",G2.GAME.overlay=who==="wick",G2.startGame();let A2=this.api,code=A2.code;if(this.real=who==="wick"&&!!(code&&typeof code.blocks=="function"&&typeof code.geo=="function"),this.real){let geo=code.geo(),E2=A2.holo&&A2.holo.E,homeX=E2?E2.x:geo.W/2;G2.HOOK.real=code,G2.realWorld({W:geo.W,H:geo.H,floor:geo.floor,blocks:code.blocks(),figureH:A2.figureH||27,homeX}),G2.P.spawn(Math.max(20,Math.min(geo.W-20,homeX)),G2.REAL.floorY),G2.P.iframes=0,this.root.classList.add("real"),this.lastBlocks=performance.now()}if(who==="you"&&A2.field)campaignCard(this.root,G2,this.mm);if(who==="wick"){let sec=ms2?ms2/1e3:1e9;G2.autoStart(Math.max(6,sec-6),()=>this.finish());G2.AUTO.mood=opts&&opts.mood||""}return this.track(),ms2&&who!=="wick"&&(this.timer=setTimeout(()=>this.stop(!1),ms2)),!0}catch(e){return console.warn("[minime] could not start",e),this.teardown(),!1}}takeOver(){let G2=this.g;if(G2){if(this.real){try{this.api.code.restore()}catch{}return this.teardown(),this.start2("you",0)}this.driver="you",G2.autoStop(),G2.GAME.quiet=!1,G2.HOOK.noKeys=!1,G2.GAME.overlay=!1,this.root.classList.remove("auto","overlay"),window.dispatchEvent(new Event("resize"))}}track(){if(!this.on)return;let G2=this.g,P2=G2&&G2.P;if(P2){this.x=G2.sx(P2.x),this.y=G2.sy(P2.y);let E2=this.api.holo&&this.api.holo.E;if(E2&&G2.CAM.z&&G2.setHome(G2.CAM.x+(E2.x-G2.CAM.W/2)/G2.CAM.z),this.driver==="wick"){let A2=G2.AUTO,k2=A2.phase!=="play"?A2.phase:A2.goal&&A2.goal.k;if(k2&&k2!==this.lastGoal){this.lastGoal=k2;let L2={stroll:"walk(slow)",cursor:"cursor()",look:"look()",run:"run()",climb:"climb(code)",toss:"throw(code)",fight:"fight(creature)",showoff:"kick()",pickup:"fetch(bit)",explore:"explore()",scale:"climb(top)",weapon:"rip(weapon)",combo:"combo(creature)",breakfix:"break(code)",pastime:"pastime()",flair:"flip()",home:"goHome()",wave:"wave()",restore:"restore(code)"}[k2],H2=this.api.holo;if(L2&&H2&&typeof H2.cmd=="function")try{H2.cmd({x:this.x,y:this.y-14},"mini."+L2)}catch{}}}if(this.real&&performance.now()-this.lastBlocks>2e3){this.lastBlocks=performance.now();try{let geo=this.api.code.geo();G2.realRefresh(this.api.code.blocks(),geo.floor)}catch{}}this.points=(G2.GAME.kills||0)*5+(G2.GAME.rips||0)+Math.floor((G2.GAME.maxY||0)/400)}this.trackRaf=requestAnimationFrame(()=>this.track())}stop(now){if(!this.on||this.stopping)return;let G2=this.g;if(now||!G2){this.finish();return}if(this.stopping=!0,this.driver==="wick"){G2.autoFinish(),this.safety=setTimeout(()=>this.finish(),9e3);return}try{G2.restoreCode()}catch{}this.safety=setTimeout(()=>this.finish(),1300)}finishNow(){this.ended=!0;let pts=this.points||0;try{this.api.code&&this.api.code.restore&&this.api.code.restore()}catch{}this.teardown();try{this.api.onEvent&&this.api.onEvent("end",pts)}catch{}}finish(){if(this.ended)return;this.ended=!0;let pts=this.points||0;this.root&&this.root.classList.add("fade"),setTimeout(()=>{this.teardown();try{this.api.onEvent&&this.api.onEvent("end",pts)}catch{}},380)}teardown(){clearTimeout(this.timer),clearTimeout(this.safety),clearTimeout(this.wonT),this.wonT=null,cancelAnimationFrame(this.trackRaf);let M2=this.mm;if(M2){M2.alive=!1,cancelAnimationFrame(M2.raf);for(let f of M2.offs)try{f()}catch{}M2.offs=[]}try{let r=this.g&&this.g.renderer;r&&(r.dispose(),r.forceContextLoss())}catch{}this.root&&this.root.remove(),this.root=null,this.g=null,this.mm=null,this.on=!1,this.real=!1,this.ended=!1,this.stopping=!1,this.driver=null,this.x=this.y=null}};function $x(root,id2){return root.querySelector('[data-mm="'+id2+'"]')}export{MiniMe as default};
+return{get P(){return PLAYER},ascentWin,startCredits,startSector,startAscent,cursorEnter,routeRoot,setExtraction,GAME,CAM,IN,HOOK,AUTO,WORLD,GROW,REAL,sx,sy,startGame,autoStart,autoStop,autoFinish,restoreCode,realWorld,realRefresh,get renderer(){return renderer},setHome(x){AUTO.homeX=x}}}var MiniMe=class{constructor(api){this.api=api||{},this.on=!1,this.driver=null,this.x=null,this.y=null,this.version=VERSION,this.g=null}async start(who,ms2,opts){this.starting&&await this.starting.catch(()=>{});let done;this.starting=new Promise(r=>done=r);try{return await this.start2(who,ms2,opts)}finally{this.starting=null,done()}}async start2(who,ms2,opts){try{if(this.on)return who==="you"&&this.driver!=="you"?await this.takeOver()!==!1:!0;let host=this.api.host;if(!host)return!1;if(await loadAssets(this.api.base||"./"),!document.getElementById("minime-css")){let st2=document.createElement("style");st2.id="minime-css",st2.textContent=CSS,document.head.appendChild(st2)}let root=document.createElement("div");root.className="mm"+(this.api.field?" host-field":"")+(who==="wick"?" auto overlay":""),root.innerHTML=HTML,host.appendChild(root),this.root=root,this.mm={hostApi:this.api,alive:!0,offs:[],raf:0,qs:who==="wick"?"?mute=0&world=game":"?mute=0"},this.g=createGame(root,this.mm);let G2=this.g;this.on=!0,this.driver=who,this.ended=!1,this.points=0,G2.HOOK.ev=(ev,d2)=>{if(ev!=="climb"){if(ev==="ending"){this.wonT||(this.wonT=setTimeout(()=>this.finish(),8e3));return}try{this.api.onEvent&&this.api.onEvent(ev,d2)}catch{}}},$x(root,"xbtn").addEventListener("click",e=>{e.stopPropagation(),this.stop(!1)}),G2.GAME.quiet=who==="wick",G2.HOOK.noKeys=who==="wick",G2.GAME.overlay=who==="wick",G2.startGame();let A2=this.api,code=A2.code;if(this.real=who==="wick"&&!!(code&&typeof code.blocks=="function"&&typeof code.geo=="function"),this.real){let geo=code.geo(),E2=A2.holo&&A2.holo.E,homeX=E2?E2.x:geo.W/2;G2.HOOK.real=code,G2.realWorld({W:geo.W,H:geo.H,floor:geo.floor,blocks:code.blocks(),figureH:A2.figureH||27,homeX}),G2.P.spawn(Math.max(20,Math.min(geo.W-20,homeX)),G2.REAL.floorY),G2.P.iframes=0,this.root.classList.add("real"),this.lastBlocks=performance.now()}if(who==="you"&&A2.field&&!(opts&&opts.campaign==="inner")){const O=this.mm.dbg&&this.mm.dbg.OPEN;if(O)O.on=!1;G2.startAscent()}if(who==="wick"){let sec=ms2?ms2/1e3:1e9;G2.autoStart(Math.max(6,sec-6),()=>this.finish());G2.AUTO.mood=opts&&opts.mood||""}return this.track(),ms2&&who!=="wick"&&(this.timer=setTimeout(()=>this.stop(!1),ms2)),!0}catch(e){return console.warn("[minime] could not start",e),this.teardown(),!1}}takeOver(){let G2=this.g;if(G2){if(this.real){try{this.api.code.restore()}catch{}return this.teardown(),this.start2("you",0)}this.driver="you",G2.autoStop(),G2.GAME.quiet=!1,G2.HOOK.noKeys=!1,G2.GAME.overlay=!1,this.root.classList.remove("auto","overlay"),window.dispatchEvent(new Event("resize"))}}track(){if(!this.on)return;let G2=this.g,P2=G2&&G2.P;if(P2){this.x=G2.sx(P2.x),this.y=G2.sy(P2.y);let E2=this.api.holo&&this.api.holo.E;if(E2&&G2.CAM.z&&G2.setHome(G2.CAM.x+(E2.x-G2.CAM.W/2)/G2.CAM.z),this.driver==="wick"){let A2=G2.AUTO,k2=A2.phase!=="play"?A2.phase:A2.goal&&A2.goal.k;if(k2&&k2!==this.lastGoal){this.lastGoal=k2;let L2={stroll:"walk(slow)",cursor:"cursor()",look:"look()",run:"run()",climb:"climb(code)",toss:"throw(code)",fight:"fight(creature)",showoff:"kick()",pickup:"fetch(bit)",explore:"explore()",scale:"climb(top)",weapon:"rip(weapon)",combo:"combo(creature)",breakfix:"break(code)",pastime:"pastime()",flair:"flip()",home:"goHome()",wave:"wave()",restore:"restore(code)"}[k2],H2=this.api.holo;if(L2&&H2&&typeof H2.cmd=="function")try{H2.cmd({x:this.x,y:this.y-14},"mini."+L2)}catch{}}}if(this.real&&performance.now()-this.lastBlocks>2e3){this.lastBlocks=performance.now();try{let geo=this.api.code.geo();G2.realRefresh(this.api.code.blocks(),geo.floor)}catch{}}this.points=(G2.GAME.kills||0)*5+(G2.GAME.rips||0)+Math.floor((G2.GAME.maxY||0)/400)}this.trackRaf=requestAnimationFrame(()=>this.track())}stop(now){if(!this.on||this.stopping)return;let G2=this.g;if(now||!G2){this.finish();return}if(this.stopping=!0,this.driver==="wick"){G2.autoFinish(),this.safety=setTimeout(()=>this.finish(),9e3);return}try{G2.restoreCode()}catch{}this.safety=setTimeout(()=>this.finish(),1300)}finishNow(){this.ended=!0;let pts=this.points||0;try{this.api.code&&this.api.code.restore&&this.api.code.restore()}catch{}this.teardown();try{this.api.onEvent&&this.api.onEvent("end",pts)}catch{}}finish(){if(this.ended)return;this.ended=!0;let pts=this.points||0;this.root&&this.root.classList.add("fade"),setTimeout(()=>{this.teardown();try{this.api.onEvent&&this.api.onEvent("end",pts)}catch{}},380)}teardown(){clearTimeout(this.timer),clearTimeout(this.safety),clearTimeout(this.wonT),this.wonT=null,cancelAnimationFrame(this.trackRaf);let M2=this.mm;if(M2){M2.alive=!1,cancelAnimationFrame(M2.raf);for(let f of M2.offs)try{f()}catch{}M2.offs=[]}try{let r=this.g&&this.g.renderer;r&&(r.dispose(),r.forceContextLoss())}catch{}this.root&&this.root.remove(),this.root=null,this.g=null,this.mm=null,this.on=!1,this.real=!1,this.ended=!1,this.stopping=!1,this.driver=null,this.x=this.y=null}};function $x(root,id2){return root.querySelector('[data-mm="'+id2+'"]')}export{MiniMe as default};
 if (__rcPrevThree === undefined) delete globalThis.__THREE__; else globalThis.__THREE__ = __rcPrevThree;
