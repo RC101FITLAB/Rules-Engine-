@@ -141,3 +141,21 @@ When she plays, each goal also shows as her command through `holo.cmd` (v4.41+):
 - **Events:** `{event:'move', name, t}` events.
 - **Model:** `wick-model-take-g.json`. The previous model file is kept for rollback.
 - **Source:** RC101 hub `shared/backups/minime-1.2.0/`. Notes: hub `shared/minime-game/CHANGELOG.md`.
+
+**1.5.0, release 1.4 merged with the 1.2.0 live changes** (2026-12-12, Mini-Me game chat):
+- **Game:** Jason's release 1.4 (with Astra and Gemini) adds:
+  - the full ascent through her brain, with Rail/Hook/Dive and zoom;
+  - Tiny WICk and binary rooms;
+  - source-addressed creatures, daemons and wildlife;
+  - the prompt fight on her real reply;
+  - the five-phase credits.
+- **Start card:** `start('you')` with a field opens a two-button card: **Climb her brain** (the 1.4 ascent) or **Inner Brain** (the original campaign with guardians, CONTEXT FULL and her conscience).
+- **Both endings:** the win sends `won` (word reward from her real reply, with `campaign:'ascent'` on the climb). Then her code pours into the credits, the credits play, the stream re-forms into her brain, and "she is Wick again". The 8 s hand-back starts there.
+- **Kept from 1.2.0:**
+  - the pilot never takes over in a campaign;
+  - the real readouts in Inner Brain;
+  - the idle planner for `start('wick')`;
+  - the `{event:'move', name, t}` events;
+  - the host-size and field-NaN guards.
+- **Boredom routine:** `start('wick', ms, {mood:'bored'})` leans her solo play towards pastimes, exploring and break-and-fix.
+- **Telemetry helper:** `telemetry.mjs` is an optional helper for feeding live token, memory and layer events (see hub `shared/minime-game/release-1.5.0/HOST_INTEGRATION.md`). Without it the climb replays her recorded run.
