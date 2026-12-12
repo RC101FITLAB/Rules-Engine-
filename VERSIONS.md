@@ -7,6 +7,7 @@ Every release is kept in this repository's history. A new version never overwrit
 
 | Version | What changed | Play | Code |
 |---|---|---|---|
+| v4.66 | little Wicks in the other eight games (all 14 done) | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/6d8c129a82/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/6d8c129a82/index.html) |
 | v4.65 | little Wicks in the games: her pieces, invaders, hunters, and the character she plays | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/c0f4092ada/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/c0f4092ada/index.html) |
 | v4.64 | upgrade scene cursor flashes and cuts; smooth opening with living-code flow | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/d81f1651b8/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/d81f1651b8/index.html) |
 | v4.63 | she plays 20 questions with herself, games, Mini-Me and paperclip on her own | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/d368c71a05/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/d368c71a05/index.html) |
