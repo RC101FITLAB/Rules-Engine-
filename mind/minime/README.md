@@ -121,3 +121,23 @@ When she plays, each goal also shows as her command through `holo.cmd` (v4.41+):
 - **Combat:** the launcher is a rising knee with an overhead reach, and punches twist and reach further.
 - **Turning:** turn-around force 3400.
 - The Motion Lab is not part of this module.
+
+**1.2.0, Take W merged** (2026-12-12, Mini-Me game chat):
+- **New moves and systems from Jason's Take W rebuild (with Astra and Gemini):**
+  - LIGHT/HEAVY combat and weapons;
+  - wall scramble, shimmy, mantle and vault;
+  - fighting inside the code;
+  - the code-sector practice world;
+  - quiet-room pastimes;
+  - little-Wick creatures;
+  - the credits shooter.
+- **Finale:** win → her code pours into the credits → credits → it re-forms into her brain → "she is Wick again" → hand-back. The 8 s hand-back timer starts at the pull-back. `won` (the word reward) still fires at the win.
+- **Readouts:** the real readouts from 1.1.0 are back.
+- **Idle pilot:** never takes over in the campaign.
+- **Solo play** (`start('wick')`) is driven by a planner:
+  - goals are explore, scale, weapon, combo, breakfix, pastime, flair, climb, fight, toss and more;
+  - it picks by freshness (stored in `minime.plan.1`) and by Jason's `wick.tune` votes on `mini.*` keys;
+  - she shows a small `mini.plan → goal` label.
+- **Events:** `{event:'move', name, t}` events.
+- **Model:** `wick-model-take-g.json`. The previous model file is kept for rollback.
+- **Source:** RC101 hub `shared/backups/minime-1.2.0/`. Notes: hub `shared/minime-game/CHANGELOG.md`.
