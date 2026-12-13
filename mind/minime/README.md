@@ -188,3 +188,12 @@ When she plays, each goal also shows as her command through `holo.cmd` (v4.41+):
 - **DIVE:** jumps into the nearest text; JUMP or DIVE pops back out. With no text in reach, DIVE is a roll.
 - **Level:** the Inner Brain level from the Wire up the tokens floor to its guardian, then an end card.
 - **Everything else** in Rules Engine is unchanged; the slice is inert unless asked for.
+
+**1.10.0** (2026-12-13): test-slice revision after Jason's UAT.
+- **Camera:** further out, further still while climbing or moving fast, close in when she's in the text. She sits higher on the screen, clear of the controls.
+- **Controls:** a smaller, tighter cluster in the corners.
+- **Idle:** no idle routine, and no quiet-room music, until 25 s without input.
+- **HEAVY in the text:** a three-hit edit burst.
+- **Fights:** LIGHT and HEAVY turn her to the nearest creature in reach and carry her onto it.
+- **Tiny WICk:** the handheld's Tiny WICk is off in the slice.
+- **Run:** less head whip (it looked like a head-bang). This applies everywhere.
