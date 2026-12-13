@@ -7,6 +7,7 @@ Every release is kept in this repository's history. A new version never overwrit
 
 | Version | What changed | Play | Code |
 |---|---|---|---|
+| v4.77 | Clean Mini-Me, naps she wakes from | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/0a94b2bac8/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/0a94b2bac8/index.html) |
 | v4.76 | Microscope, Mini-Me-style game sound, shorter solo play | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/ddd7f7aff6/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/ddd7f7aff6/index.html) |
 | v4.75 | She no longer takes over your 20 questions | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/7469eb0f10/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/7469eb0f10/index.html) |
 | v4.74 | Link preview all about WICk | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/ff0efb1822/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/ff0efb1822/index.html) |
