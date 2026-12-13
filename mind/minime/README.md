@@ -203,3 +203,12 @@ When she plays, each goal also shows as her command through `holo.cmd` (v4.41+):
 - **Camera:** it follows her caret in the text, keeps up faster, and is pulled back further (×0.64, or ×0.54 when climbing or fast, ×0.9 in the text).
 - **Leaving the text:** holding the stick against the edge of a block pops her out that way.
 - **Run:** her arms swing more from the shoulder.
+
+**1.12.0** (2026-12-13): slice revision after UAT 4.
+- **Stick:** lower and further left, mirroring the button cluster.
+- **Music:** one soundtrack; idle no longer switches songs.
+- **Arms:** they swing like a pendulum from the shoulder, with less elbow pumping.
+- **Slow walk:** softer heel-toe, a smaller dip on each step, a little quicker.
+- **Leaving the text:** pushing down at the bottom of a block drops her out downward.
+- **Idle director:** she stands around for 9–16 s, then does one random routine at a random moment, then stands again. Routines: her phone, tai chi, kata, skeleton dance, backflip, sitting, petting.
+- **New phone routine:** she types little texts to herself (fragments of her recorded replies) and sends emoji.
