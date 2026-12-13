@@ -4758,14 +4758,14 @@ const WickMotion = (() => {
       const swing=stance?0:Math.sin(Math.PI*u);
       const z=(stance?(.5-u)*stride:(smooth(u)-.5)*stride)-.07*(1-run);
       put(a,foot,[side*mix(.087,.115,run)+side*.028*swing,-.795+(1-run)*.14*(stance?smooth((t-.45)/.07):1-smooth(u/.48))+swing*mix(.135,.35,run),z]);
-      const roll=mix(.30,.20,walk)*smooth((t-.45)/.06);   /* UAT 4: softer heel-toe roll, eased over more frames (was 0.436 over 2 frames) */
+      const roll=mix(.20,.11,walk)*smooth((t-.45)/.08);   /* UAT 4: softer heel-toe roll, eased over more frames (was 0.436 over 2 frames) */
       a[ankle]=stance?-.16*(1-smooth(u/.21))+mix(roll,.32*smooth((u-.64)/.36),run):mix(.43633,.32,run)*(1-smooth(u))-.16*smooth(u);
       const arm=-Math.cos(t*tau-.22);put(a,hand,[side*(.307+.023*Math.abs(arm)),mix(-.075,-.01,run)+.035*Math.max(0,arm),.04+arm*mix(.26,.62,run)]);   /* UAT 4: the hand swings like a pendulum from the shoulder (lower, longer arc), not an elbow pump */
     }
     const h=Math.sin(tau*(phase+.09)),r=Math.cos(tau*phase);
     a[0]=.078*h*(1-.45*run);a[1]=mix(-.030-.050*Math.cos(tau*(phase+.03)*2),-.06+.038*Math.cos(tau*(phase-.20)*2),run);
     const stance=phase%0.5,settle=smooth((stance-.10)/.07)*(1-smooth((stance-.42)/.08));
-    a[1]-=.016*settle*(1-run);   /* UAT 4: the slow walk dipped hard on each foot plant */
+    a[1]-=.008*settle*(1-run);a[1]+=.012*Math.sin(tau*phase*2)*(1-walk)*(1-run);   /* tiny upper-body bob at mid pace */   /* UAT 4: the slow walk dipped hard on each foot plant */
     a[4]=-.20*r;a[5]=.091*h;a[6]=mix(.045,.29,run)+.097*Math.sin(tau*(phase-.07)*2)*(1-run);a[10]=.30*r;a[8]=-.045*h*(1-run);a[11]=-(.091+.087-.045)*h*(1-run);
     a[12]=-.38*a[6];a[13]=-.095*r;a[14]=-.032*h;
     return {pose:a,turn:0,root:0,angle:0,cadence};
@@ -5416,7 +5416,7 @@ const WickBlade = (() => {
   return {intersects,hook:tetherHead,profile,carryMode,paintClass,ring,magnetic,isWord,sample,sweep,paint,block};
 })();
 
-var VERSION="1.12.0",CSS=`
+var VERSION="1.13.0",CSS=`
 .mm.micro-possessed .ascent-tools,.mm.micro-possessed .sector-controls,.mm.micro-possessed .settle-control{display:none!important}
 
   .mm{position:absolute;inset:0;z-index:4;background:#0a0d11;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;font-family:ui-monospace,Menlo,Consolas,"DejaVu Sans Mono",monospace;color:.mm [data-mm="cfe"]0ee}
@@ -16938,7 +16938,8 @@ if(GAME.credits){const q=GAME.credits;stepCredits(q,dt2);if(GAME.credits)drawCre
         else if(speed>.10)this.motionPhase=((this.motionPhase||0)+dt*gait.cadence)%1;
         const w=M.smooth((speed-.10)/.65)*(1-M.smooth((speed-4)/2));
         for(let i=0;i<53;i++)if(!(this.carry&&i>=15&&i<33))this.pose.S[i]=M.mix(this.pose.S[i],gait.pose[i],w);
-        if(w>.85&&speed<2.35)plantWalkFeet(this,phase);else this.walkAnchors=null;
+        if(!this.carry&&speed>2.35){const wa=M.smooth((speed-.1)/.65);for(let i=15;i<33;i++)this.pose.S[i]=M.mix(this.pose.S[i],gait.pose[i],wa);}   /* UAT 5: arms swing from the shoulder at a run too */
+        if(w>.85&&speed<1.5)plantWalkFeet(this,phase);   /* UAT 5: the foot lock read as a tap at mid pace */else this.walkAnchors=null;
         if(this.slamLandedAt==null&&!this.motionExit&&speed<3){
           const standing=speed<.11;
           this.walkPlant={phase,standing,weight:standing?1:w*(1-M.smooth((speed-2.35)/.65))};
@@ -17483,6 +17484,8 @@ function musicPill(){
 function sliceStart(){
   if(GAME.slice)return;GAME.slice={t0:NOW,done:false};
   OPEN.on=false;                                    // straight in, no cold open
+  GUARD.done=true;GUARD.on=false;                   // no token guardian in the test (UAT 5)
+  GAME.slice.tentacles=sliceTentacles();
   ROOT.classList.add('slice');
   const st=document.createElement('style');st.textContent=`
     .mm.slice .b{background:rgba(10,15,20,.26)!important;border-color:rgba(156,199,232,.42)!important;color:rgba(225,240,250,.72)!important;font-size:10px!important}
@@ -17522,7 +17525,9 @@ function sliceTick(){
   // DIVE: into the nearest text, out again, or a roll
   if(IN.pressed('dodge',.14,NOW)){
     if(P.state==='cursor'){IN.consume('dodge');P.popOut(P.face*140*PK,240*PK);}
-    else if(!P.carry&&!GAME.code){const cell=sliceCell(P);if(cell){IN.consume('dodge');P.atk=null;P.toCursor(cell);}}
+    else if(!P.carry&&!GAME.code&&!s.punch){const cell=sliceCell(P);
+      if(cell){IN.consume('dodge');P.atk=null;P.toCursor(cell);}
+      else{const far=sliceCellNear(P,90);if(far){IN.consume('dodge');P.atk=null;s.punch={cell:far,n:0,t:0};}}}
   }
   ROOT.querySelector('.b[data-btn=grab]')?.classList.toggle('away',!sliceCanGrab(P));
   // no idle routine (and no quiet-room music) until she has really been left alone
@@ -17533,6 +17538,15 @@ function sliceTick(){
       s.edge=cellAt(nx,ny)?0:(s.edge||0)+1/60;
       if(s.edge>.18){s.edge=0;const dy=IN.y/m;P.popOut(IN.x/m*220*PS,(dy<-.4?dy*120:Math.max(dy*320,160))*PJ);}}
     else s.edge=0;}
+  // punching into a surface: three hits on the way in, then she is the cursor
+  if(s.punch){const q=s.punch;q.t+=1/60;P.vx*=.6;
+    const [cx,cy]=cellXY(q.cell.p,q.cell.r,q.cell.c),hx=lerp(P.x,cx,.5+.15*q.n),hy=lerp(P.y+30*PK,cy,.5+.15*q.n);
+    if(q.t>q.n*.13+.04&&q.n<3){q.n++;P.face=Math.sign(cx-P.x)||P.face;burst(hx,hy,'ice',8+q.n*4);shake(2+q.n,0,0);if(SFX2.hit)SFX2.hit(.5+q.n*.2);else AUDIO.tone(220+q.n*80,90,.06,'square',.04);}
+    if(q.t>.5){s.punch=null;P.toCursor(q.cell);}
+  }
+  // stuck pushing in the text (nothing moves for a moment): pop out the way she is pushing
+  if(P.state==='cursor'&&P.cur){const m=Math.hypot(IN.x,IN.y),mv=Math.hypot(P.cur.wx-(s.lx??P.cur.wx),P.cur.wy-(s.ly??P.cur.wy));s.lx=P.cur.wx;s.ly=P.cur.wy;
+    s.stuck=m>.55&&mv<1.2?(s.stuck||0)+1/60:0;if(s.stuck>.6){s.stuck=0;const dy=IN.y/m;P.popOut(IN.x/m*220*PS,(dy<-.4?dy*120:Math.max(dy*320,160))*PJ);}}
   // HEAVY inside the text: a three-hit edit burst
   if(P.state==='cursor'&&IN.pressed('heavy',.14,NOW)){IN.consume('heavy');for(let i=0;i<3;i++)P.cursorEdit(NOW+i*.02,IN.x,IN.y);shake(5,0,-1);}
   // fights stay simple: an attack turns her toward the nearest creature in reach and carries her onto it
@@ -17543,7 +17557,8 @@ function sliceTick(){
       if(P.state==='air'&&t.y>P.y+10)P.vy=Math.max(P.vy,90);}
   }
   // the end of the slice: the tokens floor's guardian is down
-  if(!s.done&&GUARD.done){s.done=true;s.doneAt=NOW;setTimeout(sliceEndCard,2200);}
+  for(const c of s.tentacles||[]){if(c.dead&&!c.counted){c.counted=true;s.kills=(s.kills||0)+1;}if(!c.dead)c.counted=false;}
+  if(!s.done&&s.tentacles?.length&&(s.kills||0)>=s.tentacles.length){s.done=true;s.doneAt=NOW;setTimeout(sliceEndCard,2600);}
 }
 function sliceEndCard(){
   const d=document.createElement('div');d.setAttribute('data-mm','slice-end');
@@ -17622,6 +17637,29 @@ drawArcade=function(c,p,H){
       c.fillStyle='#dffbf2';c.fillText(m.s,x,y+1);}}
   f.msgs=f.msgs.filter(m=>m.a>0);c.restore();
 };}
+
+// the nearest code character within r (scaled), for punching in from a ledge, a bar or a gap
+function sliceCellNear(P,r){
+  const k=GROW.k||1,R=r*PK*k;let best=null,bd=1e9;
+  for(let dy=-R;dy<=R;dy+=6*PK)for(let dx=-R;dx<=R;dx+=6*PK){const d=Math.hypot(dx,dy);if(d>=bd||d>R)continue;
+    const c=cellAt(P.x+dx,P.y+30*PK+dy);if(c&&c.p.rows[c.r]?.s?.[c.c]&&c.p.rows[c.r].s[c.c]!==' '){best=c;bd=d;}}
+  return best;
+}
+// a few tentacled creatures that live in the tokens code and burst out (the original tentacle, built up)
+function sliceTentacles(){
+  const lo=STAGES[1].y0,hi=STAGES[2]?.y0??lo+1400,out=[];
+  const panels=WORLD.panels.filter(p=>p.y+p.h>lo&&p.y<hi&&p.rows.length>4);
+  const bands=[.15,.38,.6,.82];
+  for(const f of bands){
+    const y=lerp(lo,hi,f);const cand=panels.filter(p=>p.y<y&&p.y+p.h>y);if(!cand.length)continue;
+    const p=cand[Math.floor(Math.random()*cand.length)];const r=clamp(Math.floor((p.y+p.h-PADY-y)/LH),0,p.rows.length-1);
+    const row=p.rows[r].s||'';const m=/\S{4,}(\s?\S+){0,3}/.exec(row);if(!m)continue;
+    const c0=m.index,c1=Math.min(c0+m[0].length-1,c0+13),cells=regionCells(p,r,r,c0,c1);if(cells.length<6)continue;
+    const t={type:'tentacle',p,cells,hp:5,st:'dormant',t:Math.random()*9,cd:0,anger:0,nodes:null,dead:0,flash:0,budget:.03,budget0:.03,slice:true};
+    LIFE.push(t);out.push(t);
+  }
+  return out;
+}
 
 return{get P(){return PLAYER},ascentWin,pileDone,sliceStart,startCredits,startSector,startAscent,cursorEnter,routeRoot,setExtraction,GAME,CAM,IN,HOOK,AUTO,WORLD,GROW,REAL,sx,sy,startGame,autoStart,autoStop,autoFinish,restoreCode,realWorld,realRefresh,get renderer(){return renderer},setHome(x){AUTO.homeX=x}}}var MiniMe=class{pileDone(){try{this.g&&this.g.pileDone()}catch{}}constructor(api){this.api=api||{},this.on=!1,this.driver=null,this.x=null,this.y=null,this.version=VERSION,this.g=null}async start(who,ms2,opts){this.starting&&await this.starting.catch(()=>{});let done;this.starting=new Promise(r=>done=r);try{return await this.start2(who,ms2,opts)}finally{this.starting=null,done()}}async start2(who,ms2,opts){try{if(this.on)return who==="you"&&this.driver!=="you"?await this.takeOver()!==!1:!0;let host=this.api.host;if(!host)return!1;if(await loadAssets(this.api.base||"./"),!document.getElementById("minime-css")){let st2=document.createElement("style");st2.id="minime-css",st2.textContent=CSS,document.head.appendChild(st2)}let root=document.createElement("div");root.className="mm"+(this.api.field?" host-field":"")+(who==="wick"?" auto overlay":""),root.innerHTML=HTML,host.appendChild(root),this.root=root,this.mm={hostApi:this.api,alive:!0,offs:[],raf:0,qs:who==="wick"?"?mute=0&world=game":"?mute=0"},this.g=createGame(root,this.mm);let G2=this.g;this.on=!0,this.driver=who,this.ended=!1,this.points=0,G2.HOOK.ev=(ev,d2)=>{if(ev!=="climb"){if(ev==="ending"){this.wonT||(this.wonT=setTimeout(()=>this.finish(),8e3));return}try{this.api.onEvent&&this.api.onEvent(ev,d2)}catch{}}},$x(root,"xbtn").addEventListener("click",e=>{e.stopPropagation(),this.stop(!1)}),G2.GAME.quiet=who==="wick",G2.HOOK.noKeys=who==="wick",G2.GAME.overlay=who==="wick",G2.startGame();let A2=this.api,code=A2.code;if(this.real=who==="wick"&&!!(code&&typeof code.blocks=="function"&&typeof code.geo=="function"),this.real){let geo=code.geo(),E2=A2.holo&&A2.holo.E,homeX=E2?E2.x:geo.W/2;G2.HOOK.real=code,G2.realWorld({W:geo.W,H:geo.H,floor:geo.floor,blocks:code.blocks(),figureH:A2.figureH||27,homeX}),G2.P.spawn(Math.max(20,Math.min(geo.W-20,homeX)),G2.REAL.floorY),G2.P.iframes=0,this.root.classList.add("real"),this.lastBlocks=performance.now()}if(who==="you"&&opts&&opts.slice)G2.sliceStart();if(who==="you"&&A2.field&&!(opts&&opts.campaign==="inner")){const O=this.mm.dbg&&this.mm.dbg.OPEN;if(O)O.on=!1;G2.startAscent()}if(who==="wick"){let sec=ms2?ms2/1e3:1e9;G2.autoStart(Math.max(6,sec-6),()=>this.finish());G2.AUTO.mood=opts&&opts.mood||""}return this.track(),ms2&&who!=="wick"&&(this.timer=setTimeout(()=>this.stop(!1),ms2)),!0}catch(e){return console.warn("[minime] could not start",e),this.teardown(),!1}}takeOver(){let G2=this.g;if(G2){if(this.real){try{this.api.code.restore()}catch{}return this.teardown(),this.start2("you",0)}this.driver="you",G2.autoStop(),G2.GAME.quiet=!1,G2.HOOK.noKeys=!1,G2.GAME.overlay=!1,this.root.classList.remove("auto","overlay"),window.dispatchEvent(new Event("resize"))}}track(){if(!this.on)return;let G2=this.g,P2=G2&&G2.P;if(P2){this.x=G2.sx(P2.x),this.y=G2.sy(P2.y);let E2=this.api.holo&&this.api.holo.E;if(E2&&G2.CAM.z&&G2.setHome(G2.CAM.x+(E2.x-G2.CAM.W/2)/G2.CAM.z),this.driver==="wick"){let A2=G2.AUTO,k2=A2.phase!=="play"?A2.phase:A2.goal&&A2.goal.k;if(k2&&k2!==this.lastGoal){this.lastGoal=k2;let L2={stroll:"walk(slow)",cursor:"cursor()",look:"look()",run:"run()",climb:"climb(code)",toss:"throw(code)",fight:"fight(creature)",showoff:"kick()",pickup:"fetch(bit)",explore:"explore()",scale:"climb(top)",weapon:"rip(weapon)",combo:"combo(creature)",breakfix:"break(code)",pastime:"pastime()",flair:"flip()",trip:"trip(far)",prompt:"fight(prompt)",rewrite:"rewrite(code)",home:"goHome()",wave:"wave()",restore:"restore(code)"}[k2],H2=this.api.holo;if(L2&&H2&&typeof H2.cmd=="function")try{H2.cmd({x:this.x,y:this.y-14},"mini."+L2)}catch{}}}if(this.real&&performance.now()-this.lastBlocks>2e3){this.lastBlocks=performance.now();try{let geo=this.api.code.geo();G2.realRefresh(this.api.code.blocks(),geo.floor)}catch{}}this.points=(G2.GAME.kills||0)*5+(G2.GAME.rips||0)+Math.floor((G2.GAME.maxY||0)/400)}this.trackRaf=requestAnimationFrame(()=>this.track())}stop(now){if(!this.on||this.stopping)return;let G2=this.g;if(now||!G2){this.finish();return}if(this.stopping=!0,this.driver==="wick"){G2.autoFinish(),this.safety=setTimeout(()=>this.finish(),9e3);return}try{G2.restoreCode()}catch{}this.safety=setTimeout(()=>this.finish(),1300)}finishNow(){this.ended=!0;let pts=this.points||0;try{this.api.code&&this.api.code.restore&&this.api.code.restore()}catch{}this.teardown();try{this.api.onEvent&&this.api.onEvent("end",pts)}catch{}}finish(){if(this.ended)return;this.ended=!0;let pts=this.points||0;this.root&&this.root.classList.add("fade"),setTimeout(()=>{this.teardown();try{this.api.onEvent&&this.api.onEvent("end",pts)}catch{}},380)}teardown(){clearTimeout(this.timer),clearTimeout(this.safety),clearTimeout(this.wonT),this.wonT=null,cancelAnimationFrame(this.trackRaf);let M2=this.mm;if(M2){M2.alive=!1,cancelAnimationFrame(M2.raf);for(let f of M2.offs)try{f()}catch{}M2.offs=[]}try{let r=this.g&&this.g.renderer;r&&(r.dispose(),r.forceContextLoss())}catch{}this.root&&this.root.remove(),this.root=null,this.g=null,this.mm=null,this.on=!1,this.real=!1,this.ended=!1,this.stopping=!1,this.driver=null,this.x=this.y=null}};function $x(root,id2){return root.querySelector('[data-mm="'+id2+'"]')}export{MiniMe as default};
 if (__rcPrevThree === undefined) delete globalThis.__THREE__; else globalThis.__THREE__ = __rcPrevThree;
