@@ -7,6 +7,7 @@ Every release is kept in this repository's history. A new version never overwrit
 
 | Version | What changed | Play | Code |
 |---|---|---|---|
+| v4.70 | the Explorer: be the cursor in her live brain, down to the bits; she explores when bored | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/7141fdd8b4/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/7141fdd8b4/index.html) |
 | v4.69 | her 3 a.m. questions: 120-question deep bank, ponder moment | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/8e63ed74ba/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/8e63ed74ba/index.html) |
 | v4.68 | ready for first players: Mini-Me 1.5 bored mood, fixes, her melody voice | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/90e84ed41c/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/90e84ed41c/index.html) |
 | v4.67 | her face on the cursor; she releases a neurotransmitter and watches it travel | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/595f1b32d9/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/595f1b32d9/index.html) |
