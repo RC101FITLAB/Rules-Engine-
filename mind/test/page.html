@@ -9,26 +9,26 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>Rules Engine</title>
 <meta name="description" content="Rules Engine: a game of twenty questions you watch from the inside. Every light is a real thought.">
-<!-- v4.73 (Jason): a link preview like a nice video gets: Wick's hologram in her live field, asking a question -->
+<!-- v4.73/v4.74 (Jason): a link preview like a nice video gets: WICk thinking in her live field, her hologram cute and moving, Mini-Me tiny in the corner. All about her, not 20 questions -->
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Rules Engine">
-<meta property="og:title" content="Rules Engine: meet Wick">
-<meta property="og:description" content="Twenty questions with a small AI you can watch think. Every light is real code running. Plays right on your phone.">
+<meta property="og:title" content="Meet WICk">
+<meta property="og:description" content="A tiny AI who lives on your phone. Watch her think. She talks, sings, draws, dances, explores her own code, and plays games: by herself, and with you.">
 <meta property="og:url" content="https://rc101fitlab.github.io/Rules-Engine-/">
 <meta property="og:image" content="https://rc101fitlab.github.io/Rules-Engine-/preview.jpg">
 <meta property="og:image:secure_url" content="https://rc101fitlab.github.io/Rules-Engine-/preview.jpg">
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Wick, a hologram, in a field of glowing code, asking: Can it move by itself?">
+<meta property="og:image:alt" content="WICk, a hologram, smiling in a field of her own glowing code while she writes a reply; her tiny Mini-Me stands in a fighting pose in the corner">
 <meta property="og:video" content="https://rc101fitlab.github.io/Rules-Engine-/preview.mp4">
 <meta property="og:video:secure_url" content="https://rc101fitlab.github.io/Rules-Engine-/preview.mp4">
 <meta property="og:video:type" content="video/mp4">
 <meta property="og:video:width" content="1200">
 <meta property="og:video:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Rules Engine: meet Wick">
-<meta name="twitter:description" content="Twenty questions with a small AI you can watch think.">
+<meta name="twitter:title" content="Meet WICk">
+<meta name="twitter:description" content="A tiny AI who lives on your phone. Watch her think.">
 <meta name="twitter:image" content="https://rc101fitlab.github.io/Rules-Engine-/preview.jpg">
 <style>
   /* Rules Engine: twenty questions, watched from the inside. One file, no internet, no account. Learns on this device only.
@@ -10785,7 +10785,7 @@ function mount({ label, replace, status: statusEl, legend, legacy, blocklist, is
 }
 probeClass(WireWick, 'WireWick'); probeClass(SongStage, 'SongStage', /^(over|paint|sched)$/);
 probeClass(Hologram, 'Hologram', /^(loop|frame|layout|quad|quadFor|fingertip|silhouette|here|homeSpot|placeHome|free|wideClip|initGL)$/);   /* v3.79: her script reports when it runs, so her code view and the code strip show it (not the per-frame drawing) */ probeClass(OracleField, 'OracleField'); probeClass(Banner, 'Banner'); probeClass(Screen, 'Screen'); probeClass(TicTacToe, 'TicTacToe'); probeClass(Snake, 'Snake'); probeClass(GameList, 'GameList'); probeClass(Readout, 'Readout'); for (const [C, n] of [[Breakout, 'Breakout'], [Pong, 'Pong'], [Invaders, 'Invaders'], [Synapse, 'Synapse'], [ConnectFour, 'ConnectFour'], [Checkers, 'Checkers'], [Blackjack, 'Blackjack'], [Maze, 'Maze'], [Stack, 'Stack'], [Muncher, 'Muncher'], [Rocks, 'Rocks'], [Defense, 'Defense'], [VideoPlayer, 'VideoPlayer'], [DoomLink, 'DoomLink'], [TalkLink, 'TalkLink']]) probeClass(C, n); if (window.L20QEngine) { probeClass(L20QEngine.Model, 'Model'); probeClass(L20QEngine.Game, 'Game'); }
-window.Lantern20Q = { mount, WickSong, Chorus, gameFor, CodeView, games: Object.keys(GAMES), version: '4.73' };
+window.Lantern20Q = { mount, WickSong, Chorus, gameFor, CodeView, games: Object.keys(GAMES), version: '4.74' };
 window.RulesEngine = window.Mindglass = window.Lantern20Q;   // product name: Rules Engine (v1.3); older names kept so hosts keep working
 })();
 </script>
