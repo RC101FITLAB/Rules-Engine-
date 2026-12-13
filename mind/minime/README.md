@@ -174,3 +174,11 @@ When she plays, each goal also shows as her command through `holo.cmd` (v4.41+):
 - It has five layers chosen from real game state: the music box in the quiet room, glass piano and voice while climbing (richer as her mass grows), a low-pass mix in caret and binary dives with bit chimes, an ostinato with percussion in combat and at the summit, and credits that move from solo piano to a swell of one voice per echo.
 - It shares the game's AudioContext and plays only when the player drives; her solo play in Rules Engine stays silent.
 - A ♪ button mutes it, and the choice is remembered (`minime.music`).
+
+**1.8.0** (2026-12-13): **trips during her solo play**, Jason's request through the Rules Engine chat.
+- **Trips:** the little her crosses the whole field. She climbs a code column, fights the small enemies on the way, tears out 1–3 real blocks (`code.rip`), and carries them back to a physics pile in front of Wick's emitter. The pile stacks, and blocks get knocked about when she runs into them.
+- **Events:** `{event:'deliver', name, x, y}` for each block dropped, and `{event:'pile', blocks:[{name,x,y}], x, y}` when the haul is done (or when her visit ends mid-haul).
+- **Host method:** `mm.pileDone()` clears the pile after Wick inspects and restores the blocks.
+- **Other goals:** prompt fights (small enemies carrying words from her recorded replies) and rewrites (climb in, dive in as the caret, edit).
+- **Weighting:** trips lead most visits.
+- **Labels:** the host option `labels:false` hides the plan label and combo words. The prompt words stay, because they are the enemies.
