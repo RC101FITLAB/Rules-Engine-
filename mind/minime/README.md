@@ -197,3 +197,9 @@ When she plays, each goal also shows as her command through `holo.cmd` (v4.41+):
 - **Fights:** LIGHT and HEAVY turn her to the nearest creature in reach and carry her onto it.
 - **Tiny WICk:** the handheld's Tiny WICk is off in the slice.
 - **Run:** less head whip (it looked like a head-bang). This applies everywhere.
+
+**1.11.0** (2026-12-13): slice revision after UAT 3.
+- **Buttons:** JUMP and DIVE on the bottom row, LIGHT and HEAVY on top.
+- **Camera:** it follows her caret in the text, keeps up faster, and is pulled back further (×0.64, or ×0.54 when climbing or fast, ×0.9 in the text).
+- **Leaving the text:** holding the stick against the edge of a block pops her out that way.
+- **Run:** her arms swing more from the shoulder.
