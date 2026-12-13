@@ -7,6 +7,7 @@ Every release is kept in this repository's history. A new version never overwrit
 
 | Version | What changed | Play | Code |
 |---|---|---|---|
+| v4.75 | She no longer takes over your 20 questions | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/7469eb0f10/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/7469eb0f10/index.html) |
 | v4.74 | Link preview all about WICk | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/ff0efb1822/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/ff0efb1822/index.html) |
 | v4.73 | App icon without the Chrome badge, and a link preview | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/0de0a8ddb7/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/0de0a8ddb7/index.html) |
 | v4.72 | Alive after a brain reload | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/241109d2c1/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/241109d2c1/index.html) |
