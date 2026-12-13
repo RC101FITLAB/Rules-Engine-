@@ -7,6 +7,7 @@ Every release is kept in this repository's history. A new version never overwrit
 
 | Version | What changed | Play | Code |
 |---|---|---|---|
+| v4.81 | She stays alive when you sit with her | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/02cfec2eb0/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/02cfec2eb0/index.html) |
 | v4.80 | Reasoning off the field, Plasma Court | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/25f3036ee9/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/25f3036ee9/index.html) |
 | v4.79 | Angel voice, scores, watchable self-play | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/21baae06e5/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/21baae06e5/index.html) |
 | v4.78 | Mini-Me trips: Wick checks the pile | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/f4c1ab066e/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/f4c1ab066e/index.html) |
