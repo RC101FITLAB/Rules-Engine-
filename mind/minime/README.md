@@ -168,3 +168,9 @@ When she plays, each goal also shows as her command through `holo.cmd` (v4.41+):
   - At the console, her recorded top-5 next-word choices are shown for the word she's printing.
   - After the win, one of her recorded replies to herself for that question appears (from the Inner Brain conscience traces).
 - **Hosted without the live model** (most visitors): the climb replays her recording until real host text arrives, so the prompt fight always has words. Labels say REPLAY or HOST truthfully.
+
+**1.7.0** (2026-12-12): **adaptive soundtrack**, from the spec Jason brought (written with Gemini).
+- It is an original procedural Web Audio score with no audio files, inspired in mood by NieR:Automata.
+- It has five layers chosen from real game state: the music box in the quiet room, glass piano and voice while climbing (richer as her mass grows), a low-pass mix in caret and binary dives with bit chimes, an ostinato with percussion in combat and at the summit, and credits that move from solo piano to a swell of one voice per echo.
+- It shares the game's AudioContext and plays only when the player drives; her solo play in Rules Engine stays silent.
+- A ♪ button mutes it, and the choice is remembered (`minime.music`).

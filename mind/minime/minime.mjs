@@ -5416,7 +5416,7 @@ const WickBlade = (() => {
   return {intersects,hook:tetherHead,profile,carryMode,paintClass,ring,magnetic,isWord,sample,sweep,paint,block};
 })();
 
-var VERSION="1.6.0",CSS=`
+var VERSION="1.7.0",CSS=`
 .mm.micro-possessed .ascent-tools,.mm.micro-possessed .sector-controls,.mm.micro-possessed .settle-control{display:none!important}
 
   .mm{position:absolute;inset:0;z-index:4;background:#0a0d11;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;font-family:ui-monospace,Menlo,Consolas,"DejaVu Sans Mono",monospace;color:.mm [data-mm="cfe"]0ee}
@@ -17205,6 +17205,138 @@ function drawPlanLabel2(c){
   if(!AUTO.on||!PLAN.label||NOW-PLAN.labelT>2.4)return;
   const a=clamp(2.4-(NOW-PLAN.labelT),0,1);c.save();c.globalAlpha=.75*a;c.font='10px ui-monospace, Menlo, monospace';
   c.fillStyle='#9fe9d0';c.textAlign='center';c.fillText(PLAN.label,sx(PLAYER.x),sy(PLAYER.y+TUNE.H*PK*1.35));c.restore();
+}
+
+// ════════════════════════════════════════════════════════════════
+//  ADAPTIVE SOUNDTRACK (Jason + Gemini spec "source/soundtrack.js", 2026-12-12).
+//  Original procedural Web Audio score, no audio files. Inspired in mood by Keiichi Okabe's
+//  NieR:Automata score; every motif here is newly written in E minor / E Dorian.
+//  One clock, five layers chosen by real game state:
+//    quiet  : music box + harp (pastimes, petting, the handheld, the quiet room)
+//    ascent : glass piano + one formant voice; gains bass and a second voice as her mass rises
+//    dive   : the whole mix under a low-pass when she is the caret or in the binary rooms; bit chimes
+//    battle : 16th ostinato, low percussion, choir stabs (combat, the console summit, Inner Brain's conscience)
+//    credits: solo piano at 88 BPM -> phase 3 falters -> phase 5 swells to one voice per echo + bass
+//  Shares the game's AudioContext (one context on Android), its own gain into the destination.
+//  Plays only when the player drives ('you'); her solo play in Rules Engine stays silent.
+//  A small ♪ button mutes it (remembered as minime.music).
+// ════════════════════════════════════════════════════════════════
+const MUSIC={on:false,gain:null,filter:null,delay:null,fb:null,step:0,next:0,level:.18,muted:false,state:{zone:'ascent',creditsPhase:0,echoCount:0,mass:1},lastClash:0,timer:0};
+try{MUSIC.muted=MMSTORE.getItem('music')==='0';}catch{}
+const SCORE={
+  // E Dorian music-box arpeggio (one note per 16th; the octave above plays, the root every beat)
+  village:[64,71,67,74,73,71,67,69, 62,69,66,73,71,69,66,67],
+  // glass piano: open fifths and a falling line, rests are 0
+  ascent:[64,0,71,0,67,0,74,0, 72,0,71,0,67,0,66,0],
+  // driving low ostinato
+  battle:[40,40,52,40,43,40,52,40, 38,38,50,38,42,38,50,38],
+  credits:[64,66,67,71,69,67,66,62, 64,67,71,76,74,71,69,71],
+  // the voice
+  lead:[76,0,0,0,79,0,78,0, 76,0,0,0,74,0,71,0],
+};
+const m2f=m=>440*Math.pow(2,(m-69)/12);
+function musicInit(){
+  if(MUSIC.gain||!AUDIO.ctx)return !!MUSIC.gain;
+  const c=AUDIO.ctx;
+  MUSIC.filter=c.createBiquadFilter();MUSIC.filter.type='lowpass';MUSIC.filter.frequency.value=6800;MUSIC.filter.Q.value=.8;
+  MUSIC.gain=c.createGain();MUSIC.gain.gain.value=0;
+  MUSIC.delay=c.createDelay(1);MUSIC.delay.delayTime.value=.268;   // dotted eighth at 112 BPM
+  MUSIC.fb=c.createGain();MUSIC.fb.gain.value=.28;
+  MUSIC.filter.connect(MUSIC.gain);MUSIC.filter.connect(MUSIC.delay);MUSIC.delay.connect(MUSIC.fb);MUSIC.fb.connect(MUSIC.delay);MUSIC.fb.connect(MUSIC.gain);
+  MUSIC.gain.connect(c.destination);MUSIC.next=c.currentTime+.1;
+  MM.offs.push(()=>{try{MUSIC.gain.gain.setValueAtTime(0,c.currentTime);MUSIC.gain.disconnect();}catch{}MUSIC.gain=null;});
+  return true;
+}
+function pluck(at,midi,dur,vol,type='triangle',detune=0){
+  if(!midi)return;const c=AUDIO.ctx,o=c.createOscillator(),e=c.createGain();
+  o.type=type;o.frequency.setValueAtTime(m2f(midi),at);o.detune.value=detune;
+  e.gain.setValueAtTime(.0001,at);e.gain.linearRampToValueAtTime(vol,at+.015);e.gain.exponentialRampToValueAtTime(.0001,at+dur);
+  o.connect(e);e.connect(MUSIC.filter);o.start(at);o.stop(at+dur+.03);
+}
+function voice(at,midi,dur,vol,voices=1){
+  if(!midi)return;const c=AUDIO.ctx,f=c.createBiquadFilter(),e=c.createGain();
+  f.type='bandpass';f.frequency.setValueAtTime(720,at);f.frequency.linearRampToValueAtTime(980,at+dur*.6);f.Q.value=3.2;   // 'oo' -> 'ah'
+  e.gain.setValueAtTime(.0001,at);e.gain.linearRampToValueAtTime(vol,at+.14);e.gain.exponentialRampToValueAtTime(.0001,at+dur);
+  f.connect(e);e.connect(MUSIC.filter);
+  for(let v=0;v<voices;v++){const o=c.createOscillator();o.type='sawtooth';o.frequency.setValueAtTime(m2f(midi),at);o.detune.value=(v-(voices-1)/2)*9;o.connect(f);o.start(at);o.stop(at+dur+.05);}
+}
+function drum(at,heavy){
+  const c=AUDIO.ctx,o=c.createOscillator(),e=c.createGain();o.type='sine';
+  o.frequency.setValueAtTime(heavy?115:190,at);o.frequency.exponentialRampToValueAtTime(heavy?36:68,at+.16);
+  e.gain.setValueAtTime(heavy?.24:.09,at);e.gain.exponentialRampToValueAtTime(.0001,at+.18);o.connect(e);e.connect(MUSIC.filter);o.start(at);o.stop(at+.2);
+}
+// what is happening right now, read from the game itself
+function musicState(){
+  const P=PLAYER,q=GAME.credits,f=GAME.finale,t=GAME.tower,mf=GAME.microFocus;
+  const st={mass:GROW.k||1,creditsPhase:0,echoCount:0,dive:!!(GAME.code||GAME.sector?.cursor||P?.state==='cursor'||mf&&(mf.register||mf.worldCell))};
+  if(q){st.zone='credits';st.creditsPhase=q.finished?6:q.phase;st.echoCount=q.phase===5?Math.min(3,(q.echoes||[]).length):0;}
+  else if(f&&f.ph!=='home')st.zone='credits',st.creditsPhase=1;
+  else if(P&&(P.restTime>4||P.arcade||P.pet||mf&&!st.dive))st.zone='quiet';
+  else if((P&&P.combatT>0)||t?.zone==='CONSOLE'||(BRAIN_ON&&BOSS.on))st.zone='battle';
+  else st.zone='ascent';
+  return st;
+}
+function musicSchedule(){
+  const c=AUDIO.ctx,st=MUSIC.state;if(!c||!MUSIC.gain)return;
+  const slow=st.zone==='credits'&&st.creditsPhase<=2;
+  const sixteenth=60/(slow?88:112)/4;
+  if(MUSIC.next<c.currentTime-.2)MUSIC.next=c.currentTime+.05;   // fell behind (tab hidden): rejoin the beat
+  while(MUSIC.next<c.currentTime+.12){
+    const at=MUSIC.next,s=MUSIC.step%16,lead=SCORE.lead[s];
+    if(st.zone==='credits'){
+      const n=SCORE.credits[s];
+      if(st.creditsPhase===3){if(s%8===0)pluck(at,n-12,1.4,.10,'sine');}                 // the piano falters to one pulse
+      else if(st.creditsPhase===4){if(s===0)pluck(at,52,2.2,.07,'sine');}                 // isolation
+      else if(st.creditsPhase<=6){
+        if(s%2===0)pluck(at,n,.65,.13,'triangle');
+        if(st.creditsPhase<=2&&lead)voice(at,lead,.75,.09,1);
+        if(st.creditsPhase===5&&lead){voice(at,lead,.95,.15,Math.min(4,1+st.echoCount));if(s%4===0)pluck(at,n-24,1.1,.17,'sine');}
+      }
+    }else if(st.zone==='quiet'){
+      const n=SCORE.village[s];pluck(at,n+12,.55,.10,'sine');if(s%4===0)pluck(at,n-12,.9,.09,'triangle');
+    }else if(st.zone==='battle'){
+      pluck(at,SCORE.battle[s],.22,.13,'sawtooth');if(s%4===0)drum(at,true);if(s%4===2)drum(at,false);
+      if(lead&&s%2===0)voice(at,lead,.6,t_summit()?.14:.09,2);
+    }else{
+      const n=SCORE.ascent[s];if(n)pluck(at,n,.6,.11,'triangle');
+      if(st.mass>=1&&s%4===0)pluck(at,(SCORE.ascent[s]||SCORE.ascent[s-2]||64)-24,1,.12,'sine');
+      if(lead&&s%4===0)voice(at,lead,.85,.10,st.mass>=1.4?2:1);
+    }
+    MUSIC.next+=sixteenth;MUSIC.step++;
+  }
+}
+const t_summit=()=>GAME.tower?.zone==='CONSOLE'||(BRAIN_ON&&BOSS.on);
+// action chimes, tuned to the key
+function musicChime(kind){
+  if(!MUSIC.gain||MUSIC.muted||!AUDIO.ctx)return;const at=AUDIO.ctx.currentTime+.01;
+  if(kind==='bit')pluck(at,88,.25,.11,'sine');
+  if(kind==='parry'){pluck(at,83,.35,.16,'triangle');pluck(at+.02,91,.4,.12,'sine');}
+}
+{const flip=flipRegisterBit;flipRegisterBit=function(){musicChime('bit');return flip.apply(this,arguments);};}
+function musicTick(dt){
+  const playing=!GAME.overlay&&!AUDIO.mute&&!MUSIC.muted&&GAME.started;
+  if(!playing){if(MUSIC.gain&&AUDIO.ctx)MUSIC.gain.gain.setTargetAtTime(0,AUDIO.ctx.currentTime,.3);musicPill();return;}
+  if(!AUDIO.ctx||!musicInit()){musicPill();return;}
+  const c=AUDIO.ctx,st=musicState(),prev=MUSIC.state;MUSIC.state=st;
+  // the credits' own recorded cues (echo-rescue, echo-home) lead: duck under them
+  const duck=st.zone==='credits'&&(st.creditsPhase>=6)?.35:1;
+  MUSIC.gain.gain.setTargetAtTime(MUSIC.level*duck,c.currentTime,.4);
+  const cut=st.dive?540:st.zone==='credits'&&st.creditsPhase===4?420:6800;
+  MUSIC.filter.frequency.setTargetAtTime(cut,c.currentTime,.25);
+  if(PLAYER?.clash&&PLAYER.clash.at!==MUSIC.lastClash){MUSIC.lastClash=PLAYER.clash.at;musicChime('parry');}
+  musicSchedule();musicPill();
+}
+ROOT.addEventListener('pointerdown',()=>{try{AUDIO.unlock();}catch{}},{passive:true});ON('keydown',()=>{try{AUDIO.unlock();}catch{}});
+{const pre=HOOK.pre;HOOK.pre=(dt,now)=>{if(pre)pre(dt,now);try{musicTick(dt);}catch(e){}};}
+// the ♪ button, beside × and ?
+function musicPill(){
+  let b=MUSIC.pill;
+  if(!b){b=MUSIC.pill=document.createElement('div');b.setAttribute('data-mm','music');b.title='Music';
+    b.style.cssText='position:absolute;top:10px;right:118px;z-index:8;width:44px;height:44px;margin-top:12px;border-radius:50%;border:1px solid rgba(156,199,232,.35);display:flex;align-items:center;justify-content:center;font:15px ui-monospace,Menlo,monospace;color:rgba(205,225,240,.75);background:rgba(10,13,17,.5);pointer-events:auto;cursor:pointer';
+    b.addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault();AUDIO.unlock();MUSIC.muted=!MUSIC.muted;MMSTORE.setItem('music',MUSIC.muted?'0':'1');});
+    ROOT.appendChild(b);}
+  b.style.display=GAME.overlay||AUDIO.mute?'none':'flex';
+  b.textContent=MUSIC.muted?'♪̸':'♪';b.style.opacity=MUSIC.muted?'.5':'1';
 }
 
 return{get P(){return PLAYER},ascentWin,startCredits,startSector,startAscent,cursorEnter,routeRoot,setExtraction,GAME,CAM,IN,HOOK,AUTO,WORLD,GROW,REAL,sx,sy,startGame,autoStart,autoStop,autoFinish,restoreCode,realWorld,realRefresh,get renderer(){return renderer},setHome(x){AUTO.homeX=x}}}var MiniMe=class{constructor(api){this.api=api||{},this.on=!1,this.driver=null,this.x=null,this.y=null,this.version=VERSION,this.g=null}async start(who,ms2,opts){this.starting&&await this.starting.catch(()=>{});let done;this.starting=new Promise(r=>done=r);try{return await this.start2(who,ms2,opts)}finally{this.starting=null,done()}}async start2(who,ms2,opts){try{if(this.on)return who==="you"&&this.driver!=="you"?await this.takeOver()!==!1:!0;let host=this.api.host;if(!host)return!1;if(await loadAssets(this.api.base||"./"),!document.getElementById("minime-css")){let st2=document.createElement("style");st2.id="minime-css",st2.textContent=CSS,document.head.appendChild(st2)}let root=document.createElement("div");root.className="mm"+(this.api.field?" host-field":"")+(who==="wick"?" auto overlay":""),root.innerHTML=HTML,host.appendChild(root),this.root=root,this.mm={hostApi:this.api,alive:!0,offs:[],raf:0,qs:who==="wick"?"?mute=0&world=game":"?mute=0"},this.g=createGame(root,this.mm);let G2=this.g;this.on=!0,this.driver=who,this.ended=!1,this.points=0,G2.HOOK.ev=(ev,d2)=>{if(ev!=="climb"){if(ev==="ending"){this.wonT||(this.wonT=setTimeout(()=>this.finish(),8e3));return}try{this.api.onEvent&&this.api.onEvent(ev,d2)}catch{}}},$x(root,"xbtn").addEventListener("click",e=>{e.stopPropagation(),this.stop(!1)}),G2.GAME.quiet=who==="wick",G2.HOOK.noKeys=who==="wick",G2.GAME.overlay=who==="wick",G2.startGame();let A2=this.api,code=A2.code;if(this.real=who==="wick"&&!!(code&&typeof code.blocks=="function"&&typeof code.geo=="function"),this.real){let geo=code.geo(),E2=A2.holo&&A2.holo.E,homeX=E2?E2.x:geo.W/2;G2.HOOK.real=code,G2.realWorld({W:geo.W,H:geo.H,floor:geo.floor,blocks:code.blocks(),figureH:A2.figureH||27,homeX}),G2.P.spawn(Math.max(20,Math.min(geo.W-20,homeX)),G2.REAL.floorY),G2.P.iframes=0,this.root.classList.add("real"),this.lastBlocks=performance.now()}if(who==="you"&&A2.field&&!(opts&&opts.campaign==="inner")){const O=this.mm.dbg&&this.mm.dbg.OPEN;if(O)O.on=!1;G2.startAscent()}if(who==="wick"){let sec=ms2?ms2/1e3:1e9;G2.autoStart(Math.max(6,sec-6),()=>this.finish());G2.AUTO.mood=opts&&opts.mood||""}return this.track(),ms2&&who!=="wick"&&(this.timer=setTimeout(()=>this.stop(!1),ms2)),!0}catch(e){return console.warn("[minime] could not start",e),this.teardown(),!1}}takeOver(){let G2=this.g;if(G2){if(this.real){try{this.api.code.restore()}catch{}return this.teardown(),this.start2("you",0)}this.driver="you",G2.autoStop(),G2.GAME.quiet=!1,G2.HOOK.noKeys=!1,G2.GAME.overlay=!1,this.root.classList.remove("auto","overlay"),window.dispatchEvent(new Event("resize"))}}track(){if(!this.on)return;let G2=this.g,P2=G2&&G2.P;if(P2){this.x=G2.sx(P2.x),this.y=G2.sy(P2.y);let E2=this.api.holo&&this.api.holo.E;if(E2&&G2.CAM.z&&G2.setHome(G2.CAM.x+(E2.x-G2.CAM.W/2)/G2.CAM.z),this.driver==="wick"){let A2=G2.AUTO,k2=A2.phase!=="play"?A2.phase:A2.goal&&A2.goal.k;if(k2&&k2!==this.lastGoal){this.lastGoal=k2;let L2={stroll:"walk(slow)",cursor:"cursor()",look:"look()",run:"run()",climb:"climb(code)",toss:"throw(code)",fight:"fight(creature)",showoff:"kick()",pickup:"fetch(bit)",explore:"explore()",scale:"climb(top)",weapon:"rip(weapon)",combo:"combo(creature)",breakfix:"break(code)",pastime:"pastime()",flair:"flip()",home:"goHome()",wave:"wave()",restore:"restore(code)"}[k2],H2=this.api.holo;if(L2&&H2&&typeof H2.cmd=="function")try{H2.cmd({x:this.x,y:this.y-14},"mini."+L2)}catch{}}}if(this.real&&performance.now()-this.lastBlocks>2e3){this.lastBlocks=performance.now();try{let geo=this.api.code.geo();G2.realRefresh(this.api.code.blocks(),geo.floor)}catch{}}this.points=(G2.GAME.kills||0)*5+(G2.GAME.rips||0)+Math.floor((G2.GAME.maxY||0)/400)}this.trackRaf=requestAnimationFrame(()=>this.track())}stop(now){if(!this.on||this.stopping)return;let G2=this.g;if(now||!G2){this.finish();return}if(this.stopping=!0,this.driver==="wick"){G2.autoFinish(),this.safety=setTimeout(()=>this.finish(),9e3);return}try{G2.restoreCode()}catch{}this.safety=setTimeout(()=>this.finish(),1300)}finishNow(){this.ended=!0;let pts=this.points||0;try{this.api.code&&this.api.code.restore&&this.api.code.restore()}catch{}this.teardown();try{this.api.onEvent&&this.api.onEvent("end",pts)}catch{}}finish(){if(this.ended)return;this.ended=!0;let pts=this.points||0;this.root&&this.root.classList.add("fade"),setTimeout(()=>{this.teardown();try{this.api.onEvent&&this.api.onEvent("end",pts)}catch{}},380)}teardown(){clearTimeout(this.timer),clearTimeout(this.safety),clearTimeout(this.wonT),this.wonT=null,cancelAnimationFrame(this.trackRaf);let M2=this.mm;if(M2){M2.alive=!1,cancelAnimationFrame(M2.raf);for(let f of M2.offs)try{f()}catch{}M2.offs=[]}try{let r=this.g&&this.g.renderer;r&&(r.dispose(),r.forceContextLoss())}catch{}this.root&&this.root.remove(),this.root=null,this.g=null,this.mm=null,this.on=!1,this.real=!1,this.ended=!1,this.stopping=!1,this.driver=null,this.x=this.y=null}};function $x(root,id2){return root.querySelector('[data-mm="'+id2+'"]')}export{MiniMe as default};
