@@ -182,3 +182,9 @@ When she plays, each goal also shows as her command through `holo.cmd` (v4.41+):
 - **Other goals:** prompt fights (small enemies carrying words from her recorded replies) and rewrites (climb in, dive in as the caret, edit).
 - **Weighting:** trips lead most visits.
 - **Labels:** the host option `labels:false` hides the plan label and combo words. The prompt words stay, because they are the enemies.
+
+**1.9.0** (2026-12-13): the **test slice** for the new core, `start('you', 0, {campaign:'inner', slice:true})`. It is played full screen at `/minime-slice/`.
+- **Controls:** overlaid, see-through controls with four fixed buttons: LIGHT, HEAVY, JUMP and DIVE, plus GRAB, which only appears when something is in reach.
+- **DIVE:** jumps into the nearest text; JUMP or DIVE pops back out. With no text in reach, DIVE is a roll.
+- **Level:** the Inner Brain level from the Wire up the tokens floor to its guardian, then an end card.
+- **Everything else** in Rules Engine is unchanged; the slice is inert unless asked for.
