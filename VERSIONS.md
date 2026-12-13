@@ -7,6 +7,7 @@ Every release is kept in this repository's history. A new version never overwrit
 
 | Version | What changed | Play | Code |
 |---|---|---|---|
+| v4.72 | Alive after a brain reload | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/241109d2c1/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/241109d2c1/index.html) |
 | v4.71 | Flynn's arcade three eggs deep; Chorus 0.1 in her voice | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/491fa06bd3/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/491fa06bd3/index.html) |
 | v4.70 | the Explorer: be the cursor in her live brain, down to the bits; she explores when bored | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/7141fdd8b4/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/7141fdd8b4/index.html) |
 | v4.69 | her 3 a.m. questions: 120-question deep bank, ponder moment | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/8e63ed74ba/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/8e63ed74ba/index.html) |
