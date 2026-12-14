@@ -7,6 +7,7 @@ Every release is kept in this repository's history. A new version never overwrit
 
 | Version | What changed | Play | Code |
 |---|---|---|---|
+| v4.83 | Rules Engine v4.83: electric hands, data lands in her circuits, Gemini's drives | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/0baee38412/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/0baee38412/index.html) |
 | v4.82 | Astra's games load and run lighter | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/f8b808be40/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/f8b808be40/index.html) |
 | v4.81 | She stays alive when you sit with her | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/02cfec2eb0/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/02cfec2eb0/index.html) |
 | v4.80 | Reasoning off the field, Plasma Court | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/25f3036ee9/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/25f3036ee9/index.html) |
