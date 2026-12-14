@@ -7,6 +7,7 @@ Every release is kept in this repository's history. A new version never overwrit
 
 | Version | What changed | Play | Code |
 |---|---|---|---|
+| v4.85 | Rules Engine v4.85: UAT fixes (no step-back, smaller, data lands low, nap fix) | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/624e7bcc19/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/624e7bcc19/index.html) |
 | v4.84 | Rules Engine v4.84: Astra's bridges and quiet idles, leans back | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/4e3c627fa2/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/4e3c627fa2/index.html) |
 | v4.83 | Rules Engine v4.83: electric hands, data lands in her circuits, Gemini's drives | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/0baee38412/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/0baee38412/index.html) |
 | v4.82 | Astra's games load and run lighter | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/f8b808be40/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/f8b808be40/index.html) |
