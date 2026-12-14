@@ -4763,9 +4763,9 @@ const WickMotion = (() => {
       const arm=-Math.cos(t*tau-.22);put(a,hand,[side*(.307+.023*Math.abs(arm)-.03*run),mix(-.075,.07,run)+mix(.035,.09,run)*Math.max(0,arm),.04+arm*mix(.26,.50,run)]);   /* UAT 6: more elbow bend at a run (hands higher and closer), still swung from the shoulder */   /* UAT 4: the hand swings like a pendulum from the shoulder (lower, longer arc), not an elbow pump */
     }
     const h=Math.sin(tau*(phase+.09)),r=Math.cos(tau*phase);
-    a[0]=.078*h*(1-.45*run);a[1]=mix(-.030-.050*Math.cos(tau*(phase+.03)*2),-.06+.038*Math.cos(tau*(phase-.20)*2),run);
+    a[0]=.078*h*(1-.45*run);a[1]=mix(-.030-.050*Math.cos(tau*(phase+.03)*2),-.06+(.05+.02*(1-smooth((speed-4)/3)))*Math.cos(tau*(phase-.20)*2),run)   /* UAT 7: more up-and-down at the medium pace (it floated) */;
     const stance=phase%0.5,settle=smooth((stance-.10)/.07)*(1-smooth((stance-.42)/.08));
-    a[1]-=.008*settle*(1-run);a[1]+=.012*Math.sin(tau*phase*2)*(1-walk)*(1-run);   /* tiny upper-body bob at mid pace */   /* UAT 4: the slow walk dipped hard on each foot plant */
+    a[1]-=.008*settle*(1-run);a[1]-=.032*(.5+.5*Math.cos(tau*2*(phase-.03)))*(1-walk)*(1-run);   /* UAT 7: mid pace bobs, lowest as each foot lands (it floated) */   /* UAT 4: the slow walk dipped hard on each foot plant */
     a[4]=-.20*r;a[5]=.091*h;a[6]=mix(.045,.29,run)+.097*Math.sin(tau*(phase-.07)*2)*(1-run);a[10]=.30*r;a[8]=-.045*h*(1-run);a[11]=-(.091+.087-.045)*h*(1-run);
     a[12]=-.38*a[6];a[13]=-.095*r;a[14]=-.032*h;
     return {pose:a,turn:0,root:0,angle:0,cadence};
@@ -4821,8 +4821,13 @@ const WickMotion = (() => {
       const knee=(standing?159:150+24*md)*Math.PI/180,len2=leg.la**2+leg.lb**2-2*leg.la*leg.lb*Math.cos(knee);
       const dx=p[sl]-(hip.x+p[0]),dz=p[sl+2]-(hip.z+p[2]);
       return p[sl+1]+.114+Math.sqrt(Math.max(.03,len2-dx*dx-dz*dz))-hip.y;};
-    const yl=need('L',33,0),yr=need('R',39,.5),k=.012,y=-k*Math.log(Math.exp(-yl/k)+Math.exp(-yr/k));
-    p[1]=mix(p[1],y,weight);
+    // UAT 7: a leg only holds the hips up while its foot is down; it hands over over ~10% of the cycle,
+    // not in one frame as the back foot lifts (that was the limp), and the height is smoothed frame to frame
+    const sw=tt=>{tt=(tt%1+1)%1;return tt<.52?1-smooth((tt-.44)/.10):smooth((tt-.92)/.08);};
+    const wl=standing?1:Math.max(.02,sw(phase)),wr=standing?1:Math.max(.02,sw(phase+.5));
+    const yl=need('L',33,0),yr=need('R',39,.5),k=.03,y=-k*Math.log((wl*Math.exp(-yl/k)+wr*Math.exp(-yr/k))/(wl+wr));
+    rig._hy=rig._hy==null||Math.abs(rig._hy-y)>.3?y:mix(rig._hy,y,.3);
+    p[1]=mix(p[1],rig._hy,weight);
   }
   function overlap(p,d,dt,orientation=0){
     if(dt<=0)return;
@@ -5419,7 +5424,7 @@ const WickBlade = (() => {
   return {intersects,hook:tetherHead,profile,carryMode,paintClass,ring,magnetic,isWord,sample,sweep,paint,block};
 })();
 
-var VERSION="1.14.0",CSS=`
+var VERSION="1.15.0",CSS=`
 .mm.micro-possessed .ascent-tools,.mm.micro-possessed .sector-controls,.mm.micro-possessed .settle-control{display:none!important}
 
   .mm{position:absolute;inset:0;z-index:4;background:#0a0d11;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;font-family:ui-monospace,Menlo,Consolas,"DejaVu Sans Mono",monospace;color:.mm [data-mm="cfe"]0ee}
@@ -16517,7 +16522,7 @@ uniform vec3 uRim; uniform float uRimK; uniform float uTime; uniform float uFlic
   }
   if(PLAYER&&PLAYER.restTime>0){if(PLAYER.arcade&&!PLAYER.carry)PLAYER.altRest=!PLAYER.altRest;PLAYER.restTime=0;PLAYER.restTier=0;PLAYER.pastime='ready';PLAYER.pet=PLAYER.arcade=PLAYER.idleBlock=null;}}
 ON('keydown',interruptRest,true);ROOT.addEventListener('pointerdown',interruptRest,true);MM.offs.push(()=>ROOT.removeEventListener('pointerdown',interruptRest,true));
-let last=performance.now(),acc=0,prevV=V3(),prevA=V3(),fpsA=60,STEP=QS.get("step")==="1",fakeT=0;STEP&&(MM.step=(n,kb={})=>{IN.kb=kb,IN.touch.x=kb.W||0;for(let i=0;i<n;i++)fakeT+=1e3/60,frame(fakeT);let P2=PLAYER;return{s:P2.state,x:P2.x,y:P2.y,sx:sx(P2.x),sy:sy(P2.y+29),vx:P2.vx,vy:P2.vy}});function frame(tm2){STEP||RAF(frame);if(ROOT.clientWidth>=16&&ROOT.clientHeight>=16&&(ROOT.clientWidth!==CAM.rw||ROOT.clientHeight!==CAM.rh))resize();let dt2=clamp((tm2-last)/1e3,0,.05);last=tm2,fpsA=lerp(fpsA,1/Math.max(dt2,.001),.05),NOW+=dt2,GAME.real&&!GAME.sector&&realSize(),HOOK.pre&&HOOK.pre(dt2,NOW),pilotInput(dt2),IN.poll(NOW);if(GAME.sliceMicro){drawLivePads();sliceMicroStep(dt2);return;}if(GAME.microFocus){drawLivePads();stepMicroFocus(dt2);return;}drawLivePads();chainHud(PLAYER);routePadSignals();finaleStep(dt2);
+let last=performance.now(),acc=0,prevV=V3(),prevA=V3(),fpsA=60,STEP=QS.get("step")==="1",fakeT=0;STEP&&(MM.step=(n,kb={})=>{IN.kb=kb,IN.touch.x=kb.W||0;for(let i=0;i<n;i++)fakeT+=1e3/60,frame(fakeT);let P2=PLAYER;return{s:P2.state,x:P2.x,y:P2.y,sx:sx(P2.x),sy:sy(P2.y+29),vx:P2.vx,vy:P2.vy}});function frame(tm2){STEP||RAF(frame);if(ROOT.clientWidth>=16&&ROOT.clientHeight>=16&&(ROOT.clientWidth!==CAM.rw||ROOT.clientHeight!==CAM.rh))resize();let dt2=clamp((tm2-last)/1e3,0,.05);last=tm2,fpsA=lerp(fpsA,1/Math.max(dt2,.001),.05),NOW+=dt2,GAME.real&&!GAME.sector&&realSize(),HOOK.pre&&HOOK.pre(dt2,NOW),pilotInput(dt2),IN.poll(NOW);if(GAME.microFocus){drawLivePads();stepMicroFocus(dt2);return;}drawLivePads();chainHud(PLAYER);routePadSignals();finaleStep(dt2);
 if(GAME.code){const q=GAME.code;stepCursor(q,dt2);if(GAME.code){drawCode(q);return;}}
 if(GAME.credits){const q=GAME.credits;stepCredits(q,dt2);if(GAME.credits)drawCredits(q);return;}let P2=PLAYER,ts2=slowStep(dt2)*(DEV_ON?devRate():1);DEV_ON&&devInputs(dt2*ts2);let adt=dt2*ts2;if(FREEZE>0)FREEZE-=dt2,adt=dt2*.05;else if(GAME.started){acc+=dt2*ts2;let n=0;for(;acc>=1/120&&n<8;)BRAIN_ON&&(OPEN.on||END.on||GAME.finale)||((GAME.code||GAME.sector?.cursor||(stepParkour(P2,1/120)||advanceBesideMargins(P2,1/120)))),updateGrowth(1/120,P2),updateMotes(1/120,P2),updateFreeGlyphs(1/120),updateLife(1/120,P2),updateTokens(1/120,P2),updateBugs(1/120,P2),sectorStep(1/120),updateOrbs(1/120),healCode(1/120),updateGoals(P2),BRAIN_ON&&updateBrain(1/120,P2),!GAME.won&&!(BRAIN_ON&&OPEN.on)&&(GAME.t+=1/120),acc-=1/120,n++}updateFX(dt2*ts2),updWeapon(P2,adt);let vel=V3((P2.x-prevV.x)/Math.max(dt2,.001),(P2.y-prevV.y)/Math.max(dt2,.001),0);prevV.set(P2.x,P2.y,0);let accW=vel.clone().sub(prevA).divideScalar(Math.max(dt2,.001)).multiplyScalar(1/P2.s/60);prevA.copy(vel),P2.animate(adt),idlePose(P2),specialPose(P2),parkPose(P2),model.scale.setScalar(P2.s),model.visible=P2.state!=="cursor",charRoot.position.copy(P2.root),P2.hitJit>0&&(P2.hitJit-=dt2,charRoot.position.x+=fr2(-2,2)*PK*P2.hitJit*3,charRoot.position.y+=fr2(-1,1)*PK*P2.hitJit*3),charRoot.rotation.set(0,P2.yaw,P2.state==="roll"?P2.tuckAngle||0:P2.pastime==="backflip"?P2.flipRoll||0:P2.pastime==="arcade"?P2.restRoll||0:0,"ZYX"),pivot.rotation.set(P2.pitch,P2.spin,0,"YXZ");let c=Math.cos(-P2.yaw),s=Math.sin(-P2.yaw);const twist=P2.spin+P2.yaw,twistRate=Math.atan2(Math.sin(twist-(P2.prevHairTurn??twist)),Math.cos(twist-(P2.prevHairTurn??twist)))/Math.max(adt,.008);P2.prevHairTurn=twist;sectorPose(P2);braceWeight(P2);RIG.apply(P2.pose.S,adt,V3(clamp(accW.x*c+twistRate*.4,-4,4),clamp(accW.y,-3,3),clamp(-accW.x*s,-3,3))),!P2.atk?.weaponPose&&!(P2.chain?.active&&P2.hoverUntil>NOW)&&WickMotion.attach(RIG,P2.pose.S,P2.slamLandedAt!=null?WickMotion.clips.skySlam:WickMotion.clips[P2.atk?.k?.slice(3)],P2.motionAngle||0,P2.face*Math.cos(P2.spin+P2.yaw),P2.face*Math.sin(P2.spin+P2.yaw)),parkHands(P2),propArcadeElbows(P2),groundQuietHeel(P2),groundBrace(P2),pulseRegions(P2),WickLook.update(WICK,NOW,P2.spin+P2.yaw,Math.sin((P2.motionPhase||0)*6.283)*Math.min(1,Math.abs(P2.vx)/100),P2.carry,WickMotion.clips[P2.atk?.k?.slice(3)],(P2.atk?.t||0)*60,QS.get("outfit")==="classic",scarfFloor(P2)),WICK.mesh.visible=!GAME.sector?.cursor&&!(P2.dead&&P2.dead<1),WICK.RIM.value=1+(P2.iframes>0&&P2.state!=="roll"&&P2.state!=="dash"?.18+.14*Math.cos(NOW*29):0)+FLASH.rose*2+(P2.charge>.32?.5+.3*Math.sin(NOW*30):0),WICK.RIMC.value.set(FLASH.rose>.05?16734842:6281471);if(NOW-(P2.damageTintAt??-9)<.15){WICK.RIMC.value.set(0xff237f);WICK.RIM.value=2.4;}let H_=WICK.HOLO;H_.uTime.value=NOW,H_.uFlick.value=Math.random()<.012?.78:damp(H_.uFlick.value,1,.05,dt2),H_.glitchT>0?H_.glitchT-=dt2:(Math.random()<dt2*.18||FLASH.rose>.9)&&(H_.glitchT=fr2(.04,.11),H_.uGY.value=fr2(-.8,.85),H_.uGA.value=fr2(-.06,.06)),H_.glitchT>0?H_.glitchDir&&(H_.uGA.value=Math.abs(H_.uGA.value)*H_.glitchDir):H_.uGA.value=0;let sc=GROW.scans[GROW.scans.length-1];if(sc){let u2=sc.t/sc.dur;H_.uScanY.value=lerp(-1,1,sc.lvl?u2:easeOut(u2)),H_.uScanA.value=Math.sin(Math.PI*u2)*(sc.big?1.3:.8)}else H_.uScanA.value=0;let climbing=["face","wall","hang","ledge"].includes(P2.state),footed=climbing||P2.state==="ground"||P2.state==="mantle",leadMax=Math.min(110,CAM.W/CAM.z*.22);CAM.lead=damp(CAM.lead,clamp(P2.vx*.32,-leadMax,leadMax),.35,dt2),CAM.climb=damp(CAM.climb,climbing?50:0,.4,dt2),(footed||P2.y<CAM.ay-10||P2.y>CAM.ay+90||GAME.slice)&&(CAM.ay=damp(CAM.ay,GAME.slice&&P2.state==='cursor'&&P2.cur?P2.cur.wy-30*PK:P2.y,GAME.slice?.07:footed?.12:.08,dt2));let __cx=GAME.slice&&P2.state==='cursor'&&P2.cur?P2.cur.wx:P2.x,__cy=GAME.slice&&P2.state==='cursor'&&P2.cur?P2.cur.wy-30*PK:P2.y,tx=__cx+CAM.lead+(IN.lastSource==="touch"&&CAM.W>CAM.H?60/CAM.z:0),ty=CAM.ay+46+CAM.climb+(P2.vy<-350?Math.max(P2.vy*.2,-170):0)+(GAME.overlay?CAM.H*.2/CAM.z:0)-(GAME.slice?CAM.H*.17/CAM.z:0);CAM.x=damp(CAM.x,tx,GAME.slice?.08:.16,dt2),CAM.y=damp(CAM.y,ty,GAME.slice?.07:P2.vy<-500?.08:.14,dt2),CAM.z=damp(CAM.z,CAM.zBase*ZB/(.4+.6*PK)*(P2.combatT>0?1.12:1)*(GAME.overlay?.82:1)*(GAME.slice?sliceZoom(P2,climbing):1),.5,dt2);let halfW=CAM.W/2/CAM.z;CAM.x=WORLD.W+160>halfW*2?clamp(CAM.x,halfW-70,WORLD.W-halfW+70):WORLD.W/2,CAM.y=Math.max(CAM.y,CAM.H/2/CAM.z-70),CAM.sx=(Math.random()-.5)*CAM.shake*2+CAM.kx,CAM.sy=(Math.random()-.5)*CAM.shake*2+CAM.ky,CAM.shake=damp(CAM.shake,0,.05,dt2),CAM.kx=damp(CAM.kx,0,.04,dt2),CAM.ky=damp(CAM.ky,0,.04,dt2),GAME.real&&realCamera(),combatCamera(P2,dt2),GAME.tower&&ascentCamera(),BRAIN_ON&&OPEN.on&&openCamera(),BRAIN_ON&&END.on&&endCamera();let vh2=CAM.H/CAM.z,dist=vh2/2/Math.tan(Zn.degToRad(camera.fov/2));camera.position.set(CAM.x+CAM.sx,CAM.y+CAM.sy,dist),camera.lookAt(CAM.x+CAM.sx,CAM.y+CAM.sy,0),camera.far=dist*2,camera.near=dist*.5,camera.updateProjectionMatrix(),DEV_ON&&devCamera(),scene.updateMatrixWorld(!0);let hb=RIG.bones[RIG.idx.handR],hl2=RIG.bones[RIG.idx.handL];if(HANDPOS.copy(hb.getWorldPosition(V3())),!(P2.carry&&(P2.atk?.k.startsWith("wm_")||WickBlade.isWord(P2.carry)))&&HANDPOS.add(hl2.getWorldPosition(V3())).multiplyScalar(.5),trackSmears(P2),P2.carry&&(P2.carry.x=HANDPOS.x,P2.carry.y=HANDPOS.y+P2.carry.hh+2),GAME.real&&realSync(),updateCursorFX(dt2),DEV_ON&&DEV.skipWorld&&DEV.cam!=="game"||drawWorld(dt2),renderer.render(scene,camera),DEV_ON&&devAfter(dt2),GHOST.on-=dt2,GHOST.t-=dt2,GHOST.on>0&&GHOST.t<=0){GHOST.t=P2.state==="dash"?.03:.06;let g={cv:document.createElement("canvas"),x:P2.x,y:P2.y+28*PK,t:0},sz=Math.ceil(110*PK*CAM.z*DPR);g.cv.width=g.cv.height=sz;let gc2=g.cv.getContext("2d");gc2.drawImage(glc,(sx(P2.x)-sz/2/DPR)*(glc.width/CAM.W),(sy(P2.y+28*PK)-sz/2/DPR)*(glc.height/CAM.H),sz/DPR*(glc.width/CAM.W),sz/DPR*(glc.height/CAM.H),0,0,sz,sz),gc2.globalCompositeOperation="source-atop",gc2.fillStyle="rgba(95,216,255,0.75)",gc2.fillRect(0,0,sz,sz),GHOST.list.push(g)}for(let i=GHOST.list.length-1;i>=0;i--)GHOST.list[i].t+=dt2,GHOST.list[i].t>.28&&GHOST.list.splice(i,1);drawFX(),specialOverlay(fx,P2),finaleOverlay(fx),HAIR.draw(dt2)}function startGame(){GAME.started||(GAME.started=!0,DEV_ON?devStart():BRAIN_ON?openStart():introShrink(),$id("help").classList.add("hide"),AUDIO.unlock(),T("startGame",1,"jade"))}$id("help").addEventListener("click",e=>{e.target.closest("details")||(GAME.started?$id("help").classList.add("hide"):startGame())}),$id("qbtn").addEventListener("click",e=>{e.stopPropagation(),$id("help").classList.remove("hide")}),ON("keydown",e=>{!GAME.started&&(e.code==="Space"||e.code==="Enter")&&startGame()}),ON("resize",resize),IN.init(),initTouch(),boot(),QS.get("go")==="1"&&startGame();let AUTO={on:!1,t:0,dur:30,goal:null,recent:[],stuckT:0,lx:0,ly:0,homeX:null,phase:"play",endT:0,onDone:null};function autoStart(dur,onDone){Object.assign(AUTO,{on:!0,t:0,dur:dur||1e9,goal:null,recent:[],stuckT:0,phase:"play",endT:0,onDone:onDone||null}),T("autoStart",1,"jade");let P2=PLAYER;if(P2&&!LIFE.some(c=>!c.dead&&c.type==="crawler"&&Math.abs(cellsCenter(c)[1]-P2.y)<520)){let near=WORLD.panels.filter(p2=>p2.y<P2.y+120&&p2.y+p2.h>P2.y+60&&p2.rows.length>=6).sort((a,b)=>Math.abs(a.x+a.w/2-P2.x)-Math.abs(b.x+b.w/2-P2.x));for(let p2 of near.slice(0,2)){let R2=p2.rows.length,r0=Math.max(0,R2-5),c0=Math.floor(rr2(0,Math.max(1,p2.cols-12))),cells=regionCells(p2,r0,r0+3,c0,c0+11);if(cells.length>18){LIFE.push(mkCrawler(p2,cells,"crawler",.05));break}}}}function autoStop(){AUTO.on=!1;let a=IN.ai;a.x=a.y=0,a.b={}}function autoFinish(){AUTO.on&&AUTO.phase==="play"&&(AUTO.phase="home",AUTO.goal=null,AUTO.t2=0)}let AIS=()=>GAME.real?clamp(WORLD.W/1100,.25,1):1,AI={tap(k2){IN.tap[k2]=!0},hold(k2,v=!0){IN.ai.b[k2]=v},stick(x,y2=0){IN.ai.x=clamp(x,-1,1),IN.ai.y=clamp(y2,-1,1)},toward(x,speed){let d2=x-PLAYER.x;return this.stick(Math.abs(d2)<6?0:Math.sign(d2)*speed),Math.abs(d2)}};function aiPanelAbove(P2,range=160){let s=PK/.62;range*=s;let best=null,bd=1e9;for(let p2 of query("p",P2.x-range,P2.y-10,P2.x+range,P2.y+220*s))if(!(p2.y>P2.y+160*s||p2.y+p2.h<P2.y+40*s))for(let k2=0;k2<9;k2++){let cx=p2.x+Math.min(20,p2.w*.2)+(p2.w-Math.min(40,p2.w*.4))*k2/8,lo2=Math.max(P2.y,p2.y)+30*s;if(holdsIn(cx-18*s,lo2,cx+18*s,lo2+70*s).length<3)continue;let d2=Math.abs(cx-P2.x)+Math.abs(p2.y-P2.y)*.3;d2<bd&&(bd=d2,best={p:p2,x:cx})}return best}function aiFoe(P2,range=460){let s=PK/.62;range*=s;let best=null,bd=1e9;for(let c of LIFE){if(c.dead||!(c.type==="crawler"||c.type==="colossus")||c.type==="colossus"&&PK<1.2)continue;let x=c.st==="active"?c.x:cellsCenter(c)[0],y2=c.st==="active"?c.y:cellsCenter(c)[1],dx=Math.abs(x-P2.x),dy=y2-P2.y;if(dx>range||dy<-60*s||dy>200*s)continue;let d2=dx+Math.abs(dy)*1.5;d2<bd&&(bd=d2,best={c,x,y:y2})}return best}let GOALS={stroll:{ok:P2=>P2.state==="ground",begin(P2){let dir=P2.x<WORLD.W*.2?1:P2.x>WORLD.W*.8||Math.random()<.5?-1:1;return{x:clamp(P2.x+dir*fr2(70,170)*AIS(),30,WORLD.W-30),sp:fr2(.32,.5),max:3.5}},tick(P2,g){return AI.toward(g.x,g.sp)<10}},look:{ok:P2=>P2.state==="ground",begin(){return{max:fr2(1.2,2.6),turn:Math.random()<.4?fr2(.4,1.2):-1}},tick(P2,g){return g.turn>0&&g.t>g.turn&&!g.turned&&(g.turned=!0,AI.stick(-P2.face*.2)),!1}},run:{ok:P2=>P2.state==="ground",begin(P2){let dir=P2.x<WORLD.W*.3?1:P2.x>WORLD.W*.7||Math.random()<.5?-1:1;return{x:clamp(P2.x+dir*fr2(260,520)*AIS(),30,WORLD.W-30),jumpAt:fr2(.35,.8),flip:Math.random()<.6,max:5}},tick(P2,g){let d2=AI.toward(g.x,1);return!g.jumped&&g.t>g.jumpAt&&(g.jumped=!0,AI.tap("jump"),g.jt=g.t),g.jumped&&g.t-g.jt<.25&&AI.hold("jump"),g.flip&&g.jumped&&!g.flipped&&g.t-g.jt>.32&&P2.state==="air"&&(g.flipped=!0,AI.tap("jump")),d2<16&&P2.state==="ground"}},climb:{ok:P2=>P2.state==="ground"&&!!aiPanelAbove(P2),begin(P2){let a=aiPanelAbove(P2),top=Math.random()<.7;return{x:a.x,climbFor:top?9:fr2(1.4,2.6),top,rip:Math.random()<.6,max:top?12:7}},tick(P2,g){let onCode=P2.state==="face";if(!onCode&&!g.on)return(AI.toward(g.x,.6)<12||P2.state==="air")&&(AI.stick(0,1),P2.state==="ground"&&g.t>.6&&!g.hopped&&(g.hopped=!0,AI.tap("jump"))),g.t>4.5;if(onCode&&!g.on&&(g.on=!0,g.ct=g.t,EMIT("climb")),!g.on)return!1;let u2=g.t-g.ct;return P2.state==="ground"||P2.state==="mantle"?P2.state==="ground":(g.dive==null&&(g.dive=Math.random()<.45,g.diveAt=fr2(.7,1.6)),g.dive&&onCode&&u2>g.diveAt?(g.dive=!1,AI.stick(0),AI.tap("dodge"),AUTO.goal=Object.assign({k:"cursor",t:0},GOALS.cursor.begin(P2)),AUTO.recent=["cursor",...AUTO.recent].slice(0,3),!1):(onCode&&Math.abs(P2.y-(g.ly??P2.y))<.3?g.stall=(g.stall||0)+1/60:g.stall=0,g.ly=P2.y,onCode&&g.stall>.35&&u2<g.climbFor?(g.stall=0,g.side=g.side||(Math.random()<.5?-1:1),Math.random()<.3&&(g.side=-g.side),AI.stick(g.side*.45,.9),AI.tap("jump"),!1):u2<g.climbFor?(AI.stick(Math.sin(g.t*.9)*.4,u2%1.3<.95?1:0),g.rip&&!g.ripped&&u2>(g.ripAt||(g.ripAt=fr2(.9,2.2)))&&onCode&&(g.ripped=!0,AI.tap("grab")),!1):onCode?(AI.stick(0,-1),g.letGo||(g.letGo=!0,AI.tap("jump")),!1):P2.state==="ground"))}},toss:{ok:P2=>!!P2.carry&&(P2.state==="ground"||P2.state==="air"),begin(P2){return{dir:Math.random()<.5?-1:1,up:Math.random()<.35,max:2.5}},tick(P2,g){return P2.state!=="ground"?g.t>2:g.t<.5?(AI.stick(g.dir*.2),!1):(g.thrown||(g.thrown=!0,AI.stick(g.dir,g.up?.7:0),AI.tap("grab")),g.t>1.1)}},fight:{ok:P2=>(P2.state==="ground"||P2.state==="air")&&!!aiFoe(P2),begin(P2){return{foe:aiFoe(P2).c,max:fr2(5,8),next:0,n:0,style:Math.random()<.3?"grab":Math.random()<.5?"air":"combo"}},tick(P2,g){let c=g.foe;if(c.dead)return g.won=(g.won||0)+1,g.won>0&&g.t>.8;let cx=c.st==="active"?c.x:cellsCenter(c)[0],cy=c.st==="active"?c.y:cellsCenter(c)[1],dx=cx-P2.x,ady=Math.abs(cy-(P2.y+30*PK));return Math.abs(dx)>70*PK+(c.R||10)||ady>120?(AI.toward(cx,.85),cy>P2.y+70&&P2.state==="ground"&&g.t-(g.hop||-9)>1.2&&(g.hop=g.t,AI.tap("jump")),(P2.state==="face"||P2.state==="wall")&&AI.tap("attack"),!1):(AI.stick(Math.sign(dx)*.15),g.t<g.next?!1:(g.n++,g.style==="grab"&&!P2.held&&g.n===2&&c.st==="active"?(AI.tap("grab"),g.next=g.t+.35,!1):P2.held?(g.slams<2?(g.slams=(g.slams||0)+1,AI.tap("attack"),g.next=g.t+.5):(AI.stick(Math.random()<.5?-1:1,Math.random()<.4?.8:0),AI.tap("grab"),g.next=g.t+.6),!1):g.style==="air"&&g.n%5===3&&P2.state==="ground"?(AI.stick(0,1),AI.tap("attack"),g.next=g.t+.3,!1):g.style==="air"&&P2.state==="air"?(AI.tap("attack"),g.next=g.t+.2,!1):(AI.tap("attack"),g.next=g.t+(g.n%4===0?fr2(.45,.7):fr2(.18,.26)),!1)))}},cursor:{ok:()=>!1,begin(P2){return{max:6,dir:Math.random()<.5?-1:1,hits:0,next:0}},tick(P2,g){return P2.state!=="cursor"?g.t>.5:g.t<1.5?(AI.stick(g.dir*.45),P2.cur&&P2.cur.bump&&(P2.cur.bump=0,g.dir=-g.dir),!1):g.hits<5?(g.t>g.next&&(g.hits++,AI.tap("attack"),g.next=g.t+(g.hits===3?.4:.26)),!1):(g.t>g.next+.5&&AI.stick(g.dir,.25),!1)}},pickup:{ok:P2=>P2.state==="ground"&&!P2.carry&&WORLD.tokens.some(t2=>!t2.held&&t2.rest&&Math.abs(t2.x-P2.x)<320&&Math.abs(t2.y-P2.y)<30),begin(P2){let best=null,bd=1e9;for(let t2 of WORLD.tokens){if(t2.held||!t2.rest)continue;let d2=Math.abs(t2.x-P2.x)+Math.abs(t2.y-P2.y)*3;d2<bd&&(bd=d2,best=t2)}return{tk:best,max:4}},tick(P2,g){return P2.carry?!0:(AI.toward(g.tk.x,.55)<14&&g.t-(g.gt||-9)>.5&&(g.gt=g.t,AI.tap("grab")),!1)}},showoff:{ok:P2=>P2.state==="ground",begin(){return{max:3.2,kind:["flipkick","kata","evade"][Math.floor(Math.random()*3)]}},tick(P2,g){if(g.kind==="flipkick")return g.a||(g.a=1,AI.tap("jump"),g.at=g.t),g.t-g.at<.22&&AI.hold("jump"),g.a===1&&g.t-g.at>.3&&(g.a=2,AI.tap("jump")),g.a===2&&g.t-g.at>.55&&(g.a=3,AI.tap("attack")),g.a===3&&g.t-g.at>.8&&(g.a=4,AI.tap("attack")),g.a===4&&g.t-g.at>1.05&&(g.a=5,AI.tap("attack")),g.a===5&&P2.state==="ground";if(g.kind==="kata"){let beats=[.2,.42,.62,1.2,1.4,1.75];for(let i=0;i<beats.length;i++)g.t>beats[i]&&(g.i||0)<=i&&(g.i=i+1,i===3&&AI.stick(-P2.face*.3),AI.tap(i===5?"dodge":"attack"));return g.t>2.3}return g.a||(g.a=1,AI.stick(P2.face),AI.tap("dodge")),g.t>.6&&g.a===1&&(g.a=2,AI.stick(-P2.face),AI.tap("dodge")),g.t>1.3}}};function autoPick(P2){let w2={stroll:1.4,look:.8,run:1.2,climb:3,showoff:1.3,fight:6,toss:4,pickup:2.5},opts=[];for(let k2 in w2){if(!GOALS[k2].ok(P2))continue;let v=w2[k2];AUTO.recent[0]===k2?v*=.15:AUTO.recent.includes(k2)&&(v*=.55),opts.push([k2,v])}if(!opts.length)return null;let r=Math.random()*opts.reduce((s,o)=>s+o[1],0);for(let[k2,v]of opts)if((r-=v)<=0)return k2;return opts[0][0]}function autoTick(dt2){if(!AUTO.on)return;let P2=PLAYER;if(!P2||!GAME.started)return;AUTO.t+=dt2;let lastAiX=IN.ai.x;IN.ai.x=IN.ai.y=0,IN.ai.b={},AUTO.phase==="play"&&AUTO.t>AUTO.dur&&autoFinish();let moved=Math.abs(P2.x-AUTO.lx)+Math.abs(P2.y-AUTO.ly);AUTO.lx=P2.x,AUTO.ly=P2.y;let wantsMove=Math.abs(lastAiX)>.1||AUTO.goal&&["stroll","run"].includes(AUTO.goal.k);if(AUTO.stuckT=moved<.2&&wantsMove?AUTO.stuckT+dt2:0,AUTO.phase==="home"){if(AUTO.t2=(AUTO.t2||0)+dt2,P2.held){AI.tap("grab");return}if(P2.carry&&P2.state==="ground"){AI.stick(0,-1),AI.tap("grab");return}if(["face","wall","hang","ledge"].includes(P2.state)){AI.stick(0,-1),AUTO.t2%.5<dt2&&AI.tap("jump");return}let hx=AUTO.homeX!=null?clamp(AUTO.homeX,60,WORLD.W-60):P2.x;((P2.state==="ground"?AI.toward(hx,.4):0)<14&&P2.state==="ground"||AUTO.t2>4)&&(AUTO.phase="wave",AUTO.t2=0,AI.stick(0),P2.idleT=3,P2.nextAct=0,P2.idleAct={k:"wave",t:0});return}if(AUTO.phase==="wave"){AUTO.t2+=dt2,AUTO.t2>1.3&&(AUTO.phase="restore",AUTO.t2=0,restoreCode());return}if(AUTO.phase==="restore"){AUTO.t2+=dt2,AUTO.t2>1.2&&(AUTO.phase="done",autoStop(),AUTO.onDone&&AUTO.onDone());return}if(!AUTO.goal&&["face","wall","hang","ledge"].includes(P2.state)){AI.stick(0,-1),AI.tap("jump");return}if(!AUTO.goal||AUTO.stuckT>1.6){AUTO.stuckT>1.6&&(AUTO.stuckT=0,AI.stick(-P2.face),AI.tap("jump"));let k2=autoPick(P2);if(!k2)return;AUTO.goal=Object.assign({k:k2,t:0},GOALS[k2].begin(P2)),AUTO.recent=[k2,...AUTO.recent].slice(0,3),T("autoGoal_"+k2,.6,"jade")}let g=AUTO.goal;g.t+=dt2,(GOALS[g.k].tick(P2,g)||g.t>g.max)&&(AUTO.goal=null,P2.carry&&Math.random()<.85?AUTO.goal=Object.assign({k:"toss",t:0},GOALS.toss.begin(P2)):g.k!=="look"&&Math.random()<.35&&P2.state==="ground"&&(AUTO.goal=Object.assign({k:"look",t:0},GOALS.look.begin(P2))))}function restoreCode(){if(T("restoreCode",1,"jade"),GAME.real&&HOOK.real){for(let t2 of WORLD.tokens)t2.real&&(t2.life=0);try{HOOK.real.restore()}catch{}REAL.out=[],WORLD.tokens.length=0}let P2=PLAYER;P2.weapon&&P2.dropWeapon(),P2.held&&(P2.held.held=!1,P2.held=null),P2.carry&&(P2.carry.held=!1,P2.carry=null),WORLD.heals.forEach((H2,i)=>{H2.t=Math.min(H2.t,.05+i*.03)});for(let tk of WORLD.tokens)tk.life=Math.min(tk.life==null?.6:tk.life,.6);resetLife(),GROW.scans.push({t:0,dur:1.1,big:!0,lvl:!0})}HOOK.pre=dt2=>autoTick(dt2),QS.get("auto")&&autoStart(Number(QS.get("auto"))||30,()=>{GAME.autoDone=!0});let REAL={on:!1,H:0,W:0,floorY:0,figureH:27,sig:""};function realWorld(spec){T("realWorld",1,"amber");let W2=spec.W,H2=spec.H;REAL.on=!0,REAL.W=W2,REAL.H=H2,REAL.figureH=spec.figureH||27,REAL.floorY=H2-spec.floor,GAME.real=!0,GAME.projected=!0;for(let k2 of["solids","bars","panels","ckpts","bugs","tokens","sparks","heals"])WORLD[k2].length=0;WORLD.grid.clear(),WORLD.rowsByLine.clear(),WORLD.W=W2,WORLD.summitY=1e9,LIFE.length=0,FREEG.length=0,MOTES.length=0,addSolid({x:-200,y:-400,w:W2+400,h:400+REAL.floorY,kind:"floor"}),addSolid({x:-40,y:0,w:40,h:H2+200,kind:"edge",slick:!0}),addSolid({x:W2,y:0,w:40,h:H2+200,kind:"edge",slick:!0}),addSolid({x:-40,y:H2,w:W2+80,h:60,kind:"beam"}),REAL.sig="",realRefresh(spec.blocks,spec.floor),GAME.ckpt={x:spec.homeX!=null?spec.homeX:W2/2,y:REAL.floorY}}function realPanel(run){let x=run.x,w2=run.w,yTop=REAL.H-run.y0,yBot=REAL.H-run.y1,h=yTop-yBot;if(h<LH+PADY||w2<CW*3)return;let ncols=Math.max(2,Math.floor((w2-PADX*2)/CW)),nrows=Math.max(1,Math.floor((h-PADY*2)/LH)),rows=[];for(let r=0;r<nrows;r++){let hy=run.y0+PADY+(r+.5)*LH,band=run.bands.find(b=>hy>=b.y&&hy<=b.y+b.h)||run.bands[0],name=(band.name||"code").replace(/\s+/g,"_"),dens=clamp(.25+band.fill*.9,.2,1),s="",k2="";for(let c=0;c<ncols;c++){let ch2=name[(c+r*3)%name.length],on=rnd()<dens;s+=on?ch2:" ",k2+=on?band.live===0?"c":/\d/.test(ch2)?"n":/[.()]/.test(ch2)?"p":"i":" "}rows.push({s,k:k2,li:-1,holes:[]})}let p2={t:"p",x,y:yBot,w:w2,h,rows,cols:ncols,cache:null,dirty:!0,heat:0,real:run};return WORLD.panels.push(p2),gridAdd(p2),p2.bar=addBar(p2.x,p2.y+p2.h,p2.w,p2),p2}function realCamera(){CAM.z=CAM.zBase=1,CAM.x=REAL.W/2,CAM.y=REAL.H/2,CAM.sx=CAM.sy=0,CAM.lead=0}function realSize(){let k2=REAL.figureH/TUNE.H;GROW.min=GROW.max=GROW.target=GROW.k=GROW.ckK=k2,GROW.v=0}function ripReal(x,y2){let R2=HOOK.real;if(!R2)return null;let hx=sx(x),hy=sy(y2),b=R2.at(hx,hy);if(!b)return null;let handle=null;try{handle=R2.rip(b,{x:hx,y:hy})}catch{}return handle?(T("ripRealCode",1,"amber"),SFX.rip(),{text:b.name||"code",k:"i",x:b.x+b.w/2,y:REAL.H-(b.y+b.h/2),w:Math.min(b.w,26*PK/.5),real:handle}):null}function realSync(){let live=new Set;for(let t2 of WORLD.tokens)if(t2.real){live.add(t2.real);try{t2.real.move(sx(t2.x),sy(t2.y))}catch{}}for(let h of REAL.out||[])if(!live.has(h))try{h.home()}catch{}REAL.out=[...live]}function realTouch(x,y2,label,strike){let R2=HOOK.real;if(!R2)return!1;let hx=sx(x),hy=sy(y2);if(!R2.at(hx,hy))return!1;try{(strike?R2.hit:R2.touch)(hx,hy,label)}catch{}return!0}function realRefresh(blocks,floor){let sig=blocks.length+":"+blocks.reduce((s,b)=>s+Math.round(b.x*3+b.y*7+b.w+b.h),0);if(sig===REAL.sig)return!1;REAL.sig=sig,WORLD.panels.length=0,WORLD.bars.length=0,WORLD.grid.clear();for(let s of WORLD.solids)gridAdd(s);let cols=new Map;for(let b of blocks){let k2=Math.round(b.x)+":"+Math.round(b.w);cols.has(k2)||cols.set(k2,[]),cols.get(k2).push(b)}for(let list of cols.values()){list.sort((a,b)=>a.y-b.y);let run=null;for(let b of list)b.y+b.h>floor-2||(run&&b.y<=run.y1+1.5?(run.y1=b.y+b.h,run.bands.push(b)):(run&&realPanel(run),run={x:b.x,w:b.w,y0:b.y,y1:b.y+b.h,bands:[b]}));run&&realPanel(run)}return T("realRefresh",.5,"amber"),!0}/* Install inside createGame, after all native Player overrides are defined.
    Native contact detection, damage, projection, life cycle and input still run. */
@@ -16941,7 +16946,18 @@ if(GAME.credits){const q=GAME.credits;stepCredits(q,dt2);if(GAME.credits)drawCre
         else if(speed>.10)this.motionPhase=((this.motionPhase||0)+dt*gait.cadence)%1;
         const w=M.smooth((speed-.10)/.65)*(1-M.smooth((speed-4)/2));
         for(let i=0;i<53;i++)if(!(this.carry&&i>=15&&i<33))this.pose.S[i]=M.mix(this.pose.S[i],gait.pose[i],w);
-        if(!this.carry&&speed>2.35){const wa=M.smooth((speed-.1)/.65);for(let i=15;i<33;i++)this.pose.S[i]=M.mix(this.pose.S[i],gait.pose[i],wa);}   /* UAT 5: arms swing from the shoulder at a run too */
+        // UAT 7: arms swing from the shoulder with the elbow held at one angle, like a runner (about 92° at a run,
+        // softer at a walk). The hand is placed from the shoulder's real position, so the elbow can't flap open and shut.
+        if(!this.carry&&speed>.1&&RIG&&RIG.P&&RIG.arm){
+          const run=M.smooth((speed-2.35)/2.6),walk=1-M.smooth((speed-1.2)/2.2),wa=M.smooth((speed-.1)/.65);
+          const elbow=M.mix(M.mix(150,122,1-walk),92,run)*Math.PI/180,beta=Math.PI-elbow,amp=M.mix(.32,.78,run);
+          for(const [o,side,shift,sgn] of [[PC.hL,'L',0,1],[PC.hR,'R',.5,-1]]){
+            const sh=RIG.P[RIG.idx['arm'+side]],L=RIG.arm[side];if(!sh||!L)continue;
+            const th=amp*-Math.cos(((phase+shift)%1)*Math.PI*2-.22);
+            const hy=sh.y-L.la*Math.cos(th)-L.lb*Math.cos(th+beta),hz=sh.z+L.la*Math.sin(th)+L.lb*Math.sin(th+beta);
+            const S=this.pose.S;S[o]=M.mix(S[o],sh.x*.9+sgn*.03,wa);S[o+1]=M.mix(S[o+1],hy,wa);S[o+2]=M.mix(S[o+2],hz,wa);
+          }
+        }
         if(w>.85&&speed<1.5)plantWalkFeet(this,phase);   /* UAT 5: the foot lock read as a tap at mid pace */else this.walkAnchors=null;
         if(this.slamLandedAt==null&&!this.motionExit&&speed<3){
           const standing=speed<.11;
@@ -16973,6 +16989,7 @@ if(GAME.credits){const q=GAME.credits;stepCredits(q,dt2);if(GAME.credits)drawCre
     if(this.walkPlant){
       const w=this.walkPlant;
       M.plant(pose,RIG,w.phase,w.weight,(this.y-this.root.y)/this.s,w.standing);
+      {const sp=this.walkSpeed||0,midK=M.smooth((sp-1.2)/1.0)*(1-M.smooth((sp-3.4)/1.0));pose[1]-=.035*(.5+.5*Math.cos(Math.PI*4*(w.phase-.03)))*midK*w.weight;}   /* UAT 7: mid pace bobs (it floated) */
       this.pitch*=1-w.weight;
     }
     M.overlap(pose,this,dt,this.yaw+this.spin);RIG.neckDelta=this.neckDelta;
@@ -17512,6 +17529,8 @@ function sliceStart(){
 function sliceCanGrab(P){
   if(P.carry||['face','wall','hang','ledge'].includes(P.state))return true;
   const r=26*PK*(GROW.k||1);
+  for(const c of LIFE)if(c.type==='tentacle'&&c.slice&&!c.dead&&(c.st==='wind'||c.nodes)){const m=c.mid||cellsCenter(c);if(Math.hypot(m[0]-P.x,m[1]-P.y-30*PK)<62*PK)return true;}
+  for(const c of (GAME.slice?.rippers||[]))if(!c.dead&&c.st!=='lurk'&&c.hp<=c.hpMax*.67&&Math.hypot(c.x-P.x,c.y-P.y-30*PK)<62*PK)return true;
   if(WORLD.tokens.some(t=>!t.held&&Math.abs(t.x-P.x)<r+t.hw&&Math.abs(t.y-P.y-12*PK)<r+t.hh))return true;
   for(const c of LIFE)if(!c.dead&&c.st==='active'&&Math.hypot(c.x-P.x,c.y-P.y-14*PK)<r+(c.R||8))return true;
   return false;
@@ -17524,14 +17543,15 @@ function sliceCell(P){
   return null;
 }
 function sliceTick(){
-  const s=GAME.slice;if(!s||!PLAYER||GAME.sliceMicro)return;const P=PLAYER;
+  const s=GAME.slice;if(!s||!PLAYER)return;const P=PLAYER;
   sl2Tick(s,P);
   // DIVE: into the nearest text, out again, or a roll
   if(IN.pressed('dodge',.14,NOW)){
     if(P.state==='cursor'&&!s.launch){IN.consume('dodge');
-      if(IN.y<-.5){P.vx=P.vy=0;sliceMicroStart('look');}            // DIVE + down: into the bits
+      if(IN.y<-.5&&!P.cur.p.bits){P.vx=P.vy=0;micEnter('look');}     // DIVE + down: fall into the bits
+      else if(IN.y>.5&&micTryRise(P)){}                            // DIVE + up inside the bits: rise back out
       else P.popOut((IN.x||P.face)*160*PS,(IN.y>.3?320:250)*PJ);}    // otherwise: out, the way the stick points
-    else if(!P.carry&&!GAME.code&&!s.launch){const cell=sliceCell(P);
+    else if(!P.carry&&!GAME.code&&!s.launch){const aimed=Math.hypot(IN.x,IN.y)>.5,cell=aimed?null:sliceCell(P);   // UAT 7: with the stick pushed, DIVE goes the way it points
       if(cell){IN.consume('dodge');P.atk=null;P.toCursor(cell);}
       else sl2Dive(P);}
   }
@@ -17582,6 +17602,8 @@ function sliceEndCard(){
 
 // camera for the test: further out, further still when climbing or moving fast, close in the text
 function sliceZoom(P,climbing){
+  if(MIC.busy)return CAM.z/(CAM.zBase*ZB/(.4+.6*PK));   /* the dive between scales drives the zoom itself */
+  if(MIC.on)return P.state==='cursor'?.62:.5;   /* the bits: see the structure around her */
   if(P.state==='cursor')return .9;
   return Math.abs(P.vx)>220||Math.abs(P.vy)>320||climbing?.54:.64;
 }
@@ -17689,11 +17711,12 @@ function sl2Knock(p,x,y,rad,heavy,dir){
   const top=p.y+p.h-PADY,r0=Math.max(0,Math.floor((top-y-rad)/LH)),r1=Math.min(p.rows.length-1,Math.floor((top-y+rad)/LH));
   let n=0;
   for(let r=r0;r<=r1;r++){const row=p.rows[r];
-    for(let c=0;c<row.s.length;c++){const ch=row.s[c];if(ch===' ')continue;
+    for(let c=0;c<row.s.length;c++){const ch=row.s[c];if(ch===' '||(p.bits&&r===1&&c%4===1))continue;
       const [cx,cy]=cellXY(p,r,c);if(Math.hypot(cx-x,(cy-y)*1.3)>rad)continue;
       row.s=row.s.slice(0,c)+' '+row.s.slice(c+1);cellPaint(p,r,c);n++;
       WORLD.heals.push({p,r,a:c,text:ch,t:(heavy?7:4.5)+Math.random()*4,i:0});
-      SL2.debris.push({ch,k:row.k[c],x:cx,y:cy,vx:dir*sl2R(60,240)+sl2R(-70,70),vy:sl2R(80,300),spin:sl2R(-12,12),a:0,t:0,life:sl2R(.7,1.3)});}}
+      if(p.bits){spark(cx,cy,'ice',3,140,.5);if(MIC.on&&ch==='1')MIC.on.got++;}
+      else SL2.debris.push({ch,k:row.k[c],x:cx,y:cy,vx:dir*sl2R(60,240)+sl2R(-70,70),vy:sl2R(80,300),spin:sl2R(-12,12),a:0,t:0,life:sl2R(.7,1.3)});}}
   if(n){p.brk=(p.brk||0)+n*(heavy?1:.35);p.brkT=NOW;
     const need=Math.max(10,Math.min(40,sl2Chars(p)*.12));if(heavy&&p.brk>=need)sl2Shatter(p,dir);}
   return n;
@@ -17733,7 +17756,7 @@ function sl2Seal(b){
 // every hit that lands on code knocks characters out of it
 {const hb=hitBox;hitBox=function(x0,y0,x1,y1,A,dir,hits){
   const n=hb.apply(this,arguments);
-  try{if(GAME.slice&&!GAME.sliceMicro&&A&&A.dmg>0&&hits){
+  try{if(GAME.slice&&!MIC.busy&&A&&A.dmg>0&&hits){
     const heavy=A.dmg>=2||!!A.big||NOW-IN.b.heavy.pressAt<.6,cx=(x0+x1)/2,cy=(y0+y1)/2;
     const list=[...query('p',x0,y0,x1,y1),...query('s',x0,y0,x1,y1).filter(s=>s.kind==='block')];
     for(const p of list){if(hits.has(p))continue;hits.add(p);
@@ -17762,7 +17785,7 @@ function sl2CellNear(p,x,y){
 function sl2Launch(P,tg){
   const ox=P.x,oy=P.y+30*PK;let cell,fx=tg.x,fy=tg.y;
   if(tg.kind==='block'){cell=sl2CellNear(tg.b,fx,fy);}else cell=tg.cell;
-  P.atk=null;P.toCursor(cell);
+  P.atk=null;IN.x=IN.y=0;P.toCursor(cell);   /* UAT 7: with the stick still held, the cursor flew out of the text the same frame */
   const C=P.cur,[tx,ty]=cellXY(cell.p,cell.r,cell.c);
   C.wx=ox;C.wy=oy;C.trail=[];
   GAME.slice.launch={C,ox,oy,fx,fy,tx,ty,t:0,dur:clamp(tg.d/(900*PK),.08,.24),pows:0,block:tg.kind==='block'?tg.b:null};
@@ -17779,7 +17802,7 @@ function sl2LaunchTick(s,dt){
     while(L.pows<3&&u>=hitAt[L.pows]){L.pows++;const k=L.pows;
       C.wx=L.fx+(Math.random()-.5)*4;C.wy=L.fy+(Math.random()-.5)*4;
       burst(L.fx,L.fy,k===3?'white':'ice',8+k*5);shake(2+k*1.6,0,0);FREEZE=Math.max(FREEZE,.03+k*.012);
-      sl2Knock(L.block,L.fx,L.fy,CW*(.8+k*.5),k===3,Math.sign(L.fx-L.ox)||1);
+      sl2Knock(L.block,L.fx,L.fy,CW*(.8+k*.5),false,Math.sign(L.fx-L.ox)||1);   /* breaking in never shatters the block she is entering */
       AUDIO.tone(170+k*70,90,.07,'square',.05);if(navigator.vibrate)navigator.vibrate(12+k*6);}
     if(u<.4)return;
     sl2Breach(L.block);
@@ -17790,9 +17813,7 @@ function sl2LaunchTick(s,dt){
 
 // ── the cursor lunges at a creature in reach ─────────────────────
 function sl2CursorTargets(){
-  const out=targets().slice();
-  for(const c of LIFE)if(c.type==='tentacle'&&!c.dead&&c.st==='dormant'&&c.cells){const m=c.mid||(c.mid=cellsCenter(c));out.push({x:m[0],y:m[1],r:10,c,dormant:true});}
-  return out;
+  return targets().map(t=>t.c&&t.c.type==='tentacle'&&t.c.st==='dormant'?{...t,dormant:true}:t);
 }
 function sl2Lunge(P,heavy){
   const C=P.cur,R=150*PK;let best=null,bd=R;
@@ -17910,14 +17931,40 @@ function sl2DrawRippers(){
     g.fillStyle='#fff';g.globalAlpha=.85;g.beginPath();g.arc(sx(c.x+c.face*4),sy(c.y+3),2.2*z,0,Math.PI*2);g.fill();g.globalAlpha=1;
     if(c.hp<c.hpMax){const w=26*z;g.fillStyle='rgba(0,0,0,.5)';g.fillRect(sx(c.x)-w/2,sy(c.y+c.R+10),w,3);g.fillStyle='#e0607a';g.fillRect(sx(c.x)-w/2,sy(c.y+c.R+10),w*clamp(c.hp/c.hpMax,0,1),3);}
   }
+  try{sl2EggDraw();}catch(e){}
   for(const d of SL2.debris){const u=d.t/d.life;glyph(g,d.ch,d.x,d.y,KIND_COL[d.k]||'#9cc',1-u,d.a,1);}
   // shattered blocks: a faint outline that fills in as they come back
   for(const p of SL2.shattered){const left=p.reformAt-NOW;if(left>3)continue;const u=1-clamp(left/3,0,1);
     g.strokeStyle=`rgba(87,196,160,${.15+.5*u*(.6+.4*Math.sin(NOW*20))})`;g.lineWidth=1;g.strokeRect(sx(p.x),sy(p.y+p.h),p.w*z,p.h*z);
     for(let i=0;i<3;i++)if(Math.random()<u)spark(p.x+Math.random()*p.w,p.y+Math.random()*p.h,'jade',1,10,.4);}
 }
-{const tg=targets;targets=function(){const out=tg();if(GAME.slice)for(const c of SL2.rippers)if(!c.dead&&c.st!=='lurk'&&c.st!=='emerge')out.push({x:c.x,y:c.y,r:c.R,c});return out;};}
-{const hl=hitLife;hitLife=function(x0,y0,x1,y1,A,dir,hits){let n=hl.apply(this,arguments);if(GAME.slice)n+=sl2HitRippers(x0,y0,x1,y1,A,dir,hits);return n;};}
+{const tg=targets;targets=function(){const out=tg();if(GAME.slice){for(const c of SL2.rippers)if(!c.dead&&c.st!=='lurk'&&c.st!=='emerge')out.push({x:c.x,y:c.y,r:c.R,c});
+  for(const c of LIFE)if(c.type==='tentacle'&&c.slice&&!c.dead&&c.st==='dormant'&&c.cells){const m=c.mid||(c.mid=cellsCenter(c));out.push({x:m[0],y:m[1],r:10,c});}}return out;};}   /* UAT 7: hiding tentacles can be locked onto and punched */
+// UAT 7: a tentacle hiding in its code can be punched where it hides; two hits drag it half out (hanging, open to hits),
+// and GRAB then rips it out of the code for good. Rippers can be ripped once they are hurt.
+function sl2HitTentacles(x0,y0,x1,y1,A,dir,hits){
+  let n=0;
+  for(const c of LIFE){if(c.type!=='tentacle'||!c.slice||c.dead||c.st!=='dormant'||hits.has(c)||!c.cells)continue;
+    const [mx,my]=c.mid||(c.mid=cellsCenter(c)),hw=c.cells.length*CW/2+6;
+    if(!(mx+hw>x0&&mx-hw<x1&&my+10>y0&&my-10<y1))continue;
+    hits.add(c);n++;c.hp-=A.dmg;c.flash=1;c.pokes=(c.pokes||0)+1;burst(mx,my,'rose',8);shake(2,dir,0);
+    if(c.hp<=0){c.dead=1;SFX.boom();burst(mx,my,'white',18);T('tentacleDies',1,'white');continue;}
+    if(c.pokes>=2){c.pokes=0;c.st='wind';c.t=0;c.windT=1.7;takeGlyphs(c.p,c.cells);T('tentacleDraggedOut',1,'rose');teach('rip','it is half out of its code · hit it, or GRAB to rip it out',3.5);}
+  }
+  return n;
+}
+function sl2TryRip(P){
+  const cx=P.x,cy=P.y+30*PK,R=62*PK;
+  for(const c of LIFE){if(c.type!=='tentacle'||!c.slice||c.dead||!(c.st==='wind'||c.nodes))continue;
+    const [mx,my]=c.mid||(c.mid=cellsCenter(c));if(Math.hypot(mx-cx,my-cy)>R)continue;
+    P.face=Math.sign(mx-cx)||P.face;c.st='wind';hitBox(mx-30,my-14,mx+30,my+14,{dmg:9,kx:300,ky:300,stop:.12,big:1},P.face,new Set());
+    if(!c.dead){c.dead=1;c.nodes=null;}SFX.rip&&SFX.rip();shake(8,-P.face,0);FREEZE=Math.max(FREEZE,.12);burst(mx,my,'white',24);T('ripTentacleOut',1,'white');return true;}
+  for(const c of SL2.rippers){if(c.dead||c.st==='lurk'||c.st==='emerge'||c.hp>c.hpMax*.67)continue;if(Math.hypot(c.x-cx,c.y-cy)>R)continue;
+    c.vx=(cx-c.x)*6;c.vy=(cy-c.y)*6+120;sl2HitRippers(c.x-20,c.y-20,c.x+20,c.y+20,{dmg:4,kx:-200*Math.sign(c.x-cx),ky:200,big:1},Math.sign(c.x-cx)||1,new Set());
+    shake(7,0,0);FREEZE=Math.max(FREEZE,.1);T('ripRipper',1,'white');return true;}
+  return false;
+}
+{const hl=hitLife;hitLife=function(x0,y0,x1,y1,A,dir,hits){let n=hl.apply(this,arguments);if(GAME.slice){n+=sl2HitRippers(x0,y0,x1,y1,A,dir,hits);n+=sl2HitTentacles(x0,y0,x1,y1,A,dir,hits);}return n;};}
 {const dl=drawLife;drawLife=function(){dl.apply(this,arguments);if(GAME.slice)try{sl2DrawRippers();}catch(e){}};}
 
 // ── per frame (called from the slice tick) ───────────────────────
@@ -17929,12 +17976,15 @@ function sl2Tick(s,P){
   for(const p of [...SL2.shattered])if(NOW>=p.reformAt)sl2Reform(p);
   for(const b of [...SL2.breached])if(NOW-b.breachAt>16)sl2Seal(b);
   for(const p of WORLD.panels)if(p.brk>0&&NOW-(p.brkT||0)>1.5)p.brk=Math.max(0,p.brk-dt*3);
+  try{sl2EggTick(P);}catch(e){}
+  if(micTick(s,P,dt))return;
   if(!GAME.started||FREEZE>0)return;
   for(const c of SL2.rippers)sl2RipperTick(c,dt,P);
   if(s.launch)sl2LaunchTick(s,dt);
   if(s.lunge)sl2LungeTick(s,dt);
+  if(P.state!=='cursor'&&IN.pressed('grab',.12,NOW)&&sl2TryRip(P))IN.consume('grab');
   if(P.state==='cursor'&&!s.launch&&!s.lunge){
-    teach('bits','in the text: DIVE + down zooms into the bits · LIGHT/HEAVY lunge at creatures in reach',4.5);
+    if(!MIC.on)teach('bits','in the text: DIVE + down falls into its bits · LIGHT/HEAVY lunge at creatures in reach',4.5);
     const hv=IN.pressed('heavy',.1,NOW),lt=IN.pressed('attack',.1,NOW);
     if((hv||lt)&&sl2Lunge(P,hv)){IN.consume('attack');IN.consume('heavy');}
   }
@@ -17946,180 +17996,213 @@ function sl2Dive(P){
 }
 
 // ════════════════════════════════════════════════════════════════
-//  THE BITS: an electron-microscope zoom from a character down to the bits that make it
+//  THE BITS, 1.15 (Jason, UAT 7): not a separate minigame. It is the same world one scale down.
+//  Each character she dove into opens into its byte: 8 bits on a ring around a core. Lit bits carry
+//  current and are solid holds, dark bits are gaps. The rows around her become platforms of these
+//  rings above the summit. She keeps every move she has: run, jump, climb, dive in as the cursor,
+//  punch bits out (they heal), and break whole rows. Knocking a bit dark changes the character in the
+//  world above, and it heals back. Beaten down, she lands here tiny and rebuilds by absorbing bits.
 // ════════════════════════════════════════════════════════════════
-const MIC_GLYPH=new Map();
-function micGlyph(ch){   // the character's pixels, read from the font: the stored picture the bits select
-  if(MIC_GLYPH.has(ch))return MIC_GLYPH.get(ch);
-  const W=10,H=14,cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d');
-  g.fillStyle='#fff';g.font='bold 13px ui-monospace,Menlo,Consolas,monospace';g.textBaseline='middle';g.textAlign='center';g.fillText(ch,W/2,H/2+.5);
-  const d=g.getImageData(0,0,W,H).data,px=[];for(let y=0;y<H;y++)for(let x=0;x<W;x++)px.push(d[(y*W+x)*4+3]>110?1:0);
-  const out={W,H,px};MIC_GLYPH.set(ch,out);return out;
-}
-const micCode=ch=>ch.charCodeAt(0)&255;
-const micVis=code=>code<33?String.fromCharCode(0x2400+code):code===127?'\u2421':code>=128&&code<161||code===173?'\u00a4':String.fromCharCode(code);
-function micGet(M,r,c){const k=M.codes.get(r+':'+c);if(k!=null)return k;const s=micRow(M,r);return c<s.length?micCode(s[c]):32;}
-function sliceMicroStart(mode){
-  const P=PLAYER;let p,r,c;
-  if(P.state==='cursor'&&P.cur){p=P.cur.p;r=P.cur.r;c=P.cur.c;}
-  else{const near=sliceCellNear(P,170);if(near){p=near.p;r=near.r;c=near.c;}}
-  if(!p){p={fake:true,rows:[{s:'WICK.rebuild(self);',k:'iiiipiiiiiiip iiiip'}]};r=0;c=0;}
-  if(p.rows[r].s[c]===' '){const s=p.rows[r].s;let best=c,bd=99;for(let i=0;i<s.length;i++)if(s[i]!==' '&&Math.abs(i-c)<bd){bd=Math.abs(i-c);best=i;}c=best;}
-  const M=GAME.sliceMicro={mode:'zoom',kind:mode||'look',t:0,p,r,c,bit:2,codes:new Map(),cam:{x:0,y:0},rep:0,changed:new Map(),fx:[],par:[],got:0,need:16,pulse:0};
-  for(let i=0;i<3;i++)M.par.push({r:Math.max(0,Math.min(p.rows.length-1,r+[-1,0,1][i])),x:Math.random()*Math.max(8,p.rows[r].s.length*8),dir:Math.random()<.5?-1:1,t:Math.random()*2,hp:1,dead:false});
-  for(const k of ['jump','dodge','attack','heavy','grab'])IN.consume(k);
-  M.three=[ROOT.querySelector('canvas[data-mm=gl]'),ROOT.querySelector('canvas[data-mm=hair]')].filter(Boolean);
-  AUDIO.tone(2400,600,.5,'sine',.04);T(mode==='rebuild'?'beatenIntoBits':'zoomIntoBits',1,'white');
-}
-function micRow(M,r){return M.p.rows[r]?.s||'';}
-function micSet(M,r,c,code){   // a flipped bit changes the character, in the world too (it heals back later)
-  const row=M.p.rows[r];if(!row||c>=row.s.length)return;
-  const key=r+':'+c;if(!M.changed.has(key))M.changed.set(key,row.s[c]);
-  M.codes.set(key,code);const ch=code===32?' ':micVis(code);
-  row.s=row.s.slice(0,c)+ch+row.s.slice(c+1);
-  if(!M.p.fake){if(row.k[c]===' ')row.k=row.k.slice(0,c)+'p'+row.k.slice(c+1);cellPaint(M.p,r,c);}
-}
-function micFlip(M,r,c,b){const s=micRow(M,r);if(c>=s.length)return null;const v=micGet(M,r,c),nv=v^(1<<(7-b));micSet(M,r,c,nv);return (nv>>(7-b))&1;}
-function micEnd(){
-  const M=GAME.sliceMicro;if(!M)return;
-  if(!M.p.fake)for(const [key,orig] of M.changed){const [r,c]=key.split(':').map(Number);WORLD.heals.push({p:M.p,r,a:c,text:orig,t:8+Math.random()*4,i:0,force:true});}
-  for(const e of M.three||[])e.style.visibility='';
-  const P=PLAYER;GAME.sliceMicro=null;
-  if(M.kind==='rebuild'){P.dead=0;P.setState('air');P.vx=0;P.vy=260;P.iframes=2.4;P.atk=null;P.flip={t:0,dur:.5,ax:'x',dir:-1};
-    GROW.target=Math.max(GROW.target,GROW.ckK||0,.8);burst(P.x,P.y+30*PK,'white',30);burst(P.x,P.y+30*PK,'ice',24);GROW.scans.push({t:0,dur:.6,big:true});T('rebuiltFromBits',1,'jade');}
-  else if(P.state==='cursor'&&P.cur&&!M.p.fake){P.cur.r=Math.min(M.r,M.p.rows.length-1);P.cur.c=Math.min(M.c,M.p.rows[P.cur.r].s.length-1);const [x,y]=cellXY(M.p,P.cur.r,P.cur.c);P.cur.wx=x;P.cur.wy=y;}
-  for(const k of ['jump','dodge','attack','heavy','grab'])IN.consume(k);
-}
-function sliceMicroStep(dt){
-  const M=GAME.sliceMicro;if(!M)return;M.t+=dt;M.pulse+=dt;
-  for(const e of M.three||[])e.style.visibility='hidden';
-  const s=micRow(M,M.r);
-  if(M.mode==='zoom'){if(M.t>(M.kind==='rebuild'?2.2:2.4)){M.mode='play';M.t=0;}}
-  else if(M.mode==='rise'){if(M.t>.75){micEnd();return;}}
-  else{
-    // move bit by bit, row by row
-    const ax=IN.x,ay=IN.y;M.rep-=dt;
-    if(Math.abs(ax)<.3&&Math.abs(ay)<.3)M.rep=0;
-    else if(M.rep<=0){M.rep=Math.max(Math.abs(ax),Math.abs(ay))>.85?.05:.11;
-      if(Math.abs(ax)>=Math.abs(ay)){let k=M.c*8+M.bit+Math.sign(ax);k=clamp(k,0,Math.max(0,s.length*8-1));M.c=Math.floor(k/8);M.bit=k%8;}
-      else{const nr=clamp(M.r-Math.sign(ay),0,M.p.rows.length-1);if(nr!==M.r){M.r=nr;const L=micRow(M,nr).length;if(M.c>=L){M.c=Math.max(0,L-1);}}}
-      AUDIO.tone(1800,1600,.02,'square',.012);}
-    if(IN.pressed('attack',.12,NOW)){IN.consume('attack');
-      // a parasite under the caret: hit it
-      const par=M.par.find(q=>!q.dead&&q.r===M.r&&Math.abs(q.x-(M.c*8+M.bit))<1.2);
-      if(par){par.dead=true;M.fx.push({r:M.r,k:M.c*8+M.bit,t:0,col:'#ffb3c1',big:true});if(M.kind==='rebuild')M.got+=3;AUDIO.tone(300,90,.12,'square',.05);}
-      else if(M.kind==='rebuild'){const v=(micGet(M,M.r,M.c)>>(7-M.bit))&1;
-        if(v){micFlip(M,M.r,M.c,M.bit);M.got++;M.fx.push({r:M.r,k:M.c*8+M.bit,t:0,col:'#c8ffe9',absorb:true});AUDIO.tone(900+M.got*40,1400,.08,'sine',.04);}
-        else{M.fx.push({r:M.r,k:M.c*8+M.bit,t:0,col:'#44606a'});AUDIO.tone(200,160,.04,'square',.02);}}
-      else{const nv=micFlip(M,M.r,M.c,M.bit);M.fx.push({r:M.r,k:M.c*8+M.bit,t:0,col:nv?'#c8ffe9':'#7f95aa'});AUDIO.tone(nv?1300:700,nv?1700:500,.06,'square',.03);}}
-    if(IN.pressed('heavy',.12,NOW)){IN.consume('heavy');   // HEAVY: a punch through the whole byte (every bit flips)
-      const v=micGet(M,M.r,M.c);
-      if(M.kind==='rebuild'){let n=0;for(let b=0;b<8;b++)if((v>>(7-b))&1)n++;micSet(M,M.r,M.c,0x20);M.got+=Math.min(n,3);}
-      else micSet(M,M.r,M.c,v^255);
-      for(let b=0;b<8;b++)M.fx.push({r:M.r,k:M.c*8+b,t:-b*.02,col:'#ffffff'});AUDIO.tone(160,60,.18,'square',.06);}
-    // parasites crawl along the bits, flipping them as they go
-    for(const q of M.par){if(q.dead)continue;q.t+=dt;q.x+=q.dir*dt*2.2;const L=micRow(M,q.r).length*8;if(q.x<0||q.x>L-1){q.dir*=-1;q.x=clamp(q.x,0,Math.max(0,L-1));}
-      if(q.t>.9){q.t=0;const k=Math.round(q.x),c=Math.floor(k/8);if(c<micRow(M,q.r).length&&micRow(M,q.r)[c]!==' ')micFlip(M,q.r,c,k%8);}}
-    if(M.par.every(q=>q.dead)&&Math.random()<dt*.15)M.par.push({r:clamp(M.r+(Math.random()<.5?-1:1),0,M.p.rows.length-1),x:0,dir:1,t:0,dead:false});
-    if(M.kind==='rebuild'&&M.got>=M.need){M.mode='rise';M.t=0;AUDIO.tone(600,2400,.6,'sine',.05);}
-    if(M.kind!=='rebuild'&&(IN.pressed('dodge',.12,NOW)||IN.pressed('jump',.12,NOW))){IN.consume('dodge');IN.consume('jump');M.mode='rise';M.t=0;AUDIO.tone(500,2200,.4,'sine',.04);}
+const RING=[[0,0],[1,0],[2,0],[2,1],[2,2],[1,2],[0,2],[0,1]];   // bit 7..0, clockwise from the top left; the core sits in the middle
+const MIC={on:null};
+const micVis=code=>code<33?String.fromCharCode(0x2400+code):code===127?'␡':code>=128&&code<161||code===173?'¤':String.fromCharCode(code);
+function micCodeOf(ch){return ch===' '?32:ch.charCodeAt(0)&255;}
+function micBuild(src,r0,c0,kind){
+  const P=PLAYER,y0=WORLD.top+700,R0=Math.max(0,r0-3),R1=Math.min(src.rows.length-1,r0+3),C0=Math.max(0,c0-6);
+  const panels=[],solids=[];let y=y0+40,minX=1e9,maxX=-1e9,entry=null;
+  for(let r=R1;r>=R0;r--){   // the bottom source row first, so the rows above sit higher, like the text they came from
+    const line=src.rows[r].s,kk=src.rows[r].k,C1=Math.min(line.length-1,c0+6);if(C1<C0)continue;
+    const rows=[[],[],[]];const map=[];
+    for(let c=C0;c<=C1;c++){const code=micCodeOf(line[c]||' '),base=(c-C0)*4;map.push({c,base});
+      for(let q=0;q<3;q++)rows[q].push('    ');
+      const cells=[[' ',' ',' '],[' ',line[c]||' ',' '],[' ',' ',' ']];   // the core is the character itself
+      RING.forEach(([dc,dr],k)=>{if((code>>(7-k))&1)cells[dr][dc]='1';});
+      for(let q=0;q<3;q++)rows[q][rows[q].length-1]=cells[q].join('')+' ';}
+    const strs=rows.map(a=>a.join('').replace(/\s+$/,''));const w=Math.max(...strs.map(x=>x.length),8);
+    const ox=clamp(WORLD.W/2-(w*CW)/2+((R1-r)%2?-60:60)+(Math.random()-.5)*40,30,WORLD.W-w*CW-40);
+    const p=addPanel(ox,y,strs.map((s2,q)=>({s:s2,k:s2.split('').map((ch,i)=>ch===' '?' ':q===1&&i%4===1?'k':'n').join(''),li:-1000-r*4-q})));
+    p.bits={src,r,map,c0:C0};panels.push(p);minX=Math.min(minX,p.x);maxX=Math.max(maxX,p.x+p.w);
+    if(r===r0){const m=map.find(q=>q.c===c0)||map[0];entry={p,r:1,c:m.base+1};}
+    y+=p.h+rr2(30,58);
   }
-  for(let i=M.fx.length-1;i>=0;i--){M.fx[i].t+=dt;if(M.fx[i].t>.6)M.fx.splice(i,1);}
-  micDraw(M);
+  const floor=addSolid({x:0,y:y0-40,w:WORLD.W,h:40,kind:'beam',micro:true});solids.push(floor);
+  return{panels,solids,entry,y0,y1:y,src,kind,got:0,need:16,changed:new Map(),t:0};
 }
-function micDraw(M){
-  const cv=$id('fx'),c=cv.getContext('2d'),W=CAM.W,H=CAM.H;
-  c.save();c.setTransform(cv.width/W,0,0,cv.height/H,0,0);
-  c.fillStyle='#04070a';c.fillRect(0,0,W,H);
-  const s=micRow(M,M.r),code=micGet(M,M.r,M.c),ch=code===32?' ':micVis(code),col=KIND_COL[M.p.rows[M.r]?.k?.[M.c]]||'#9cc7e8';
-  // phases: 0 = the character itself, 1 = the lens (pixels, selector tree, bits), 2 = the field of bits you can travel
-  // the zoom: the character grows until it fills the lens, resolves into its stored pixels (electron-microscope),
-  // then the selector tree and the bits that chose those pixels grow in under it, then the field of bits opens
-  let pixK=1,treeK=1,fieldK=1,glyphK=0,grow=1;
-  if(M.mode==='zoom'){const t=M.t,R=M.kind==='rebuild';grow=sl2Ease(t/.75);glyphK=1-sl2Ease((t-.55)/.5);pixK=sl2Ease((t-.5)/.55);treeK=sl2Ease((t-.95)/.7);fieldK=sl2Ease((t-(R?1.4:1.6))/.8);}
-  if(M.mode==='rise'){const u=M.t/.75;fieldK=1-sl2Ease(u/.4);treeK=1-sl2Ease(u/.5);pixK=1-sl2Ease((u-.25)/.4);glyphK=sl2Ease((u-.2)/.4);grow=1-sl2Ease((u-.55)/.45);}
-  const lensH=Math.min(H*.42,300),lx=W/2,ly=lensH*.5+44,lw=Math.min(W-20,420);
-  const G=micGlyph(ch),ps=Math.min(lw*.4/G.W,lensH*.42/G.H),gcy=ly-lensH/2+6+G.H*ps/2;
-  if(glyphK>0){const sz=lerp(26,G.H*ps*1.05,grow);
-    c.globalAlpha=glyphK;c.fillStyle=col;c.shadowColor=col;c.shadowBlur=18*grow;c.font=`bold ${sz}px ui-monospace,Menlo,Consolas,monospace`;c.textAlign='center';c.textBaseline='middle';c.fillText(ch,lx,lerp(H*.5,gcy,grow));c.shadowBlur=0;c.globalAlpha=1;}
-  if(pixK>0||treeK>0)micLens(c,M,ch,code,col,lx,ly,lw,lensH,pixK,treeK);
-  if(fieldK>0)micField(c,M,lensH+70,fieldK);
-  // the words on screen
-  c.globalAlpha=treeK;c.fillStyle='#9cc7c0';c.font='11px ui-monospace,Menlo,monospace';c.textAlign='center';
-  const bits=code.toString(2).padStart(8,'0');
-  c.fillText(`'${ch}' = ${code} = ${bits.slice(0,4)} ${bits.slice(4)} · each bit picks a branch · the branch it reaches holds the pixels`,W/2,22,W-16);
-  if(M.kind==='rebuild'){c.fillStyle='#ffd0da';c.font='bold 13px ui-monospace,Menlo,monospace';c.fillText(`beaten down to bits · rebuild WICk: break and absorb the 1s  ${Math.min(M.got,M.need)}/${M.need}`,W/2,H-150,W-16);}
-  else if(M.mode==='play'){c.fillStyle='#6f8f94';c.font='10px ui-monospace,Menlo,monospace';c.fillText('LIGHT flips a bit · HEAVY punches the whole byte · hit the red parasites · DIVE rises out',W/2,H-150,W-16);}
-  c.globalAlpha=1;c.restore();
+function micEnter(kind){
+  if(MIC.on||MIC.busy)return;const P=PLAYER;let src,r,c;
+  if(P.state==='cursor'&&P.cur&&!P.cur.p.bits){src=P.cur.p;r=P.cur.r;c=P.cur.c;}
+  else{const near=sliceCellNear(P,190);if(near){src=near.p;r=near.r;c=near.c;}}
+  if(!src){let bd=1e9;for(const q of WORLD.panels){if(q.bits||q.disabled||!q.rows)continue;const d=Math.hypot(q.x+q.w/2-P.x,q.y+q.h/2-P.y);if(d<bd){bd=d;src=q;}}
+    if(src){r=Math.floor(src.rows.length/2);c=Math.max(0,src.rows[r].s.search(/\S/));}}
+  if(!src)return;
+  const back={x:P.x,y:P.y,src,r,c};MIC.busy={t:0,dir:1,kind,back,src,r,c};
+  T(kind==='rebuild'?'beatenIntoBits':'zoomIntoBits',1,'white');AUDIO.tone(2200,500,.5,'sine',.04);
 }
-function micLens(c,M,ch,code,col,cx,cy,w,h,pk,k){
-  c.save();c.globalAlpha=pk;
-  const G=micGlyph(ch),ps=Math.min(w*.4/G.W,h*.42/G.H),gx=cx-G.W*ps/2,gy=cy-h/2+6;
-  // the stored picture: lit pixels glow, the rest are dormant
-  const lit=[];
-  for(let y=0;y<G.H;y++)for(let x=0;x<G.W;x++){const on=G.px[y*G.W+x],X=gx+x*ps+ps/2,Y=gy+y*ps+ps/2;
-    if(on){c.globalAlpha=pk*.35;c.fillStyle=col;c.beginPath();c.arc(X,Y,ps*.62,0,Math.PI*2);c.fill();c.globalAlpha=pk;c.fillStyle='#e9fff7';c.beginPath();c.arc(X,Y,ps*.3,0,Math.PI*2);c.fill();lit.push([X,Y]);}
-    else{c.globalAlpha=pk;c.fillStyle='rgba(90,120,140,.22)';c.beginPath();c.arc(X,Y,ps*.16,0,Math.PI*2);c.fill();}}
-  c.globalAlpha=k;if(k<=0){c.restore();return;}
-  // the selector tree: 8 levels, one per bit; the bits choose left (0) or right (1) on the way up
-  const ty0=cy+h/2-12,ty1=gy+G.H*ps+16,tw=w*.9,levels=8,bits=[];for(let b=0;b<8;b++)bits.push((code>>(7-b))&1);
-  let a=cx-tw/2,b=cx+tw/2,px=cx,py=ty0,path=[[px,py]];
-  for(let l=0;l<levels;l++){const mid=(a+b)/2,y=lerp(ty0,ty1,(l+1)/levels),lx=(a+mid)/2,rx=(mid+b)/2;
-    c.strokeStyle='rgba(120,150,175,.18)';c.lineWidth=1;c.beginPath();c.moveTo(px,py);c.lineTo(bits[l]?lx:rx,y);c.stroke();   // the branch not taken
-    const nx=bits[l]?rx:lx;if(bits[l])a=mid;else b=mid;
-    c.strokeStyle=col;c.lineWidth=2;c.beginPath();c.moveTo(px,py);c.lineTo(nx,y);c.stroke();
-    px=nx;py=y;path.push([px,py]);}
-  // the leaf feeds every lit pixel of the stored picture
-  c.strokeStyle='rgba(200,255,233,.10)';c.lineWidth=1;for(const [X,Y] of lit){c.beginPath();c.moveTo(px,py);c.lineTo(X,Y);c.stroke();}
-  // the select lines: each bit, lit or dormant, wired to its level
-  const bx0=cx-w/2+4;
-  for(let l=0;l<8;l++){const y=lerp(ty0,ty1,(l+1)/levels),on=bits[l];
-    c.fillStyle=on?'#c8ffe9':'rgba(90,120,140,.35)';c.fillRect(bx0,y-6,12,12);c.fillStyle=on?'#04070a':'#7f95aa';c.font='9px ui-monospace,Menlo,monospace';c.textAlign='center';c.textBaseline='middle';c.fillText(on?'1':'0',bx0+6,y+.5);
-    c.strokeStyle=on?'rgba(200,255,233,.35)':'rgba(90,120,140,.15)';c.setLineDash([2,3]);c.beginPath();c.moveTo(bx0+14,y);c.lineTo(path[l+1][0],y);c.stroke();c.setLineDash([]);}
-  // signal pulses climbing the chosen path, then lighting the pixels
-  const per=1.3,u=(M.pulse%per)/per,segs=path.length-1;
-  if(u<.8){const f=u/.8*segs,i=Math.min(segs-1,Math.floor(f)),v=f-i,X=lerp(path[i][0],path[i+1][0],v),Y=lerp(path[i][1],path[i+1][1],v);
-    c.fillStyle='#ffffff';c.shadowColor=col;c.shadowBlur=10;c.beginPath();c.arc(X,Y,3,0,Math.PI*2);c.fill();c.shadowBlur=0;}
-  else{const v=(u-.8)/.2;c.globalAlpha=k*(1-v);c.fillStyle='#ffffff';for(const [X,Y] of lit){c.beginPath();c.arc(lerp(px,X,v),lerp(py,Y,v),1.6,0,Math.PI*2);c.fill();}c.globalAlpha=k;}
-  c.restore();
-}
-function micField(c,M,top,k){
-  const W=CAM.W,H=CAM.H,bs=Math.max(9,Math.min(14,W/40)),gap=bs*.9,byteW=8*bs+gap,rowH=bs*3.4;
-  const tx=(M.c*byteW+M.bit*bs)-W/2+bs/2,ty=M.r*rowH;M.cam.x=lerp(M.cam.x,tx,.2);M.cam.y=lerp(M.cam.y,ty,.2);
-  c.save();c.globalAlpha=k;c.beginPath();c.rect(0,top,W,H-top-170);c.clip();
-  const oy=top+(H-top-170)/2-M.cam.y,R0=Math.max(0,M.r-3),R1=Math.min(M.p.rows.length-1,M.r+3);
-  for(let r=R0;r<=R1;r++){const s=micRow(M,r),kk=M.p.rows[r].k||'',y=oy+r*rowH;
-    const c0=Math.max(0,Math.floor(M.cam.x/byteW)-1),c1=Math.min(s.length-1,Math.ceil((M.cam.x+W)/byteW)+1);
-    for(let ci=c0;ci<=c1;ci++){const v=micGet(M,r,ci),ch=s[ci],x0=ci*byteW-M.cam.x,colr=KIND_COL[kk[ci]]||'#9cc7e8';
-      c.fillStyle=ch===' '?'rgba(120,150,175,.25)':colr;c.font=`${bs*1.1}px ui-monospace,Menlo,monospace`;c.textAlign='center';c.textBaseline='bottom';c.fillText(ch===' '?'␠':ch,x0+4*bs,y-2);
-      for(let b=0;b<8;b++){const on=(v>>(7-b))&1,X=x0+b*bs;
-        c.fillStyle=on?colr:'rgba(60,80,95,.35)';c.globalAlpha=k*(on?.9:1);c.fillRect(X+1,y+1,bs-2,bs-2);
-        if(on){c.globalAlpha=k*.18;c.fillRect(X-1,y-1,bs+2,bs+2);}c.globalAlpha=k;}
-      // the trace through the byte: a signal threads the lit bits
-      c.strokeStyle='rgba(200,255,233,.22)';c.lineWidth=1;c.beginPath();let first=true;
-      for(let b=0;b<8;b++)if((v>>(7-b))&1){const X=x0+b*bs+bs/2,Y=y+bs/2;if(first){c.moveTo(X,Y);first=false;}else c.lineTo(X,Y);}c.stroke();}
+function micSwap(){
+  const B=MIC.busy,P=PLAYER;
+  if(B.dir>0){
+    const M=MIC.on=micBuild(B.src,B.r,B.c,B.kind);M.back=B.back;
+    const e=M.entry||{p:M.panels[0],r:1,c:1};
+    if(B.kind==='rebuild'){P.cur&&(P.cur=null);P.dead=0;P.setState('air');const [x,y]=cellXY(e.p,0,e.c);P.x=x;P.y=e.p.y+e.p.h+2;P.vx=P.vy=0;P.iframes=1.5;}
+    else{P.toCursor(e);}
+    for(const p of M.panels)for(let q=0;q<3;q++)p.rows[q].holes=p.rows[q].holes||[];
+    CAM.x=P.x;CAM.y=P.y+60;CAM.ay=P.y;
+    teach(B.kind==='rebuild'?'rebuildbits':'inbits',B.kind==='rebuild'?'beaten down to her bits · punch lit bits to absorb them and rebuild':'her bits: lit ones carry current and hold her · punch them dark, climb them, dive through them · in the text: DIVE + up rises out',4.5);
+  }else{
+    const M=MIC.on,b=M.back;MIC.on=null;micTeardown(M);
+    if(M.kind==='rebuild'){P.cur=null;P.setState('air');P.x=b.x;P.y=b.y;P.vx=0;P.vy=240;P.iframes=2.4;P.flip={t:0,dur:.5,ax:'x',dir:-1};GROW.target=Math.max(GROW.target,GROW.ckK||0,.8);GROW.scans.push({t:0,dur:.6,big:true});T('rebuiltFromBits',1,'jade');}
+    else{const s=b.src.rows[b.r]?.s||'';const c=Math.min(b.c,Math.max(0,s.length-1));P.toCursor({p:b.src,r:b.r,c});}
+    CAM.x=P.x;CAM.y=P.y+60;CAM.ay=P.y;
   }
-  for(const q of M.par){if(q.dead)continue;const X=(q.x)*bs+Math.floor(q.x/8)*gap-M.cam.x,Y=oy+q.r*rowH+bs/2;
-    c.fillStyle='#e0607a';c.beginPath();for(let i=0;i<6;i++){const a=i/6*Math.PI*2+NOW*6;c.lineTo(X+Math.cos(a)*bs*.55,Y+Math.sin(a)*bs*.55*(i%2?.5:1));}c.fill();}
-  for(const f of M.fx){if(f.t<0)continue;const X=(f.k%8)*bs+Math.floor(f.k/8)*byteW-M.cam.x+bs/2,Y=oy+f.r*rowH+bs/2,u=f.t/.6;
-    c.strokeStyle=f.col;c.globalAlpha=k*(1-u);c.lineWidth=2;c.beginPath();c.arc(X,Y,bs*(.6+u*(f.big?2.4:1.4)),0,Math.PI*2);c.stroke();
-    if(f.absorb){c.fillStyle=f.col;c.beginPath();c.arc(lerp(X,W/2,u),lerp(Y,oy+M.r*rowH+bs/2,u),2,0,Math.PI*2);c.fill();}c.globalAlpha=k;}
-  // the caret: her, at bit scale
-  const X=M.c*byteW+M.bit*bs-M.cam.x,Y=oy+M.r*rowH,bl=.6+.4*Math.sin(NOW*10);
-  if(M.kind==='rebuild'){const prog=Math.min(1,M.got/M.need);
-    for(let i=0;i<10;i++){const a=NOW*4+i*.63,r=bs*(.4+.5*Math.random());c.fillStyle=`rgba(200,255,233,${.4+.6*prog})`;c.fillRect(X+bs/2+Math.cos(a)*r-1,Y+bs/2+Math.sin(a)*r-1,2,2);}
-    c.strokeStyle='#c8ffe9';c.lineWidth=2;c.beginPath();c.arc(X+bs/2,Y+bs/2,bs*1.3,-Math.PI/2,-Math.PI/2+prog*Math.PI*2);c.stroke();}
-  else{c.strokeStyle=`rgba(255,255,255,${bl})`;c.lineWidth=2;c.strokeRect(X-1,Y-1,bs+2,bs+2);c.fillStyle='rgba(156,199,232,.25)';c.fillRect(X,Y+bs+3,bs,3);}
-  c.restore();
 }
+function micTeardown(M){
+  for(const p of M.panels){
+    for(const a of WORLD.grid.values()){let j=a.p.indexOf(p);if(j>=0)a.p.splice(j,1);if(p.bar){j=a.b.indexOf(p.bar);if(j>=0)a.b.splice(j,1);}}
+    let j=WORLD.panels.indexOf(p);if(j>=0)WORLD.panels.splice(j,1);if(p.bar){j=WORLD.bars.indexOf(p.bar);if(j>=0)WORLD.bars.splice(j,1);}
+    for(const r of p.rows){const a=WORLD.rowsByLine.get(r.li);if(a){const k=a.findIndex(o=>o.p===p);if(k>=0)a.splice(k,1);if(!a.length)WORLD.rowsByLine.delete(r.li);}}
+    SL2.shattered.delete(p);
+  }
+  for(let i=WORLD.heals.length-1;i>=0;i--)if(M.panels.includes(WORLD.heals[i].p))WORLD.heals.splice(i,1);
+  for(const s of M.solids)removeSolid(s);
+  // the characters she changed down there heal back up here
+  for(const [key,orig] of M.changed){const [r,c]=key.split(':').map(Number);WORLD.heals.push({p:M.src,r,a:c,text:orig,t:6+Math.random()*4,i:0,force:true});}
+}
+// the bits write back into the character above them
+function micSync(M){
+  for(const p of M.panels){const B=p.bits,row=B.src.rows[B.r];if(!row)continue;
+    for(const {c,base} of B.map){let code=0;RING.forEach(([dc,dr],k)=>{if(p.rows[dr].s[base+dc]==='1')code|=1<<(7-k);});
+      const now=micCodeOf(row.s[c]||' ');const key=B.r+':'+c;const want=M.changed.has(key)||code!==now;
+      if(!want)continue;if(!M.changed.has(key))M.changed.set(key,row.s[c]);
+      const ch=code===32?' ':micVis(code);if(row.s[c]!==ch){row.s=row.s.slice(0,c)+ch+row.s.slice(c+1);cellPaint(B.src,B.r,c);}
+      const core=p.rows[1].s;if(core[base+1]!==ch)p.rows[1].s=core.slice(0,base+1)+ch+core.slice(base+2);}}
+}
+function micTick(s,P,dt){
+  const B=MIC.busy;
+  if(B){B.t+=dt;const D=.42;
+    // dive: the camera falls into the character, a flash, and she is in its bits; rising is the same, outward
+    const u=clamp(B.t/D,0,1);
+    if(!B.swapped){CAM.z*=B.dir>0?1+dt*7:1-dt*2.2;if(u>=1){FLASH.white=.9;micSwap();B.swapped=true;B.t2=0;CAM.z*=B.dir>0?.22:3.5;}}
+    else{B.t2+=dt;if(B.t2>.55)MIC.busy=null;}
+    for(const k of ['jump','dodge','attack','heavy','grab'])IN.consume(k);IN.x=IN.y=0;P.iframes=Math.max(P.iframes,.4);
+    return true;}
+  const M=MIC.on;if(!M)return false;M.t+=dt;micSync(M);
+  if(M.kind==='rebuild'&&M.got>=M.need&&!MIC.busy){MIC.busy={t:0,dir:-1,kind:'rebuild'};AUDIO.tone(600,2400,.6,'sine',.05);}
+  if(P.y<M.y0-120){P.x=M.panels[0].x+20;P.y=M.panels[0].y+M.panels[0].h+4;P.vy=0;}   // never lost below the bits
+  return false;
+}
+// DIVE + up inside the text of the bits: rise back out
+function micTryRise(P){if(!MIC.on||MIC.busy||MIC.on.kind==='rebuild')return false;MIC.busy={t:0,dir:-1,kind:'look'};AUDIO.tone(500,2200,.4,'sine',.04);return true;}
+// ── how the bits look: current, not a spreadsheet ──
+const GLOW=new Map();
+function glowSprite(col){if(GLOW.has(col))return GLOW.get(col);const cv=document.createElement('canvas');cv.width=cv.height=64;const g=cv.getContext('2d'),gr=g.createRadialGradient(32,32,0,32,32,32);
+  gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(.18,col);gr.addColorStop(.5,col.replace('rgb(','rgba(').replace(')',',.25)'));gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(0,0,64,64);GLOW.set(col,cv);return cv;}
+const BITCOL={k:'rgb(88,220,170)',i:'rgb(140,180,220)',s:'rgb(240,190,110)',n:'rgb(160,215,250)',c:'rgb(90,120,140)',p:'rgb(130,160,190)',' ':'rgb(90,120,140)'};
+function micDraw(){
+  const M=MIC.on;if(!M)return;const g=bg,z=CAM.z,T0=NOW;
+  g.save();g.setTransform(DPR,0,0,DPR,0,0);
+  // drifting charge in the space between
+  g.globalCompositeOperation='lighter';
+  for(let i=0;i<60;i++){const h=(i*97.13)%1,x=(h*WORLD.W+T0*8*(i%3+1))%WORLD.W,y=M.y0+((i*53.7)%1)*(M.y1-M.y0)+Math.sin(T0*.7+i)*20;g.fillStyle='rgba(120,200,255,.18)';g.fillRect(sx(x),sy(y),1.4,1.4);}
+  let prevCore=null;
+  for(const p of M.panels){if(p.disabled)continue;const B=p.bits,src=B.src.rows[B.r];
+    const cores=[];
+    for(const {c,base} of B.map){const ch=src?.s[c]||' ',col=BITCOL[src?.k?.[c]]||BITCOL.i,spr=glowSprite(col);
+      const node=k=>{const [dc,dr]=RING[k];return cellXY(p,dr,base+dc);},lit=k=>{const [dc,dr]=RING[k];return p.rows[dr].s[base+dc]==='1';};
+      const [cx,cy]=cellXY(p,1,base+1);let n=0;for(let k=0;k<8;k++)if(lit(k))n++;cores.push([cx,cy,n,col]);
+      // current around the ring: a segment carries it only when both ends are lit
+      g.lineWidth=Math.max(1,1.6*z);
+      for(let k=0;k<8;k++){const a=node(k),b=node((k+1)%8),on=lit(k)&&lit((k+1)%8);
+        g.strokeStyle=on?col:'rgba(70,95,110,.25)';g.globalAlpha=on?.55:1;g.setLineDash(on?[3*z,5*z]:[]);g.lineDashOffset=-T0*30*z;
+        g.beginPath();g.moveTo(sx(a[0]),sy(a[1]));g.lineTo(sx(b[0]),sy(b[1]));g.stroke();}
+      g.setLineDash([]);
+      // spokes from the core to the lit bits
+      for(let k=0;k<8;k++)if(lit(k)){const a=node(k);g.strokeStyle=col;g.globalAlpha=.18;g.beginPath();g.moveTo(sx(cx),sy(cy));g.lineTo(sx(a[0]),sy(a[1]));g.stroke();}
+      // the bits
+      for(let k=0;k<8;k++){const [x,y]=node(k);
+        if(lit(k)){const pulse=.75+.25*Math.sin(T0*6+k+base);const r=CW*1.25*z*pulse;g.globalAlpha=.9;g.drawImage(spr,sx(x)-r,sy(y)-r,r*2,r*2);}
+        else{g.globalAlpha=.5;g.strokeStyle='rgba(80,110,130,.6)';g.lineWidth=1;g.beginPath();g.arc(sx(x),sy(y),Math.max(1.2,1.6*z),0,Math.PI*2);g.stroke();}}
+      // the core: as bright as the number of lit bits; the character it makes shows faintly when she is near
+      const r=CW*(.6+n/8*1.4)*z;g.globalAlpha=.35+n/8*.6;g.drawImage(spr,sx(cx)-r,sy(cy)-r,r*2,r*2);
+      if(Math.hypot(PLAYER.x-cx,PLAYER.y+30*PK-cy)<90){g.globalCompositeOperation='source-over';g.globalAlpha=.55;g.fillStyle='#e9fff7';g.font=`${Math.max(8,10*z)}px ui-monospace,Menlo,monospace`;g.textAlign='center';g.textBaseline='middle';g.fillText(ch===' '?'':ch,sx(cx),sy(cy));g.globalCompositeOperation='lighter';}
+    }
+    // the bus: every byte passes its signal to the next, and down to the row below
+    for(let i=0;i+1<cores.length;i++){const a=cores[i],b=cores[i+1],w=(a[2]+b[2])/16;
+      g.globalAlpha=.12+.25*w;g.strokeStyle=a[3];g.lineWidth=1;g.beginPath();g.moveTo(sx(a[0]),sy(a[1]));g.lineTo(sx(b[0]),sy(b[1]));g.stroke();
+      const u=(T0*(.6+w)+i*.37)%1;g.globalAlpha=.8*w;g.fillStyle='#fff';g.fillRect(sx(lerp(a[0],b[0],u))-1.2,sy(lerp(a[1],b[1],u))-1.2,2.4,2.4);}
+    if(prevCore&&cores.length){const a=prevCore,b=cores[0];g.globalAlpha=.14;g.strokeStyle='rgb(120,200,255)';g.beginPath();g.moveTo(sx(a[0]),sy(a[1]));g.bezierCurveTo(sx(a[0]-40),sy((a[1]+b[1])/2),sx(b[0]-40),sy((a[1]+b[1])/2),sx(b[0]),sy(b[1]));g.stroke();
+      const u=(T0*.5)%1;g.globalAlpha=.7;g.fillStyle='#bfe8ff';g.fillRect(sx(lerp(a[0],b[0],u))-1,sy(lerp(a[1],b[1],u))-1,2,2);}
+    if(cores.length)prevCore=cores[cores.length-1];
+  }
+  g.globalCompositeOperation='source-over';g.globalAlpha=1;
+  if(M.kind==='rebuild'){g.fillStyle='#ffd0da';g.font='bold 12px ui-monospace,Menlo,monospace';g.textAlign='center';g.fillText(`rebuilding WICk · ${Math.min(M.got,M.need)}/${M.need} bits`,CAM.W/2,CAM.H*.2);}
+  g.restore();
+}
+// bits panels draw as glass, not text (the current is drawn on top)
+{const pc=panelCache;panelCache=function(p,k){
+  if(!p.bits)return pc.apply(this,arguments);
+  k=Math.pow(2,Math.ceil(Math.log2(k)*3)/3);const key=Math.round(k*100);if(p.cache&&p.ck===key&&!p.dirty)return p.cache;
+  const cv=p.cache||document.createElement('canvas'),W=Math.ceil(p.w*k)+2,H=Math.ceil(p.h*k)+2;if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H;}
+  const c=cv.getContext('2d');c.setTransform(k,0,0,k,0,0);c.clearRect(0,0,p.w+2,p.h+2);c.fillStyle='rgba(4,10,16,.55)';c.fillRect(0,0,p.w,p.h);c.strokeStyle='rgba(120,200,255,.14)';c.strokeRect(.5,.5,p.w-1,p.h-1);
+  p.cache=cv;p.ck=key;p.dirty=false;return cv;};}
+{const cp=cellPaint;cellPaint=function(p){if(p&&p.bits){p.dirty=true;return;}return cp.apply(this,arguments);};}
+{const dl=drawLife;drawLife=function(){dl.apply(this,arguments);if(GAME.slice&&MIC.on)try{micDraw();}catch(e){}};}
 // beaten all the way down: she breaks into bits instead of going back to a checkpoint
 {const lc=loseCode;loseCode=function(P2,dmg,fromX){const pre=GROW.target,dead=lc.apply(this,arguments);
-  if((dead||pre<=GROW.min+.001)&&GAME.slice&&!GAME.sliceMicro){   /* already at her smallest and hit again: beaten down to bits */setTimeout(()=>{if(!GAME.sliceMicro)sliceMicroStart('rebuild');},380);for(let i=0;i<40;i++)spawnMote(P2.x,P2.y+30*PK,sl2R(-300,300),sl2R(100,500),0,'01'[i%2],9);P2.iframes=9;return false;}
+  if((dead||pre<=GROW.min+.001)&&GAME.slice&&!MIC.on&&!MIC.busy){   /* already at her smallest and hit again: beaten down to bits */
+    for(let i=0;i<40;i++)spawnMote(P2.x,P2.y+30*PK,sl2R(-300,300),sl2R(100,500),0,'01'[i%2],9);P2.iframes=9;micEnter('rebuild');return false;}
   return dead;};}
-// the pads in the bits
-{const meaning=padMeaning;padMeaning=function(key){
-  const M=GAME.sliceMicro;if(!M)return meaning(key);
-  return{key,label:({attack:M.kind==='rebuild'?'ABSORB':'FLIP',heavy:'BYTE',jump:M.kind==='rebuild'?'·':'RISE',dodge:M.kind==='rebuild'?'·':'RISE',grab:'GRAB'})[key],action:'native'};};}
+
+// ════════════════════════════════════════════════════════════════
+//  EASTER EGG: the fix that only existed on screen (Jason, 2026-12-13)
+//  While fixing "she can't pop out of the top of the text", Claude edited the copy of the game's code that
+//  is shown as text, not the code that runs, so the bug stayed. This panel holds that edit. Dive in and push
+//  out of the top: she gets stuck exactly like Jason did, the panel admits it, then fixes itself for real.
+// ════════════════════════════════════════════════════════════════
+const EGG_LINES=[
+"// popOut(): Claude's fix, 2026-12-13",
+"// made in the code on screen,",
+"// not in the code that runs",
+"popOut(vx, vy) {",
+"  const C = this.cur;",
+"  this.cur = null; this.setState('air');",
+"  this.vx = vx; this.vy = vy;",
+"  this.x = C.wx; this.y = C.wy - 30 * PK;",
+"  this.noReT = NOW + 0.5; // no re-dive",
+"  if (vy > 0 && C.wy > C.p.y + C.p.h - 35)",
+"    this.y = C.p.y + C.p.h + 1; // clear top",
+"}"];
+function sl2EggPlace(){
+  const lo=STAGES[1].y0,hi=STAGES[2]?.y0??lo+1400,busy=new Set([...LIFE.filter(c=>c.p).map(c=>c.p),...SL2.rippers.map(c=>c.home.p)]);
+  const need=Math.max(...EGG_LINES.map(l=>l.length));
+  const ok=q=>q.t==='p'&&!q.kind&&!q.bits&&!busy.has(q)&&q.rows.length>=EGG_LINES.length&&q.cols>=need;
+  const p=WORLD.panels.filter(q=>ok(q)&&q.y>120&&q.y<lo-80).sort((a,b)=>a.y-b.y)[0]||WORLD.panels.filter(q=>ok(q)&&q.y>lo&&q.y<hi).sort((a,b)=>a.y-b.y)[0];   /* on the Wire, near the start */
+  if(!p)return null;
+  const kinds=lexLines(EGG_LINES);
+  EGG_LINES.forEach((l,i)=>{const row=p.rows[i];row.s=l;row.k=kinds[i];row.holes=[];});
+  p.dirty=true;p.egg=true;return{p,bounces:0,done:false,said:0};
+}
+function sl2EggTick(P){
+  if(SL2.egg===undefined){SL2.egg=sl2EggPlace();
+    const proto=Object.getPrototypeOf(P),po=proto.popOut;
+    proto.popOut=function(vx,vy){if(!this.cur)return;const C=this.cur,E=SL2.egg,r=po.apply(this,arguments);
+      if(E&&!E.done&&C&&C.p===E.p&&vy>0&&C.r<=2){E.bounces++;
+        if(E.bounces<3)E.redive={cell:{p:C.p,r:C.r,c:C.c},at:NOW+.06};
+        else{E.done=true;E.said=NOW;T('fixOnlyOnScreen',1,'amber');
+          // the comment rewrites itself, character by character, in the code that runs this time
+          const fix=["// popOut(): fixed for real in 1.14","// in the code that runs this time,","// not just the code on screen"];
+          fix.forEach((t,i)=>{const row=E.p.rows[i];row.s=' '.repeat(Math.max(row.s.length,t.length));E.p.dirty=true;WORLD.heals.push({p:E.p,r:i,a:0,text:t,t:2.2+i*1.4,i:0,force:true});});}}
+      return r;};}
+  const E=SL2.egg;if(!E)return;
+  if(E.redive&&NOW>=E.redive.at&&P.state!=='cursor'){const c=E.redive.cell;E.redive=null;P.noReT=0;P.toCursor(c);shake(3,0,1);burst(P.cur.wx,P.cur.wy,'amber',10);AUDIO.tone(160,120,.08,'square',.05);}
+}
+function sl2EggDraw(){
+  const E=SL2.egg;if(!E||!E.said)return;const age=NOW-E.said;if(age>7)return;
+  const g=bg,p=E.p,a=Math.min(1,age*3)*Math.min(1,(7-age)/1.2);
+  g.save();g.setTransform(DPR,0,0,DPR,0,0);g.globalAlpha=a;g.fillStyle='#ffd58a';g.font=`${Math.max(10,11*CAM.z*.6)}px ui-monospace,Menlo,monospace`;g.textAlign='center';
+  g.fillText('edited the code on screen.',sx(p.x+p.w/2),sy(p.y+p.h+30));g.fillText("the code that runs didn't change.",sx(p.x+p.w/2),sy(p.y+p.h+16));g.restore();
+}
+// test hooks (step mode only)
+try{if(STEP)window.__sl2={hitBox:(...a)=>hitBox(...a),MIC,SL2,diveTarget:P=>sl2DiveTarget(P)};}catch(e){}
 
 return{get P(){return PLAYER},ascentWin,pileDone,sliceStart,startCredits,startSector,startAscent,cursorEnter,routeRoot,setExtraction,GAME,CAM,IN,HOOK,AUTO,WORLD,GROW,REAL,sx,sy,startGame,autoStart,autoStop,autoFinish,restoreCode,realWorld,realRefresh,get renderer(){return renderer},setHome(x){AUTO.homeX=x}}}var MiniMe=class{pileDone(){try{this.g&&this.g.pileDone()}catch{}}constructor(api){this.api=api||{},this.on=!1,this.driver=null,this.x=null,this.y=null,this.version=VERSION,this.g=null}async start(who,ms2,opts){this.starting&&await this.starting.catch(()=>{});let done;this.starting=new Promise(r=>done=r);try{return await this.start2(who,ms2,opts)}finally{this.starting=null,done()}}async start2(who,ms2,opts){try{if(this.on)return who==="you"&&this.driver!=="you"?await this.takeOver()!==!1:!0;let host=this.api.host;if(!host)return!1;if(await loadAssets(this.api.base||"./"),!document.getElementById("minime-css")){let st2=document.createElement("style");st2.id="minime-css",st2.textContent=CSS,document.head.appendChild(st2)}let root=document.createElement("div");root.className="mm"+(this.api.field?" host-field":"")+(who==="wick"?" auto overlay":""),root.innerHTML=HTML,host.appendChild(root),this.root=root,this.mm={hostApi:this.api,alive:!0,offs:[],raf:0,qs:who==="wick"?"?mute=0&world=game":"?mute=0"},this.g=createGame(root,this.mm);let G2=this.g;this.on=!0,this.driver=who,this.ended=!1,this.points=0,G2.HOOK.ev=(ev,d2)=>{if(ev!=="climb"){if(ev==="ending"){this.wonT||(this.wonT=setTimeout(()=>this.finish(),8e3));return}try{this.api.onEvent&&this.api.onEvent(ev,d2)}catch{}}},$x(root,"xbtn").addEventListener("click",e=>{e.stopPropagation(),this.stop(!1)}),G2.GAME.quiet=who==="wick",G2.HOOK.noKeys=who==="wick",G2.GAME.overlay=who==="wick",G2.startGame();let A2=this.api,code=A2.code;if(this.real=who==="wick"&&!!(code&&typeof code.blocks=="function"&&typeof code.geo=="function"),this.real){let geo=code.geo(),E2=A2.holo&&A2.holo.E,homeX=E2?E2.x:geo.W/2;G2.HOOK.real=code,G2.realWorld({W:geo.W,H:geo.H,floor:geo.floor,blocks:code.blocks(),figureH:A2.figureH||27,homeX}),G2.P.spawn(Math.max(20,Math.min(geo.W-20,homeX)),G2.REAL.floorY),G2.P.iframes=0,this.root.classList.add("real"),this.lastBlocks=performance.now()}if(who==="you"&&opts&&opts.slice)G2.sliceStart();if(who==="you"&&A2.field&&!(opts&&opts.campaign==="inner")){const O=this.mm.dbg&&this.mm.dbg.OPEN;if(O)O.on=!1;G2.startAscent()}if(who==="wick"){let sec=ms2?ms2/1e3:1e9;G2.autoStart(Math.max(6,sec-6),()=>this.finish());G2.AUTO.mood=opts&&opts.mood||""}return this.track(),ms2&&who!=="wick"&&(this.timer=setTimeout(()=>this.stop(!1),ms2)),!0}catch(e){return console.warn("[minime] could not start",e),this.teardown(),!1}}takeOver(){let G2=this.g;if(G2){if(this.real){try{this.api.code.restore()}catch{}return this.teardown(),this.start2("you",0)}this.driver="you",G2.autoStop(),G2.GAME.quiet=!1,G2.HOOK.noKeys=!1,G2.GAME.overlay=!1,this.root.classList.remove("auto","overlay"),window.dispatchEvent(new Event("resize"))}}track(){if(!this.on)return;let G2=this.g,P2=G2&&G2.P;if(P2){this.x=G2.sx(P2.x),this.y=G2.sy(P2.y);let E2=this.api.holo&&this.api.holo.E;if(E2&&G2.CAM.z&&G2.setHome(G2.CAM.x+(E2.x-G2.CAM.W/2)/G2.CAM.z),this.driver==="wick"){let A2=G2.AUTO,k2=A2.phase!=="play"?A2.phase:A2.goal&&A2.goal.k;if(k2&&k2!==this.lastGoal){this.lastGoal=k2;let L2={stroll:"walk(slow)",cursor:"cursor()",look:"look()",run:"run()",climb:"climb(code)",toss:"throw(code)",fight:"fight(creature)",showoff:"kick()",pickup:"fetch(bit)",explore:"explore()",scale:"climb(top)",weapon:"rip(weapon)",combo:"combo(creature)",breakfix:"break(code)",pastime:"pastime()",flair:"flip()",trip:"trip(far)",prompt:"fight(prompt)",rewrite:"rewrite(code)",home:"goHome()",wave:"wave()",restore:"restore(code)"}[k2],H2=this.api.holo;if(L2&&H2&&typeof H2.cmd=="function")try{H2.cmd({x:this.x,y:this.y-14},"mini."+L2)}catch{}}}if(this.real&&performance.now()-this.lastBlocks>2e3){this.lastBlocks=performance.now();try{let geo=this.api.code.geo();G2.realRefresh(this.api.code.blocks(),geo.floor)}catch{}}this.points=(G2.GAME.kills||0)*5+(G2.GAME.rips||0)+Math.floor((G2.GAME.maxY||0)/400)}this.trackRaf=requestAnimationFrame(()=>this.track())}stop(now){if(!this.on||this.stopping)return;let G2=this.g;if(now||!G2){this.finish();return}if(this.stopping=!0,this.driver==="wick"){G2.autoFinish(),this.safety=setTimeout(()=>this.finish(),9e3);return}try{G2.restoreCode()}catch{}this.safety=setTimeout(()=>this.finish(),1300)}finishNow(){this.ended=!0;let pts=this.points||0;try{this.api.code&&this.api.code.restore&&this.api.code.restore()}catch{}this.teardown();try{this.api.onEvent&&this.api.onEvent("end",pts)}catch{}}finish(){if(this.ended)return;this.ended=!0;let pts=this.points||0;this.root&&this.root.classList.add("fade"),setTimeout(()=>{this.teardown();try{this.api.onEvent&&this.api.onEvent("end",pts)}catch{}},380)}teardown(){clearTimeout(this.timer),clearTimeout(this.safety),clearTimeout(this.wonT),this.wonT=null,cancelAnimationFrame(this.trackRaf);let M2=this.mm;if(M2){M2.alive=!1,cancelAnimationFrame(M2.raf);for(let f of M2.offs)try{f()}catch{}M2.offs=[]}try{let r=this.g&&this.g.renderer;r&&(r.dispose(),r.forceContextLoss())}catch{}this.root&&this.root.remove(),this.root=null,this.g=null,this.mm=null,this.on=!1,this.real=!1,this.ended=!1,this.stopping=!1,this.driver=null,this.x=this.y=null}};function $x(root,id2){return root.querySelector('[data-mm="'+id2+'"]')}export{MiniMe as default};
 if (__rcPrevThree === undefined) delete globalThis.__THREE__; else globalThis.__THREE__ = __rcPrevThree;
