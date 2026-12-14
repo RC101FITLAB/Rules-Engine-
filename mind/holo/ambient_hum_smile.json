@@ -1,0 +1,26 @@
+{
+  "file": "ambient_hum_smile.mp4",
+  "state": "ambient_hum_smile",
+  "fps": 24,
+  "frames": 132,
+  "loop": [
+    0,
+    132
+  ],
+  "source": "recorded",
+  "once": true,
+  "next": "idle",
+  "cues": [],
+  "weight": 1,
+  "playback": "one-shot",
+  "body": false,
+  "sha256": "50bcbdc309b9cefa11416f0a07d2067e1bd94be0483b91478bd8c6fc54faba64",
+  "full_body": false,
+  "framing": "portrait",
+  "start_pose": "neutral_bust_idle",
+  "end_pose": "neutral_bust_idle",
+  "play_once": true,
+  "next_state": "idle",
+  "fal_request_id": "01a27231-dce7-7ac1-9821-5c445922c933",
+  "fal_endpoint": "minimax/h3-max/image-to-video"
+}

@@ -1,0 +1,26 @@
+{
+  "file": "idle_to_fullbody_stepback.mp4",
+  "state": "idle_to_fullbody_stepback",
+  "fps": 24,
+  "frames": 60,
+  "loop": [
+    0,
+    60
+  ],
+  "source": "recorded",
+  "once": true,
+  "next": "fullbody_to_idle_stepin",
+  "cues": [],
+  "weight": 1,
+  "playback": "one-shot",
+  "body": false,
+  "sha256": "9925943183956c74847a96c6b5eee2e0c8b30b22ccd695ed171348d591875904",
+  "full_body": false,
+  "framing": "mixed",
+  "start_pose": "neutral_bust_idle",
+  "end_pose": "neutral_fullbody_stand",
+  "play_once": true,
+  "next_state": "fullbody_to_idle_stepin",
+  "fal_request_id": "01a27232-d898-7c92-9440-a092b3425442",
+  "fal_endpoint": "minimax/h3-max/image-to-video"
+}

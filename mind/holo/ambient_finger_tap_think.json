@@ -1,0 +1,26 @@
+{
+  "file": "ambient_finger_tap_think.mp4",
+  "state": "ambient_finger_tap_think",
+  "fps": 24,
+  "frames": 108,
+  "loop": [
+    0,
+    108
+  ],
+  "source": "recorded",
+  "once": true,
+  "next": "idle",
+  "cues": [],
+  "weight": 1,
+  "playback": "one-shot",
+  "body": false,
+  "sha256": "c7a7ba870a664e6613413eec1527daf4ea04ecc22d164474745a7a554a3588e0",
+  "full_body": false,
+  "framing": "portrait",
+  "start_pose": "neutral_bust_idle",
+  "end_pose": "neutral_bust_idle",
+  "play_once": true,
+  "next_state": "idle",
+  "fal_request_id": "01a27232-d915-73c2-baad-15a3cbdf2c94",
+  "fal_endpoint": "minimax/h3-max/image-to-video"
+}

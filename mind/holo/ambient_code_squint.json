@@ -1,0 +1,26 @@
+{
+  "file": "ambient_code_squint.mp4",
+  "state": "ambient_code_squint",
+  "fps": 24,
+  "frames": 108,
+  "loop": [
+    0,
+    108
+  ],
+  "source": "recorded",
+  "once": true,
+  "next": "idle",
+  "cues": [],
+  "weight": 1,
+  "playback": "one-shot",
+  "body": false,
+  "sha256": "37df3cc9babb1810e87673bcf784a3cc2e03d840c1eb928302fa43747db4f520",
+  "full_body": false,
+  "framing": "portrait",
+  "start_pose": "neutral_bust_idle",
+  "end_pose": "neutral_bust_idle",
+  "play_once": true,
+  "next_state": "idle",
+  "fal_request_id": "01a27232-d911-77d1-8dc4-7ca739e88d8e",
+  "fal_endpoint": "minimax/h3-max/image-to-video"
+}

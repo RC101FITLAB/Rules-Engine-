@@ -1,0 +1,26 @@
+{
+  "file": "ambient_chin_rest_brief.mp4",
+  "state": "ambient_chin_rest_brief",
+  "fps": 24,
+  "frames": 144,
+  "loop": [
+    0,
+    144
+  ],
+  "source": "recorded",
+  "once": true,
+  "next": "idle",
+  "cues": [],
+  "weight": 1,
+  "playback": "one-shot",
+  "body": false,
+  "sha256": "0414501de48337615faac8f650303994a6b123587fc504edffae9d99df384fc8",
+  "full_body": false,
+  "framing": "portrait",
+  "start_pose": "neutral_bust_idle",
+  "end_pose": "neutral_bust_idle",
+  "play_once": true,
+  "next_state": "idle",
+  "fal_request_id": "01a27231-e052-7ab0-89e4-61ccaaa80c2e",
+  "fal_endpoint": "minimax/h3-max/image-to-video"
+}

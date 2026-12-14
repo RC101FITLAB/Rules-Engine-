@@ -1,0 +1,26 @@
+{
+  "file": "post_nap_yawn_bust.mp4",
+  "state": "post_nap_yawn_bust",
+  "fps": 24,
+  "frames": 96,
+  "loop": [
+    0,
+    96
+  ],
+  "source": "recorded",
+  "once": true,
+  "next": "idle",
+  "cues": [],
+  "weight": 1,
+  "playback": "one-shot",
+  "body": false,
+  "sha256": "7870ae6d8d041b08d06220bb1681d077d1cce2932d9c86e3a09f7efe07061bf7",
+  "full_body": false,
+  "framing": "portrait",
+  "start_pose": "eyes_closed_doze",
+  "end_pose": "neutral_bust_idle",
+  "play_once": true,
+  "next_state": "idle",
+  "fal_request_id": "01a27231-dce6-7d52-9703-312ed4ff9fd4",
+  "fal_endpoint": "minimax/h3-max/image-to-video"
+}

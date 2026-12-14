@@ -1,0 +1,26 @@
+{
+  "file": "ambient_eyebrow_thought.mp4",
+  "state": "ambient_eyebrow_thought",
+  "fps": 24,
+  "frames": 108,
+  "loop": [
+    0,
+    108
+  ],
+  "source": "recorded",
+  "once": true,
+  "next": "idle",
+  "cues": [],
+  "weight": 1,
+  "playback": "one-shot",
+  "body": false,
+  "sha256": "743712587f6f69aebb8b4e7ab4f19a7253f777beee76ebe7e923d93b7fad44af",
+  "full_body": false,
+  "framing": "portrait",
+  "start_pose": "neutral_bust_idle",
+  "end_pose": "neutral_bust_idle",
+  "play_once": true,
+  "next_state": "idle",
+  "fal_request_id": "01a27231-e04f-79b1-a71d-07c7b703f89f",
+  "fal_endpoint": "minimax/h3-max/image-to-video"
+}

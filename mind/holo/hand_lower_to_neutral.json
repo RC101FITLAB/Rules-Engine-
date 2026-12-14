@@ -1,0 +1,26 @@
+{
+  "file": "hand_lower_to_neutral.mp4",
+  "state": "hand_lower_to_neutral",
+  "fps": 24,
+  "frames": 48,
+  "loop": [
+    0,
+    48
+  ],
+  "source": "recorded",
+  "once": true,
+  "next": "idle",
+  "cues": [],
+  "weight": 1,
+  "playback": "one-shot",
+  "body": false,
+  "sha256": "a3baf27cf046ba8f2f67b4e107565b9f3cd9391545e8308b29e353ae2559b345",
+  "full_body": false,
+  "framing": "portrait",
+  "start_pose": "raised_hand_gesture",
+  "end_pose": "neutral_bust_idle",
+  "play_once": true,
+  "next_state": "idle",
+  "fal_request_id": "01a27232-d915-7ae3-a93b-ba0f59818497",
+  "fal_endpoint": "minimax/h3-max/image-to-video"
+}

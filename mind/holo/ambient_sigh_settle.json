@@ -1,0 +1,26 @@
+{
+  "file": "ambient_sigh_settle.mp4",
+  "state": "ambient_sigh_settle",
+  "fps": 24,
+  "frames": 120,
+  "loop": [
+    0,
+    120
+  ],
+  "source": "recorded",
+  "once": true,
+  "next": "idle",
+  "cues": [],
+  "weight": 1,
+  "playback": "one-shot",
+  "body": false,
+  "sha256": "b1ee41aabee6c86fa9cfcb749c76a3859d5df4b39a9af785c7d853ea82642589",
+  "full_body": false,
+  "framing": "portrait",
+  "start_pose": "neutral_bust_idle",
+  "end_pose": "neutral_bust_idle",
+  "play_once": true,
+  "next_state": "idle",
+  "fal_request_id": "01a27231-e052-7501-92ec-6c4cfb486ea9",
+  "fal_endpoint": "minimax/h3-max/image-to-video"
+}

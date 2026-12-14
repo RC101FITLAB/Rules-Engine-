@@ -1,0 +1,26 @@
+{
+  "file": "pre_doze_heavy_eyes.mp4",
+  "state": "pre_doze_heavy_eyes",
+  "fps": 24,
+  "frames": 108,
+  "loop": [
+    0,
+    108
+  ],
+  "source": "recorded",
+  "once": true,
+  "next": "doze",
+  "cues": [],
+  "weight": 1,
+  "playback": "one-shot",
+  "body": false,
+  "sha256": "5379be3e9e10906544c7becfa8be5a790a96d549de871cb87dc37797998bd06e",
+  "full_body": false,
+  "framing": "portrait",
+  "start_pose": "neutral_bust_idle",
+  "end_pose": "eyes_closed_doze",
+  "play_once": true,
+  "next_state": "doze",
+  "fal_request_id": "01a27232-d917-7691-9207-0c96970efa55",
+  "fal_endpoint": "minimax/h3-max/image-to-video"
+}

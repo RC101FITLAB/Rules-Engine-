@@ -1,0 +1,26 @@
+{
+  "file": "ambient_head_tilt_listen.mp4",
+  "state": "ambient_head_tilt_listen",
+  "fps": 24,
+  "frames": 120,
+  "loop": [
+    0,
+    120
+  ],
+  "source": "recorded",
+  "once": true,
+  "next": "idle",
+  "cues": [],
+  "weight": 1,
+  "playback": "one-shot",
+  "body": false,
+  "sha256": "06ef6dc9135df8a8277baab3af2df2112ea342d1595e0a5a3f847ac1fee99c28",
+  "full_body": false,
+  "framing": "portrait",
+  "start_pose": "neutral_bust_idle",
+  "end_pose": "neutral_bust_idle",
+  "play_once": true,
+  "next_state": "idle",
+  "fal_request_id": "01a27231-e052-7501-92ec-6c57f57aca64",
+  "fal_endpoint": "minimax/h3-max/image-to-video"
+}

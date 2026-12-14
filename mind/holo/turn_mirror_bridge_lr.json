@@ -1,0 +1,26 @@
+{
+  "file": "turn_mirror_bridge_lr.mp4",
+  "state": "turn_mirror_bridge_lr",
+  "fps": 24,
+  "frames": 53,
+  "loop": [
+    0,
+    53
+  ],
+  "source": "recorded",
+  "once": true,
+  "next": "gaze_return_center",
+  "cues": [],
+  "weight": 1,
+  "playback": "one-shot",
+  "body": false,
+  "sha256": "8e51626201ad9dc8fc0d854bf019c2f69aae86f85cb5a0515e452232590e29f7",
+  "full_body": false,
+  "framing": "portrait",
+  "start_pose": "neutral_bust_idle_left",
+  "end_pose": "neutral_bust_idle_right",
+  "play_once": true,
+  "next_state": "gaze_return_center",
+  "fal_request_id": "01a27231-dd27-74d3-8e25-54c2051ab48a",
+  "fal_endpoint": "minimax/h3-max/image-to-video"
+}

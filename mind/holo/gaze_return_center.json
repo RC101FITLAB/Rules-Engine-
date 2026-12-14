@@ -1,0 +1,26 @@
+{
+  "file": "gaze_return_center.mp4",
+  "state": "gaze_return_center",
+  "fps": 24,
+  "frames": 48,
+  "loop": [
+    0,
+    48
+  ],
+  "source": "recorded",
+  "once": true,
+  "next": "idle",
+  "cues": [],
+  "weight": 1,
+  "playback": "one-shot",
+  "body": false,
+  "sha256": "3f7c5746c8c831c5c6120424f478ac62c5f383890bc462f92c5087b885b9de47",
+  "full_body": false,
+  "framing": "portrait",
+  "start_pose": "off_axis_gaze_hold",
+  "end_pose": "neutral_bust_idle",
+  "play_once": true,
+  "next_state": "idle",
+  "fal_request_id": "01a27231-dce7-75a3-905a-49c9c8c5f3e6",
+  "fal_endpoint": "minimax/h3-max/image-to-video"
+}

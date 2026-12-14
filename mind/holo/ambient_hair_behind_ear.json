@@ -1,0 +1,26 @@
+{
+  "file": "ambient_hair_behind_ear.mp4",
+  "state": "ambient_hair_behind_ear",
+  "fps": 24,
+  "frames": 96,
+  "loop": [
+    0,
+    96
+  ],
+  "source": "recorded",
+  "once": true,
+  "next": "idle",
+  "cues": [],
+  "weight": 1,
+  "playback": "one-shot",
+  "body": false,
+  "sha256": "1a35cdbf19edd483106c9f0d9c29120b7348e87ac92d9592f22a9aad4c33488a",
+  "full_body": false,
+  "framing": "portrait",
+  "start_pose": "neutral_bust_idle",
+  "end_pose": "neutral_bust_idle",
+  "play_once": true,
+  "next_state": "idle",
+  "fal_request_id": "01a27231-e04c-7011-aebb-09fb6a870962",
+  "fal_endpoint": "minimax/h3-max/image-to-video"
+}
