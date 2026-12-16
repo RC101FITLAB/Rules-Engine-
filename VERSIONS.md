@@ -7,6 +7,7 @@ Every release is kept in this repository's history. A new version never overwrit
 
 | Version | What changed | Play | Code |
 |---|---|---|---|
+| v5.05 | Wick is one thing: cursor, emitter and arms; she roams under the game | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/3e360e56df/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/3e360e56df/index.html) |
 | v5.04 | Battle starts when her memory is full; arcade-deck Wick as her real cursor; mind strips drawn like her brain | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/16498e29ef/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/16498e29ef/index.html) |
 | v5.03 | Battle fixes, think slowly, brain tape saves with the log | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/a83d21ea62/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/a83d21ea62/index.html) |
 | v5.02 | Gamer Wick projected by her emitter with IK arms, small EQ up top, mind strips for every AI | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/a9b34dbbbe/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/a9b34dbbbe/index.html) |
