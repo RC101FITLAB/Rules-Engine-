@@ -7,6 +7,7 @@ Every release is kept in this repository's history. A new version never overwrit
 
 | Version | What changed | Play | Code |
 |---|---|---|---|
+| v5.14 | Wave 1: Breakout, Invaders and Snake with her rig and code-ring signals | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/a5e4477e09/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/a5e4477e09/index.html) |
 | v5.13 | Faces off the pieces; she reaches out of the field into the bay and up to the question; clean hand-off | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/ffea4e27db/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/ffea4e27db/index.html) |
 | v5.12 | The cartridge pick: she finds a game in the bay and pulls it up into the field | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/344e96e4c7/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/344e96e4c7/index.html) |
 | v5.11 | Twenty questions with her cursor rig: she works the engine with her hands | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/66e4f5e443/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/66e4f5e443/index.html) |
