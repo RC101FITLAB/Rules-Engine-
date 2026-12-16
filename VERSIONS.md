@@ -7,6 +7,7 @@ Every release is kept in this repository's history. A new version never overwrit
 
 | Version | What changed | Play | Code |
 |---|---|---|---|
+| v5.16 | Rules Engine v5.16: playing against her | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/40c3314d68/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/40c3314d68/index.html) |
 | v5.15 | Every game she plays gets her rig and code signals; test games | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/b8e2855d41/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/b8e2855d41/index.html) |
 | v5.14 | Wave 1: Breakout, Invaders and Snake with her rig and code-ring signals | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/a5e4477e09/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/a5e4477e09/index.html) |
 | v5.13 | Faces off the pieces; she reaches out of the field into the bay and up to the question; clean hand-off | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/ffea4e27db/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/ffea4e27db/index.html) |
