@@ -7,6 +7,7 @@ Every release is kept in this repository's history. A new version never overwrit
 
 | Version | What changed | Play | Code |
 |---|---|---|---|
+| v5.10 | Her cursor rig is one shared piece for every game (arcade or fingers) | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/c5ec2e717a/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/c5ec2e717a/index.html) |
 | v5.09 | Her core glows while she plays; smoother cursor | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/19ed1a15c3/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/19ed1a15c3/index.html) |
 | v5.08 | Pong: her core under her, white signal chain on presses, projected springy controls, fast signal lines | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/2abab655f9/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/2abab655f9/index.html) |
 | v5.07 | Smoother while she thinks: word work spread over frames, field eases off when frames run long | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/10fc434ad3/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/10fc434ad3/index.html) |
