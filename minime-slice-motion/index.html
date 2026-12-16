@@ -1,0 +1,16 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>WICk · test slice with real motion</title>
+<style>html,body{margin:0;height:100%;background:#05080b;overflow:hidden;overscroll-behavior:none;touch-action:none}
+#game{position:fixed;inset:0}#again{position:fixed;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;gap:12px;color:#cfe9e2;font:14px ui-monospace,Menlo,monospace;background:#05080b}
+#again button{padding:12px 22px;background:#0f2128;border:1px solid #57c4a0;color:#e9fff7;font:600 14px ui-monospace,Menlo,monospace;border-radius:6px}</style></head>
+<body><div id="game"></div><div id="again"><div>WICk · test slice: the tokens floor</div><button onclick="location.reload()">Play</button></div>
+<script type="module">
+// A plain host for the Mini-Me test slice: the whole screen is the game, nothing from Rules Engine around it.
+const base = new URL('../mind/minime/', location.href).href;
+const v = await (await fetch(base + 'version.json', { cache: 'no-store' })).json();
+const K = (await import(base + v.module + '?v=' + v.version)).default;
+const host = document.getElementById('game');
+const mm = new K({ host, base, motion: true, onEvent: (ev) => { if (ev === 'end') { document.getElementById('again').style.display = 'flex'; } } });
+window.MM = mm;
+mm.start('you', 0, { campaign: 'inner', slice: true });
+</script></body></html>

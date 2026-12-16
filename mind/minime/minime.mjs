@@ -5424,7 +5424,7 @@ const WickBlade = (() => {
   return {intersects,hook:tetherHead,profile,carryMode,paintClass,ring,magnetic,isWord,sample,sweep,paint,block};
 })();
 
-var VERSION="1.18.0",CSS=`
+var VERSION="1.19.0",CSS=`
 .mm.micro-possessed .ascent-tools,.mm.micro-possessed .sector-controls,.mm.micro-possessed .settle-control{display:none!important}
 
   .mm{position:absolute;inset:0;z-index:4;background:#0a0d11;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;font-family:ui-monospace,Menlo,Consolas,"DejaVu Sans Mono",monospace;color:.mm [data-mm="cfe"]0ee}
@@ -18245,6 +18245,12 @@ async function mlLoad(){
     ML.clips=mo.clips;ML.byId=Object.fromEntries(mo.clips.map(c=>[c.id,c]));ML.segs=sg;ML.poses=po;
     for(let i=0;i<ML_NB;i++){ML.from.push(new Ri);ML.SQ.push(new Ri);ML.LQ.push(new Ri);ML.LQ2.push(new Ri);}
     mlPrepSegments();ML.loopSpeed={};
+    if(po.stance&&po.stance.q){ML.guardQ=po.stance.q.map(q=>new Ri(q[0],q[1],q[2],q[3]));ML.guardB=['clavL','armL','foreL','handL','clavR','armR','foreR','handR'].map(n=>RIG.idx[n]);}
+    // her idle dances (in place, natural speed), offered to the slice's idle director as extra beats
+    ML.idles={};for(const [id,s0,e0,name] of [['X10',30,170,'spin dance'],['X14',10,null,'taunt'],['X15',30,null,'victory pose'],['S04',0,null,'stance shuffle']]){
+      const c=ML.byId[id];if(!c)continue;const e=e0??c.frames-2;mlSample(c,s0,ML.SQ,ML.SR);const hf=V3(0,0,1).applyQuaternion(ML.SQ[0]);
+      ML.idles[name]={c,s0,e,yaw:Math.atan2(hf.x,hf.z),len:(e-s0)/30};
+      if(typeof IDLE_BEATS!=='undefined'&&!IDLE_BEATS.some(b=>b[0]===name))IDLE_BEATS.push([name,3.5,(e-s0)/30,.6]);}
     for(const id of ['L03','L05']){const c=ML.byId[id];if(!c)continue;const a=mlRoot(c,0),b=mlRoot(c,c.frames-1);ML.loopSpeed[id]=Math.hypot(b[0]-a[0],b[2]-a[2])/((c.frames-1)/30);}
     ML.ready=true;mlEv({type:'motionReady',clips:mo.clips.length,moves:Object.keys(sg).length});
   }catch(e){ML.failed=String(e);mlEv({type:'motionFailed',error:ML.failed});}
@@ -18272,17 +18278,20 @@ function mlPrepSegments(){
     m.vscale=m.kind==='ground'?Math.min(1,.45/Math.max(.01,m.peak)):Math.min(1,.95/Math.max(.01,m.peak));
     m.clipRef=ML.byId[m.clip];m.plane=(id==='cartwheel'||id==='capoeira');m.addSpin={roundhouse:-360}[id]||0;
     m.step=id.startsWith('w_')?(['w_hammer','w_push','w_sweep','w_squat','w_slam','w_floor','w_jumpslam'].includes(id)?.34:.22):({punch:.2,backfist:.18,front:.24,sidekick:.26,crescent:.2,highkick:.18,roundhouse:.22,uppercut:.16,slam:.3}[id]??0);
-    m.tscale={roll:.4,slide:.45,front:.5,tornado:.6,butterfly:.6,flash:.5,flipaxe:.5}[id]??.75;
+    m.tscale={roll2:.6,run_punch:.45,run_kick:.42,slide_out:.65,skid:.65,roll:.4,slide:.45,front:.5,tornado:.6,butterfly:.6,flash:.5,flipaxe:.5}[id]??.75;
+    // animation chat, build 2: earlier cancels on the long moves; build 3: the new movement takes keep their full height
+    if(['butterfly','capoeira','cartwheel','roll','flipaxe','finisher','w_jumpslam','crescent'].includes(id))m.cancel=Math.min(m.cancel,Math.max((m.hitG[0]??0)+6,m.len*.55));
+    if(['slide_out','roll2','skid'].includes(id))m.vscale=1;
   }
 }
 // combo routes from the lab: stages, with random picks so presses don't repeat
-const ML_SG={L:[['punch','backfist'],['front','sidekick'],['crescent','highkick'],['roundhouse','tornado','k540']],
-  H:[['uppercut','dragon'],['crescent','roundhouse'],['slam','finisher','flipaxe']],air:['air_side','air_scissor','air_spin']};
+const ML_SG={L:[['backfist','front'],['sidekick','highkick'],['crescent','roundhouse'],['tornado','k540','roundhouse']],
+  H:[['crescent','roundhouse'],['uppercut','dragon'],['slam','finisher','flipaxe']],big:['butterfly','flash','capoeira','cartwheel'],air:['air_side','air_scissor','air_spin']};
 function mlPick(list,key){const ok=list.filter(x=>ML.segs[x]&&ML.segs[x].clipRef),opts=ok.filter(x=>x!==ML.last[key]);const v=opts[Math.floor(Math.random()*opts.length)]||ok[0];ML.last[key]=v;return v;}
 function mlStart(id,P,kind){
   const m=ML.segs[id];if(!m||!m.clipRef)return false;
   for(let i=0;i<ML_NB;i++)ML.from[i].copy(RIG.bones[i].quaternion);
-  ML.seg={m,id,t:0,hitIdx:0,stepDone:0,kind,hits:new Set(),fromY:RIG.bones[0].position.y};
+  ML.seg={m,id,t:0,hitIdx:0,stepDone:0,kind,hits:new Set(),fromY:RIG.bones[0].position.y,yOff:undefined};ML.lastFight=NOW;
   mlSample(m.clipRef,m.s,ML.SQ,ML.SR);ML.seg.prevR=[ML.SR[0],ML.SR[2]];ML.seg.y0=ML.SR[1];mlSample(m.clipRef,m.c,ML.SQ,ML.SR);ML.seg.yc=ML.SR[1];
   // face the nearest target in reach (the lock-on the game already has)
   let best=null,bd=130*PK;for(const t of targets()){const d=Math.hypot(t.x-P.x,t.y-(P.y+30*PK));if(d<bd){bd=d;best=t;}}if(best)P.face=Math.sign(best.x-P.x)||P.face;
@@ -18291,8 +18300,10 @@ function mlStart(id,P,kind){
 function mlAct(P,kind){   // kind 'L' | 'H'
   const cb=ML.combo,fresh=NOW-cb.lastT>1.1;if(fresh){cb.stage.L=cb.stage.H=0;cb.n=0;}
   if(ML.seg&&ML.seg.t<ML.seg.m.cancel){ML.queued=kind;return;}
-  const air=P.state==='air';let id;
+  const air=P.state==='air',running=!air&&Math.abs(P.vx)/Math.max(1e-3,P.s)>(ML.loopSpeed.L05||2)*.7;let id;
   if(air)id=mlPick(ML_SG.air,'air');
+  else if(running&&ML.segs.run_punch)id=kind==='L'?'run_punch':'run_kick';            // build 3: attacks out of a run
+  else if(kind==='H'&&cb.stage.L>=3)id=mlPick(ML_SG.big,'big');                         // three lights, then something big
   else{const S=ML_SG[kind],st=Math.min(cb.stage[kind],S.length-1);id=mlPick(S[st],kind+st);cb.stage[kind]=(cb.stage[kind]+1)%S.length;}
   if(mlStart(id,P,kind))cb.n++;
 }
@@ -18308,7 +18319,16 @@ function mlTick(P,dt){
   if(!busyOwn&&(P.state==='ground'||P.state==='air')){
     if(IN.pressed('attack',.12,NOW)){IN.consume('attack');mlAct(P,'L');}
     else if(IN.pressed('heavy',.12,NOW)){IN.consume('heavy');mlAct(P,'H');}
+    // Jason's UAT (via the animation chat): DIVE is the combat roll, never the lying-back slide. Only when there's no code to dive into.
+    else if(P.state==='ground'&&IN.pressed('dodge',.12,NOW)&&ML.segs.roll2&&(!ML.seg||ML.seg.t>=ML.seg.m.cancel)){
+      let code=false;try{code=!!(sliceCell(P)||sl2DiveTarget(P));}catch(e){}
+      if(!code){IN.consume('dodge');const d=Math.abs(IN.x)>.3?Math.sign(IN.x):P.face;P.face=d;if(mlStart('roll2',P,'R')){P.iframes=Math.max(P.iframes||0,.4);ML.seg.lockFace=P.face;}}}
   }
+  // build 3: reversing the stick out of a full run plays the skid and turn
+  if(!ML.seg&&!busyOwn&&P.state==='ground'&&ML.segs.skid&&Math.abs(IN.x)>.6&&Math.sign(IN.x)===-P.face&&Math.abs(P.vx)/Math.max(1e-3,P.s)>(ML.loopSpeed.L05||2)*.65){
+    const f0=P.face;if(mlStart('skid',P,'S')){ML.seg.lockFace=f0;ML.seg.turnTo=-f0;}}
+  ML.idleNow=s&&s.beat&&ML.idles[s.beat.name]?ML.idles[s.beat.name]:null;
+  if(ML.idleNow){ML.idleNow.t=ML.idleNow.s0+(s.idle-s.beat.t0)*30;}
   const G=ML.seg;
   if(G){const m=G.m;
     if(busyOwn||P.state==='hurt'){ML.seg=null;ML.fade=1;}
@@ -18320,7 +18340,7 @@ function mlTick(P,dt){
         const n=hitBox(tip.x-r,tip.y-r,tip.x+r,tip.y+r,A,P.face,G.hits);
         burst(tip.x,tip.y,n?'white':'ice',n?(heavy?16:9):4);mlEv({type:'hit',id:G.id,limb:m.limb,landed:n,x:Math.round(tip.x-P.x),y:Math.round(tip.y-P.y)});}
       if(ML.queued&&G.t>=m.cancel){const k=ML.queued;ML.queued=null;ML.seg=null;mlAct(P,k);}
-      else if(G.t>=m.len){ML.seg=null;ML.fade=0;for(let i=0;i<ML_NB;i++)ML.from[i].copy(RIG.bones[i].quaternion);mlEv({type:'end',id:G.id});}
+      else if(G.t>=m.len){if(G.turnTo)P.face=G.turnTo;ML.seg=null;ML.fade=0;for(let i=0;i<ML_NB;i++)ML.from[i].copy(RIG.bones[i].quaternion);mlEv({type:'end',id:G.id});}
       else{   // travel: the move's own forward root motion plus a short step-in, in her size
         const src=m.toSrc(G.t);mlSample(m.clipRef,src,ML.SQ,ML.SR);
         const dx=ML.SR[0]-G.prevR[0],dz=ML.SR[2]-G.prevR[1];G.prevR=[ML.SR[0],ML.SR[2]];
@@ -18332,12 +18352,12 @@ function mlTick(P,dt){
   }
   // what the layer shows this frame
   const groundLoop=!ML.seg&&P.state==='ground'&&!idle&&!busyOwn&&!P.atk&&!P.crouch;
-  const want=ML.seg?1:groundLoop?1:0;ML.w+=(want-ML.w)*Math.min(1,dt/(want>ML.w?.12:.12)*1.6);if(ML.w<.002)ML.w=0;
+  const want=ML.seg||(ML.idleNow&&P.state==='ground')?1:groundLoop?1:0;ML.w+=(want-ML.w)*Math.min(1,dt/(want>ML.w?.12:.12)*1.6);if(ML.w<.002)ML.w=0;
   if(groundLoop){   // the real loops, speed-scaled to how fast she is moving
     const sp=Math.abs(P.vx)/Math.max(1e-3,P.s),L=ML.loop||(ML.loop={walk:0,run:0,idle:0});
     const wSp=ML.loopSpeed.L03||1,rSp=ML.loopSpeed.L05||2;
     const kRun=clamp((sp-wSp*.8)/(rSp*.9-wSp*.8),0,1),kMove=clamp(sp/(wSp*.35),0,1);
-    L.walk=(L.walk+dt*30*clamp(sp/wSp,.4,2.2))%(ML.byId.L03.frames-1);L.run=(L.run+dt*30*clamp(sp/rSp,.5,1.8))%(ML.byId.L05.frames-1);L.idle=(L.idle+dt*30)%(ML.byId.S01.frames-1);
+    L.walk=(L.walk+dt*30*clamp(sp/wSp,.4,2.2))%(ML.byId.L03.frames-1);L.run=(L.run+dt*30*clamp(sp/rSp,.5,1.8))%(ML.byId.L05.frames-1);const st=NOW-(ML.lastFight??-9)<2.5?'S01':'L01';if(L.stand!==st){L.stand=st;L.idle=0;ML.fade=0;for(let i=0;i<ML_NB;i++)ML.from[i].copy(RIG.bones[i].quaternion);}L.idle=(L.idle+dt*30)%(ML.byId[st].frames-1);
     L.k={kRun,kMove};
   }
 }
@@ -18348,19 +18368,31 @@ function mlTick(P,dt){
   try{mlApply(dt||1/60);}catch(e){mlEv({type:'error',where:'apply',error:String(e)});ML.w=0;}
   return r;};}
 const _yQ=new Ri,_up=V3(0,1,0);
+const _ft=V3();
+function mlLowFoot(){   // the lowest point of her feet in model space: the toe tip, or the ankle less the sole (the animation chat's floor guard)
+  const meta=ML_META();let low=1e9;
+  for(const n of ['footL','footR']){const i=RIG.idx[n],b=meta.bones[i];_ft.set(b.tail[0]-b.head[0],b.tail[1]-b.head[1],b.tail[2]-b.head[2]).applyQuaternion(RIG.Q[i]).add(RIG.P[i]);low=Math.min(low,_ft.y,RIG.P[i].y-.152);}
+  return low;}
 function mlApply(dt){
   const B=RIG.bones,meta=ML_META(),G=ML.seg,w=ML.w,ww=w*w*(3-2*w);let y=null;
+  const floor=mlLowFoot();   // where the Mini-Me's own pose puts her feet (on the ground when she stands)
   if(G){const m=G.m,src=m.toSrc(G.t);mlSample(m.clipRef,src,ML.SQ,ML.SR);
     const spinA=m.addSpin?m.addSpin*Math.PI/180*(u=>u*u*(3-2*u))(clamp((src-m.s)/Math.max(1,m.c-m.s),0,1)):0;
-    _yQ.setFromAxisAngle(_up,spinA-m.yaw);ML.SQ[0].premultiply(_yQ);
-    const k=Math.min(1,G.t/3),kk=k*k*(3-2*k);
+    _yQ.setFromAxisAngle(_up,spinA-m.yaw+(G.lockFace&&P_FACE()!==G.lockFace?Math.PI:0));ML.SQ[0].premultiply(_yQ);
+    const k=Math.min(1,G.t/(m.kind==='ground'?3:6)),kk=k*k*(3-2*k);
     for(let i=0;i<ML_NB;i++)ML.LQ[i].slerpQuaternions(ML.from[i],ML.SQ[i],kk);
+    if(m.kind!=='air'&&!/^w_/.test(G.id)&&G.t>m.K[2][0]&&ML.guardQ){   // build 2: arms come back to guard late in the recovery
+      const span=m.len-m.K[2][0],g=clamp((G.t-(m.K[2][0]+span*.55))/Math.max(1,span*.45),0,1)*.75;
+      if(g>0)for(const b of ML.guardB)ML.LQ[b].slerp(ML.guardQ[b],g);}
     let yy;if(m.kind==='air')yy=ML.seg.y0+(ML.SR[1]-G.yc)*.35;else{yy=ML.SR[1];if(yy>G.y0)yy=G.y0+(yy-G.y0)*m.vscale;}
-    y=G.fromY+(yy-G.fromY)*kk;
+    if(G.yOff===undefined)G.yOff=G.fromY-yy;   // build 2: carry the hip height she had into the move, fade it over the start-up
+    const hold=Math.max(1,m.K[1][0]),h=Math.min(1,G.t/hold);y=yy+G.yOff*(1-h*h*(3-2*h));
+  }else if(ML.idleNow){const I=ML.idleNow,R=ML.SR;mlSample(I.c,Math.min(I.e,I.t),ML.SQ,R);_yQ.setFromAxisAngle(_up,-I.yaw);ML.SQ[0].premultiply(_yQ);
+    for(let i=0;i<ML_NB;i++)ML.LQ[i].copy(ML.SQ[i]);y=R[1];
   }else if(ML.loop&&ML.loop.k){const L=ML.loop,{kRun,kMove}=L.k,R=ML.SR;
     mlSample(ML.byId.L03,L.walk,ML.LQ,R);const yw=R[1];mlSample(ML.byId.L05,L.run,ML.LQ2,R);const yr=R[1];
     for(let i=0;i<ML_NB;i++)ML.LQ[i].slerp(ML.LQ2[i],kRun);
-    mlSample(ML.byId.S01,L.idle,ML.SQ,R);const yi=R[1];
+    mlSample(ML.byId[L.stand||'L01'],L.idle,ML.SQ,R);const yi=R[1];
     for(let i=0;i<ML_NB;i++)ML.SQ[i].slerp(ML.LQ[i],kMove);
     ML.fade=Math.min(1,(ML.fade??1)+dt/.14);const f=ML.fade*ML.fade*(3-2*ML.fade);   // out of a move: back to the loop over 0.14 s
     for(let i=0;i<ML_NB;i++)ML.LQ[i].slerpQuaternions(ML.from[i],ML.SQ[i],f);
@@ -18372,6 +18404,10 @@ function mlApply(dt){
   // keep the Rig's own model-space copy in step, so everything that reads it (weapons, feet) sees the real pose
   const Q=RIG.Q,Pp=RIG.P,R0=RIG.R,par=RIG.par;
   for(let b=0;b<ML_NB;b++){const p=par[b];if(p<0){Q[b].copy(B[b].quaternion);Pp[b].copy(B[b].position);}else{Pp[b].copy(R0[b]).sub(R0[p]).applyQuaternion(Q[p]).add(Pp[p]);Q[b].copy(Q[p]).multiply(B[b].quaternion);}}
+  // floor guard (build 2): on the ground, never let a foot sink below where her own pose stands; ease the hips up, never snap
+  const onGround=PLAYER&&PLAYER.state==='ground'&&!(G&&G.m.kind==='air');
+  const need=onGround?Math.max(0,floor-mlLowFoot())*ww:0;ML.fl=(ML.fl||0)+(need-(ML.fl||0))*Math.min(1,dt*16);
+  if(ML.fl>1e-4){B[0].position.y+=ML.fl;for(let b=0;b<ML_NB;b++)Pp[b].y+=ML.fl;}
 }
 const ML_HP={relaxed:[0,0,0,0],fist:[80,88,36,34],grip:[62,68,26,28],palm:[-8,-5,-10,0],claw:[34,52,14,20]};
 function mlHands(dt,pose){
@@ -18383,6 +18419,9 @@ function mlHands(dt,pose){
 // outside the test slice (Rules Engine's overlay, the climb), the layer runs from here, right after input is read
 {const poll=IN.poll;let lastT=-1;IN.poll=function(...a){const r=poll.apply(this,a);
   if(!GAME.slice&&ML.want&&PLAYER){const dt=lastT<0?1/60:clamp(NOW-lastT,0,.05);lastT=NOW;try{mlTick(PLAYER,dt);}catch(e){}}return r;};}
+
+const P_FACE=()=>PLAYER?PLAYER.face:1;
+try{if(QS.get('test')==='1'||STEP)window.__ml={ML,start:(id)=>mlStart(id,PLAYER,'L')};}catch(e){}
 
 // ════════════════════════════════════════════════════════════════
 //  TEST HOOKS, 1.16 (the animation chat's bots run against the real game with these)

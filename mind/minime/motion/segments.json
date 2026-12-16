@@ -491,6 +491,80 @@
 "peak": 0.002,
 "travel": 0.08
 },
+"roll2": {
+"name": "Combat roll",
+"clip": "M04_T01",
+"limb": "RF",
+"kind": "ground",
+"s": 56,
+"w": 60,
+"c": 76,
+"e": 112,
+"hits": [],
+"yaw": 0.5388,
+"peak": 0.0,
+"travel": 2.6
+},
+"run_punch": {
+"name": "Running punch",
+"clip": "M01_T01",
+"limb": "RH",
+"kind": "ground",
+"s": 42,
+"w": 45,
+"c": 59,
+"e": 88,
+"hits": [
+59
+],
+"yaw": 0.2276,
+"peak": 0.058,
+"travel": 12.92
+},
+"run_kick": {
+"name": "Running flying kick",
+"clip": "M02_T02",
+"limb": "RF",
+"kind": "leap",
+"s": 40,
+"w": 45,
+"c": 63,
+"e": 96,
+"hits": [
+63
+],
+"yaw": 0.0268,
+"peak": 0.829,
+"travel": 10.29
+},
+"skid": {
+"name": "Skid and turn",
+"clip": "M03_T02",
+"limb": "RF",
+"kind": "ground",
+"s": 40,
+"w": 55,
+"c": 61,
+"e": 104,
+"hits": [],
+"yaw": 0.0694,
+"peak": 0.0,
+"travel": 1.03
+},
+"slide_out": {
+"name": "Push up into a run",
+"clip": "M07_T01",
+"limb": "RF",
+"kind": "ground",
+"s": 70,
+"w": 73,
+"c": 89,
+"e": 112,
+"hits": [],
+"yaw": -0.0241,
+"peak": 0.65,
+"travel": 3.95
+},
 "w_thrust": {
 "name": "Blade thrust",
 "clip": "W01",
