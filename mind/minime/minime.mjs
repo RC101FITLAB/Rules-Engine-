@@ -5424,7 +5424,7 @@ const WickBlade = (() => {
   return {intersects,hook:tetherHead,profile,carryMode,paintClass,ring,magnetic,isWord,sample,sweep,paint,block};
 })();
 
-var VERSION="1.19.0",CSS=`
+var VERSION="1.20.0",CSS=`
 .mm.micro-possessed .ascent-tools,.mm.micro-possessed .sector-controls,.mm.micro-possessed .settle-control{display:none!important}
 
   .mm{position:absolute;inset:0;z-index:4;background:#0a0d11;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;font-family:ui-monospace,Menlo,Consolas,"DejaVu Sans Mono",monospace;color:.mm [data-mm="cfe"]0ee}
@@ -17545,6 +17545,7 @@ function sliceCell(P){
 function sliceTick(){
   const s=GAME.slice;if(!s||!PLAYER)return;const P=PLAYER;
   sl2Tick(s,P);
+  try{gwStageFoes();gwMapButton();gwTick(P,GW.last!=null?clamp(NOW-GW.last,0,.05):1/60);GW.last=NOW;}catch(e){}
   // DIVE: into the nearest text, out again, or a roll
   if(IN.pressed('dodge',.14,NOW)){
     if(P.state==='cursor'&&!s.launch){IN.consume('dodge');
@@ -17569,25 +17570,18 @@ function sliceTick(){
     s.stuck=m>.55&&mv<1.2?(s.stuck||0)+1/60:0;if(s.stuck>.6){s.stuck=0;const dy=IN.y/m;P.popOut(IN.x/m*220*PS,(dy<-.4?dy*120:Math.max(dy*320,160))*PJ);}}
   // HEAVY inside the text: a three-hit edit burst
   if(P.state==='cursor'&&IN.pressed('heavy',.14,NOW)){IN.consume('heavy');for(let i=0;i<3;i++)P.cursorEdit(NOW+i*.02,IN.x,IN.y);shake(5,0,-1);}
-  // fights stay simple: an attack turns her toward the nearest creature in reach and carries her onto it
-  if(P.state!=='cursor'&&(IN.pressed('attack',.1,NOW)||IN.pressed('heavy',.1,NOW))){
-    const k=GROW.k||1,t=targets().filter(t=>Math.abs(t.x-P.x)<120*PK*k&&Math.abs(t.y-(P.y+20*PK))<80*PK*k).sort((a,b)=>Math.abs(a.x-P.x)-Math.abs(b.x-P.x))[0];
-    if(t){const dx=t.x-P.x,dir=Math.sign(dx)||P.face;P.face=dir;
-      if(Math.abs(dx)>(t.r||10)+18*PK*k)P.vx=dir*Math.min(Math.abs(dx)*4,(P.state==='ground'?TUNE.run*PS:260*PS));
-      if(P.state==='air'&&t.y>P.y+10)P.vy=Math.max(P.vy,90);}
-  }
-  // the end of the slice: the tokens floor's guardian is down
+  // fights: the swarm lock-on (swarm.js, 1.20) picks, faces and zips her to the target
+  // the end of the slice (1.20): the whole brain, when the ending has played (it was the top of Tokens)
   for(const c of s.tentacles||[]){if(c.dead&&!c.counted){c.counted=true;s.kills=(s.kills||0)+1;}if(!c.dead)c.counted=false;}
-  const foes=(s.tentacles?.length||0)+(s.rippers?.length||0),down=(s.kills||0)+(s.rippers||[]).filter(c=>c.dead).length;
-  if(!s.done&&foes&&down>=foes){s.done=true;s.doneAt=NOW;setTimeout(sliceEndCard,2600);}
+  if(!s.done&&GAME.won&&(!END.on||END.t>END.dur-.3)){s.done=true;s.doneAt=NOW;setTimeout(sliceEndCard,1800);}
 }
 function sliceEndCard(){
   const d=document.createElement('div');d.setAttribute('data-mm','slice-end');
   d.style.cssText='position:absolute;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:rgba(6,12,16,.86);color:#d9f3ec;font:13px ui-monospace,Menlo,monospace;text-align:center;pointer-events:auto;padding:24px';
   const mins=Math.floor((NOW-GAME.slice.t0)/60),secs=Math.round((NOW-GAME.slice.t0)%60);
-  d.innerHTML=`<div style="font:700 17px ui-monospace,Menlo,monospace;color:#c8ffe9">End of the test: the tokens floor is clear</div>
+  d.innerHTML=`<div style="font:700 17px ui-monospace,Menlo,monospace;color:#c8ffe9">End of the test: her whole brain, wire to prompt</div>
     <div>${mins}:${String(secs).padStart(2,'0')} · she grew to ${(GROW.k||1).toFixed(2)}</div>
-    <div style="color:#9cc7c0;max-width:300px">That's the whole slice. Tell Claude how the controls, the climbing, the diving, breaking the code, the bits and the fights felt.</div>`;
+    <div style="color:#9cc7c0;max-width:300px">Tell Claude how growing up through her brain felt: the size, the fights, the swarms, finding the way.</div>`;
   const b=document.createElement('button');b.textContent='Play again';
   b.style.cssText='margin-top:6px;padding:12px 22px;background:#0f2128;border:1px solid #57c4a0;color:#e9fff7;font:600 14px ui-monospace,Menlo,monospace;border-radius:6px';
   b.addEventListener('click',()=>location.reload());d.appendChild(b);ROOT.appendChild(d);
@@ -17977,6 +17971,7 @@ function sl2Tick(s,P){
   for(const b of [...SL2.breached])if(NOW-b.breachAt>16)sl2Seal(b);
   for(const p of WORLD.panels)if(p.brk>0&&NOW-(p.brkT||0)>1.5)p.brk=Math.max(0,p.brk-dt*3);
   try{sl2EggTick(P);}catch(e){}
+  try{swTick(P,dt);}catch(e){}
   try{mlTick(P,dt);}catch(e){}
   if(micTick(s,P,dt))return;
   if(!GAME.started||FREEZE>0)return;
@@ -18252,6 +18247,7 @@ async function mlLoad(){
       ML.idles[name]={c,s0,e,yaw:Math.atan2(hf.x,hf.z),len:(e-s0)/30};
       if(typeof IDLE_BEATS!=='undefined'&&!IDLE_BEATS.some(b=>b[0]===name))IDLE_BEATS.push([name,3.5,(e-s0)/30,.6]);}
     for(const id of ['L03','L05']){const c=ML.byId[id];if(!c)continue;const a=mlRoot(c,0),b=mlRoot(c,c.frames-1);ML.loopSpeed[id]=Math.hypot(b[0]-a[0],b[2]-a[2])/((c.frames-1)/30);}
+    ML.gait={L03:mlGait(ML.byId.L03),L05:mlGait(ML.byId.L05)};
     ML.ready=true;mlEv({type:'motionReady',clips:mo.clips.length,moves:Object.keys(sg).length});
   }catch(e){ML.failed=String(e);mlEv({type:'motionFailed',error:ML.failed});}
 }
@@ -18260,6 +18256,13 @@ function mlArr(c){if(!c.a){const bin=atob(c.data),u=new Uint8Array(bin.length);f
 const _mlA=new Ri,_mlB=new Ri;
 function mlQ(c,f,i,out){const a=mlArr(c),k=f*c.stride+3+i*3,x=a[k]/32767,y=a[k+1]/32767,z=a[k+2]/32767;return out.set(x,y,z,Math.sqrt(Math.max(0,1-x*x-y*y-z*z)));}
 function mlRoot(c,f){const a=mlArr(c),k=f*c.stride;return[a[k]/500,a[k+1]/500,a[k+2]/500];}
+// 1.20 (UAT 8 stumble): one gait cycle = left thigh passing the right going forward. The walk (30 frames a stride)
+// and the run (24) used to run on separate clocks, so at in-between speeds the blend mixed a left step with a right one.
+const _mlG1=new Ri,_mlG2=new Ri,_mlGv=V3();
+function mlGait(c){if(!c)return null;const iL=RIG.idx.thighL,iR=RIG.idx.thighR,sig=[];let mean=0;
+  for(let f=0;f<c.frames;f++){mlQ(c,f,iL,_mlG1);mlQ(c,f,iR,_mlG2);const zl=_mlGv.set(0,-1,0).applyQuaternion(_mlG1).z,zr=_mlGv.set(0,-1,0).applyQuaternion(_mlG2).z;sig.push(zl-zr);mean+=zl-zr;}
+  mean/=sig.length;const cr=[];for(let f=1;f<sig.length;f++)if(sig[f-1]-mean<0&&sig[f]-mean>=0)cr.push(f);
+  if(cr.length<3)return null;return{cr,per:(cr[cr.length-1]-cr[0])/(cr.length-1)};}
 function mlSample(c,t,outQ,outR){const n=c.frames;t=Math.max(0,Math.min(n-1.001,t));const f0=Math.floor(t),f1=Math.min(n-1,f0+1),w=t-f0;
   for(let i=0;i<ML_NB;i++){mlQ(c,f0,i,_mlA);mlQ(c,f1,i,_mlB);outQ[i].slerpQuaternions(_mlA,_mlB,w);}
   const r0=mlRoot(c,f0),r1=mlRoot(c,f1);for(let k=0;k<3;k++)outR[k]=r0[k]+(r1[k]-r0[k])*w;}
@@ -18294,7 +18297,7 @@ function mlStart(id,P,kind){
   ML.seg={m,id,t:0,hitIdx:0,stepDone:0,kind,hits:new Set(),fromY:RIG.bones[0].position.y,yOff:undefined};ML.lastFight=NOW;
   mlSample(m.clipRef,m.s,ML.SQ,ML.SR);ML.seg.prevR=[ML.SR[0],ML.SR[2]];ML.seg.y0=ML.SR[1];mlSample(m.clipRef,m.c,ML.SQ,ML.SR);ML.seg.yc=ML.SR[1];
   // face the nearest target in reach (the lock-on the game already has)
-  let best=null,bd=130*PK;for(const t of targets()){const d=Math.hypot(t.x-P.x,t.y-(P.y+30*PK));if(d<bd){bd=d;best=t;}}if(best)P.face=Math.sign(best.x-P.x)||P.face;
+  let best=typeof swLockNow==='function'?swLockNow(P):null;if(!best){let bd=130*PK;for(const t of targets()){const d=Math.hypot(t.x-P.x,t.y-(P.y+30*PK));if(d<bd){bd=d;best=t;}}}if(best)P.face=Math.sign(best.x-P.x)||P.face;
   P.atk=null;ML.combo.lastT=NOW;mlEv({type:'start',id,kind,scale:+P.s.toFixed(3)});return true;
 }
 function mlAct(P,kind){   // kind 'L' | 'H'
@@ -18337,7 +18340,8 @@ function mlTick(P,dt){
       while(G.hitIdx<m.hitG.length&&G.t>=m.hitG[G.hitIdx]){G.hitIdx++;
         const tip=mlTip(m.limb),r=(m.kind==='ground'?14:16)*PK,heavy=G.kind==='H'||G.hitIdx===m.hitG.length&&m.hitG.length>1;
         const A=heavy?{dmg:3,kx:280,ky:240,stop:.08,big:1}:{dmg:1,kx:130,ky:120,stop:.05};
-        const n=hitBox(tip.x-r,tip.y-r,tip.x+r,tip.y+r,A,P.face,G.hits);
+        let n=hitBox(tip.x-r,tip.y-r,tip.x+r,tip.y+r,A,P.face,G.hits);if(typeof swMagnet==='function')n+=swMagnet(P,A,G.hits);   /* 1.20: a strike aimed at the locked enemy lands on it */
+        if(n&&P.state==='air')P.vy=Math.max(P.vy,160*PJ);   /* air hits hold her up so the next one can chain */
         burst(tip.x,tip.y,n?'white':'ice',n?(heavy?16:9):4);mlEv({type:'hit',id:G.id,limb:m.limb,landed:n,x:Math.round(tip.x-P.x),y:Math.round(tip.y-P.y)});}
       if(ML.queued&&G.t>=m.cancel){const k=ML.queued;ML.queued=null;ML.seg=null;mlAct(P,k);}
       else if(G.t>=m.len){if(G.turnTo)P.face=G.turnTo;ML.seg=null;ML.fade=0;for(let i=0;i<ML_NB;i++)ML.from[i].copy(RIG.bones[i].quaternion);mlEv({type:'end',id:G.id});}
@@ -18357,7 +18361,12 @@ function mlTick(P,dt){
     const sp=Math.abs(P.vx)/Math.max(1e-3,P.s),L=ML.loop||(ML.loop={walk:0,run:0,idle:0});
     const wSp=ML.loopSpeed.L03||1,rSp=ML.loopSpeed.L05||2;
     const kRun=clamp((sp-wSp*.8)/(rSp*.9-wSp*.8),0,1),kMove=clamp(sp/(wSp*.35),0,1);
-    L.walk=(L.walk+dt*30*clamp(sp/wSp,.4,2.2))%(ML.byId.L03.frames-1);L.run=(L.run+dt*30*clamp(sp/rSp,.5,1.8))%(ML.byId.L05.frames-1);const st=NOW-(ML.lastFight??-9)<2.5?'S01':'L01';if(L.stand!==st){L.stand=st;L.idle=0;ML.fade=0;for(let i=0;i<ML_NB;i++)ML.from[i].copy(RIG.bones[i].quaternion);}L.idle=(L.idle+dt*30)%(ML.byId[st].frames-1);
+    const gw=ML.gait&&ML.gait.L03,gr=ML.gait&&ML.gait.L05;
+    if(gw&&gr){const g=L.g||(L.g={ph:0,jw:0,jr:0}),cw=30*clamp(sp/wSp,.4,2.2)/gw.per,cR=30*clamp(sp/rSp,.5,1.8)/gr.per;   // one shared stride clock
+      g.ph+=dt*(cw+(cR-cw)*kRun);while(g.ph>=1){g.ph-=1;g.jw=(g.jw+1)%(gw.cr.length-1);g.jr=(g.jr+1)%(gr.cr.length-1);}
+      L.walk=gw.cr[g.jw]+g.ph*(gw.cr[g.jw+1]-gw.cr[g.jw]);L.run=gr.cr[g.jr]+g.ph*(gr.cr[g.jr+1]-gr.cr[g.jr]);}
+    else{L.walk=(L.walk+dt*30*clamp(sp/wSp,.4,2.2))%(ML.byId.L03.frames-1);L.run=(L.run+dt*30*clamp(sp/rSp,.5,1.8))%(ML.byId.L05.frames-1);}
+    const st=NOW-(ML.lastFight??-9)<2.5&&sp<wSp*.15?'S01':'L01';   /* 1.20: the fighting stance only while standing; walking uses the relaxed base (UAT 8: stiff walk arms) */if(L.stand!==st){L.stand=st;L.idle=0;ML.fade=0;for(let i=0;i<ML_NB;i++)ML.from[i].copy(RIG.bones[i].quaternion);}L.idle=(L.idle+dt*30)%(ML.byId[st].frames-1);
     L.k={kRun,kMove};
   }
 }
@@ -18422,6 +18431,146 @@ function mlHands(dt,pose){
 
 const P_FACE=()=>PLAYER?PLAYER.face:1;
 try{if(QS.get('test')==='1'||STEP)window.__ml={ML,start:(id)=>mlStart(id,PLAYER,'L')};}catch(e){}
+
+// ════════════════════════════════════════════════════════════════
+//  1.20 SWARM LOCK-ON (Jason's UAT 8, 2026-12-16).
+//  "button mash and she should be jumping back and forth between all of them ... pop pop pop"
+//  The game already had a lock-on from the Take W rebuild (findLock, a short fly-at, a wall strike).
+//  This widens it into one system for both versions (normal and real motion):
+//    - every LIGHT/HEAVY picks a target: the stick chooses the direction (down picks the one below),
+//      with the stick at rest she keeps her lock, else the nearest in front;
+//    - out of reach she zips to it (a fast, straight pop with a ghost trail), then the strike lands;
+//    - everything she fights is a target: creatures, rippers, tentacles, Memory's corrupted words,
+//      the layer fists, the prompt's words, and corruption to smash;
+//    - holding on (code face, wall, ledge, bar) she fights without letting go: a close enemy gets a
+//      strike from the wall, the stick pushed at a far one launches her at it, otherwise she punches
+//      the code she's holding;
+//    - a strike aimed at the locked enemy lands on it (the real-motion limbs used to swing past).
+// ════════════════════════════════════════════════════════════════
+const SW={lock:null,zip:null,n:0,hops:0,lastT:-9};
+function swTargets(){
+  const out=targets();
+  try{if(MEMG.on)for(const g of MEMG.glyphs)if(g.st!=='gone'&&g.st!=='slot')out.push({x:g.x,y:g.y,r:(g.s.length*6+10)/2,c:g,kind:'word'});}catch(e){}
+  try{if(LAYG.on)for(const f of LAYG.fists)if(f.st==='stuck')out.push({x:f.x,y:f.y,r:20*LAYG.sc,c:f,kind:'fist'});}catch(e){}
+  try{if(BOSS.on)for(const w of BOSS.words){const b=wordBox(w);out.push({x:(b[0]+b[2])/2,y:(b[1]+b[3])/2,r:(b[2]-b[0])/2,c:w,kind:'word'});}}catch(e){}
+  try{for(const k of CORR)if(!k.done&&!k.inside){const b=corrBox(k),x=(b[0]+b[2])/2,y=(b[1]+b[3])/2;if(Math.abs(x-PLAYER.x)<500*PK&&Math.abs(y-PLAYER.y)<400*PK)out.push({x,y,r:(b[2]-b[0])/2,c:k,kind:'corr'});}}catch(e){}
+  return out;
+}
+function swReach(P){return 34*PK;}
+function swRange(P){return(P.state==='air'?470:420)*PK;}
+function swPick(P){
+  const cx=P.x,cy=P.y+30*PK,R=swRange(P),m=Math.hypot(IN.x,IN.y),ux=m>.35?IN.x/m:0,uy=m>.35?IN.y/m:0;
+  let best=null,bd=1e9;
+  for(const t of swTargets()){
+    if(t.c&&t.c.dead)continue;
+    const dx=t.x-cx,dy=t.y-cy,d=Math.hypot(dx,dy)||1,e=Math.max(0,d-t.r);if(e>R)continue;
+    if(P.state==='air'&&t.c&&t.c.type==='tentacle'&&dy>90*PK&&uy<.5)continue;   // never chase a whipping tentacle up into the sky
+    let s=e;
+    if(m>.35)s+=(1-(dx*ux+dy*uy)/d)*240*PK;                                       // the stick chooses
+    else{if(Math.sign(dx)!==P.face&&Math.abs(dx)>18*PK)s+=150*PK;s+=Math.abs(dy)*(P.state==='air'?.15:.45);}
+    if(SW.lock&&t.c===SW.lock.c&&NOW-SW.lastT<1.6&&m<=.35)s-=70*PK;             // mashing keeps the one she's on
+    if(t.kind==='corr')s+=110*PK;                                                 // creatures first, then the code
+    if(s<bd){bd=s;best=t;}
+  }
+  return best;
+}
+// the live position of a lock (targets move)
+function swFresh(L){if(!L)return null;for(const t of swTargets())if(t.c===L.c)return t;return null;}
+function swLockNow(P){const t=swFresh(SW.lock);return t&&NOW-SW.lastT<2.5?t:null;}
+// the base game's lock (wall strikes, the fly-at, juggles) uses the same picker
+Player.prototype.findLock=function(){
+  if(this.carry&&LIFE.some(c=>c.st==='active'&&!c.dead&&Math.abs(c.x-this.x)<200))teach('club','holding code: HIT swings it \xB7 3rd hit throws it \xB7 GRAB drops it to fight bare-handed',4);
+  return swPick(this);
+};
+// a strike from the real-motion layer that was aimed at the lock lands on it
+function swMagnet(P,A,hits){
+  const t=swLockNow(P);if(!t||hits.has(t.c))return 0;
+  const d=Math.hypot(t.x-P.x,t.y-(P.y+30*PK))-t.r;if(d>swReach(P)*1.7)return 0;
+  if(Math.sign(t.x-P.x)!==P.face&&Math.abs(t.x-P.x)>t.r+10*PK)return 0;
+  const r=t.r+4;return hitBox(t.x-r,t.y-r,t.x+r,t.y+r,A,P.face,hits);
+}
+// decide: strike here, or zip to the target first. resume() is the strike, called on arrival.
+function swEngage(P,resume){
+  if(SW.zip)return true;
+  const t=swPick(P);if(!t)return false;
+  SW.lock=t;SW.lastT=NOW;P.lock=t;P.combatT=3;
+  const dx=t.x-P.x,dy=t.y-(P.y+30*PK),e=Math.hypot(dx,dy)-t.r;
+  if(Math.abs(dx)>4)P.face=Math.sign(dx);
+  if(e<=swReach(P))return false;
+  // where she arrives: beside it on the near side, her chest level with it (on the ground if it is on her floor)
+  const side=Math.sign(P.x-t.x)||-P.face,grounded=P.state==='ground'&&Math.abs(dy)<46*PK;
+  let x1=t.x+side*(t.r+20*PK),y1=grounded?P.y:t.y-30*PK;
+  // never into a solid: walk the path and stop at the last free spot
+  const x0=P.x,y0=P.y,steps=12;let fx=x0,fy=y0;
+  for(let i=1;i<=steps;i++){const u=i/steps,x=lerp(x0,x1,u),y=lerp(y0,y1,u);if(P.hitSolid(x-P.w/2,y+2*PK,x+P.w/2,y+P.h))break;fx=x;fy=y;}
+  if(Math.hypot(fx-x0,fy-y0)<6*PK)return false;
+  const dist=Math.hypot(fx-x0,fy-y0),dur=clamp(dist/(1500*PS),.07,.2);
+  SW.zip={t:0,dur,x0,y0,x1:fx,y1:fy,face:Math.sign(t.x-fx)||P.face,air:!grounded,resume,tgt:t};
+  SW.n++;SW.hops=NOW-SW.lastHop<1.2?SW.hops+1:1;SW.lastHop=NOW;
+  if(!grounded&&P.state!=='air')P.setState('air');
+  P.atk=null;P.iframes=Math.max(P.iframes||0,dur+.06);GHOST.on=Math.max(GHOST.on,dur+.08);
+  try{SFX2.whoosh(.75);}catch(e){}
+  T('swarmZip',.7,'white');
+  return true;
+}
+function swZipTick(P,dt){
+  const z=SW.zip;if(!z)return false;
+  if(P.dead||P.state==='cursor'||P.state==='hurt'){SW.zip=null;return false;}
+  z.t+=dt;const u=Math.min(1,z.t/z.dur),e=1-Math.pow(1-u,3);
+  P.x=lerp(z.x0,z.x1,e);P.y=lerp(z.y0,z.y1,e);P.vx=0;P.vy=0;P.face=z.face;
+  if(u>=1){SW.zip=null;if(z.air){P.vy=140*PJ;if(P.state!=='air')P.setState('air');}
+    burst(P.x+P.face*14*PK,P.y+34*PK,'ice',5);
+    try{z.resume();}catch(e){}}
+  return true;
+}
+// LIGHT/HEAVY while she is holding on: fight without letting go
+function swLatched(P,heavy){
+  const t=swPick(P),m=Math.hypot(IN.x,IN.y);
+  if(t){const dx=t.x-P.x,dy=t.y-(P.y+40*PK),d=Math.hypot(dx,dy),e=d-t.r;
+    if(e<120*PK){SW.lock=t;SW.lastT=NOW;P.lock=t;P.atk={k:'wallStrike',t:0,hits:new Set(),tgt:t};P.combatT=3;try{SFX2.whoosh(.5);}catch(x){}T('wallStrike',.6,'jade');return;}
+    if(m>.5&&(dx*IN.x+dy*IN.y)/(d*m)>.55&&e<swRange(P)){   // the stick pushed at it: launch
+      P.setState('air');P.grabCD=.35;P.jumps=1;
+      if(swEngage(P,()=>{IN.b[heavy?'heavy':'attack'].pressAt=NOW;}))return;}
+  }
+  // nothing to fight: punch the code she is holding (it breaks, she stays on)
+  const hx=P.x+(P.state==='face'?(IN.x<-.3?-12:12):P.face*12)*PK,hy=P.y+(P.state==='hang'?62:50)*PK;
+  P.atk={k:'wallStrike',t:0,hits:new Set(),tgt:null};P.combatT=1;SW.codePunch={at:NOW+.06,x:hx,y:hy,heavy};
+  try{SFX2.whoosh(.4);}catch(x){}T('punchHeldCode',.5,'jade');
+}
+// per frame, from the slice tick, before the real-motion layer and the player read the buttons
+function swTick(P,dt){
+  if(!PLAYER||P.dead)return;
+  if(SW.lock&&(!swFresh(SW.lock)||NOW-SW.lastT>3))SW.lock=null;
+  if(swZipTick(P,dt)){for(const k of ['attack','heavy']){if(IN.pressed(k,.1,NOW)){SW.buf=k;IN.consume(k);}}return;}
+  if(SW.buf){IN.b[SW.buf].pressAt=NOW;SW.buf=null;}
+  if(SW.codePunch&&NOW>=SW.codePunch.at){const q=SW.codePunch,r=(q.heavy?11:7)*PK;SW.codePunch=null;
+    hitBox(q.x-r,q.y-r,q.x+r,q.y+r,{dmg:q.heavy?2:1,kx:100,ky:80,stop:.04,big:q.heavy?1:0},P.face,new Set());}   // a press during the zip chains on arrival
+  // inside the bits: HEAVY with the stick up smashes straight back out to the text (UAT 8: "smash out")
+  if(typeof MIC!=='undefined'&&MIC.on&&!MIC.busy&&P.state==='cursor'&&IN.y>.5&&IN.pressed('heavy',.12,NOW)){IN.consume('heavy');if(micTryRise(P)){shake(6,0,1);FLASH.white=Math.max(FLASH.white,.4);T('smashOutOfBits',1,'white');}}
+  if(['face','wall','hang','ledge'].includes(P.state)&&!P.carry){
+    for(const k of ['attack','heavy'])if(IN.pressed(k,.12,NOW)){IN.consume(k);if(!P.atk)swLatched(P,k==='heavy');}
+  }
+}
+// the base player's attacks (the normal version) go through the same engage
+{const qa=Player.prototype.queueAttack;Player.prototype.queueAttack=function(force,now){
+  if(GAME.slice&&!this.held&&!this.carry&&(force==null||force==='heavy')&&(this.state==='ground'||this.state==='air')){
+    const A=this.atk&&ATK[this.atk.k];const busy=this.atk&&A&&this.atk.t<A.dur-(A.chain||0);
+    if(!busy&&swEngage(this,()=>qa.call(this,force,NOW)))return;}
+  return qa.apply(this,arguments);};}
+// the real-motion layer's attacks too
+{const ma=mlAct;mlAct=function(P,kind){
+  if(GAME.slice&&!SW.zip&&swEngage(P,()=>ma(P,kind)))return;
+  return ma(P,kind);};}
+// the lock marker: corner brackets that tighten as she closes in, a line while she zips
+drawLock=function(c,P){
+  const t=SW.zip?SW.zip.tgt&&swFresh(SW.zip.tgt):(P.combatT>0?swLockNow(P)||swFresh(P.lock):null);if(!t)return;
+  const x=sx(t.x),y=sy(t.y),r=(t.r+10)*CAM.z,k=Math.max(4,r*.35),pulse=SW.zip?1:.7+.3*Math.sin(NOW*9);
+  c.save();c.strokeStyle=t.kind==='corr'?`rgba(224,96,122,${.8*pulse})`:`rgba(238,246,255,${.8*pulse})`;c.lineWidth=1.4;c.beginPath();
+  for(const [a,b] of [[-1,-1],[1,-1],[-1,1],[1,1]]){c.moveTo(x+a*r,y+b*(r-k));c.lineTo(x+a*r,y+b*r);c.lineTo(x+a*(r-k),y+b*r);}
+  c.stroke();
+  if(SW.zip){c.strokeStyle='rgba(200,240,255,.35)';c.setLineDash([4,5]);c.beginPath();c.moveTo(sx(P.x),sy(P.y+30*PK));c.lineTo(x,y);c.stroke();c.setLineDash([]);}
+  c.restore();
+};
 
 // ════════════════════════════════════════════════════════════════
 //  TEST HOOKS, 1.16 (the animation chat's bots run against the real game with these)
@@ -18832,6 +18981,147 @@ function flyDrawHud(){if(!FLY.on)return;const g=bg;g.save();g.setTransform(DPR,0
 // micDraw is only called from the slice hook otherwise; in Rules Engine's overlay (her bits act) draw it here too
 {const dl=drawLife;drawLife=function(){dl.apply(this,arguments);if(!GAME.slice&&!FLY.on&&MIC.on)try{micDraw();}catch(e){}};}
 // the bits panels keep their own ring until it's torn down; the fly-through's flips heal on teardown (micTeardown)
+
+// ════════════════════════════════════════════════════════════════
+//  1.20 THE WHOLE BRAIN (Jason's UAT 8, 2026-12-16).
+//  "I'm still not sure if I'm actually playing in her brain or if I'm just playing in a tiny
+//   little piece of her brain."
+//  The Inner Brain level was always all of her: the Wire, Tokens, Memory, Weights and the Prompt,
+//  one tower. The test slice ended at the top of Tokens, and nothing showed the rest. Now:
+//    - the slice runs to the end: Memory's CONTEXT FULL, the last layer, the prompt, the ending;
+//    - growth from start to end: each new region she reaches is a growth beat to that region's
+//      size (v0.50 on the Wire to v1.32 at the prompt; winning takes her to prompt-cursor size),
+//      on top of the code she absorbs and the code knocked out of her;
+//    - the brain map: a thin strip on the left edge, all five regions, where she is, how big
+//      she will be; tap it for the whole-brain view;
+//    - the whole-brain view: the camera pulls out to all of her brain at the start and at each
+//      new region ("you are here"), then comes back;
+//    - one plain line under the region name says what to do there, and an arrow points to it;
+//    - creatures in every region, bigger as she grows (rippers and hidden tentacles were Tokens only).
+// ════════════════════════════════════════════════════════════════
+const GW={max:-1,base:[.5,.62,.8,1.02,1.32],card:null,over:null,el:null,seen:0};
+const GW_ABBR=['WIRE','TOKENS','MEMORY','WEIGHTS','PROMPT'];
+function gwStageAt(y){let i=0;for(let k=0;k<STAGES.length;k++)if(y>=STAGES[k].y0-4)i=k;return i;}
+function gwGrow(si,P,quiet){
+  const b=GW.base[si]??GW.base[GW.base.length-1],from=GROW.target;
+  if(GROW.target<b)GROW.target=b;GROW.ckK=Math.max(GROW.ckK||0,b);
+  if(quiet)return;
+  GROW.scans.push({t:0,dur:1.3,big:true});slowmo(.45,.4);FLASH.white=Math.max(FLASH.white,.35);try{SFX.ckpt();}catch(e){}
+  GW.card={t:0,si,from,to:GROW.target};T('regionGrow',1,'jade');
+  gwOverview(2.2);
+}
+function gwOverview(dur){if(GW.over&&GW.over.t<GW.over.dur-.6)return;GW.over={t:0,dur};T('wholeBrainView',.8,'ice');}
+function gwTick(P,dt){
+  if(!GAME.slice||!PLAYER)return;
+  if(GW.max<0){GW.max=gwStageAt(P.y);gwGrow(GW.max,P,true);GW.startAt=NOW;}
+  if(GW.startAt!=null&&NOW-GW.startAt>.6&&!GW.seen){GW.seen=1;gwOverview(3.2);}     // the establishing shot
+  const si=gwStageAt(P.y);
+  if(si>GW.max&&P.state!=='cursor'&&!P.dead){GW.max=si;gwGrow(si,P);}
+  if(GW.card){GW.card.t+=dt;if(GW.card.t>3.2)GW.card=null;}
+  if(GW.over){GW.over.t+=dt;
+    const busy=Math.abs(IN.x)>.4||Math.abs(IN.y)>.4||['attack','heavy','jump','dodge'].some(k=>IN.pressed(k,.1,NOW));
+    if(busy&&GW.over.t>.5)GW.over.t=Math.max(GW.over.t,GW.over.dur-.55);   // any input: come back now
+    if(GW.over.t>=GW.over.dur)GW.over=null;}
+}
+function gwK(){const o=GW.over;if(!o)return 0;const a=clamp(o.t/.55,0,1),b=clamp((o.dur-o.t)/.55,0,1),k=Math.min(a,b);return k*k*(3-2*k);}
+// the camera: pulled out over all of her brain, then handed back
+{const fc=flyCamSafe;flyCamSafe=function(dt){fc(dt);try{if(GAME.slice&&GW.over&&!END.on){const k=gwK();
+  const lo=CAM.H-200,hi=HY()+80,zFar=Math.min((lo-hi)/(WORLD.summitY+40),(CAM.W-140)/WORLD.W);   /* the whole tower between the HUD and the pads, labels to its right */
+  const ty=(CAM.H/2-200)/zFar,tx=(CAM.W/2-12)/zFar;
+  CAM.z=Math.exp(lerp(Math.log(CAM.z),Math.log(zFar),k));CAM.x=lerp(CAM.x,tx,k);CAM.y=lerp(CAM.y,ty,k);}}catch(e){}};}
+// what to do here, in one line
+function gwGoal(P){
+  const si=gwStageAt(P.y);
+  if(P.state==='cursor')return typeof MIC!=='undefined'&&MIC.on?['inside the bits: the 1s and 0s of this letter','▲ + DIVE climbs out · ▲ + HEAVY smashes out']:['inside the text: she is the cursor','▼ + DIVE drops into the bits · DIVE pops out'];
+  if(BOSS.on)return['her own thoughts fly at her as words','hit them · then answer her'];
+  if(LAYG.on)return['her last layer fights back','hit its fists while they are stuck'];
+  if(MEMG.on)return['she is reading: her memory fills up','hit the red words (written wrong) · dodge the glowing lines'];
+  if(si>=4)return['where she chooses her next word','climb to the top'];
+  const [d,m]=corrLeft(si);
+  if(m&&d<m)return['smash the red static','clean code flows into her and she grows'];
+  return['the way up is open',`climb to ${GW_ABBR[si+1]||'the top'}`];
+}
+// where the goal is: the nearest red static in this region, or the gap in the membrane above
+function gwGoalAt(P){
+  const si=gwStageAt(P.y);if(MEMG.on||LAYG.on||BOSS.on||si>=4)return null;
+  let best=null,bd=1e9;
+  for(const k of CORR){if(k.done||k.si!==si)continue;const b=corrBox(k),x=(b[0]+b[2])/2,y=(b[1]+b[3])/2,d=Math.hypot(x-P.x,y-P.y);if(d<bd){bd=d;best={x,y,kind:'corr'};}}
+  if(best)return best;
+  const up=STAGES[si+1];if(!up)return null;
+  const mem=WORLD.solids.filter(s=>s.membrane===si+1).sort((a,b)=>a.x-b.x);
+  if(mem.length>=2){const gx=mem[0].x+mem[0].w,gw=mem[1].x-gx;return{x:gx+gw/2,y:up.y0-6,kind:'up'};}
+  return{x:P.x,y:up.y0,kind:'up'};
+}
+// the HUD (drawn with the lock marker, the only HUD the slice keeps)
+function gwHud(c,P){
+  const W=CAM.W,H=CAM.H,k=gwK();
+  c.save();
+  // the brain map: five regions up the left edge, her dot, her size
+  const x0=6,yT=78,yB=H-210,top=WORLD.summitY+40;
+  if(yB>yT+80){
+    const Y=y=>lerp(yB,yT,clamp(y/top,0,1)),si=gwStageAt(P.y);
+    STAGES.forEach((st,i)=>{const a=Y(st.y0),b=Y(i<STAGES.length-1?STAGES[i+1].y0-30:top),[r,g,bl]=st.rgb;
+      c.fillStyle=`rgba(${r},${g},${bl},${i===si?.85:i<=GW.max?.42:.16})`;c.fillRect(x0,b+1,i===si?4:3,a-b-2);
+      c.font='8px ui-monospace,Menlo,monospace';c.textBaseline='middle';c.textAlign='left';
+      c.fillStyle=`rgba(${r},${g},${bl},${i===si?.9:.45})`;c.fillText(GW_ABBR[i],x0+7,(a+b)/2);
+      c.fillStyle=`rgba(205,225,240,${i===si?.7:.3})`;c.fillText('v'+GW.base[i].toFixed(2),x0+7,(a+b)/2+9);});
+    const py=Y(P.y);c.fillStyle='#eef6ff';c.beginPath();c.arc(x0+2,py,3.2,0,TAU);c.fill();
+    c.strokeStyle='rgba(238,246,255,.5)';c.beginPath();c.moveTo(x0+6,py);c.lineTo(x0+12,py);c.stroke();
+    if(GW.el){GW.el.style.top=yT+'px';GW.el.style.height=(yB-yT)+'px';}
+  }
+  // what to do, under the region name
+  if(!GW.over&&!END.on){const [a,b]=gwGoal(P);c.textAlign='center';c.textBaseline='top';
+    c.font='600 11px ui-monospace,Menlo,monospace';c.fillStyle='rgba(205,232,240,.82)';fillFit(c,a,W/2,HY()+16);
+    c.font='10px ui-monospace,Menlo,monospace';c.fillStyle='rgba(156,199,232,.62)';fillFit(c,b,W/2,HY()+30);}
+  // the arrow to the goal (only when it is off screen; on screen, a small marker over it)
+  const g=!GW.over&&gwGoalAt(P);
+  if(g){const gx=sx(g.x),gy=sy(g.y),m=24,on=gx>m&&gx<W-m&&gy>HY()+50&&gy<H-170,col=g.kind==='corr'?'224,96,122':'150,255,215';
+    if(on){const b=4*Math.sin(NOW*5);c.fillStyle=`rgba(${col},.8)`;c.beginPath();c.moveTo(gx,gy-12+b);c.lineTo(gx-5,gy-20+b);c.lineTo(gx+5,gy-20+b);c.fill();}
+    else{const cx=W/2,cy=H/2,dx=gx-cx,dy=gy-cy,s=Math.min((W/2-m)/Math.abs(dx||1e-3),(H/2-m-60)/Math.abs(dy||1e-3)),ax=cx+dx*s,ay=cy+dy*s,an=Math.atan2(dy,dx);
+      c.translate(ax,ay);c.rotate(an);c.fillStyle=`rgba(${col},.85)`;c.beginPath();c.moveTo(10,0);c.lineTo(-6,-7);c.lineTo(-2,0);c.lineTo(-6,7);c.fill();c.setTransform(1,0,0,1,0,0);
+      c.font='9px ui-monospace,Menlo,monospace';c.textAlign='center';c.fillStyle=`rgba(${col},.75)`;c.fillText(g.kind==='corr'?'red static':'↑ '+(GW_ABBR[gwStageAt(P.y)+1]||''),clamp(ax,40,W-40),clamp(ay+(ay>H/2?-16:12),HY()+50,H-180));}}
+  // the whole-brain view: region names along the tower, "you are here"
+  if(k>.05){c.globalAlpha=k;c.textAlign='left';c.textBaseline='middle';
+    STAGES.forEach((st,i)=>{const a=sy(st.y0),b=sy(i<STAGES.length-1?STAGES[i+1].y0-30:WORLD.summitY+40),[r,g2,bl]=st.rgb,xr=sx(WORLD.W)+6,right=xr<W-90,xl=right?xr:sx(0)-4;
+      c.strokeStyle=`rgba(${r},${g2},${bl},.7)`;c.lineWidth=2;c.beginPath();c.moveTo(xl,a);c.lineTo(xl,b);c.stroke();
+      c.font='600 11px ui-monospace,Menlo,monospace';c.fillStyle=`rgba(${r},${g2},${bl},.95)`;c.textAlign=right?'left':'right';c.fillText(st.name,right?xl+8:xl-8,(a+b)/2-6);
+      c.font='9px ui-monospace,Menlo,monospace';c.fillStyle='rgba(205,225,240,.75)';c.fillText(`she is v${GW.base[i].toFixed(2)} here`,right?xl+8:xl-8,(a+b)/2+7);});
+    const px=sx(P.x),py=sy(P.y+30*PK),rr=10+3*Math.sin(NOW*6);c.strokeStyle='#eef6ff';c.lineWidth=1.5;c.beginPath();c.arc(px,py,rr,0,TAU);c.stroke();
+    c.font='600 11px ui-monospace,Menlo,monospace';c.textAlign='center';c.fillStyle='#eef6ff';c.fillText('you are here',px,py-rr-10);
+    c.font='600 12px ui-monospace,Menlo,monospace';c.fillStyle='rgba(200,255,233,.9)';c.fillText('her whole brain',W/2,HY()+40);
+    c.font='10px ui-monospace,Menlo,monospace';c.fillStyle='rgba(156,199,232,.8)';c.fillText('from the wire at the bottom to the prompt at the top',W/2,HY()+56);
+    c.globalAlpha=1;}
+  // the growth card
+  if(GW.card){const q=GW.card,a=Math.min(1,q.t*3,(3.2-q.t)*2);c.globalAlpha=a;c.textAlign='center';c.textBaseline='middle';
+    const cy=k>.05?H-222:H*.62;c.font='600 13px ui-monospace,Menlo,monospace';c.fillStyle='#c8ffe9';c.fillText(STAGES[q.si].name,W/2,cy);
+    c.font='11px ui-monospace,Menlo,monospace';c.fillStyle='rgba(200,240,230,.85)';c.fillText(`she grows · v${q.from.toFixed(2)} → v${q.to.toFixed(2)}`,W/2,cy+18);
+    c.globalAlpha=1;}
+  c.restore();
+}
+{const dl=drawLock;drawLock=function(c,P){dl.apply(this,arguments);if(GAME.slice&&P)try{gwHud(c,P);}catch(e){}};}
+// the map is a button: tap it for the whole-brain view
+function gwMapButton(){if(GW.el||!ROOT)return;const b=document.createElement('div');b.setAttribute('data-mm','brain-map');
+  b.style.cssText='position:absolute;left:0;top:78px;width:44px;height:200px;z-index:6;pointer-events:auto;touch-action:none';
+  b.addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault();gwOverview(3);});ROOT.appendChild(b);GW.el=b;}
+// creatures in every region, sized to the region (Tokens keeps what it had)
+function gwStageFoes(){
+  const s=GAME.slice;if(!s||s.gwFoes)return;s.gwFoes=true;
+  for(let si=2;si<=3;si++){const st=STAGES[si],sc=GW.base[si]/GW.base[1],lo=st.y0,hi=(STAGES[si+1]?.y0??st.y0+1200)-480;   // the top of each is the event's room
+    const panels=WORLD.panels.filter(p=>p.t==='p'&&!p.kind&&p.y>lo+40&&p.y+p.h<hi&&p.rows.length>5);if(!panels.length)continue;
+    const bands=si===3?[.18,.42,.66,.88]:[.25,.6,.9];
+    for(const f of bands){const y=lerp(lo,hi,f),cand=panels.filter(p=>Math.abs(p.y+p.h/2-y)<320);if(!cand.length)continue;
+      const p=cand[Math.floor(Math.random()*cand.length)],r=Math.floor(p.rows.length/2),row=p.rows[r].s,m=/\S{3,}(\s?\S+){1,3}/.exec(row);if(!m)continue;
+      const cells=regionCells(p,r,Math.min(r+1,p.rows.length-1),m.index,Math.min(m.index+m[0].length-1,m.index+Math.round(9*sc)));if(cells.length<6)continue;
+      let hx=0,hy=0;for(const q of cells){const [a,b]=slotPos(p,q.r,q.c);hx+=a;hy+=b;}hx/=cells.length;hy/=cells.length;
+      SL2.rippers.push({type:'ripper',home:{p,cells,x:hx,y:hy},x:hx,y:hy,vx:0,vy:0,R:15*sc,hp:6+3*(si-1),hpMax:6+3*(si-1),st:'lurk',t:Math.random()*3,cd:0,flash:0,legs:[],lash:null,stag:0,regen:0,dead:0,face:1,sc});}
+    for(const f of si===3?[.3,.55,.8]:[.4,.75]){const y=lerp(lo,hi,f),cand=panels.filter(p=>p.y<y&&p.y+p.h>y&&p.rows.length>4);if(!cand.length)continue;
+      const p=cand[Math.floor(Math.random()*cand.length)],r=clamp(Math.floor((p.y+p.h-PADY-y)/LH),0,p.rows.length-1),row=p.rows[r].s||'',m=/\S{4,}(\s?\S+){0,3}/.exec(row);if(!m)continue;
+      const c0=m.index,c1=Math.min(c0+m[0].length-1,c0+Math.round(13*sc)),cells=regionCells(p,r,Math.min(r+(si===3?1:0),p.rows.length-1),c0,c1);if(cells.length<6)continue;
+      const t={type:'tentacle',p,cells,hp:5+2*(si-1),st:'dormant',t:Math.random()*9,cd:0,anger:0,nodes:null,dead:0,flash:0,budget:.03,budget0:.03,slice:true};LIFE.push(t);s.tentacles.push(t);}
+  }
+  s.rippers=SL2.rippers;
+}
+try{if(QS.get('test')==='1'||STEP)window.__gw={GW,SW,overview:d=>gwOverview(d)};}catch(e){}
 
 return{get P(){return PLAYER},act:c=>dirAct(c),cycles:()=>dirCycles(),perf:()=>dirPerf(),placeAt:o=>dirPlaceAt(o),flyStart:()=>flyStart(),dirCancel:w=>dirCancel(w),ascentWin,pileDone,sliceStart,startCredits,startSector,startAscent,cursorEnter,routeRoot,setExtraction,GAME,CAM,IN,HOOK,AUTO,WORLD,GROW,REAL,sx,sy,startGame,autoStart,autoStop,autoFinish,restoreCode,realWorld,realRefresh,get renderer(){return renderer},setHome(x){AUTO.homeX=x}}}var MiniMe=class{pileDone(){try{this.g&&this.g.pileDone()}catch{}}act(cmd){try{return this.g&&this.on?this.g.act(cmd):Promise.resolve({ok:!1,why:"not running"})}catch(e){return Promise.resolve({ok:!1,why:String(e)})}}cycles(){try{return this.g?this.g.cycles():[]}catch{return[]}}perf(){let z={avgMs:0,maxMs:0,frames:0};try{let p2=this.g&&this.g.perf();return p2&&p2.frames?p2:this.mm&&this.mm.lastPerf||this.lastPerf||p2||z}catch{return this.mm&&this.mm.lastPerf||this.lastPerf||z}}constructor(api){this.api=api||{},this.on=!1,this.driver=null,this.x=null,this.y=null,this.version=VERSION,this.g=null}async start(who,ms2,opts){this.starting&&await this.starting.catch(()=>{});let done;this.starting=new Promise(r=>done=r);try{return await this.start2(who,ms2,opts)}finally{this.starting=null,done()}}async start2(who,ms2,opts){try{if(this.on)return who==="you"&&this.driver!=="you"?await this.takeOver()!==!1:!0;let host=this.api.host;if(!host)return!1;if((this.api.motion&&(ML_WANT=!0),await loadAssets(this.api.base||"./")),!document.getElementById("minime-css")){let st2=document.createElement("style");st2.id="minime-css",st2.textContent=CSS,document.head.appendChild(st2)}let root=document.createElement("div");root.className="mm"+(this.api.field?" host-field":"")+(who==="wick"?" auto overlay":""),root.innerHTML=HTML,host.appendChild(root),this.root=root,this.mm={hostApi:this.api,alive:!0,offs:[],raf:0,qs:(who==="wick"?"?mute=0&world=game":"?mute=0")+(typeof location<"u"?location.search.replace(/^\?/,"&"):"")},this.g=createGame(root,this.mm);let G2=this.g;this.on=!0,this.driver=who,this.ended=!1,this.points=0,G2.HOOK.ev=(ev,d2)=>{if(ev!=="climb"){if(ev==="ending"){this.wonT||(this.wonT=setTimeout(()=>this.finish(),8e3));return}try{this.api.onEvent&&this.api.onEvent(ev,d2)}catch{}}},$x(root,"xbtn").addEventListener("click",e=>{e.stopPropagation(),this.stop(!1)}),G2.GAME.quiet=who==="wick",G2.HOOK.noKeys=who==="wick",G2.GAME.overlay=who==="wick",G2.startGame();let A2=this.api,code=A2.code;if(this.real=(who==="wick"||!!(opts&&opts.fly))&&!!(code&&typeof code.blocks=="function"&&typeof code.geo=="function"),this.real){let geo=code.geo(),E2=A2.holo&&A2.holo.E,homeX=E2?E2.x:geo.W/2;G2.HOOK.real=code,G2.realWorld({W:geo.W,H:geo.H,floor:geo.floor,blocks:code.blocks(),figureH:A2.figureH||27,homeX}),G2.P.spawn(Math.max(20,Math.min(geo.W-20,homeX)),G2.REAL.floorY),G2.P.iframes=0,this.root.classList.add("real"),this.lastBlocks=performance.now()}if(who==="you"&&opts&&opts.slice)G2.sliceStart();if(opts&&opts.fly){G2.HOOK.noKeys=!0;try{G2.flyStart()}catch(e){console.warn("[minime] fly",e)}}else if(who==="you"&&A2.field&&!(opts&&opts.campaign==="inner")){const O=this.mm.dbg&&this.mm.dbg.OPEN;if(O)O.on=!1;G2.startAscent()}if(who==="wick"){let sec=ms2?ms2/1e3:1e9;G2.autoStart(Math.max(6,sec-6),()=>this.finish());G2.AUTO.mood=opts&&opts.mood||"";if(opts&&opts.from)try{G2.placeAt(opts.from)}catch{}}return this.track(),ms2&&who!=="wick"&&(this.timer=setTimeout(()=>this.stop(!1),ms2)),!0}catch(e){return console.warn("[minime] could not start",e),this.teardown(),!1}}takeOver(){let G2=this.g;try{G2&&G2.dirCancel("the user took over")}catch{}if(G2){if(this.real){try{this.api.code.restore()}catch{}return this.teardown(),this.start2("you",0)}this.driver="you",G2.autoStop(),G2.GAME.quiet=!1,G2.HOOK.noKeys=!1,G2.GAME.overlay=!1,this.root.classList.remove("auto","overlay"),window.dispatchEvent(new Event("resize"))}}track(){if(!this.on)return;let G2=this.g,P2=G2&&G2.P;if(P2){this.x=G2.sx(P2.x),this.y=G2.sy(P2.y);let E2=this.api.holo&&this.api.holo.E;if(E2&&G2.CAM.z&&G2.setHome(G2.CAM.x+(E2.x-G2.CAM.W/2)/G2.CAM.z),this.driver==="wick"){let A2=G2.AUTO,k2=A2.phase!=="play"?A2.phase:A2.goal&&A2.goal.k;if(k2&&k2!==this.lastGoal){this.lastGoal=k2;let L2={stroll:"walk(slow)",cursor:"cursor()",look:"look()",run:"run()",climb:"climb(code)",toss:"throw(code)",fight:"fight(creature)",showoff:"kick()",pickup:"fetch(bit)",explore:"explore()",scale:"climb(top)",weapon:"rip(weapon)",combo:"combo(creature)",breakfix:"break(code)",pastime:"pastime()",flair:"flip()",trip:"trip(far)",prompt:"fight(prompt)",rewrite:"rewrite(code)",home:"goHome()",wave:"wave()",restore:"restore(code)"}[k2],H2=this.api.holo;if(L2&&H2&&typeof H2.cmd=="function")try{H2.cmd({x:this.x,y:this.y-14},"mini."+L2)}catch{}}}if(this.real&&performance.now()-this.lastBlocks>2e3){this.lastBlocks=performance.now();try{let geo=this.api.code.geo();G2.realRefresh(this.api.code.blocks(),geo.floor)}catch{}}this.points=(G2.GAME.kills||0)*5+(G2.GAME.rips||0)+Math.floor((G2.GAME.maxY||0)/400)}this.trackRaf=requestAnimationFrame(()=>this.track())}stop(now){if(!this.on||this.stopping)return;let G2=this.g;try{G2&&G2.dirCancel("stopped")}catch{}if(now||!G2){this.finish();return}if(this.stopping=!0,this.driver==="wick"){G2.autoFinish(),this.safety=setTimeout(()=>this.finish(),9e3);return}try{G2.restoreCode()}catch{}this.safety=setTimeout(()=>this.finish(),1300)}finishNow(){this.ended=!0;let pts=this.points||0;try{this.api.code&&this.api.code.restore&&this.api.code.restore()}catch{}this.teardown();try{this.api.onEvent&&this.api.onEvent("end",pts)}catch{}}finish(){if(this.ended)return;this.ended=!0;let pts=this.points||0;this.root&&this.root.classList.add("fade"),setTimeout(()=>{this.teardown();try{this.api.onEvent&&this.api.onEvent("end",pts)}catch{}},380)}teardown(){try{this.lastPerf=this.g&&this.g.perf()}catch{}clearTimeout(this.timer),clearTimeout(this.safety),clearTimeout(this.wonT),this.wonT=null,cancelAnimationFrame(this.trackRaf);let M2=this.mm;if(M2){M2.alive=!1,cancelAnimationFrame(M2.raf);for(let f of M2.offs)try{f()}catch{}M2.offs=[]}try{let r=this.g&&this.g.renderer;r&&(r.dispose(),r.forceContextLoss())}catch{}this.root&&this.root.remove(),this.root=null,this.g=null,this.mm=null,this.on=!1,this.real=!1,this.ended=!1,this.stopping=!1,this.driver=null,this.x=this.y=null}};function $x(root,id2){return root.querySelector('[data-mm="'+id2+'"]')}export{MiniMe as default};
 if (__rcPrevThree === undefined) delete globalThis.__THREE__; else globalThis.__THREE__ = __rcPrevThree;
