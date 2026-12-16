@@ -5424,7 +5424,7 @@ const WickBlade = (() => {
   return {intersects,hook:tetherHead,profile,carryMode,paintClass,ring,magnetic,isWord,sample,sweep,paint,block};
 })();
 
-var VERSION="1.16.0",CSS=`
+var VERSION="1.17.0",CSS=`
 .mm.micro-possessed .ascent-tools,.mm.micro-possessed .sector-controls,.mm.micro-possessed .settle-control{display:none!important}
 
   .mm{position:absolute;inset:0;z-index:4;background:#0a0d11;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;font-family:ui-monospace,Menlo,Consolas,"DejaVu Sans Mono",monospace;color:.mm [data-mm="cfe"]0ee}
@@ -17969,7 +17969,7 @@ function sl2TryRip(P){
 
 // ── per frame (called from the slice tick) ───────────────────────
 function sl2Tick(s,P){
-  const dt=SL2.last<0?1/60:clamp(NOW-SL2.last,0,.05);SL2.last=NOW;SL2.pcBudget=3;
+  const dt=SL2.last<0?1/60:clamp(NOW-SL2.last,0,.05);SL2.last=NOW;
   if(!s.rippers){s.rippers=SL2.rippers=sl2SpawnRippers();}
   for(let i=SL2.debris.length-1;i>=0;i--){const d=SL2.debris[i];d.t+=dt;d.vy-=700*dt;d.x+=d.vx*dt;d.y+=d.vy*dt;d.a+=d.spin*dt;if(d.t>d.life)SL2.debris.splice(i,1);}
   if(SL2.debris.length>400)SL2.debris.splice(0,SL2.debris.length-400);
@@ -18150,7 +18150,7 @@ function micDraw(){
   // around the dive, re-render at most two panels a frame at the new zoom (the rest keep their picture a moment longer)
   // a zoom change used to re-render every visible panel in one frame (the stalls the test hooks caught around the dive).
   // Now at most three panels a frame re-render just for zoom; the rest keep their picture a few frames longer. Edits always render.
-  if(GAME.slice&&p.cache&&!p.dirty&&p.ck!==Math.round(Math.pow(2,Math.ceil(Math.log2(k)*3)/3)*100)){if((SL2.pcBudget=(SL2.pcBudget??3)-1)<0)return p.cache;}
+  if(p.cache&&!p.dirty&&p.ck!==Math.round(Math.pow(2,Math.ceil(Math.log2(k)*3)/3)*100)){if((SL2.pcBudget=(SL2.pcBudget??3)-1)<0)return p.cache;}
   if(!p.bits)return pc.apply(this,arguments);
   k=Math.pow(2,Math.ceil(Math.log2(k)*3)/3);const key=Math.round(k*100);if(p.cache&&p.ck===key&&!p.dirty)return p.cache;
   const cv=p.cache||document.createElement('canvas'),W=Math.ceil(p.w*k)+2,H=Math.ceil(p.h*k)+2;if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H;}
@@ -18375,6 +18375,9 @@ function mlHands(dt,pose){
     ['fing1','fing2','thumb1','thumb2'].forEach((k,j)=>{cur[j]+=(tgt[j]-cur[j])*Math.min(1,dt*14);const i=idx[k+s],ax=meta.bones[i].curl;if(!ax)return;
       _mlV.set(ax[0],ax[1],ax[2]).normalize();RIG.bones[i].quaternion.setFromAxisAngle(_mlV,cur[j]*Math.PI/180);});}
 }
+// outside the test slice (Rules Engine's overlay, the climb), the layer runs from here, right after input is read
+{const poll=IN.poll;let lastT=-1;IN.poll=function(...a){const r=poll.apply(this,a);
+  if(!GAME.slice&&ML.want&&PLAYER){const dt=lastT<0?1/60:clamp(NOW-lastT,0,.05);lastT=NOW;try{mlTick(PLAYER,dt);}catch(e){}}return r;};}
 
 // ════════════════════════════════════════════════════════════════
 //  TEST HOOKS, 1.16 (the animation chat's bots run against the real game with these)
@@ -18433,5 +18436,182 @@ if(TEST.on){
   testEv({type:'testHooks',version:VERSION,motion:typeof ML!=='undefined'&&ML.want});
 }
 
-return{get P(){return PLAYER},ascentWin,pileDone,sliceStart,startCredits,startSector,startAscent,cursorEnter,routeRoot,setExtraction,GAME,CAM,IN,HOOK,AUTO,WORLD,GROW,REAL,sx,sy,startGame,autoStart,autoStop,autoFinish,restoreCode,realWorld,realRefresh,get renderer(){return renderer},setHome(x){AUTO.homeX=x}}}var MiniMe=class{pileDone(){try{this.g&&this.g.pileDone()}catch{}}constructor(api){this.api=api||{},this.on=!1,this.driver=null,this.x=null,this.y=null,this.version=VERSION,this.g=null}async start(who,ms2,opts){this.starting&&await this.starting.catch(()=>{});let done;this.starting=new Promise(r=>done=r);try{return await this.start2(who,ms2,opts)}finally{this.starting=null,done()}}async start2(who,ms2,opts){try{if(this.on)return who==="you"&&this.driver!=="you"?await this.takeOver()!==!1:!0;let host=this.api.host;if(!host)return!1;if(await loadAssets(this.api.base||"./"),!document.getElementById("minime-css")){let st2=document.createElement("style");st2.id="minime-css",st2.textContent=CSS,document.head.appendChild(st2)}let root=document.createElement("div");root.className="mm"+(this.api.field?" host-field":"")+(who==="wick"?" auto overlay":""),root.innerHTML=HTML,host.appendChild(root),this.root=root,this.mm={hostApi:this.api,alive:!0,offs:[],raf:0,qs:who==="wick"?"?mute=0&world=game":"?mute=0"+(typeof location<"u"?location.search.replace(/^\?/,"&"):"")},this.g=createGame(root,this.mm);let G2=this.g;this.on=!0,this.driver=who,this.ended=!1,this.points=0,G2.HOOK.ev=(ev,d2)=>{if(ev!=="climb"){if(ev==="ending"){this.wonT||(this.wonT=setTimeout(()=>this.finish(),8e3));return}try{this.api.onEvent&&this.api.onEvent(ev,d2)}catch{}}},$x(root,"xbtn").addEventListener("click",e=>{e.stopPropagation(),this.stop(!1)}),G2.GAME.quiet=who==="wick",G2.HOOK.noKeys=who==="wick",G2.GAME.overlay=who==="wick",G2.startGame();let A2=this.api,code=A2.code;if(this.real=who==="wick"&&!!(code&&typeof code.blocks=="function"&&typeof code.geo=="function"),this.real){let geo=code.geo(),E2=A2.holo&&A2.holo.E,homeX=E2?E2.x:geo.W/2;G2.HOOK.real=code,G2.realWorld({W:geo.W,H:geo.H,floor:geo.floor,blocks:code.blocks(),figureH:A2.figureH||27,homeX}),G2.P.spawn(Math.max(20,Math.min(geo.W-20,homeX)),G2.REAL.floorY),G2.P.iframes=0,this.root.classList.add("real"),this.lastBlocks=performance.now()}if(who==="you"&&opts&&opts.slice)G2.sliceStart();if(who==="you"&&A2.field&&!(opts&&opts.campaign==="inner")){const O=this.mm.dbg&&this.mm.dbg.OPEN;if(O)O.on=!1;G2.startAscent()}if(who==="wick"){let sec=ms2?ms2/1e3:1e9;G2.autoStart(Math.max(6,sec-6),()=>this.finish());G2.AUTO.mood=opts&&opts.mood||""}return this.track(),ms2&&who!=="wick"&&(this.timer=setTimeout(()=>this.stop(!1),ms2)),!0}catch(e){return console.warn("[minime] could not start",e),this.teardown(),!1}}takeOver(){let G2=this.g;if(G2){if(this.real){try{this.api.code.restore()}catch{}return this.teardown(),this.start2("you",0)}this.driver="you",G2.autoStop(),G2.GAME.quiet=!1,G2.HOOK.noKeys=!1,G2.GAME.overlay=!1,this.root.classList.remove("auto","overlay"),window.dispatchEvent(new Event("resize"))}}track(){if(!this.on)return;let G2=this.g,P2=G2&&G2.P;if(P2){this.x=G2.sx(P2.x),this.y=G2.sy(P2.y);let E2=this.api.holo&&this.api.holo.E;if(E2&&G2.CAM.z&&G2.setHome(G2.CAM.x+(E2.x-G2.CAM.W/2)/G2.CAM.z),this.driver==="wick"){let A2=G2.AUTO,k2=A2.phase!=="play"?A2.phase:A2.goal&&A2.goal.k;if(k2&&k2!==this.lastGoal){this.lastGoal=k2;let L2={stroll:"walk(slow)",cursor:"cursor()",look:"look()",run:"run()",climb:"climb(code)",toss:"throw(code)",fight:"fight(creature)",showoff:"kick()",pickup:"fetch(bit)",explore:"explore()",scale:"climb(top)",weapon:"rip(weapon)",combo:"combo(creature)",breakfix:"break(code)",pastime:"pastime()",flair:"flip()",trip:"trip(far)",prompt:"fight(prompt)",rewrite:"rewrite(code)",home:"goHome()",wave:"wave()",restore:"restore(code)"}[k2],H2=this.api.holo;if(L2&&H2&&typeof H2.cmd=="function")try{H2.cmd({x:this.x,y:this.y-14},"mini."+L2)}catch{}}}if(this.real&&performance.now()-this.lastBlocks>2e3){this.lastBlocks=performance.now();try{let geo=this.api.code.geo();G2.realRefresh(this.api.code.blocks(),geo.floor)}catch{}}this.points=(G2.GAME.kills||0)*5+(G2.GAME.rips||0)+Math.floor((G2.GAME.maxY||0)/400)}this.trackRaf=requestAnimationFrame(()=>this.track())}stop(now){if(!this.on||this.stopping)return;let G2=this.g;if(now||!G2){this.finish();return}if(this.stopping=!0,this.driver==="wick"){G2.autoFinish(),this.safety=setTimeout(()=>this.finish(),9e3);return}try{G2.restoreCode()}catch{}this.safety=setTimeout(()=>this.finish(),1300)}finishNow(){this.ended=!0;let pts=this.points||0;try{this.api.code&&this.api.code.restore&&this.api.code.restore()}catch{}this.teardown();try{this.api.onEvent&&this.api.onEvent("end",pts)}catch{}}finish(){if(this.ended)return;this.ended=!0;let pts=this.points||0;this.root&&this.root.classList.add("fade"),setTimeout(()=>{this.teardown();try{this.api.onEvent&&this.api.onEvent("end",pts)}catch{}},380)}teardown(){clearTimeout(this.timer),clearTimeout(this.safety),clearTimeout(this.wonT),this.wonT=null,cancelAnimationFrame(this.trackRaf);let M2=this.mm;if(M2){M2.alive=!1,cancelAnimationFrame(M2.raf);for(let f of M2.offs)try{f()}catch{}M2.offs=[]}try{let r=this.g&&this.g.renderer;r&&(r.dispose(),r.forceContextLoss())}catch{}this.root&&this.root.remove(),this.root=null,this.g=null,this.mm=null,this.on=!1,this.real=!1,this.ended=!1,this.stopping=!1,this.driver=null,this.x=this.y=null}};function $x(root,id2){return root.querySelector('[data-mm="'+id2+'"]')}export{MiniMe as default};
+// ════════════════════════════════════════════════════════════════
+//  DIRECTOR API, 1.17 (for the Rules Engine build chat's behaviour director, 15 Dec 2026)
+//    miniMe.act(cmd) → Promise<{ok, why}>   miniMe.cycles()   miniMe.perf()   start('wick', ms, {from:{x,y}})
+//  A command becomes one of her goals, so it runs through the same autopilot as her own play. While it runs, her
+//  own planner waits. When nobody sends commands she plays on her own as before. A new act() (or {do:'stop'})
+//  interrupts the running one, which resolves {ok:false, why:'interrupted'}. Coordinates are host/field
+//  pixels, the same space as miniMe.x / .y.
+//  Events: act {id, do, phase:'start'|'done'|'failed', why}; home {x, y}; hidden {why} / shown {after};
+//  every move event now carries a first-person why.
+// ════════════════════════════════════════════════════════════════
+const DIR={cmd:null,seq:0,frames:[],hidden:null,hiddenAt:0,skip:0,lastWhy:''};
+const fromHostX=px=>{const a=sx(0),b=sx(1);return(px-a)/Math.max(1e-6,b-a);};
+const fromHostY=py=>{const a=sy(0),b=sy(1);return(py-a)/Math.min(-1e-6,b-a);};
+const dirEv=(name,d)=>{try{HOOK.ev&&HOOK.ev(name,Object.assign({event:name},d));}catch(e){}try{TESTEV&&TESTEV(Object.assign({type:name},d));}catch(e){}};
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+// first-person reasons, by what she is doing
+const WHY={
+  walk:["I wanted to be over there.","That spot looked quieter.","Just stretching my legs."],
+  run:["I felt like going fast.","Race you there.","Too much sitting still."],
+  jump:["Up! Just because.","Testing how high I can go."],
+  flip:["A flip felt right.","Showing off a little, honestly."],
+  roll:["Rolling is faster than it looks.","Tuck and roll!"],
+  fight:["That thing was asking for it.","Something in the code moved, so I went for it.","Practice. I want my combos clean."],
+  look:["Something caught my eye.","I wanted a closer look at that."],
+  home:["Time to go back up.","That's enough for now. Back to the big me."],
+  trip:["That block looked loose, so I went for it.","I want to bring something back to show you."],
+  prompt:["Those are my own words, loose. I want them back.","My words got away from me."],
+  rewrite:["One line there bugged me. I fixed it.","I wanted to see what changes if I edit it."],
+  explore:["I haven't been over there in a while.","Somewhere new, please."],
+  scale:["I wanted to see it from the top.","Climbing clears my head."],
+  weapon:["That word looks like it would swing nicely.","A loop makes a good whip."],
+  combo:["Muscle memory needs practice.","Just running my combos."],
+  breakfix:["I broke it on purpose, to see how it goes back together.","Taking it apart is how I learn it."],
+  pastime:["A quiet moment.","Nobody's looking, so..."],
+  flair:["Just for style.","A little flourish."],
+  stroll:["A slow walk.","No hurry."],climb:["Up the wall I go."],showoff:["Watch this."],toss:["Catch!"],pickup:["Ooh, mine now."],
+  move:["Trying a new move.","That one felt good last time."],
+};
+function whyFor(k){return pick(WHY[k]||WHY.move);}
+// moves report why: the goal they belong to, or the player
+{const ev0=HOOK.ev;Object.defineProperty(HOOK,'ev',{configurable:true,get(){return DIR.ev;},set(f){DIR.ev=f?((name,d)=>{if(name==='move'&&d&&!d.why){d.why=AUTO.on?(DIR.cmd?DIR.cmd.why:AUTO.goal?whyFor(AUTO.goal.k):DIR.lastWhy||whyFor('move')):'the player chose it';}return f(name,d);}):f;}});if(ev0)HOOK.ev=ev0;}
+
+// ── the commands, as goals ──
+const PACE={slow:.35,walk:.6,run:1};
+Object.assign(GOALS,{
+  cmd_walk:{ok:()=>true,begin(P,c){const x=clamp(fromHostX(c.x),24,WORLD.W-24);return{x,sp:PACE[c.pace]||PACE.walk,max:Math.abs(x-P.x)/(60*(PACE[c.pace]||.6)*Math.max(.3,PK))+6};},
+    tick(P,g){if(['face','wall','hang','ledge'].includes(P.state)){AI.stick(0,-1);if(g.t%.5<.02)AI.tap('jump');return false;}return AI.toward(g.x,g.sp)<10&&P.state==='ground'&&(g.done=true);}},
+  cmd_jump:{ok:P=>P.state==='ground',begin(){return{max:2.5};},tick(P,g){if(!g.j){g.j=1;AI.tap('jump');return false;}if(g.t<.2)AI.hold('jump');return g.t>.3&&P.state==='ground'&&(g.done=true);}},
+  cmd_flip:{ok:P=>P.state==='ground',begin(){return{max:3};},tick(P,g){if(!g.j){g.j=1;AI.tap('jump');return false;}if(g.t<.25)AI.hold('jump');
+    if(!g.f&&g.t>.32&&P.state==='air'){g.f=1;AI.tap('jump');}return g.t>.5&&P.state==='ground'&&(g.done=true);}},
+  cmd_roll:{ok:P=>P.state==='ground',begin(P){return{max:2,dir:P.face};},tick(P,g){if(!g.r){g.r=1;AI.stick(g.dir,0);AI.tap('dodge');return false;}AI.stick(g.dir*.2);return g.t>.35&&P.state==='ground'&&(g.done=true);}},
+  cmd_look:{ok:()=>true,begin(P,c){return{x:c.at?fromHostX(c.at.x):P.x+P.face*80,max:c.ms?c.ms/1000:1.8};},tick(P,g){if(!g.f){g.f=1;P.face=Math.sign(g.x-P.x)||P.face;}AI.stick(0);return g.t>g.max-.05&&(g.done=true);}},
+  cmd_fight:{ok:()=>true,begin(P,c){
+      const at=c.at?{x:fromHostX(c.at.x),y:fromHostY(c.at.y)}:{x:P.x,y:P.y+30*PK};
+      let best=null,bd=c.at?220*PK:460*PK;for(const t of targets()){const d=Math.hypot(t.x-at.x,t.y-at.y);if(d<bd){bd=d;best=t;}}
+      return{tg:best,at,max:7,swing:0};},
+    tick(P,g){const t=g.tg;if(t&&t.c&&t.c.dead)return g.done=true;
+      const tx=t?(t.c&&t.c.x!=null&&t.c.st!=='dormant'?t.c.x:t.x):g.at.x,ty=t?(t.c&&t.c.y!=null&&t.c.st!=='dormant'?t.c.y:t.y):g.at.y;
+      const d=Math.abs(tx-P.x);if(d>34*PK){AI.toward(tx,1);return false;}
+      AI.stick(0);swingAt(P,g,tx,ty);g.swing+=1/60;return g.swing>(t?3.2:1.6)&&(g.done=!t||!!(t.c&&t.c.dead)||true);}},
+  cmd_move:{ok:()=>true,begin(P,c){return{id:c.id,max:3};},tick(P,g){
+      if(!g.s){g.s=1;if(!ML.ready){g.why='the motion layer is off (api.motion)';return true;}if(!ML.segs[g.id]){g.why='no move called '+g.id;return true;}
+        if(!(P.state==='ground'||P.state==='air')){g.why='she is '+P.state;return true;}if(!mlStart(g.id,P,'L')){g.why='could not start '+g.id;return true;}g.started=1;return false;}
+      return!ML.seg&&(g.done=true);}},
+  cmd_wait:{ok:()=>true,begin(){return{max:2.5};},tick(P,g){
+      if(['face','wall','hang','ledge'].includes(P.state)){AI.stick(0,-1);if(g.t%.5<.02)AI.tap('jump');}else AI.stick(0);
+      if(P.atk&&P.state==='ground'&&g.t>.4)P.atk=null;
+      if(GOALS[g.gk].ok(P,DIR.cmd&&DIR.cmd.cmd)){const real=g.build();AUTO.goal=real;if(DIR.cmd&&DIR.cmd.goal===g)DIR.cmd.goal=real;return false;}
+      if(g.t>g.max-.05)g.why="couldn't "+g.kind+" right now (she is "+P.state+(P.carry?', carrying':'')+")";return false;}},
+  cmd_home:{ok:()=>true,begin(P){return{x:homeX(),max:14};},tick(P,g){
+      if(['face','wall','hang','ledge'].includes(P.state)){AI.stick(0,-1);if(g.t%.5<.02)AI.tap('jump');return false;}
+      if(P.carry&&P.state==='ground'){AI.stick(0,-1);AI.tap('grab');return false;}
+      if(AI.toward(g.x,.6)<12&&P.state==='ground'){AI.stick(0);const h=hostXY({x:P.x,y:P.y});dirEv('home',{x:h.x,y:h.y});return g.done=true;}return false;}},
+});
+function dirSettle(ok,why){const c=DIR.cmd;if(!c)return;DIR.cmd=null;const r={ok:!!ok,why:why||(ok?'done':'')};DIR.lastWhy=c.why;
+  dirEv('act',{id:c.id,do:c.do,phase:ok?'done':'failed',why:ok?c.why:r.why});try{c.resolve(r);}catch(e){}}
+function dirCancel(why){if(DIR.cmd){const g=DIR.cmd.goal;if(AUTO.goal===g)AUTO.goal=null;if(DIR.cmd.do==='move'&&ML.seg)ML.seg=null;dirSettle(false,why||'interrupted');}}
+function dirAct(cmd){
+  cmd=cmd||{};const kind=cmd.do;
+  if(DIR.cmd)dirCancel('interrupted');
+  if(kind==='stop')return Promise.resolve({ok:true,why:'stopped what she was doing'});
+  const P=PLAYER;
+  if(!P||!GAME.started)return Promise.resolve({ok:false,why:'not running'});
+  if(!AUTO.on)return Promise.resolve({ok:false,why:'the user is playing'});
+  if(AUTO.phase!=='play')return Promise.resolve({ok:false,why:'she is already going home'});
+  let gk,why;
+  if(kind==='walk'){if(cmd.x==null)return Promise.resolve({ok:false,why:'walk needs x'});gk='cmd_walk';why=whyFor(cmd.pace==='run'?'run':'walk');}
+  else if(kind==='goal'||kind==='pastime'){
+    const id=kind==='pastime'?'pastime':cmd.id;const G=GOALS[id];
+    if(!G||id.startsWith('cmd_'))return Promise.resolve({ok:false,why:'no '+kind+' called '+cmd.id});
+    gk=id;why=whyFor(id);
+  }
+  else if(GOALS['cmd_'+kind]){gk='cmd_'+kind;why=whyFor(kind==='move'?'move':kind);}
+  else return Promise.resolve({ok:false,why:'unknown command '+kind});
+  if(cmd.why)why=cmd.why;
+  const beats={'tai chi':[4.2,6],kata:[16,3.6],skeleton:[20.2,3.6],backflip:[30.5,2],sit:[32.6,3],pet:[36.1,7],arcade:[24,6]};
+  if(kind==='pastime'&&cmd.id&&!beats[cmd.id])return Promise.resolve({ok:false,why:'no pastime called '+cmd.id});
+  const build=()=>{const g=Object.assign({k:gk,t:0,cmd},GOALS[gk].begin(PLAYER,cmd));
+    if(kind==='pastime'&&cmd.id){const b=beats[cmd.id];Object.assign(g,{name:cmd.id,at:b[0],len:b[1],max:b[1]+.8});}return g;};
+  // she may be mid-jump or mid-swing: wait up to 2.5 s until the command makes sense, then start it
+  const g=GOALS[gk].ok(P,cmd)?build():{k:'cmd_wait',t:0,max:2.5,gk,build,kind};
+  if(P.atk&&kind!=='move')P.atk=null;
+  AUTO.goal=g;AUTO.stuckT=0;
+  return new Promise(resolve=>{DIR.cmd={id:'act'+(++DIR.seq),do:kind,cmd,goal:g,why,resolve,t0:NOW};dirEv('act',{id:DIR.cmd.id,do:kind,phase:'start',why});});
+}
+// the goal finished (autoTick dropped it) → settle
+function dirWatch(){
+  const c=DIR.cmd;if(!c)return;const g=c.goal;
+  if(!AUTO.on){dirSettle(false,'she stopped playing');return;}
+  if(AUTO.goal===g)return;
+  if(g.done&&!g.why)dirSettle(true);
+  else dirSettle(false,g.why||(g.t>g.max?'it took too long':'she got stuck'));
+}
+// a goal that reports done:  done=true  is set by the cmd_ goals; her own goals count as done when they end on their own
+{const T=autoTick;autoTick=function(dt){const c=DIR.cmd,g=c&&c.goal;let before=g&&AUTO.goal===g;T.apply(this,arguments);
+  if(before&&AUTO.goal!==g&&!g.k.startsWith('cmd_')&&!g.why&&g.t<=g.max&&AUTO.stuckT<=0)g.done=true;dirWatch();};}
+
+// ── cycles: everything she can be asked to do, tagged for the director's drives ──
+const CYC=[
+  ['walk','action','walks somewhere at her own pace',.15,['curious'],true,3],
+  ['run','action','runs across her world',.55,['restless','playful'],true,2.5],
+  ['jump','action','a quick jump on the spot',.25,['playful'],false,.8],
+  ['flip','action','a double jump with a tucked flip',.45,['playful','proud'],false,1.2],
+  ['roll','action','a forward roll',.3,['playful'],false,.7],
+  ['fight','action','runs at something close and throws a combo at it',.7,['angry','restless'],true,3],
+  ['look','action','stops and looks at something',.05,['curious'],true,1.8],
+  ['home','action','walks back to the emitter so the big her can rise from there',.15,['tired'],false,4],
+  ['trip','goal','fetches a loose block from far away and brings it back to show you',.75,['curious','proud'],false,45],
+  ['prompt','goal','fights small enemies carrying her own words',.8,['angry','restless'],false,15],
+  ['rewrite','goal','climbs a block, dives in as the caret and edits a little',.5,['curious'],false,12],
+  ['explore','goal','goes to a part of her world she hasn\'t visited lately',.4,['curious','restless'],false,7],
+  ['scale','goal','climbs up a wall of code and mantles over the top',.6,['restless','proud'],false,8],
+  ['weapon','goal','rips out a code word (loop, return...) and fights with it',.7,['playful','proud'],false,10],
+  ['combo','goal','runs through a fighting string on her own',.65,['restless','proud'],false,6],
+  ['breakfix','goal','breaks a bit of code on purpose, looks at it, puts it back',.45,['curious'],false,8],
+  ['flair','goal','a roll, a double jump or a back-evade, for style',.4,['playful'],false,2],
+  ['stroll','goal','a slow walk with no hurry',.1,['tired'],false,3.5],
+  ['climb','goal','climbs the nearest face of code',.55,['restless'],false,6],
+  ['showoff','goal','shows off a move',.5,['proud','playful'],false,3],
+  ['tai chi','pastime','slow tai chi',.1,['tired'],false,6],
+  ['kata','pastime','a martial-arts kata',.4,['proud'],false,3.6],
+  ['skeleton','pastime','a silly skeleton dance',.35,['playful'],false,3.6],
+  ['backflip','pastime','a standing backflip',.5,['proud','playful'],false,2],
+  ['sit','pastime','sits down for a moment',.02,['tired'],false,3],
+  ['pet','pastime','pets a little code creature',.05,['playful','tired'],false,7],
+  ['arcade','pastime','plays a tiny game on her phone',.05,['tired','playful'],false,6],
+];
+function dirCycles(){
+  const out=CYC.map(([id,kind,situation,energy,mood,target,len])=>({id,kind,do:kind==='action'?id:kind,situation,energy,mood,target,len,available:kind!=='goal'||!!GOALS[id]}));
+  if(ML.ready)for(const id in ML.segs){const m=ML.segs[id];if(!m.clipRef)continue;
+    out.push({id,kind:'move',do:'move',situation:(m.name||id).toLowerCase()+(m.kind==='air'?', in the air':m.kind==='leap'?', a leaping move':''),
+      energy:m.kind==='leap'?.85:m.kind==='air'?.7:/w_/.test(id)?.6:.5,mood:m.kind==='leap'?['proud','angry']:['angry','restless'],target:false,len:+((m.len||30)/60).toFixed(2)});}
+  return out;
+}
+// ── stepping down: appear at a point ──
+function dirPlaceAt(from){
+  const P=PLAYER;if(!P||!from)return false;const x=clamp(fromHostX(from.x),24,WORLD.W-24),y=fromHostY(from.y);
+  P.cur&&(P.cur=null);P.x=x;P.y=isFinite(y)?y:P.y;P.vx=P.vy=0;P.setState('air');P.iframes=Math.max(P.iframes||0,.6);
+  CAM.x=P.x;CAM.y=P.y+60;CAM.ay=P.y;burst(P.x,P.y+30*PK,'ice',16);return true;
+}
+// ── cost, a lower draw rate while Rules Engine runs a game, and noticing when she isn't drawn ──
+function dirPerf(){const f=DIR.frames;if(!f.length)return{avgMs:0,maxMs:0,frames:0};const s=f.reduce((a,b)=>a+b,0);
+  return{avgMs:+(s/f.length).toFixed(2),maxMs:+Math.max(...f).toFixed(2),frames:f.length,throttled:!!(window.__wrec&&window.__wrec.gameOn),motion:ML.want&&ML.ready};}
+{const f0=frame;frame=function(tm){
+  const manual=STEP||(typeof TEST!=='undefined'&&TEST.manual);
+  if(!manual&&GAME.overlay&&window.__wrec&&window.__wrec.gameOn&&(DIR.skip=(DIR.skip+1)%3)){RAF(frame);return;}   // about 20 fps while a game is on
+  SL2.pcBudget=3;
+  const a=performance.now();f0(tm);const ms=performance.now()-a;DIR.frames.push(ms);if(DIR.frames.length>120)DIR.frames.shift();
+  try{const P=PLAYER;if(!P||!GAME.started)return;
+    let why=null;
+    if(P.state==='cursor')why='cursor: she is the caret inside the text, her body is not drawn';
+    else{const X=sx(P.x),Y=sy(P.y+30*PK);if(X<-20||X>CAM.W+20||Y<-20||Y>CAM.H+20)why='off-field: her position is outside the view';}
+    if(why&&!DIR.hidden){DIR.hidden=why;DIR.hiddenAt=NOW;dirEv('hidden',{why,x:Math.round(sx(P.x)),y:Math.round(sy(P.y))});}
+    else if(!why&&DIR.hidden){dirEv('shown',{after:+(NOW-DIR.hiddenAt).toFixed(2),was:DIR.hidden.split(':')[0]});DIR.hidden=null;}
+  }catch(e){}
+};}
+
+return{get P(){return PLAYER},act:c=>dirAct(c),cycles:()=>dirCycles(),perf:()=>dirPerf(),placeAt:o=>dirPlaceAt(o),dirCancel:w=>dirCancel(w),ascentWin,pileDone,sliceStart,startCredits,startSector,startAscent,cursorEnter,routeRoot,setExtraction,GAME,CAM,IN,HOOK,AUTO,WORLD,GROW,REAL,sx,sy,startGame,autoStart,autoStop,autoFinish,restoreCode,realWorld,realRefresh,get renderer(){return renderer},setHome(x){AUTO.homeX=x}}}var MiniMe=class{pileDone(){try{this.g&&this.g.pileDone()}catch{}}act(cmd){try{return this.g&&this.on?this.g.act(cmd):Promise.resolve({ok:!1,why:"not running"})}catch(e){return Promise.resolve({ok:!1,why:String(e)})}}cycles(){try{return this.g?this.g.cycles():[]}catch{return[]}}perf(){try{return this.g?this.g.perf():{avgMs:0,maxMs:0,frames:0}}catch{return{avgMs:0,maxMs:0,frames:0}}}constructor(api){this.api=api||{},this.on=!1,this.driver=null,this.x=null,this.y=null,this.version=VERSION,this.g=null}async start(who,ms2,opts){this.starting&&await this.starting.catch(()=>{});let done;this.starting=new Promise(r=>done=r);try{return await this.start2(who,ms2,opts)}finally{this.starting=null,done()}}async start2(who,ms2,opts){try{if(this.on)return who==="you"&&this.driver!=="you"?await this.takeOver()!==!1:!0;let host=this.api.host;if(!host)return!1;if((this.api.motion&&(ML_WANT=!0),await loadAssets(this.api.base||"./")),!document.getElementById("minime-css")){let st2=document.createElement("style");st2.id="minime-css",st2.textContent=CSS,document.head.appendChild(st2)}let root=document.createElement("div");root.className="mm"+(this.api.field?" host-field":"")+(who==="wick"?" auto overlay":""),root.innerHTML=HTML,host.appendChild(root),this.root=root,this.mm={hostApi:this.api,alive:!0,offs:[],raf:0,qs:(who==="wick"?"?mute=0&world=game":"?mute=0")+(typeof location<"u"?location.search.replace(/^\?/,"&"):"")},this.g=createGame(root,this.mm);let G2=this.g;this.on=!0,this.driver=who,this.ended=!1,this.points=0,G2.HOOK.ev=(ev,d2)=>{if(ev!=="climb"){if(ev==="ending"){this.wonT||(this.wonT=setTimeout(()=>this.finish(),8e3));return}try{this.api.onEvent&&this.api.onEvent(ev,d2)}catch{}}},$x(root,"xbtn").addEventListener("click",e=>{e.stopPropagation(),this.stop(!1)}),G2.GAME.quiet=who==="wick",G2.HOOK.noKeys=who==="wick",G2.GAME.overlay=who==="wick",G2.startGame();let A2=this.api,code=A2.code;if(this.real=who==="wick"&&!!(code&&typeof code.blocks=="function"&&typeof code.geo=="function"),this.real){let geo=code.geo(),E2=A2.holo&&A2.holo.E,homeX=E2?E2.x:geo.W/2;G2.HOOK.real=code,G2.realWorld({W:geo.W,H:geo.H,floor:geo.floor,blocks:code.blocks(),figureH:A2.figureH||27,homeX}),G2.P.spawn(Math.max(20,Math.min(geo.W-20,homeX)),G2.REAL.floorY),G2.P.iframes=0,this.root.classList.add("real"),this.lastBlocks=performance.now()}if(who==="you"&&opts&&opts.slice)G2.sliceStart();if(who==="you"&&A2.field&&!(opts&&opts.campaign==="inner")){const O=this.mm.dbg&&this.mm.dbg.OPEN;if(O)O.on=!1;G2.startAscent()}if(who==="wick"){let sec=ms2?ms2/1e3:1e9;G2.autoStart(Math.max(6,sec-6),()=>this.finish());G2.AUTO.mood=opts&&opts.mood||"";if(opts&&opts.from)try{G2.placeAt(opts.from)}catch{}}return this.track(),ms2&&who!=="wick"&&(this.timer=setTimeout(()=>this.stop(!1),ms2)),!0}catch(e){return console.warn("[minime] could not start",e),this.teardown(),!1}}takeOver(){let G2=this.g;try{G2&&G2.dirCancel("the user took over")}catch{}if(G2){if(this.real){try{this.api.code.restore()}catch{}return this.teardown(),this.start2("you",0)}this.driver="you",G2.autoStop(),G2.GAME.quiet=!1,G2.HOOK.noKeys=!1,G2.GAME.overlay=!1,this.root.classList.remove("auto","overlay"),window.dispatchEvent(new Event("resize"))}}track(){if(!this.on)return;let G2=this.g,P2=G2&&G2.P;if(P2){this.x=G2.sx(P2.x),this.y=G2.sy(P2.y);let E2=this.api.holo&&this.api.holo.E;if(E2&&G2.CAM.z&&G2.setHome(G2.CAM.x+(E2.x-G2.CAM.W/2)/G2.CAM.z),this.driver==="wick"){let A2=G2.AUTO,k2=A2.phase!=="play"?A2.phase:A2.goal&&A2.goal.k;if(k2&&k2!==this.lastGoal){this.lastGoal=k2;let L2={stroll:"walk(slow)",cursor:"cursor()",look:"look()",run:"run()",climb:"climb(code)",toss:"throw(code)",fight:"fight(creature)",showoff:"kick()",pickup:"fetch(bit)",explore:"explore()",scale:"climb(top)",weapon:"rip(weapon)",combo:"combo(creature)",breakfix:"break(code)",pastime:"pastime()",flair:"flip()",trip:"trip(far)",prompt:"fight(prompt)",rewrite:"rewrite(code)",home:"goHome()",wave:"wave()",restore:"restore(code)"}[k2],H2=this.api.holo;if(L2&&H2&&typeof H2.cmd=="function")try{H2.cmd({x:this.x,y:this.y-14},"mini."+L2)}catch{}}}if(this.real&&performance.now()-this.lastBlocks>2e3){this.lastBlocks=performance.now();try{let geo=this.api.code.geo();G2.realRefresh(this.api.code.blocks(),geo.floor)}catch{}}this.points=(G2.GAME.kills||0)*5+(G2.GAME.rips||0)+Math.floor((G2.GAME.maxY||0)/400)}this.trackRaf=requestAnimationFrame(()=>this.track())}stop(now){if(!this.on||this.stopping)return;let G2=this.g;try{G2&&G2.dirCancel("stopped")}catch{}if(now||!G2){this.finish();return}if(this.stopping=!0,this.driver==="wick"){G2.autoFinish(),this.safety=setTimeout(()=>this.finish(),9e3);return}try{G2.restoreCode()}catch{}this.safety=setTimeout(()=>this.finish(),1300)}finishNow(){this.ended=!0;let pts=this.points||0;try{this.api.code&&this.api.code.restore&&this.api.code.restore()}catch{}this.teardown();try{this.api.onEvent&&this.api.onEvent("end",pts)}catch{}}finish(){if(this.ended)return;this.ended=!0;let pts=this.points||0;this.root&&this.root.classList.add("fade"),setTimeout(()=>{this.teardown();try{this.api.onEvent&&this.api.onEvent("end",pts)}catch{}},380)}teardown(){clearTimeout(this.timer),clearTimeout(this.safety),clearTimeout(this.wonT),this.wonT=null,cancelAnimationFrame(this.trackRaf);let M2=this.mm;if(M2){M2.alive=!1,cancelAnimationFrame(M2.raf);for(let f of M2.offs)try{f()}catch{}M2.offs=[]}try{let r=this.g&&this.g.renderer;r&&(r.dispose(),r.forceContextLoss())}catch{}this.root&&this.root.remove(),this.root=null,this.g=null,this.mm=null,this.on=!1,this.real=!1,this.ended=!1,this.stopping=!1,this.driver=null,this.x=this.y=null}};function $x(root,id2){return root.querySelector('[data-mm="'+id2+'"]')}export{MiniMe as default};
 if (__rcPrevThree === undefined) delete globalThis.__THREE__; else globalThis.__THREE__ = __rcPrevThree;
