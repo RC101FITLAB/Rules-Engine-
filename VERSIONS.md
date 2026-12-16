@@ -7,6 +7,7 @@ Every release is kept in this repository's history. A new version never overwrit
 
 | Version | What changed | Play | Code |
 |---|---|---|---|
+| v4.90 | v4.90: Wick's self-played 20 questions no longer freezes; consistent answers; no side plans mid-round | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/5524b49f9c/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/5524b49f9c/index.html) |
 | v4.89 | v4.89: Wick waits her turn for games; 20Q stall logging; she steps aside if she slows a game | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/35096e946e/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/35096e946e/index.html) |
 | v4.88 | Rules Engine v4.88: electric arms, laugh with a cause, androids question answered, zoom fix, memory line, drag and game load | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/cb6597e7fc/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/cb6597e7fc/index.html) |
 | v4.87 | Rules Engine v4.87: background clip storm, electric hand, keyboard layering, audio buffer, game profiler | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/6ea9eadae8/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/6ea9eadae8/index.html) |
