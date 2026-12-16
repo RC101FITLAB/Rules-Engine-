@@ -7,6 +7,7 @@ Every release is kept in this repository's history. A new version never overwrit
 
 | Version | What changed | Play | Code |
 |---|---|---|---|
+| v5.07 | Smoother while she thinks: word work spread over frames, field eases off when frames run long | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/10fc434ad3/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/10fc434ad3/index.html) |
 | v5.06 | Pong polish: her core follows her, fingers, CRT cursor, minds left and clear, signals from the code | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/032ec825f8/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/032ec825f8/index.html) |
 | v5.05 | Wick is one thing: cursor, emitter and arms; she roams under the game | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/3e360e56df/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/3e360e56df/index.html) |
 | v5.04 | Battle starts when her memory is full; arcade-deck Wick as her real cursor; mind strips drawn like her brain | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/16498e29ef/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/16498e29ef/index.html) |
