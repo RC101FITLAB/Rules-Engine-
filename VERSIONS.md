@@ -7,6 +7,7 @@ Every release is kept in this repository's history. A new version never overwrit
 
 | Version | What changed | Play | Code |
 |---|---|---|---|
+| v5.12 | The cartridge pick: she finds a game in the bay and pulls it up into the field | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/344e96e4c7/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/344e96e4c7/index.html) |
 | v5.11 | Twenty questions with her cursor rig: she works the engine with her hands | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/66e4f5e443/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/66e4f5e443/index.html) |
 | v5.10 | Her cursor rig is one shared piece for every game (arcade or fingers) | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/c5ec2e717a/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/c5ec2e717a/index.html) |
 | v5.09 | Her core glows while she plays; smoother cursor | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/19ed1a15c3/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/19ed1a15c3/index.html) |
