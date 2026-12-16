@@ -5424,7 +5424,7 @@ const WickBlade = (() => {
   return {intersects,hook:tetherHead,profile,carryMode,paintClass,ring,magnetic,isWord,sample,sweep,paint,block};
 })();
 
-var VERSION="1.21.1",CSS=`
+var VERSION="1.22.0",CSS=`
 .mm.micro-possessed .ascent-tools,.mm.micro-possessed .sector-controls,.mm.micro-possessed .settle-control{display:none!important}
 
   .mm{position:absolute;inset:0;z-index:4;background:#0a0d11;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;font-family:ui-monospace,Menlo,Consolas,"DejaVu Sans Mono",monospace;color:.mm [data-mm="cfe"]0ee}
@@ -17842,18 +17842,18 @@ function sl2SpawnRippers(){
   return out;
 }
 function sl2Anchor(c,dx,dy){
-  const hs=holdsIn(c.x+dx*40-60,c.y+dy*40-60,c.x+dx*40+60,c.y+dy*40+60);
+  const S=c.sc||1,hs=holdsIn(c.x+dx*40*S-60*S,c.y+dy*40*S-60*S,c.x+dx*40*S+60*S,c.y+dy*40*S+60*S);
   if(hs.length){const h=hs[Math.floor(Math.random()*hs.length)];return{x:h.x,y:h.y};}
-  const b=query('b',c.x-70,c.y-160,c.x+70,c.y+20)[0];if(b)return{x:clamp(c.x+sl2R(-50,50),b.x,b.x+b.w),y:b.top};
-  const s=query('s',c.x-70,c.y-160,c.x+70,c.y+60)[0];if(s)return{x:clamp(c.x+sl2R(-50,50),s.x,s.x+s.w),y:s.y+s.h};
+  const b=query('b',c.x-70*S,c.y-160*S,c.x+70*S,c.y+20*S)[0];if(b)return{x:clamp(c.x+sl2R(-50,50)*S,b.x,b.x+b.w),y:b.top};
+  const s=query('s',c.x-70*S,c.y-160*S,c.x+70*S,c.y+60*S)[0];if(s)return{x:clamp(c.x+sl2R(-50,50)*S,s.x,s.x+s.w),y:s.y+s.h};
   return null;
 }
 function sl2RipperTick(c,dt,P){
   if(c.dead)return;
   c.t+=dt;c.cd-=dt;c.flash=Math.max(0,c.flash-dt*4);c.stag=Math.max(0,c.stag-dt);
-  const px=P.x,py=P.y+30*PK,d=Math.hypot(px-c.x,py-c.y);
+  const px=P.x,py=P.y+30*PK,d=Math.hypot(px-c.x,py-c.y),S=c.sc||1;   /* 1.22: S scales every distance (the screen world's creatures are sized to her) */
   if(c.st==='lurk'){c.hp=Math.min(c.hpMax,c.hp+dt*.35);
-    if(d<190&&c.cd<=0&&!P.dead){c.st='emerge';c.t=0;takeGlyphs(c.home.p,c.home.cells);shake(4,0,0);SFX.rip&&SFX.rip();burst(c.x,c.y,'rose',16);T('ripperEmerges',1,'rose');
+    if(d<190*S&&c.cd<=0&&!P.dead){c.st='emerge';c.t=0;takeGlyphs(c.home.p,c.home.cells);shake(4,0,0);SFX.rip&&SFX.rip();burst(c.x,c.y,'rose',16);T('ripperEmerges',1,'rose');
       teach('ripper','corrupted code tears out of the text · LIGHT/HEAVY lock on and hit it · it crawls back in to heal',4);
       c.legs=[0,1,2,3,4].map(i=>{const [x,y]=slotPos(c.home.p,c.home.cells[i%c.home.cells.length].r,c.home.cells[i%c.home.cells.length].c);return{x,y,ax:x,ay:y,on:true,a:i/5*Math.PI*2};});}
     return;}
@@ -17861,29 +17861,29 @@ function sl2RipperTick(c,dt,P){
   // where it wants to go
   let gx=px,gy=py;
   if(c.st==='retreat'){gx=c.home.x;gy=c.home.y;
-    if(Math.hypot(gx-c.x,gy-c.y)<14){c.st='lurk';c.x=c.home.x;c.y=c.home.y;c.cd=3;c.legs=[];for(const q of c.home.cells)putGlyph(c.home.p,q);burst(c.x,c.y,'rose',10);T('ripperHides',.8,'rose');return;}}
+    if(Math.hypot(gx-c.x,gy-c.y)<14*S){c.st='lurk';c.x=c.home.x;c.y=c.home.y;c.cd=3;c.legs=[];for(const q of c.home.cells)putGlyph(c.home.p,q);burst(c.x,c.y,'rose',10);T('ripperHides',.8,'rose');return;}}
   else if(c.hp<=c.hpMax*.34&&!c.fled){c.fled=true;c.st='retreat';T('ripperFlees',.8,'rose');}
   const m=Math.hypot(gx-c.x,gy-c.y)||1,dx=(gx-c.x)/m,dy=(gy-c.y)/m;
   // the legs: re-anchor the ones left behind, ahead in the direction it is going (Carrion-style hauling)
   let pullx=0,pully=0,on=0;
   for(const L of c.legs){
     if(c.lash&&c.lash.leg===L)continue;
-    const ld=Math.hypot(L.ax-c.x,L.ay-c.y),behind=(L.ax-c.x)*dx+(L.ay-c.y)*dy<-20;
-    if(!L.on||ld>95||(behind&&Math.random()<dt*4)){const a=sl2Anchor(c,dx+sl2R(-.6,.6),dy+sl2R(-.6,.6));if(a){L.ax=a.x;L.ay=a.y;L.on=true;L.reach=0;}else L.on=false;}
-    L.reach=Math.min(1,(L.reach||0)+dt*6);L.x=lerp(L.x,L.on?L.ax:c.x+Math.cos(c.t*3+L.a)*26,Math.min(1,dt*(L.on?14:6)));L.y=lerp(L.y,L.on?L.ay:c.y+Math.sin(c.t*3+L.a)*20,Math.min(1,dt*(L.on?14:6)));
+    const ld=Math.hypot(L.ax-c.x,L.ay-c.y),behind=(L.ax-c.x)*dx+(L.ay-c.y)*dy<-20*S;
+    if(!L.on||ld>95*S||(behind&&Math.random()<dt*4)){const a=sl2Anchor(c,dx+sl2R(-.6,.6),dy+sl2R(-.6,.6));if(a){L.ax=a.x;L.ay=a.y;L.on=true;L.reach=0;}else L.on=false;}
+    L.reach=Math.min(1,(L.reach||0)+dt*6);L.x=lerp(L.x,L.on?L.ax:c.x+Math.cos(c.t*3+L.a)*26*S,Math.min(1,dt*(L.on?14:6)));L.y=lerp(L.y,L.on?L.ay:c.y+Math.sin(c.t*3+L.a)*20*S,Math.min(1,dt*(L.on?14:6)));
     if(L.on&&L.reach>.6){pullx+=L.ax-c.x;pully+=L.ay-c.y;on++;}
   }
-  const sp=(c.st==='retreat'?260:150)*(c.stag>0?.2:1);
+  const sp=(c.st==='retreat'?260:150)*(c.stag>0?.2:1)*Math.sqrt(S);
   if(on){c.vx+=(pullx/on*.9+dx*sp*.9-c.vx)*Math.min(1,dt*3.5);c.vy+=(pully/on*.9+dy*sp*.9-c.vy)*Math.min(1,dt*3.5);}
-  else{c.vy-=420*dt;c.vx*=Math.pow(.4,dt);}
+  else{c.vy-=420*S*dt;c.vx*=Math.pow(.4,dt);}
   const vm=Math.hypot(c.vx,c.vy),cap=sp*1.15;if(vm>cap){c.vx*=cap/vm;c.vy*=cap/vm;}
   c.x+=c.vx*dt;c.y+=c.vy*dt;
   for(const S of query('s',c.x-c.R,c.y-c.R,c.x+c.R,c.y+c.R)){if(c.y>S.y+S.h-4){c.y=S.y+S.h+c.R;c.vy=Math.max(0,c.vy);}else if(c.y<S.y+4){c.y=S.y-c.R;c.vy=Math.min(0,c.vy);}else{c.x+=c.x<S.x+S.w/2?-2:2;c.vx*=-.3;}}
   if(Math.abs(c.vx)>8)c.face=Math.sign(c.vx);
   // lash: one tentacle winds back, then whips at her
-  if(c.st==='hunt'&&!c.lash&&c.cd<=0&&d<88&&!P.dead&&c.stag<=0){const leg=c.legs[Math.floor(Math.random()*c.legs.length)];c.lash={leg,t:0,aim:[px+P.vx*.12,py]};c.cd=1.5;T('ripperWinds',.6,'rose');}
+  if(c.st==='hunt'&&!c.lash&&c.cd<=0&&d<88*S&&!P.dead&&c.stag<=0){const leg=c.legs[Math.floor(Math.random()*c.legs.length)];c.lash={leg,t:0,aim:[px+P.vx*.12,py]};c.cd=1.5;T('ripperWinds',.6,'rose');}
   if(c.lash){const Lh=c.lash,L=Lh.leg;Lh.t+=dt;
-    if(Lh.t<.32){L.x=lerp(L.x,c.x-(Lh.aim[0]-c.x)*.35,dt*10);L.y=lerp(L.y,c.y+26,dt*10);}
+    if(Lh.t<.32){L.x=lerp(L.x,c.x-(Lh.aim[0]-c.x)*.35,dt*10);L.y=lerp(L.y,c.y+26*S,dt*10);}
     else if(Lh.t<.5){const u=(Lh.t-.32)/.18;L.x=lerp(L.x,Lh.aim[0],u);L.y=lerp(L.y,Lh.aim[1],u);
       if(!Lh.hit&&P.iframes<=0&&!P.dead&&P.state!=='cursor'&&Math.abs(L.x-P.x)<P.w/2+6&&L.y>P.y&&L.y<P.y+P.h){Lh.hit=true;P.hurt(c.x,1);}}
     else{c.lash=null;L.on=false;}}
@@ -17911,19 +17911,19 @@ function sl2DrawRippers(){
   for(const c of SL2.rippers){
     if(c.dead)continue;
     if(c.st==='lurk'){const h=c.home,p=h.p,pulse=.35+.3*Math.sin(c.t*4);
-      for(const q of h.cells){const [x,y]=slotPos(p,q.r,q.c);g.fillStyle=`rgba(224,96,122,${.10+.14*pulse})`;g.fillRect(sx(x-CW/2),sy(y+LH/2),CW*z,LH*z);}continue;}
-    const chars=c.home.cells.map(q=>q.ch);
+      const ga=typeof SCR!=='undefined'&&SCR.on?.3:1;for(const q of h.cells){const [x,y]=slotPos(p,q.r,q.c);g.fillStyle=`rgba(224,96,122,${((.10+.14*pulse)*ga).toFixed(3)})`;g.fillRect(sx(x-CW/2),sy(y+LH/2),CW*z,LH*z);}continue;}
+    const chars=c.home.cells.map(q=>q.ch),S=c.sc||1;
     for(const L of c.legs){   // tentacles: a bent rope of glyphs from the body to the anchor
-      const mx=(c.x+L.x)/2+Math.sin(c.t*5+L.a)*10,my=(c.y+L.y)/2+Math.cos(c.t*4+L.a)*10+12,lash=c.lash&&c.lash.leg===L;
-      g.strokeStyle=lash?'rgba(255,150,170,.75)':'rgba(224,96,122,.38)';g.lineWidth=(lash?3.4:2.4)*z;g.beginPath();g.moveTo(sx(c.x),sy(c.y));g.quadraticCurveTo(sx(mx),sy(my),sx(L.x),sy(L.y));g.stroke();
-      for(let i=1;i<=6;i++){const u=i/7,x=(1-u)*(1-u)*c.x+2*(1-u)*u*mx+u*u*L.x,y=(1-u)*(1-u)*c.y+2*(1-u)*u*my+u*u*L.y;glyph(g,chars[(i+L.a*3|0)%chars.length],x,y,c.flash>0?'#ffffff':lash?'#ffb3c1':'#e0607a',.9,c.t*2+i,1.05-u*.5);}
+      const mx=(c.x+L.x)/2+Math.sin(c.t*5+L.a)*10*S,my=(c.y+L.y)/2+Math.cos(c.t*4+L.a)*10*S+12*S,lash=c.lash&&c.lash.leg===L;
+      g.strokeStyle=lash?'rgba(255,150,170,.75)':'rgba(224,96,122,.38)';g.lineWidth=(lash?3.4:2.4)*z*S;g.beginPath();g.moveTo(sx(c.x),sy(c.y));g.quadraticCurveTo(sx(mx),sy(my),sx(L.x),sy(L.y));g.stroke();
+      for(let i=1;i<=6;i++){const u=i/7,x=(1-u)*(1-u)*c.x+2*(1-u)*u*mx+u*u*L.x,y=(1-u)*(1-u)*c.y+2*(1-u)*u*my+u*u*L.y;glyph(g,chars[(i+L.a*3|0)%chars.length],x,y,c.flash>0?'#ffffff':lash?'#ffb3c1':'#e0607a',.9,c.t*2+i,(1.05-u*.5)*S);}
       if(L.on){g.fillStyle='rgba(255,170,190,.7)';g.fillRect(sx(L.x)-1.5,sy(L.y)-1.5,3,3);}
     }
     g.fillStyle=`rgba(40,8,16,.85)`;g.beginPath();g.arc(sx(c.x),sy(c.y),c.R*z*.9,0,Math.PI*2);g.fill();
-    g.strokeStyle=c.flash>0?'#fff':'rgba(224,96,122,.8)';g.lineWidth=1.6*z;g.stroke();
-    chars.forEach((ch,i)=>{const a=c.t*1.6+i/chars.length*Math.PI*2,r=c.R*.62*(1+.12*Math.sin(c.t*7+i));glyph(g,ch,c.x+Math.cos(a)*r,c.y+Math.sin(a)*r,c.flash>0?'#ffffff':'#ff8fa6',1,a,1.1);});
-    g.fillStyle='#fff';g.globalAlpha=.85;g.beginPath();g.arc(sx(c.x+c.face*4),sy(c.y+3),2.2*z,0,Math.PI*2);g.fill();g.globalAlpha=1;
-    if(c.hp<c.hpMax){const w=26*z;g.fillStyle='rgba(0,0,0,.5)';g.fillRect(sx(c.x)-w/2,sy(c.y+c.R+10),w,3);g.fillStyle='#e0607a';g.fillRect(sx(c.x)-w/2,sy(c.y+c.R+10),w*clamp(c.hp/c.hpMax,0,1),3);}
+    g.strokeStyle=c.flash>0?'#fff':'rgba(224,96,122,.8)';g.lineWidth=1.6*z*S;g.stroke();
+    chars.forEach((ch,i)=>{const a=c.t*1.6+i/chars.length*Math.PI*2,r=c.R*.62*(1+.12*Math.sin(c.t*7+i));glyph(g,ch,c.x+Math.cos(a)*r,c.y+Math.sin(a)*r,c.flash>0?'#ffffff':'#ff8fa6',1,a,1.1*S);});
+    g.fillStyle='#fff';g.globalAlpha=.85;g.beginPath();g.arc(sx(c.x+c.face*4*S),sy(c.y+3*S),2.2*z*S,0,Math.PI*2);g.fill();g.globalAlpha=1;
+    if(c.hp<c.hpMax){const w=26*z*S;g.fillStyle='rgba(0,0,0,.5)';g.fillRect(sx(c.x)-w/2,sy(c.y+c.R+10*S),w,3);g.fillStyle='#e0607a';g.fillRect(sx(c.x)-w/2,sy(c.y+c.R+10*S),w*clamp(c.hp/c.hpMax,0,1),3);}
   }
   try{sl2EggDraw();}catch(e){}
   for(const d of SL2.debris){const u=d.t/d.life;glyph(g,d.ch,d.x,d.y,KIND_COL[d.k]||'#9cc',1-u,d.a,1);}
@@ -19180,14 +19180,18 @@ function scrBuild(){
 function scrStart(){
   if(!SCR.on||SCR.started)return;SCR.started=true;
   if(!SCR.blocks.length){scrBuild();try{GAME.slice.tentacles=[];}catch(e){}}   // the world was built before this file's hook ran: build it now
-  GROW.min=.12;GROW.max=1.2;GROW.k=GROW.target=GROW.ckK=.125;PK=GROW.k;PS=Math.sqrt(PK);PJ=Math.pow(PK,.175);
+  GROW.min=.07;GROW.max=1.2;   // 1.22: room below the start size, so a hit shrinks her before she is beaten into bits
+  GROW.k=GROW.target=GROW.ckK=.125;PK=GROW.k;PS=Math.sqrt(PK);PJ=Math.pow(PK,.175);
   let best=null;for(const p of SCR.blocks)if(!best||p.x+(p.y*3)<best.x+(best.y*3))best=p;
   const P=PLAYER;P.x=best.x+best.w/2;P.y=best.y+best.h+1;P.vx=P.vy=0;P.setState('air');
   CAM.x=P.x;CAM.y=P.y+20;GW.seen=1;GW.max=0;
+  try{scrFoes();}catch(e){}
 }
 {const ss=sliceStart;sliceStart=function(){const r=ss.apply(this,arguments);try{scrStart();}catch(e){}return r;};}
 // the camera keeps her the same size on the phone however small she is
-{const sz=sliceZoom;sliceZoom=function(P,climbing){const z=sz.apply(this,arguments);if(!SCR.on)return z;return z*(.4+.6*PK)/(.4+.6*.5)*(.5/Math.max(.05,PK))*.9;};}
+{const sz=sliceZoom;sliceZoom=function(P,climbing){const z=sz.apply(this,arguments);if(!SCR.on)return z;
+  if(P&&P.state==='cursor')return z*.16*(.4+.6*.5)/(.4+.6*PK);   // as the cursor: the text reads at the size it had in the earlier combat
+  return z*(.4+.6*PK)/(.4+.6*.5)*(.5/Math.max(.05,PK))*.9;};}
 // what she smashes streams into her: knocked letters become motes she absorbs
 {const kn=sl2Knock;sl2Knock=function(p,x,y,rad,heavy,dir){const before=SL2.debris.length,n=kn.apply(this,arguments);
   if(SCR.on&&n>0){const got=SL2.debris.splice(before);for(const d of got)spawnMote(d.x,d.y,d.vx*.4,d.vy*.4,.0045,d.ch,.15);}
@@ -19205,7 +19209,7 @@ function scrTick(dt){
   const P=PLAYER,view=CAM.W/CAM.z*1.2,vh=CAM.H/CAM.z*1.2;
   while(SCR.pi<SCR_TAPE.picks.length&&SCR_TAPE.picks[SCR.pi][0]<=t){const [,w,pp]=SCR_TAPE.picks[SCR.pi++];const a=SCR.byWord.get(String(w).toLowerCase());if(!a)continue;
     for(const p of a){p.heat=Math.min(1,(p.heat||0)+.6+pp*.4);
-      if(Math.abs(p.x-CAM.x)<view&&Math.abs(p.y-CAM.y)<vh)for(let i=0;i<10;i++)SCR.rain.push({x:p.x+Math.random()*p.w,y:p.y+p.h+40+Math.random()*90,vy:-(40+Math.random()*60),t:0,life:1.4+Math.random(),ch:p.word[Math.random()*p.word.length|0]||'.',p});}}
+      p.dirty=true;}}
   while(SCR.li<SCR_TAPE.lay.length&&SCR_TAPE.lay[SCR.li][0]<=t){const [,l,s]=SCR_TAPE.lay[SCR.li++];SCR.bolts.push({x:(l/31)*WORLD.W,t:0,life:.35,s});}
   for(let i=SCR.rain.length-1;i>=0;i--){const r=SCR.rain[i];r.t+=dt;r.y+=r.vy*dt;if(r.t>r.life||r.y<r.p.y+r.p.h*.5)SCR.rain.splice(i,1);}
   for(let i=SCR.bolts.length-1;i>=0;i--){const b=SCR.bolts[i];b.t+=dt;if(b.t>b.life)SCR.bolts.splice(i,1);}
@@ -19224,6 +19228,7 @@ function scrHop(P){
 function scrDraw(c){
   if(!SCR.on)return;
   c.save();
+  {const P=PLAYER;if(P&&P.state!=='cursor'){const x=sx(P.x),y=sy(P.y),r=Math.max(10,P.w*CAM.z*1.4);const g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,'rgba(156,220,255,.35)');g.addColorStop(1,'rgba(156,220,255,0)');c.fillStyle=g;c.fillRect(x-r,y-r,r*2,r*2);}}
   // block glow (a picked word)
   for(const p of SCR.blocks){if(!(p.heat>.02))continue;const x=sx(p.x),y=sy(p.y+p.h),w=p.w*CAM.z,h=p.h*CAM.z;if(x>CAM.W||x+w<0||y>CAM.H||y+h<0)continue;
     c.fillStyle=`rgba(224,166,78,${(.28*p.heat).toFixed(3)})`;c.fillRect(x,y,w,h);c.strokeStyle=`rgba(255,214,150,${(.6*p.heat).toFixed(3)})`;c.lineWidth=1;c.strokeRect(x+.5,y+.5,w-1,h-1);}
@@ -19248,7 +19253,7 @@ function scrHud(c,P){
   c.fillText(lw?`you broke “${lw}” · it streams into her`:`size v${GROW.k.toFixed(2)} · smash letters to grow`,W/2,HY()+12);
   c.restore();
 }
-try{if(QS.get('test')==='1'||STEP)window.__scr=SCR;}catch(e){}
+try{if(QS.get('test')==='1'||STEP){window.__scr=SCR;SCR.dbg={rip:c=>sl2RipperTick(c,1/60,PLAYER),PK:()=>PK};}}catch(e){}
 // behind the field: the Rules Engine background (dark with its dot tile), not the Inner Brain's source wall
 {const sf=drawSourceField;drawSourceField=function(){if(SCR.on)return;return sf.apply(this,arguments);};}
 
@@ -19257,6 +19262,99 @@ try{if(QS.get('test')==='1'||STEP)window.__scr=SCR;}catch(e){}
 {const b=bossStart;bossStart=function(){if(SCR.on)return;return b.apply(this,arguments);};}
 {const m=memStart;memStart=function(){if(SCR.on)return;return m.apply(this,arguments);};}
 {const l=layStart;layStart=function(){if(SCR.on)return;return l.apply(this,arguments);};}
+
+// ════════ 1.22 (UAT 10): the tokens done right ════════
+// The dots read like the Rules Engine screen: when a letter is small on the phone it is drawn as a dot in the field's
+// colours (her word letters amber, the tags ice, '?' rose), brighter while that word is lit by her real thinking.
+// Close up, the same dots open into readable letters. No boxes, no lines across every block.
+const SCR_DOT={s:[224,166,78],n:[156,199,232],k:[87,196,160]};   // 1.22 Keeper: rose is for creatures and damage only
+{const pc=panelCache;panelCache=function(p,k){
+  if(!SCR.on||p.blk==null)return pc.apply(this,arguments);
+  k=Math.pow(2,Math.ceil(Math.log2(k)*3)/3);const px=CW*k/DPR,near=px>=34,fade=clamp((px-34)/30,0,1),heat=Math.round((p.heat||0)*4),key=Math.round(k*100)*10+(near?1:0)+heat*1000;
+  if(p.cache&&p.ck===key&&!p.dirty)return p.cache;
+  const cv=p.cache||document.createElement('canvas'),W=Math.ceil(p.w*k)+2,H=Math.ceil(p.h*k)+2;if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H;}
+  const c=cv.getContext('2d');c.setTransform(k,0,0,k,0,0);c.clearRect(0,0,p.w+2,p.h+2);
+  const lit=.55+.45*(p.heat||0);
+  if(near){c.fillStyle='rgba(13,18,24,.28)';c.fillRect(0,0,p.w,p.h);c.font=FONT(1);c.textBaseline='middle';}
+  p.rows.forEach((row,r)=>{const y=PADY+r*LH+LH/2;for(let q=0;q<row.s.length;q++){const ch=row.s[q],kd=row.k[q];if(ch===' '||kd===' ')continue;const col=SCR_DOT[kd]||[120,140,160];
+    if(near){if(fade<1){const dw=CW*.5,dh=LH*.36;c.fillStyle=`rgba(${col[0]},${col[1]},${col[2]},${((1-fade)*.45).toFixed(2)})`;c.fillRect(PADX+q*CW+CW*.5-dw/2,y-dh/2,dw,dh);}   // the letter grows out of its dot
+      c.fillStyle=`rgba(${col[0]},${col[1]},${col[2]},${((.6+.4*lit)*(.35+.65*fade)).toFixed(2)})`;c.fillText(ch,PADX+q*CW,y);}
+    else{const dw=CW*.5,dh=LH*.36;c.fillStyle=`rgba(${col[0]},${col[1]},${col[2]},${(.38+.6*lit*(kd==='s'?1:.7)).toFixed(2)})`;c.fillRect(PADX+q*CW+CW*.5-dw/2,y-dh/2,dw,dh);}}});
+  p.cache=cv;p.ck=key;p.dirty=false;return cv;};}
+// no green ledge line over every word (the bars still hold her; they show only close up, faint)
+{const dw=drawWorld;drawWorld=function(){SCR.noBars=SCR.on;try{return dw.apply(this,arguments);}finally{SCR.noBars=false;}};}
+{const q=query;query=function(t){if(SCR.noBars&&t==='b'){const o=q.apply(this,arguments);if(CW*CAM.z>=13)for(const b of o){const x=sx(b.x),y=sy(b.top);bg.fillStyle='rgba(224,166,78,.18)';bg.fillRect(x,y-.5,b.w*CAM.z,1);}return[];}return q.apply(this,arguments);};}
+// the camera keeps up with her (at this zoom she crosses the screen in half a second); as the cursor it pulls back
+// so the text reads at the size it had in the earlier combat (UAT 10: "the cursor seems a little big")
+{const fc=flyCamSafe;flyCamSafe=function(dt){fc(dt);try{if(SCR.on&&GAME.slice&&PLAYER&&!(GW.over)){const P=PLAYER,C=P.state==='cursor'&&P.cur;
+  const tx=C?C.wx:P.x+P.vx*.18,ty=C?C.wy:P.y+30*PK+P.vy*.08,a=Math.min(1,dt*9);CAM.x=lerp(CAM.x,tx,a);CAM.y=lerp(CAM.y,ty,a);}}catch(e){}};}
+// creatures in the code at every scale: rippers that tear out of a word and lash, tentacles hidden in words.
+// Low in the field they are her size; higher up, where she will be bigger, they are bigger.
+function scrFoes(){
+  if(SCR.foes)return;SCR.foes=true;const s=GAME.slice;if(!s)return;
+  if(!SL2.rippers)SL2.rippers=[];s.rippers=SL2.rippers;s.tentacles=s.tentacles||[];
+  let rMin=1e9,rMax=0;for(const p of SCR.blocks){rMin=Math.min(rMin,p.y);rMax=Math.max(rMax,p.y);}
+  const st=PLAYER;SCR.blocks.forEach((p,i)=>{const near=Math.hypot(p.x-st.x,p.y-st.y)<260,h=near?(i%3?99:i%2?2:7):h32(i*31+5)%100;if(h>=(near?9:20))return;const f=(p.y-rMin)/(rMax-rMin||1),kE=lerp(.125,1,f),S=kE/.62;
+    const cells=regionCells(p,0,p.rows.length-1,0,99).filter(q=>q.ch&&q.ch!==' ');if(cells.length<4)return;
+    if(h<5){let hx=0,hy=0;for(const q of cells){const [a,b]=slotPos(p,q.r,q.c);hx+=a;hy+=b;}hx/=cells.length;hy/=cells.length;const hp=Math.round(5+5*f);
+      SL2.rippers.push({type:'ripper',home:{p,cells,x:hx,y:hy},x:hx,y:hy,vx:0,vy:0,R:15*S,sc:S,hp,hpMax:hp,st:'lurk',t:Math.random()*3,cd:near?8:0,flash:0,legs:[],lash:null,stag:0,regen:0,dead:0,face:1});}
+    else{const t={type:'tentacle',p,cells,hp:Math.round(4+4*f),st:'dormant',t:Math.random()*9,cd:near?8:0,anger:0,nodes:null,dead:0,flash:0,budget:.03,budget0:.03,slice:true};LIFE.push(t);s.tentacles.push(t);}});
+}
+function scrHud(c,P){
+  const W=CAM.W;c.save();c.textAlign='center';c.textBaseline='top';
+  c.font='600 11px ui-monospace,Menlo,monospace';c.fillStyle='rgba(205,232,240,.8)';c.fillText('THE TOKENS · her words, letter by letter',W/2,HY()-2);
+  c.font='10px ui-monospace,Menlo,monospace';c.fillStyle='rgba(156,199,232,.7)';
+  const lw=SCR.lastWord&&NOW-SCR.lastWord.t<2.5?SCR.lastWord.w:null,inBits=typeof MIC!=='undefined'&&MIC.on;
+  const bw=inBits&&MIC.on&&MIC.on.back&&MIC.on.back.src&&MIC.on.back.src.word;
+  const line=P.state==='cursor'?(inBits?`“${bw||'?'}” › its bits · ▲+DIVE: back to the letters`:'in the text · DIVE: out · ▼+DIVE: into the bits'):lw?`you broke “${lw}” · it streams into her`:`size v${GROW.k.toFixed(2)} · smash letters and creatures to grow`;
+  c.fillText(line,W/2,HY()+12);c.restore();
+}
+// a hit knocks out a share of her size, not a fixed amount (at half a letter tall, two fixed-size hits beat her into bits)
+{const hu=Player.prototype.hurt;Player.prototype.hurt=function(){if(!SCR.on)return hu.apply(this,arguments);const s0=GAME.sector;GAME.sector={size:Math.max(.1,GROW.k)*.55};try{return hu.apply(this,arguments);}finally{GAME.sector=s0;}};}
+// ── the ones and zeros run on across her words (UAT 10: "I can't travel around the ones and zeros more than one block")
+// Underneath, the field is one grid of letters. The bits world is built from that grid (7 rows x 13 letters around
+// her), not from the one small word she dove into, and as she reaches its edge it re-centres on the next letters.
+function scrGrid(){
+  if(SCR.cell)return;SCR.cell=[];for(let r=0;r<SCR_ROWS;r++)SCR.cell.push(new Array(SCR_COLS).fill(null));
+  SCR.blocks.forEach(p=>{const i=p.blk,c0=SCR_RECT[i*4],r0=SCR_RECT[i*4+2];p.rows.forEach((row,lr)=>{for(let lc=0;lc<row.s.length;lc++){const r=r0+lr,c=c0+lc;if(r<SCR_ROWS&&c<SCR_COLS)SCR.cell[r][c]={p,lr,lc};}});});
+  const rows=[];for(let r=0;r<SCR_ROWS;r++){const R=SCR.cell[r];rows.push({
+    get s(){let o='';for(let c=0;c<SCR_COLS;c++){const q=R[c];o+=q?(q.p.rows[q.lr].s[q.lc]||' '):' ';}return o;},
+    set s(v){for(let c=0;c<SCR_COLS;c++){const q=R[c];if(!q)continue;const row=q.p.rows[q.lr],ch=v[c]??' ';if(row.s[q.lc]!==ch){row.s=row.s.slice(0,q.lc)+ch+row.s.slice(q.lc+1);q.p.dirty=true;}}},
+    get k(){let o='';for(let c=0;c<SCR_COLS;c++){const q=R[c];o+=q?(q.p.rows[q.lr].k[q.lc]||' '):' ';}return o;},holes:[]});}
+  SCR.vsrc={virtual:true,rows,x:0,y:0,w:SCR_COLS*CW,h:SCR_ROWS*LH,cols:SCR_COLS};
+}
+function scrGlobal(p,r,c){if(!p||p.blk==null)return null;const i=p.blk;return[SCR_RECT[i*4+2]+r,SCR_RECT[i*4]+c];}
+{const mb=micBuild;micBuild=function(src,r0,c0,kind){
+  if(SCR.on&&src&&!src.virtual&&src.blk!=null){scrGrid();const g=scrGlobal(src,r0,c0);if(g)return mb.call(this,SCR.vsrc,g[0],g[1],kind);}
+  return mb.apply(this,arguments);};}
+{const cpn=cellPaint;cellPaint=function(p){if(p&&p.virtual)return;return cpn.apply(this,arguments);};}
+// at the edge of the bits, re-centre on the letters beyond
+function scrBitsTravel(P){
+  if(typeof MIC==='undefined'||!MIC.on||MIC.busy||MIC.on.kind==='rebuild'||P.state!=='cursor'||!P.cur||!P.cur.p.bits)return;
+  const M=MIC.on;if(M.src!==SCR.vsrc)return;
+  const m=Math.hypot(IN.x,IN.y);if(m<.55){SCR.bitsEdge=0;return;}
+  const C=P.cur,ux=IN.x/m,uy=IN.y/m;if(cellAt(C.wx+ux*CW*2.2,C.wy+uy*LH*2.2)){SCR.bitsEdge=0;return;}
+  SCR.bitsEdge=(SCR.bitsEdge||0)+1/60;if(SCR.bitsEdge<.12)return;SCR.bitsEdge=0;
+  const B=C.p.bits,mm=B.map.reduce((a,q)=>Math.abs(q.base-C.c)<Math.abs(a.base-C.c)?q:a,B.map[0]);
+  let r=B.r-Math.round(uy*3),c=mm.c+Math.round(ux*6);r=clamp(r,0,SCR_ROWS-1);c=clamp(c,0,SCR_COLS-1);
+  // the letter nearest that spot
+  let best=null,bd=1e9;for(let dr=-3;dr<=3;dr++)for(let dc=-6;dc<=6;dc++){const rr=r+dr,cc=c+dc;if(rr<0||rr>=SCR_ROWS||cc<0||cc>=SCR_COLS)continue;const q=SCR.cell[rr][cc];if(!q)continue;const ch=q.p.rows[q.lr].s[q.lc];if(!ch||ch===' ')continue;const d=Math.abs(dr)*2+Math.abs(dc);if(d<bd){bd=d;best=[rr,cc,q];}}
+  if(!best)return;
+  const back=M.back;micTeardown(M);MIC.on=null;
+  const N=MIC.on=micBuild(SCR.vsrc,best[0],best[1],'look');N.back={x:P.x,y:P.y,src:best[2].p,r:best[2].lr,c:best[2].lc};
+  const e=N.entry||{p:N.panels[0],r:1,c:1};P.toCursor(e);for(const p of N.panels)for(let q=0;q<3;q++)p.rows[q].holes=p.rows[q].holes||[];
+  CAM.x=P.cur.wx;CAM.y=P.cur.wy;FLASH.white=Math.max(FLASH.white,.25);T('bitsTravel',.5,'white');
+}
+{const st=scrTick;scrTick=function(dt){st.apply(this,arguments);try{if(SCR.on)scrBitsTravel(PLAYER);}catch(e){}};}
+
+// DIVE finds the letters around her at this scale (the slice's search reached a few body-widths: less than a letter here)
+{const sc=sliceCell;sliceCell=function(P){if(!SCR.on)return sc.apply(this,arguments);
+  const cy=P.y+P.h*.5;let best=null,bd=1e9;
+  for(let dy=-1.2;dy<=2.2;dy+=.5)for(let dx=-1.5;dx<=1.5;dx+=.5){const x=P.x+dx*CW*(dx*P.face>=0?1:1.4),y=cy+dy*LH,c=cellAt(x,y);if(!c)continue;const ch=c.p.rows[c.r]?.s?.[c.c];if(!ch||ch===' ')continue;
+    const d=Math.hypot(dx*CW,dy*LH)+(dx*P.face<0?CW:0);if(d<bd){bd=d;best=c;}}
+  return best;};}
+// the Inner Brain's region cards ("0 · THE WIRE") are not this world
+{const st=scrTick;scrTick=function(dt){try{if(SCR.on){BR.card0=true;BR.card=null;}}catch(e){}return st.apply(this,arguments);};}
 
 return{get P(){return PLAYER},act:c=>dirAct(c),cycles:()=>dirCycles(),perf:()=>dirPerf(),placeAt:o=>dirPlaceAt(o),flyStart:()=>flyStart(),dirCancel:w=>dirCancel(w),ascentWin,pileDone,sliceStart,startCredits,startSector,startAscent,cursorEnter,routeRoot,setExtraction,GAME,CAM,IN,HOOK,AUTO,WORLD,GROW,REAL,sx,sy,startGame,autoStart,autoStop,autoFinish,restoreCode,realWorld,realRefresh,get renderer(){return renderer},setHome(x){AUTO.homeX=x}}}var MiniMe=class{pileDone(){try{this.g&&this.g.pileDone()}catch{}}act(cmd){try{return this.g&&this.on?this.g.act(cmd):Promise.resolve({ok:!1,why:"not running"})}catch(e){return Promise.resolve({ok:!1,why:String(e)})}}cycles(){try{return this.g?this.g.cycles():[]}catch{return[]}}perf(){let z={avgMs:0,maxMs:0,frames:0};try{let p2=this.g&&this.g.perf();return p2&&p2.frames?p2:this.mm&&this.mm.lastPerf||this.lastPerf||p2||z}catch{return this.mm&&this.mm.lastPerf||this.lastPerf||z}}constructor(api){this.api=api||{},this.on=!1,this.driver=null,this.x=null,this.y=null,this.version=VERSION,this.g=null}async start(who,ms2,opts){this.starting&&await this.starting.catch(()=>{});let done;this.starting=new Promise(r=>done=r);try{return await this.start2(who,ms2,opts)}finally{this.starting=null,done()}}async start2(who,ms2,opts){try{if(this.on)return who==="you"&&this.driver!=="you"?await this.takeOver()!==!1:!0;let host=this.api.host;if(!host)return!1;if((this.api.motion&&(ML_WANT=!0),await loadAssets(this.api.base||"./")),!document.getElementById("minime-css")){let st2=document.createElement("style");st2.id="minime-css",st2.textContent=CSS,document.head.appendChild(st2)}let root=document.createElement("div");root.className="mm"+(this.api.field?" host-field":"")+(who==="wick"?" auto overlay":""),root.innerHTML=HTML,host.appendChild(root),this.root=root,this.mm={hostApi:this.api,alive:!0,offs:[],raf:0,qs:(who==="wick"?"?mute=0&world=game":"?mute=0")+(typeof location<"u"?location.search.replace(/^\?/,"&"):"")},this.g=createGame(root,this.mm);let G2=this.g;this.on=!0,this.driver=who,this.ended=!1,this.points=0,G2.HOOK.ev=(ev,d2)=>{if(ev!=="climb"){if(ev==="ending"){this.wonT||(this.wonT=setTimeout(()=>this.finish(),8e3));return}try{this.api.onEvent&&this.api.onEvent(ev,d2)}catch{}}},$x(root,"xbtn").addEventListener("click",e=>{e.stopPropagation(),this.stop(!1)}),G2.GAME.quiet=who==="wick",G2.HOOK.noKeys=who==="wick",G2.GAME.overlay=who==="wick",G2.startGame();let A2=this.api,code=A2.code;if(this.real=(who==="wick"||!!(opts&&opts.fly))&&!!(code&&typeof code.blocks=="function"&&typeof code.geo=="function"),this.real){let geo=code.geo(),E2=A2.holo&&A2.holo.E,homeX=E2?E2.x:geo.W/2;G2.HOOK.real=code,G2.realWorld({W:geo.W,H:geo.H,floor:geo.floor,blocks:code.blocks(),figureH:A2.figureH||27,homeX}),G2.P.spawn(Math.max(20,Math.min(geo.W-20,homeX)),G2.REAL.floorY),G2.P.iframes=0,this.root.classList.add("real"),this.lastBlocks=performance.now()}if(who==="you"&&opts&&opts.slice)G2.sliceStart();if(opts&&opts.fly){G2.HOOK.noKeys=!0;try{G2.flyStart()}catch(e){console.warn("[minime] fly",e)}}else if(who==="you"&&A2.field&&!(opts&&opts.campaign==="inner")){const O=this.mm.dbg&&this.mm.dbg.OPEN;if(O)O.on=!1;G2.startAscent()}if(who==="wick"){let sec=ms2?ms2/1e3:1e9;G2.autoStart(Math.max(6,sec-6),()=>this.finish());G2.AUTO.mood=opts&&opts.mood||"";if(opts&&opts.from)try{G2.placeAt(opts.from)}catch{}}return this.track(),ms2&&who!=="wick"&&(this.timer=setTimeout(()=>this.stop(!1),ms2)),!0}catch(e){return console.warn("[minime] could not start",e),this.teardown(),!1}}takeOver(){let G2=this.g;try{G2&&G2.dirCancel("the user took over")}catch{}if(G2){if(this.real){try{this.api.code.restore()}catch{}return this.teardown(),this.start2("you",0)}this.driver="you",G2.autoStop(),G2.GAME.quiet=!1,G2.HOOK.noKeys=!1,G2.GAME.overlay=!1,this.root.classList.remove("auto","overlay"),window.dispatchEvent(new Event("resize"))}}track(){if(!this.on)return;let G2=this.g,P2=G2&&G2.P;if(P2){this.x=G2.sx(P2.x),this.y=G2.sy(P2.y);let E2=this.api.holo&&this.api.holo.E;if(E2&&G2.CAM.z&&G2.setHome(G2.CAM.x+(E2.x-G2.CAM.W/2)/G2.CAM.z),this.driver==="wick"){let A2=G2.AUTO,k2=A2.phase!=="play"?A2.phase:A2.goal&&A2.goal.k;if(k2&&k2!==this.lastGoal){this.lastGoal=k2;let L2={stroll:"walk(slow)",cursor:"cursor()",look:"look()",run:"run()",climb:"climb(code)",toss:"throw(code)",fight:"fight(creature)",showoff:"kick()",pickup:"fetch(bit)",explore:"explore()",scale:"climb(top)",weapon:"rip(weapon)",combo:"combo(creature)",breakfix:"break(code)",pastime:"pastime()",flair:"flip()",trip:"trip(far)",prompt:"fight(prompt)",rewrite:"rewrite(code)",home:"goHome()",wave:"wave()",restore:"restore(code)"}[k2],H2=this.api.holo;if(L2&&H2&&typeof H2.cmd=="function")try{H2.cmd({x:this.x,y:this.y-14},"mini."+L2)}catch{}}}if(this.real&&performance.now()-this.lastBlocks>2e3){this.lastBlocks=performance.now();try{let geo=this.api.code.geo();G2.realRefresh(this.api.code.blocks(),geo.floor)}catch{}}this.points=(G2.GAME.kills||0)*5+(G2.GAME.rips||0)+Math.floor((G2.GAME.maxY||0)/400)}this.trackRaf=requestAnimationFrame(()=>this.track())}stop(now){if(!this.on||this.stopping)return;let G2=this.g;try{G2&&G2.dirCancel("stopped")}catch{}if(now||!G2){this.finish();return}if(this.stopping=!0,this.driver==="wick"){G2.autoFinish(),this.safety=setTimeout(()=>this.finish(),9e3);return}try{G2.restoreCode()}catch{}this.safety=setTimeout(()=>this.finish(),1300)}finishNow(){this.ended=!0;let pts=this.points||0;try{this.api.code&&this.api.code.restore&&this.api.code.restore()}catch{}this.teardown();try{this.api.onEvent&&this.api.onEvent("end",pts)}catch{}}finish(){if(this.ended)return;this.ended=!0;let pts=this.points||0;this.root&&this.root.classList.add("fade"),setTimeout(()=>{this.teardown();try{this.api.onEvent&&this.api.onEvent("end",pts)}catch{}},380)}teardown(){try{this.lastPerf=this.g&&this.g.perf()}catch{}clearTimeout(this.timer),clearTimeout(this.safety),clearTimeout(this.wonT),this.wonT=null,cancelAnimationFrame(this.trackRaf);let M2=this.mm;if(M2){M2.alive=!1,cancelAnimationFrame(M2.raf);for(let f of M2.offs)try{f()}catch{}M2.offs=[]}try{let r=this.g&&this.g.renderer;r&&(r.dispose(),r.forceContextLoss())}catch{}this.root&&this.root.remove(),this.root=null,this.g=null,this.mm=null,this.on=!1,this.real=!1,this.ended=!1,this.stopping=!1,this.driver=null,this.x=this.y=null}};function $x(root,id2){return root.querySelector('[data-mm="'+id2+'"]')}export{MiniMe as default};
 if (__rcPrevThree === undefined) delete globalThis.__THREE__; else globalThis.__THREE__ = __rcPrevThree;
