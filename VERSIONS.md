@@ -7,6 +7,7 @@ Every release is kept in this repository's history. A new version never overwrit
 
 | Version | What changed | Play | Code |
 |---|---|---|---|
+| v5.03 | Battle fixes, think slowly, brain tape saves with the log | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/a83d21ea62/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/a83d21ea62/index.html) |
 | v5.02 | Gamer Wick projected by her emitter with IK arms, small EQ up top, mind strips for every AI | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/a9b34dbbbe/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/a9b34dbbbe/index.html) |
 | v5.01 | Fix: Wick stuck reading her instructions after her memory comes back | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/7c346a213f/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/7c346a213f/index.html) |
 | v5.00 | test battle: Pong match then four meta battles answered by her own brain, recorded to a brain tape | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/125440dcef/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/125440dcef/index.html) |
