@@ -7,6 +7,7 @@ Every release is kept in this repository's history. A new version never overwrit
 
 | Version | What changed | Play | Code |
 |---|---|---|---|
+| v4.96 | v4.96: her memory survives reloads; deep thoughts stay | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/5c377725bf/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/5c377725bf/index.html) |
 | v4.95 | v4.95: director steps her down into Mini-Me 1.17; Mini-Me and rip logging | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/f396f8bf89/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/f396f8bf89/index.html) |
 | v4.94 | v4.94: behaviour director for her free time, with causes and why lines | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/5a719f4ecb/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/5a719f4ecb/index.html) |
 | v4.93 | v4.93: games lighter (field and outline throttled), home takes retired | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/60ec74574c/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/60ec74574c/index.html) |
