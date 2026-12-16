@@ -7,6 +7,7 @@ Every release is kept in this repository's history. A new version never overwrit
 
 | Version | What changed | Play | Code |
 |---|---|---|---|
+| v4.93 | v4.93: games lighter (field and outline throttled), home takes retired | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/60ec74574c/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/60ec74574c/index.html) |
 | v4.92 | v4.92: test drive mode — she tries everything and logs it | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/264a3516d9/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/264a3516d9/index.html) |
 | v4.91 | v4.91: side laugh rationed and aimed; no face stripe or box edge; there-and-back typing; caret follows; emoji returns; she keeps her own upgrades | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/b0cd1be0ff/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/b0cd1be0ff/index.html) |
 | v4.90 | v4.90: Wick's self-played 20 questions no longer freezes; consistent answers; no side plans mid-round | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/5524b49f9c/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/5524b49f9c/index.html) |
