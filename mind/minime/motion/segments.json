@@ -1,0 +1,789 @@
+{
+"punch": {
+"name": "Straight punch",
+"clip": "H13",
+"limb": "RH",
+"kind": "ground",
+"s": 60,
+"w": 81,
+"c": 90,
+"e": 108,
+"hits": [
+90
+],
+"yaw": -0.2482,
+"peak": 0.004,
+"travel": 0.11
+},
+"backfist": {
+"name": "Spinning backfist",
+"clip": "H05",
+"limb": "RH",
+"kind": "ground",
+"s": 6,
+"w": 14,
+"c": 35,
+"e": 58,
+"hits": [
+27,
+35
+],
+"yaw": -2.5323,
+"peak": 0.0,
+"travel": 0.19
+},
+"front": {
+"name": "Front kick",
+"clip": "A06",
+"limb": "LF",
+"kind": "ground",
+"s": 16,
+"w": 21,
+"c": 37,
+"e": 62,
+"hits": [
+37,
+56
+],
+"yaw": -0.3136,
+"peak": 0.155,
+"travel": 2.62
+},
+"sidekick": {
+"name": "Side kick",
+"clip": "X03",
+"limb": "RF",
+"kind": "ground",
+"s": 14,
+"w": 24,
+"c": 40,
+"e": 52,
+"hits": [
+40
+],
+"yaw": -1.6406,
+"peak": 0.231,
+"travel": 0.08
+},
+"crescent": {
+"name": "Crescent axe kick",
+"clip": "H04",
+"limb": "RF",
+"kind": "ground",
+"s": 36,
+"w": 49,
+"c": 60,
+"e": 112,
+"hits": [
+49,
+60,
+69,
+91
+],
+"yaw": -0.4872,
+"peak": 0.135,
+"travel": 0.35
+},
+"highkick": {
+"name": "High hook kick",
+"clip": "X03",
+"limb": "RF",
+"kind": "ground",
+"s": 48,
+"w": 51,
+"c": 61,
+"e": 92,
+"hits": [
+61
+],
+"yaw": -2.4304,
+"peak": 0.101,
+"travel": 0.1
+},
+"roundhouse": {
+"name": "Spinning roundhouse",
+"clip": "X02",
+"limb": "RF",
+"kind": "ground",
+"s": 28,
+"w": 45,
+"c": 67,
+"e": 118,
+"hits": [
+67
+],
+"yaw": -3.0248,
+"peak": 0.089,
+"travel": 0.42
+},
+"tornado": {
+"name": "Tornado kick",
+"clip": "A08",
+"limb": "RF",
+"kind": "leap",
+"s": 0,
+"w": 17,
+"c": 30,
+"e": 60,
+"hits": [
+30
+],
+"yaw": -0.1816,
+"peak": 2.194,
+"travel": 1.44
+},
+"k540": {
+"name": "540 kick",
+"clip": "A09",
+"limb": "LF",
+"kind": "leap",
+"s": 55,
+"w": 73,
+"c": 88,
+"e": 112,
+"hits": [
+78,
+88
+],
+"yaw": -2.9758,
+"peak": 0.533,
+"travel": 0.8
+},
+"hurricane": {
+"name": "Hurricane spin kicks",
+"clip": "X10",
+"limb": "RH",
+"kind": "ground",
+"s": 36,
+"w": 61,
+"c": 83,
+"e": 165,
+"hits": [
+70,
+83,
+134,
+153
+],
+"yaw": -1.777,
+"peak": 0.203,
+"travel": 2.86
+},
+"uppercut": {
+"name": "Rising uppercut",
+"clip": "H08",
+"limb": "LH",
+"kind": "ground",
+"s": 0,
+"w": 4,
+"c": 26,
+"e": 58,
+"hits": [
+26
+],
+"yaw": 1.0723,
+"peak": 0.375,
+"travel": 0.19
+},
+"dragon": {
+"name": "Rising dragon",
+"clip": "A14",
+"limb": "RH",
+"kind": "leap",
+"s": 4,
+"w": 18,
+"c": 28,
+"e": 70,
+"hits": [
+28
+],
+"yaw": -1.5839,
+"peak": 0.642,
+"travel": 0.24
+},
+"lunge": {
+"name": "Lunge drive",
+"clip": "H09",
+"limb": "LF",
+"kind": "ground",
+"s": 22,
+"w": 28,
+"c": 38,
+"e": 72,
+"hits": [
+38,
+61
+],
+"yaw": -2.8542,
+"peak": 0.0,
+"travel": 7.89
+},
+"slam": {
+"name": "Leap slam",
+"clip": "X11",
+"limb": "RH",
+"kind": "leap",
+"s": 14,
+"w": 52,
+"c": 60,
+"e": 104,
+"hits": [
+60
+],
+"yaw": -0.679,
+"peak": 0.519,
+"travel": 0.13
+},
+"finisher": {
+"name": "Spin, rise, slam",
+"clip": "X12",
+"limb": "LH",
+"kind": "leap",
+"s": 4,
+"w": 98,
+"c": 110,
+"e": 142,
+"hits": [
+110
+],
+"yaw": -0.9165,
+"peak": 1.027,
+"travel": 0.9
+},
+"flipaxe": {
+"name": "Flip into axe kick",
+"clip": "A12",
+"limb": "LF",
+"kind": "leap",
+"s": 28,
+"w": 82,
+"c": 90,
+"e": 165,
+"hits": [
+90
+],
+"yaw": -2.0457,
+"peak": 2.117,
+"travel": 1.52
+},
+"butterfly": {
+"name": "Butterfly kick",
+"clip": "A10",
+"limb": "RF",
+"kind": "leap",
+"s": 58,
+"w": 63,
+"c": 85,
+"e": 128,
+"hits": [
+64,
+77,
+85,
+127
+],
+"yaw": 0.0149,
+"peak": 0.088,
+"travel": 1.37
+},
+"flash": {
+"name": "Flash kick backflip",
+"clip": "A11",
+"limb": "RF",
+"kind": "leap",
+"s": 24,
+"w": 42,
+"c": 58,
+"e": 96,
+"hits": [
+47,
+58
+],
+"yaw": 0.0964,
+"peak": 0.218,
+"travel": 1.51
+},
+"capoeira": {
+"name": "Capoeira handstand kick",
+"clip": "X08",
+"limb": "RF",
+"kind": "ground",
+"s": 34,
+"w": 42,
+"c": 52,
+"e": 140,
+"hits": [
+52,
+77,
+105,
+123
+],
+"yaw": 0.7439,
+"peak": 0.276,
+"travel": 0.02
+},
+"cartwheel": {
+"name": "Aerial cartwheel kick",
+"clip": "A13",
+"limb": "LF",
+"kind": "leap",
+"s": 74,
+"w": 78,
+"c": 90,
+"e": 150,
+"hits": [
+90,
+99,
+113
+],
+"yaw": -0.2393,
+"peak": 0.229,
+"travel": 0.03
+},
+"slide": {
+"name": "Slide kick",
+"clip": "X06",
+"limb": "RF",
+"kind": "ground",
+"s": 4,
+"w": 15,
+"c": 36,
+"e": 98,
+"hits": [
+27,
+36
+],
+"yaw": 0.2328,
+"peak": 0.048,
+"travel": 6.68
+},
+"air_side": {
+"name": "Air side kick",
+"clip": "A03",
+"limb": "RF",
+"kind": "air",
+"s": 70,
+"w": 73,
+"c": 81,
+"e": 96,
+"hits": [
+72,
+81
+],
+"yaw": -0.6856,
+"peak": 0.0,
+"travel": 0.32
+},
+"air_scissor": {
+"name": "Air scissor kick",
+"clip": "A03",
+"limb": "RF",
+"kind": "air",
+"s": 22,
+"w": 24,
+"c": 30,
+"e": 66,
+"hits": [
+30
+],
+"yaw": -0.8108,
+"peak": 0.244,
+"travel": 0.37
+},
+"air_spin": {
+"name": "Air spin kick",
+"clip": "A09",
+"limb": "LF",
+"kind": "air",
+"s": 74,
+"w": 76,
+"c": 88,
+"e": 104,
+"hits": [
+78,
+88
+],
+"yaw": -2.9758,
+"peak": 0.759,
+"travel": 0.36
+},
+"air_fly": {
+"name": "Air flying kick",
+"clip": "A08",
+"limb": "RF",
+"kind": "air",
+"s": 2,
+"w": 17,
+"c": 30,
+"e": 36,
+"hits": [
+30
+],
+"yaw": -0.1816,
+"peak": 2.142,
+"travel": 0.8
+},
+"roll": {
+"name": "Forward roll",
+"clip": "L10",
+"limb": "RF",
+"kind": "ground",
+"s": 0,
+"w": 2,
+"c": 15,
+"e": 62,
+"hits": [],
+"yaw": -0.1443,
+"peak": 0.137,
+"travel": 5.66
+},
+"hop_back": {
+"name": "Back hop",
+"clip": "G10",
+"limb": "LF",
+"kind": "ground",
+"s": 4,
+"w": 12,
+"c": 30,
+"e": 60,
+"hits": [],
+"yaw": -0.35,
+"peak": 0.046,
+"travel": 2.08
+},
+"getup": {
+"name": "Roll and get up",
+"clip": "G07",
+"limb": "RF",
+"kind": "ground",
+"s": 40,
+"w": 79,
+"c": 100,
+"e": 175,
+"hits": [],
+"yaw": 0.4932,
+"peak": 0.314,
+"travel": 0.63
+},
+"kipup": {
+"name": "Kip-up",
+"clip": "X09",
+"limb": "RF",
+"kind": "ground",
+"s": 0,
+"w": 20,
+"c": 40,
+"e": 112,
+"hits": [],
+"yaw": -3.0373,
+"peak": 0.761,
+"travel": 0.07
+},
+"victory": {
+"name": "Victory pose",
+"clip": "X15",
+"limb": "RH",
+"kind": "ground",
+"s": 40,
+"w": 88,
+"c": 110,
+"e": 120,
+"hits": [],
+"yaw": -0.0052,
+"peak": 0.002,
+"travel": 0.08
+},
+"w_thrust": {
+"name": "Blade thrust",
+"clip": "W01",
+"limb": "RH",
+"kind": "ground",
+"s": 10,
+"w": 36,
+"c": 42,
+"e": 70,
+"hits": [
+42
+],
+"yaw": 1.3103,
+"peak": 0.034,
+"travel": 0.14
+},
+"w_back": {
+"name": "Backhand cut",
+"clip": "W10",
+"limb": "RH",
+"kind": "ground",
+"s": 20,
+"w": 31,
+"c": 44,
+"e": 85,
+"hits": [
+34,
+44,
+55,
+70
+],
+"yaw": -0.0129,
+"peak": 0.0,
+"travel": 0.11
+},
+"w_rise": {
+"name": "Rising slash",
+"clip": "W03",
+"limb": "RH",
+"kind": "ground",
+"s": 8,
+"w": 11,
+"c": 32,
+"e": 70,
+"hits": [
+22,
+32
+],
+"yaw": 0.7259,
+"peak": 0.015,
+"travel": 0.02
+},
+"w_up": {
+"name": "Upward cleave",
+"clip": "W11",
+"limb": "RH",
+"kind": "ground",
+"s": 30,
+"w": 58,
+"c": 80,
+"e": 100,
+"hits": [
+80,
+92
+],
+"yaw": -1.6748,
+"peak": 0.02,
+"travel": 0.03
+},
+"w_spin": {
+"name": "Spinning slash",
+"clip": "W04",
+"limb": "RH",
+"kind": "ground",
+"s": 0,
+"w": 23,
+"c": 45,
+"e": 95,
+"hits": [
+45
+],
+"yaw": -0.3788,
+"peak": 0.053,
+"travel": 0.31
+},
+"w_whirl": {
+"name": "Whirling cuts",
+"clip": "W21",
+"limb": "RH",
+"kind": "ground",
+"s": 80,
+"w": 100,
+"c": 122,
+"e": 150,
+"hits": [
+110,
+122,
+135
+],
+"yaw": 1.28,
+"peak": 0.061,
+"travel": 0.44
+},
+"w_stab": {
+"name": "Overhead stab",
+"clip": "W05",
+"limb": "RH",
+"kind": "ground",
+"s": 20,
+"w": 89,
+"c": 94,
+"e": 130,
+"hits": [
+94
+],
+"yaw": -1.5564,
+"peak": 0.439,
+"travel": 0.11
+},
+"w_pole": {
+"name": "Lunging sweep",
+"clip": "W23",
+"limb": "RH",
+"kind": "ground",
+"s": 95,
+"w": 103,
+"c": 125,
+"e": 175,
+"hits": [
+125
+],
+"yaw": 2.4806,
+"peak": 0.0,
+"travel": 0.54
+},
+"w_hammer": {
+"name": "Hammer swing",
+"clip": "W18",
+"limb": "RH",
+"kind": "ground",
+"s": 40,
+"w": 52,
+"c": 74,
+"e": 125,
+"hits": [
+74
+],
+"yaw": 0.127,
+"peak": 0.089,
+"travel": 0.21
+},
+"w_push": {
+"name": "Staff thrust",
+"clip": "W06",
+"limb": "LH",
+"kind": "ground",
+"s": 55,
+"w": 59,
+"c": 81,
+"e": 130,
+"hits": [
+81
+],
+"yaw": 0.0934,
+"peak": 0.033,
+"travel": 0.08
+},
+"w_sweep": {
+"name": "Low staff sweep",
+"clip": "W08",
+"limb": "LH",
+"kind": "ground",
+"s": 5,
+"w": 15,
+"c": 25,
+"e": 100,
+"hits": [
+25
+],
+"yaw": -2.2614,
+"peak": 0.176,
+"travel": 0.12
+},
+"w_squat": {
+"name": "Crushing chop",
+"clip": "W07",
+"limb": "RH",
+"kind": "ground",
+"s": 25,
+"w": 35,
+"c": 57,
+"e": 125,
+"hits": [
+57,
+91
+],
+"yaw": -0.3757,
+"peak": 0.0,
+"travel": 0.14
+},
+"w_slam": {
+"name": "Hammer slam",
+"clip": "W19",
+"limb": "RH",
+"kind": "ground",
+"s": 15,
+"w": 21,
+"c": 40,
+"e": 125,
+"hits": [
+40
+],
+"yaw": 0.9758,
+"peak": 0.096,
+"travel": 0.09
+},
+"w_floor": {
+"name": "Overhead ground smash",
+"clip": "W14",
+"limb": "RH",
+"kind": "ground",
+"s": 0,
+"w": 24,
+"c": 40,
+"e": 110,
+"hits": [
+40,
+49
+],
+"yaw": -0.5371,
+"peak": 0.08,
+"travel": 0.21
+},
+"w_jumpslam": {
+"name": "Leaping staff slam",
+"clip": "W17",
+"limb": "LF",
+"kind": "leap",
+"s": 20,
+"w": 56,
+"c": 71,
+"e": 140,
+"hits": [
+71,
+80,
+114
+],
+"yaw": 0.5331,
+"peak": 0.867,
+"travel": 0.41
+},
+"w_air": {
+"name": "Air slash",
+"clip": "W16",
+"limb": "RH",
+"kind": "air",
+"s": 90,
+"w": 108,
+"c": 130,
+"e": 140,
+"hits": [
+130
+],
+"yaw": 2.7005,
+"peak": 0.089,
+"travel": 0.08
+},
+"w_draw": {
+"name": "Draw blade",
+"clip": "W11",
+"limb": "RH",
+"kind": "ground",
+"s": 30,
+"w": 58,
+"c": 80,
+"e": 82,
+"hits": [],
+"yaw": -1.6748,
+"peak": 0.0,
+"travel": 0.06
+},
+"w_toss": {
+"name": "Toss weapon away",
+"clip": "W25",
+"limb": "RH",
+"kind": "ground",
+"s": 15,
+"w": 45,
+"c": 51,
+"e": 95,
+"hits": [],
+"yaw": -0.8612,
+"peak": 0.156,
+"travel": 0.32
+}
+}
