@@ -7,6 +7,7 @@ Every release is kept in this repository's history. A new version never overwrit
 
 | Version | What changed | Play | Code |
 |---|---|---|---|
+| v5.19 | Rules Engine v5.19: fewer GPU fills, minds everywhere, trackball, key clicks | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/5ae43653f0/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/5ae43653f0/index.html) |
 | v5.18 | Rules Engine v5.18: living score, Rocks, Gyre, real controls | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/af72c40e82/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/af72c40e82/index.html) |
 | v5.17 | Rules Engine v5.17: games run fixes | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/3ae04d8bfb/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/3ae04d8bfb/index.html) |
 | v5.16 | Rules Engine v5.16: playing against her | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/40c3314d68/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/40c3314d68/index.html) |
