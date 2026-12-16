@@ -7,6 +7,7 @@ Every release is kept in this repository's history. A new version never overwrit
 
 | Version | What changed | Play | Code |
 |---|---|---|---|
+| v5.00 | test battle: Pong match then four meta battles answered by her own brain, recorded to a brain tape | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/125440dcef/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/125440dcef/index.html) |
 | v4.99 | Gamer Wick: cursor with controller, body language, timed hologram reactions, no mirrored edges in Pong | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/153fe626f1/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/153fe626f1/index.html) |
 | v4.98 | v4.98: plain Pong paddles, smaller sound box | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/76bb85c493/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/76bb85c493/index.html) |
 | v4.97 | v4.97: Wick learns Rules Pong for real; test pong / minime / brain / clippy | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/83fb9b8905/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/83fb9b8905/index.html) |
