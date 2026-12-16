@@ -5424,7 +5424,7 @@ const WickBlade = (() => {
   return {intersects,hook:tetherHead,profile,carryMode,paintClass,ring,magnetic,isWord,sample,sweep,paint,block};
 })();
 
-var VERSION="1.23.0",CSS=`
+var VERSION="1.24.0",CSS=`
 .mm.micro-possessed .ascent-tools,.mm.micro-possessed .sector-controls,.mm.micro-possessed .settle-control{display:none!important}
 
   .mm{position:absolute;inset:0;z-index:4;background:#0a0d11;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;font-family:ui-monospace,Menlo,Consolas,"DejaVu Sans Mono",monospace;color:.mm [data-mm="cfe"]0ee}
@@ -19394,7 +19394,7 @@ function sbBuild(){
     const pa=addPanel(sbX(x0)-PADX,sbY(y0+9+r*ph+ph/2)-LH/2-PADY,[{s,k,li:210000+r}]);pa.memRow=r;pa.step=step;pa.word='memory';SB.mem.push(pa);}
   // the prompt line (the top of her world; the final fight comes in 1.24)
   SB.promptY=sbY(-25);WORLD.top=SB.promptY+60;
-  addSolid({x:sbX(12),y:SB.promptY-LH*.4,w:sbX(W-24)-sbX(12),h:LH*.4,kind:'beam',prompt:true});
+  SB.promptBar=addBar(sbX(12),SB.promptY,sbX(W-24)-sbX(12),null);   // one-way: she jumps up through it and stands on it
   T('screenBrain',1,'ice');
 }
 // memory fills with what she read, slot by slot, and empties when she forgot
@@ -19447,6 +19447,94 @@ function sbRegion(P){if(!SB.on)return'THE TOKENS';if(P.y>SB.promptY-LH)return'TH
     let hx=0,hy=0;for(const q of cells){const [a,b]=slotPos(p,q.r,q.c);hx+=a;hy+=b;}hx/=cells.length;hy/=cells.length;
     SL2.rippers.push({type:'ripper',home:{p,cells,x:hx,y:hy},x:hx,y:hy,vx:0,vy:0,R:15*S,sc:S,hp:9,hpMax:9,st:'lurk',t:Math.random()*3,cd:0,flash:0,legs:[],lash:null,stag:0,regen:0,dead:0,face:1});});};}
 try{if(QS.get('test')==='1'||STEP)window.__sb=SB;}catch(e){}
+
+// ════════════════════════════════════════════════════════════════
+//  1.24: THE PROMPT LINE, the final meta battle, the whole brain on the phone (screen world).
+//  Jason (UAT 10): she stands on the prompt line only when she is big enough (as tall as the cursor); then the
+//  phone shows her whole brain at its normal size, tiny WICk on the line, and her own deep questions are written
+//  out on that line like a normal reply. The words of her real answers come at her along the line and slam into
+//  her; she punches, kicks, flips over them. Her questions and answers are her real recorded ones
+//  (meta battles, 07:19 tape). Beaten words break into letters that stream into her.
+// ════════════════════════════════════════════════════════════════
+const FIN={on:false,done:false,q:[],qi:0,words:[],typing:null,t:0,need:1.0,msgT:0,zoom:0};
+function finQuestions(){
+  const own=SCR_TAPE.qs.filter(q=>!/^“/.test(q[2]));const pick=[];const seen=new Set();
+  for(const q of own){const k=q[2].split(' ').slice(0,2).join(' ');if(pick.length<3&&!seen.has(k)&&h32(pick.length*7+Math.floor(NOW))%3!==9){pick.push(q);seen.add(k);}}
+  // one from the start of the run, one from the middle, one from the end: different battles
+  const n=own.length;return [own[1%n],own[Math.floor(n/2)],own[n-1]].filter(Boolean);
+}
+function finFont(){return PLAYER.h*.78;}   // a word is about her height
+function finStart(P){
+  FIN.on=true;FIN.t=0;FIN.q=finQuestions();FIN.qi=0;FIN.words.length=0;FIN.y=SB.promptY;FIN.x0=sbX(14);FIN.x1=sbX(SCR_COLS*2.4-14);
+  finNext();T('finalBattle',1,'white');shake(6,0,1);FLASH.white=.5;
+}
+function finNext(){
+  const q=FIN.q[FIN.qi];if(!q){finWin();return;}
+  const words=q[3].replace(/\s+/g,' ').trim().split(' ').filter(Boolean).slice(0,14);
+  FIN.typing={ask:'> '+q[2],shown:0,words,wi:0,next:NOW+1.6,t0:NOW};
+}
+function finTick(P,dt){
+  if(!SCR.on||!SB.on)return;
+  const onLine=P.y>=SB.promptY-2&&P.y<SB.promptY+LH*3&&(P.state==='ground');
+  if(!FIN.on&&!FIN.done&&onLine){if(GROW.k>=FIN.need-.001)finStart(P);else FIN.msgT=NOW;}
+  if(!FIN.on)return;FIN.t+=dt;
+  const ty=FIN.typing;
+  if(ty){ty.shown=Math.min(ty.ask.length,ty.shown+dt*28);
+    const last=FIN.words[FIN.words.length-1],clear=!last||last.air||last.x>FIN.x0+last.w+finFont()*1.2;
+    if(NOW>=ty.next&&clear&&ty.wi<ty.words.length){const w=ty.words[ty.wi++],fs=finFont(),air=ty.wi%4===0;
+      const wd=w.length*fs*.6;FIN.words.push({s:w,x:FIN.x0,y:air?FIN.y+fs*5:FIN.y,vx:air?(140+Math.random()*60)*PS:(120+ty.wi*8)*PS,vy:air?0:0,air,w:wd,h:fs,hp:Math.max(1,Math.ceil(w.length/3)),flash:0,t:0});
+      ty.next=NOW+.55+Math.random()*.4;}
+    if(ty.wi>=ty.words.length&&!FIN.words.length){FIN.qi++;FIN.typing=null;setTimeout(()=>{try{finNext();}catch(e){}},900);}}
+  for(let i=FIN.words.length-1;i>=0;i--){const w=FIN.words[i];w.t+=dt;w.flash=Math.max(0,w.flash-dt*4);
+    if(w.air){w.vy-=900*PJ*dt;w.y+=w.vy*dt;if(w.y<=FIN.y){w.y=FIN.y;w.vy=0;w.air=false;shake(3,0,-1);}}
+    w.x+=w.vx*dt;
+    // it hits her
+    const hx=P.x,hy=P.y;if(P.iframes<=0&&!P.dead&&hx>w.x-P.w/2&&hx<w.x+w.w+P.w/2&&hy<w.y+w.h&&hy+P.h>w.y){P.hurt(w.x,1);w.vx*=-.4;}
+    if(w.x>FIN.x1+40||w.x+w.w<FIN.x0-60)FIN.words.splice(i,1);
+    if(w.vx<0&&w.t>1)w.vx=Math.abs(w.vx)*.6+40;}
+}
+function finHit(x0,y0,x1,y1,A){
+  if(!FIN.on)return 0;let n=0;
+  for(let i=FIN.words.length-1;i>=0;i--){const w=FIN.words[i];if(x1<w.x||x0>w.x+w.w||y1<w.y||y0>w.y+w.h)continue;
+    w.hp-=(A&&A.dmg)||1;w.flash=1;w.vx=-Math.abs(w.vx)*.5-60;n++;burst(w.x+w.w/2,w.y+w.h/2,'ice',6);
+    if(w.hp<=0){for(let k=0;k<w.s.length;k++)spawnMote(w.x+k*w.w/w.s.length,w.y+w.h/2,(Math.random()-.5)*260,200+Math.random()*200,.004,w.s[k],.15);FIN.words.splice(i,1);T('wordBeaten',.6,'white');}}
+  return n;
+}
+function finWin(){FIN.on=false;FIN.done=true;FIN.wonAt=NOW;T('finaleWon',1,'jade');FLASH.white=.8;setTimeout(()=>{try{finEndCard();}catch(e){}},3500);}
+function finEndCard(){
+  const d=document.createElement('div');d.setAttribute('data-mm','slice-end');
+  d.style.cssText='position:absolute;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:rgba(6,12,16,.86);color:#d9f3ec;font:13px ui-monospace,Menlo,monospace;text-align:center;pointer-events:auto;padding:24px';
+  d.innerHTML=`<div style="font:700 17px ui-monospace,Menlo,monospace;color:#c8ffe9">She answered herself on the prompt line</div><div>from half a letter to the height of the cursor · v${GROW.k.toFixed(2)}</div><div style="color:#9cc7c0;max-width:300px">End of this test. Tell Claude how the climb from the tokens to the prompt felt.</div>`;
+  const b=document.createElement('button');b.textContent='Play again';b.style.cssText='margin-top:6px;padding:12px 22px;background:#0f2128;border:1px solid #57c4a0;color:#e9fff7;font:600 14px ui-monospace,Menlo,monospace;border-radius:6px';
+  b.addEventListener('click',()=>location.reload());d.appendChild(b);ROOT.appendChild(d);
+}
+// the words take hits like anything else she strikes
+{const hb=hitBox;hitBox=function(x0,y0,x1,y1,A){let n=hb.apply(this,arguments)||0;try{if(SCR.on)n+=finHit(x0,y0,x1,y1,A);}catch(e){}return n;};}
+// and the lock-on goes to them
+{const st=swTargets;swTargets=function(){const o=st.apply(this,arguments);if(FIN.on)for(const w of FIN.words)o.push({x:w.x+w.w/2,y:w.y+w.h/2,r:Math.max(w.w,w.h)/2,c:w,kind:'word'});return o;};}
+// the camera: from the moment she stands on the line, the phone shows her whole brain at its normal size
+{const fc=flyCamSafe;flyCamSafe=function(dt){fc(dt);try{if(SCR.on&&(FIN.on||FIN.done)){FIN.zoom=Math.min(1,FIN.zoom+dt/1.6);const k=FIN.zoom*FIN.zoom*(3-2*FIN.zoom);
+  const top=HY()+64,bot=CAM.H-150,zW=Math.min(CAM.W/(SCR_COLS*CW*1.02),(bot-top)/(SB.promptY+20)),tx=SCR_COLS*CW/2,ty=SB.promptY-(CAM.H/2-top)/zW;   /* the prompt line just under the HUD, the whole brain below it */
+  CAM.z=Math.exp(lerp(Math.log(CAM.z),Math.log(zW),k));CAM.x=lerp(CAM.x,tx,k);CAM.y=lerp(CAM.y,ty,k);}}catch(e){}};}
+// drawing: the question typed on the line, the words of her answer
+function finDraw(c){
+  if(!SCR.on||!SB.on)return;
+  const P=PLAYER;
+  if(!FIN.on&&!FIN.done&&NOW-FIN.msgT<.3){c.save();c.textAlign='center';c.font='600 11px ui-monospace,Menlo,monospace';c.fillStyle='rgba(255,214,150,.9)';
+    c.fillText(`the prompt line: she must be as tall as the cursor (v${FIN.need.toFixed(2)}) · she is v${GROW.k.toFixed(2)}`,CAM.W/2,CAM.H*.3);c.fillText('grow first: smash letters and creatures',CAM.W/2,CAM.H*.3+16);c.restore();}
+  if(!FIN.on&&!FIN.done)return;
+  c.save();const fs=Math.max(5,finFont()*CAM.z);c.textBaseline='bottom';c.textAlign='left';
+  // the prompt line itself, like the console's
+  c.strokeStyle='rgba(205,185,140,.55)';c.lineWidth=1;c.beginPath();c.moveTo(sx(FIN.x0||sbX(14)),sy(SB.promptY));c.lineTo(sx(FIN.x1||sbX(390)),sy(SB.promptY));c.stroke();
+  const ty=FIN.typing;if(ty){c.font=`${Math.max(5,fs*.8).toFixed(1)}px ui-monospace,Menlo,monospace`;c.fillStyle='rgba(205,185,140,.95)';c.fillText(ty.ask.slice(0,Math.floor(ty.shown))+(Math.floor(NOW*2)%2?'▌':''),sx(FIN.x0),sy(SB.promptY+finFont()*2.2));}
+  c.font=`600 ${fs.toFixed(1)}px ui-monospace,Menlo,monospace`;
+  for(const w of FIN.words){c.fillStyle=w.flash>0?'#ffffff':'rgba(238,220,170,.95)';c.fillText(w.s,sx(w.x),sy(w.y));}
+  if(FIN.on){c.textAlign='center';c.textBaseline='top';c.font='600 11px ui-monospace,Menlo,monospace';c.fillStyle='rgba(205,232,240,.85)';c.fillText(`she asks herself · ${Math.min(FIN.qi+1,FIN.q.length)} of ${FIN.q.length}`,CAM.W/2,HY()+26);}
+  c.restore();
+}
+{const dl=drawLock;drawLock=function(c,P){const r=dl.apply(this,arguments);try{finDraw(c);}catch(e){}return r;};}
+{const st=scrTick;scrTick=function(dt){st.apply(this,arguments);try{if(SCR.on)finTick(PLAYER,dt);}catch(e){}};}
+try{if(QS.get('test')==='1'||STEP)window.__fin=FIN;}catch(e){}
 
 return{get P(){return PLAYER},act:c=>dirAct(c),cycles:()=>dirCycles(),perf:()=>dirPerf(),placeAt:o=>dirPlaceAt(o),flyStart:()=>flyStart(),dirCancel:w=>dirCancel(w),ascentWin,pileDone,sliceStart,startCredits,startSector,startAscent,cursorEnter,routeRoot,setExtraction,GAME,CAM,IN,HOOK,AUTO,WORLD,GROW,REAL,sx,sy,startGame,autoStart,autoStop,autoFinish,restoreCode,realWorld,realRefresh,get renderer(){return renderer},setHome(x){AUTO.homeX=x}}}var MiniMe=class{pileDone(){try{this.g&&this.g.pileDone()}catch{}}act(cmd){try{return this.g&&this.on?this.g.act(cmd):Promise.resolve({ok:!1,why:"not running"})}catch(e){return Promise.resolve({ok:!1,why:String(e)})}}cycles(){try{return this.g?this.g.cycles():[]}catch{return[]}}perf(){let z={avgMs:0,maxMs:0,frames:0};try{let p2=this.g&&this.g.perf();return p2&&p2.frames?p2:this.mm&&this.mm.lastPerf||this.lastPerf||p2||z}catch{return this.mm&&this.mm.lastPerf||this.lastPerf||z}}constructor(api){this.api=api||{},this.on=!1,this.driver=null,this.x=null,this.y=null,this.version=VERSION,this.g=null}async start(who,ms2,opts){this.starting&&await this.starting.catch(()=>{});let done;this.starting=new Promise(r=>done=r);try{return await this.start2(who,ms2,opts)}finally{this.starting=null,done()}}async start2(who,ms2,opts){try{if(this.on)return who==="you"&&this.driver!=="you"?await this.takeOver()!==!1:!0;let host=this.api.host;if(!host)return!1;if((this.api.motion&&(ML_WANT=!0),await loadAssets(this.api.base||"./")),!document.getElementById("minime-css")){let st2=document.createElement("style");st2.id="minime-css",st2.textContent=CSS,document.head.appendChild(st2)}let root=document.createElement("div");root.className="mm"+(this.api.field?" host-field":"")+(who==="wick"?" auto overlay":""),root.innerHTML=HTML,host.appendChild(root),this.root=root,this.mm={hostApi:this.api,alive:!0,offs:[],raf:0,qs:(who==="wick"?"?mute=0&world=game":"?mute=0")+(typeof location<"u"?location.search.replace(/^\?/,"&"):"")},this.g=createGame(root,this.mm);let G2=this.g;this.on=!0,this.driver=who,this.ended=!1,this.points=0,G2.HOOK.ev=(ev,d2)=>{if(ev!=="climb"){if(ev==="ending"){this.wonT||(this.wonT=setTimeout(()=>this.finish(),8e3));return}try{this.api.onEvent&&this.api.onEvent(ev,d2)}catch{}}},$x(root,"xbtn").addEventListener("click",e=>{e.stopPropagation(),this.stop(!1)}),G2.GAME.quiet=who==="wick",G2.HOOK.noKeys=who==="wick",G2.GAME.overlay=who==="wick",G2.startGame();let A2=this.api,code=A2.code;if(this.real=(who==="wick"||!!(opts&&opts.fly))&&!!(code&&typeof code.blocks=="function"&&typeof code.geo=="function"),this.real){let geo=code.geo(),E2=A2.holo&&A2.holo.E,homeX=E2?E2.x:geo.W/2;G2.HOOK.real=code,G2.realWorld({W:geo.W,H:geo.H,floor:geo.floor,blocks:code.blocks(),figureH:A2.figureH||27,homeX}),G2.P.spawn(Math.max(20,Math.min(geo.W-20,homeX)),G2.REAL.floorY),G2.P.iframes=0,this.root.classList.add("real"),this.lastBlocks=performance.now()}if(who==="you"&&opts&&opts.slice)G2.sliceStart();if(opts&&opts.fly){G2.HOOK.noKeys=!0;try{G2.flyStart()}catch(e){console.warn("[minime] fly",e)}}else if(who==="you"&&A2.field&&!(opts&&opts.campaign==="inner")){const O=this.mm.dbg&&this.mm.dbg.OPEN;if(O)O.on=!1;G2.startAscent()}if(who==="wick"){let sec=ms2?ms2/1e3:1e9;G2.autoStart(Math.max(6,sec-6),()=>this.finish());G2.AUTO.mood=opts&&opts.mood||"";if(opts&&opts.from)try{G2.placeAt(opts.from)}catch{}}return this.track(),ms2&&who!=="wick"&&(this.timer=setTimeout(()=>this.stop(!1),ms2)),!0}catch(e){return console.warn("[minime] could not start",e),this.teardown(),!1}}takeOver(){let G2=this.g;try{G2&&G2.dirCancel("the user took over")}catch{}if(G2){if(this.real){try{this.api.code.restore()}catch{}return this.teardown(),this.start2("you",0)}this.driver="you",G2.autoStop(),G2.GAME.quiet=!1,G2.HOOK.noKeys=!1,G2.GAME.overlay=!1,this.root.classList.remove("auto","overlay"),window.dispatchEvent(new Event("resize"))}}track(){if(!this.on)return;let G2=this.g,P2=G2&&G2.P;if(P2){this.x=G2.sx(P2.x),this.y=G2.sy(P2.y);let E2=this.api.holo&&this.api.holo.E;if(E2&&G2.CAM.z&&G2.setHome(G2.CAM.x+(E2.x-G2.CAM.W/2)/G2.CAM.z),this.driver==="wick"){let A2=G2.AUTO,k2=A2.phase!=="play"?A2.phase:A2.goal&&A2.goal.k;if(k2&&k2!==this.lastGoal){this.lastGoal=k2;let L2={stroll:"walk(slow)",cursor:"cursor()",look:"look()",run:"run()",climb:"climb(code)",toss:"throw(code)",fight:"fight(creature)",showoff:"kick()",pickup:"fetch(bit)",explore:"explore()",scale:"climb(top)",weapon:"rip(weapon)",combo:"combo(creature)",breakfix:"break(code)",pastime:"pastime()",flair:"flip()",trip:"trip(far)",prompt:"fight(prompt)",rewrite:"rewrite(code)",home:"goHome()",wave:"wave()",restore:"restore(code)"}[k2],H2=this.api.holo;if(L2&&H2&&typeof H2.cmd=="function")try{H2.cmd({x:this.x,y:this.y-14},"mini."+L2)}catch{}}}if(this.real&&performance.now()-this.lastBlocks>2e3){this.lastBlocks=performance.now();try{let geo=this.api.code.geo();G2.realRefresh(this.api.code.blocks(),geo.floor)}catch{}}this.points=(G2.GAME.kills||0)*5+(G2.GAME.rips||0)+Math.floor((G2.GAME.maxY||0)/400)}this.trackRaf=requestAnimationFrame(()=>this.track())}stop(now){if(!this.on||this.stopping)return;let G2=this.g;try{G2&&G2.dirCancel("stopped")}catch{}if(now||!G2){this.finish();return}if(this.stopping=!0,this.driver==="wick"){G2.autoFinish(),this.safety=setTimeout(()=>this.finish(),9e3);return}try{G2.restoreCode()}catch{}this.safety=setTimeout(()=>this.finish(),1300)}finishNow(){this.ended=!0;let pts=this.points||0;try{this.api.code&&this.api.code.restore&&this.api.code.restore()}catch{}this.teardown();try{this.api.onEvent&&this.api.onEvent("end",pts)}catch{}}finish(){if(this.ended)return;this.ended=!0;let pts=this.points||0;this.root&&this.root.classList.add("fade"),setTimeout(()=>{this.teardown();try{this.api.onEvent&&this.api.onEvent("end",pts)}catch{}},380)}teardown(){try{this.lastPerf=this.g&&this.g.perf()}catch{}clearTimeout(this.timer),clearTimeout(this.safety),clearTimeout(this.wonT),this.wonT=null,cancelAnimationFrame(this.trackRaf);let M2=this.mm;if(M2){M2.alive=!1,cancelAnimationFrame(M2.raf);for(let f of M2.offs)try{f()}catch{}M2.offs=[]}try{let r=this.g&&this.g.renderer;r&&(r.dispose(),r.forceContextLoss())}catch{}this.root&&this.root.remove(),this.root=null,this.g=null,this.mm=null,this.on=!1,this.real=!1,this.ended=!1,this.stopping=!1,this.driver=null,this.x=this.y=null}};function $x(root,id2){return root.querySelector('[data-mm="'+id2+'"]')}export{MiniMe as default};
 if (__rcPrevThree === undefined) delete globalThis.__THREE__; else globalThis.__THREE__ = __rcPrevThree;
