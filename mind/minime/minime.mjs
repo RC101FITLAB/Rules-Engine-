@@ -5424,7 +5424,7 @@ const WickBlade = (() => {
   return {intersects,hook:tetherHead,profile,carryMode,paintClass,ring,magnetic,isWord,sample,sweep,paint,block};
 })();
 
-var VERSION="1.57.0",CSS=`
+var VERSION="1.58.0",CSS=`
 .mm.micro-possessed .ascent-tools,.mm.micro-possessed .sector-controls,.mm.micro-possessed .settle-control{display:none!important}
 
   .mm{position:absolute;inset:0;z-index:4;background:#0a0d11;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;font-family:ui-monospace,Menlo,Consolas,"DejaVu Sans Mono",monospace;color:.mm [data-mm="cfe"]0ee}
@@ -21728,7 +21728,7 @@ function bugTick(dt,P){if(!SCR.on||!GAME.slice||FIN.on)return;
         q.x+=(sees?Math.sign(dx):q.face)*CW*(sees?2.4:1.2)*dt;
         if(sees&&Math.abs(dx)<her*1.4&&q.cd<=0){q.st='wind';q.t=0;q.cd=2;}
         if(q.st==='wind'){}}
-      if(q.st==='wind'&&q.t>.45){q.st='lunge';q.t=0;try{SFX.swing&&SFX.swing();}catch(e){}}
+      if(q.st==='wind'&&q.t>(q.kind==='zombie'?.75:.45)){q.st='lunge';q.t=0;try{SFX.swing&&SFX.swing();}catch(e){}}
       if(q.x<b.x+CW){q.x=b.x+CW;q.face=1;}if(q.x>b.x+b.w-CW){q.x=b.x+b.w-CW;q.face=-1;}
       // she lands on it from above
       if(P.vy<-60&&Math.abs(dx)<CW*1.4*q.s+P.w/2&&P.y>q.y&&P.y<q.y+LH*1.4*q.s){P.vy=320*PJ;bugHurt(q,2,true);}
@@ -21737,8 +21737,8 @@ function bugTick(dt,P){if(!SCR.on||!GAME.slice||FIN.on)return;
 }
 function bugHurt(q,dmg,above){q.hp-=dmg;q.flash=1;FREEZE=Math.max(FREEZE,.05);burst(q.x,q.y+LH*.5*q.s,'white',6);
   if(q.hp<=0){q.dead=1;V5.kills++;BUG.killed=(BUG.killed||0)+1;if(q.kind==='mite')bugGiveBack(q);
-    const chars=q.kind==='crab'?'()<>':'|';for(let i=0;i<6;i++)spawnMote(q.x,q.y+LH*.5,v5R(-160,160),v5R(80,260),q.kind==='crab'?.006:.002,chars[i%chars.length],.15);
-    T(q.kind==='crab'?'crabBroken':'mitePopped',1,'white');try{spLog(`${q.kind==='crab'?'bracket crab':'caret mite'} broken`);}catch(e){}}
+    const chars=q.kind==='crab'?'()<>':q.kind==='zombie'?(q.chars||'{}();'):'|';for(let i=0;i<6;i++)spawnMote(q.x,q.y+LH*.5,v5R(-160,160),v5R(80,260),q.kind==='crab'?.006:.002,chars[i%chars.length],.15);
+    T(q.kind==='mite'?'mitePopped':'crabBroken',1,'white');try{spLog(`${q.kind==='crab'?'bracket crab':q.kind==='zombie'?'rubble walker':'caret mite'} broken`);}catch(e){}}
   else{q.st='recover';q.t=0;}}
 {const hl=hitLife;hitLife=function(x0,y0,x1,y1,A,dir,hits){let n=hl.apply(this,arguments);try{if(SCR.on&&GAME.slice){for(const q of BUG.list){if(q.dead||q.st==='ride'||hits.has(q))continue;
   const w=CW*(q.kind==='crab'?1.6:.7)*q.s,h=LH*(q.kind==='crab'?1.1:1)*q.s;if(x1<q.x-w||x0>q.x+w||y1<q.y||y0>q.y+h)continue;hits.add(q);n++;
@@ -21750,6 +21750,12 @@ function bugDraw(c){if(!SCR.on)return;const g=bg;g.save();g.setTransform(DPR,0,0
     if(q.kind==='mite'){const blink=Math.sin(NOW*9)>-.3||q.calm>.2,col=q.flash>0?'#ffffff':q.calm>.2?'#96ffd7':'#cfe8ff';
       if(blink)glyph(g,'▮',q.x,q.y+LH*.55*s,col,1,0,.9*s);glyph(g,',',q.x-CW*.25*s,q.y+LH*.08*s+(Math.sin(q.t*20)>0?1:0),col,.8,0,.6*s);glyph(g,',',q.x+CW*.25*s,q.y+LH*.08*s+(Math.sin(q.t*20)>0?0:1),col,.8,0,.6*s);
       if(q.calm>.2){g.globalAlpha=Math.min(1,q.calm);g.strokeStyle='#96ffd7';g.lineWidth=1;g.beginPath();g.arc(X,Y-LH*.55*s*CAM.z,LH*CAM.z*s*(1.2-q.calm*.3),0,Math.PI*2*Math.min(1,q.calm/1.6));g.stroke();g.globalAlpha=1;}}
+    else if(q.kind==='zombie'){const wind=q.st==='wind'?Math.min(1,q.t/.75):0,f=q.face,j=Math.sin(q.t*7),col=q.flash>0?'#ffffff':wind>0&&Math.sin(NOW*30)>0?'#ffd2dc':null,C=q.chars||'{};()<>=';
+      // a heap of her smashed code holding itself up: three courses of characters, eyes, arms up when it winds up
+      const rows=[[C.slice(0,2),.95],[C.slice(2,5),.6],[C.slice(5,9),.25]];
+      rows.forEach(([w,hy],ri)=>{for(let i=0;i<w.length;i++){const ox=(i-(w.length-1)/2)*CW*.55*q.s+Math.sin(q.t*5+i+ri)*CW*.05*q.s;glyph(g,w[i],q.x+ox+(ri===0?f*CW*.1*q.s*j:0),q.y+LH*hy*q.s,col||(ri===0?'#f0c9a0':'rgb(224,166,78)'),1,0,.75*q.s);}});
+      glyph(g,'··',q.x+f*CW*.15*q.s,q.y+LH*1.0*q.s,'#ff8aa0',1,0,.6*q.s);
+      for(const k of [-1,1])glyph(g,k===f?(wind>0?'\\':'-'):'/',q.x+k*CW*(.75+wind*.3)*q.s,q.y+LH*(.55+wind*.35)*q.s,col||'rgb(224,166,78)',1,0,.7*q.s);}
     else{const wind=q.st==='wind'?Math.min(1,q.t/.45):0,col=q.flash>0?'#ffffff':wind>0&&Math.sin(NOW*40)>0?'#ffd2dc':'rgb(240,170,110)',f=q.face,y=q.y+LH*.55*s,j=Math.sin(q.t*18)*.6;
       glyph(g,'(',q.x-CW*.45*s,y,col,1,0,1.1*s);glyph(g,')',q.x+CW*.45*s,y,col,1,0,1.1*s);
       glyph(g,'oo',q.x+f*CW*.15*s,y+LH*.45*s,'#e6f6ff',1,0,.6*s);
@@ -21898,6 +21904,118 @@ window.__ttl={TST,begin:()=>ttlStartBegin()};
   for(const k of d.children)if(k.tagName==='CANVAS'){k.style.position='relative';k.style.inset='auto';k.style.flex='none';}   /* the page styles canvases absolute; on the card they flow */
   for(const k of d.querySelectorAll('div'))if(/She answered herself/.test(k.textContent)&&k.children.length===0)k.style.display='none';
   try{spLog('end card: inhermind');}catch(e){}}catch(e){}};}
+
+// ═════════ 1.58 · THE WAY IN (Jason, 2026-12-17 14:59) ═════════
+// Typing "inhermind" to WICk: her brain thinks, answers like any answer ("Who am I? Am I real? Wake up."), her little hologram
+// flies up to the cursor line, shrinks, walks to the answer, the answer lifts and smashes her down through her own programming,
+// module by module, smaller at every layer, with hit-stops and slow motion on the big impacts, sparks, bits and characters flying.
+// At the bottom she crashes into a heap of code blocks that shatter around her, gets up, takes in some of the pieces (she grows
+// by absorbing code), and a heap of rubble code pulls itself together into her first fight.
+// Plays once per page load; JUMP or attack skips it (after the first second). ?intro=0 turns it off.
+const INTRO={rub:[],on:false,ph:'',t:0,T:0,done:false,ans:'Who am I? Am I real? Wake up.',L:[],k0:.125,hops:[],cam:null,zap:0};
+function inSkipWanted(){try{const b=IN.b;return ['jump','attack','heavy'].some(k=>b[k]&&b[k].pressAt>INTRO.p0[k]);}catch(e){return false;}}
+function inBegin(){const P=PLAYER;let best=null;for(const p of SCR.blocks)if(!best||p.x+(p.y*3)<best.x+(best.y*3))best=p;if(!best)return;
+  INTRO.on=true;INTRO.ph='think';INTRO.t=0;INTRO.T=0;INTRO.land={x:best.x+best.w/2,y:best.y+best.h+1,p:best};
+  try{INTRO.p0={};for(const k of ['jump','attack','heavy'])INTRO.p0[k]=IN.b[k]?IN.b[k].pressAt:-9;}catch(e){INTRO.p0={jump:-9,attack:-9,heavy:-9};}
+  if(TST.on)INTRO.titled=true;TST.done=true;
+  // the column she will be driven down: every block between the cursor line and the heap at the bottom
+  const x=INTRO.land.x;INTRO.hops=query('p',x-CW*2,INTRO.land.y+LH,x+CW*2,SB.promptY-LH).filter(p=>p.blk!=null&&p!==best&&p.y+p.h<SB.promptY-LH*2&&p.y+p.h>INTRO.land.y+LH).map(p=>({p,y:p.y+p.h,hit:false})).sort((a,b)=>b.y-a.y);
+  // keep it dramatic, not endless: at most 9 impacts, spread over the fall
+  if(INTRO.hops.length>9){const n=INTRO.hops.length,keep=[];for(let i=0;i<9;i++)keep.push(INTRO.hops[Math.round(i*(n-1)/8)]);INTRO.hops=keep;}
+  INTRO.x=x;INTRO.y=SB.promptY-LH*6;INTRO.walk0=Math.min(WORLD.W-40,x+Math.max(80,WORLD.W*.18));
+  GROW.k=GROW.target=.85;P.x=INTRO.walk0;P.y=INTRO.y;P.vx=P.vy=0;P.iframes=99;
+  BUG.spawnT=999;try{spLog(`intro: answer, fly, walk, smash through ${INTRO.hops.length} layers`);}catch(e){}}
+function inSmash(p,x,y,cols,big){try{const top=p.y+p.h-PADY;const c0=Math.round((x-p.x-PADX)/CW-.5);let n=0;p.dirty=true;   /* critic: repaint the block once, not per character */
+  for(let r=0;r<p.rows.length;r++){const row=p.rows[r];const a0=Math.max(0,c0-cols),a1=Math.min(row.s.length-1,c0+cols);if(a1<a0)continue;const orig=row.s.slice(a0,a1+1);if(!orig.trim())continue;WORLD.heals.push({p,r,a:a0,text:orig,t:(big?50:28)+Math.random()*12,i:0});   /* one heal per row span */
+    for(let c=a0;c<=a1;c++){const ch=row.s[c];if(!ch||ch===' ')continue;
+    row.s=row.s.slice(0,c)+' '+row.s.slice(c+1);if(big&&(INTRO.ph==='smash'||INTRO.ph==='land')&&INTRO.rub.length<160)INTRO.rub.push({ch,x0:0,c,r,p,rot:v5R(-1.4,1.4),s:.5+Math.random()*.5});
+    const [cx,cy]=slotPos(p,r,c);if(n++<(big?60:26))spawnMote(cx,cy,v5R(-1,1)*(big?520:340),v5R(60,big?560:420),n%3===0?.0035:0,ch,.05+Math.random()*.2);}}
+  p.dirty=true;
+  const col=['ice','amber','jade','rose','white'];for(let i=0;i<(big?5:3);i++)burst(x+v5R(-1,1)*CW*cols,y,col[i%5],big?18:10);
+  for(let i=0;i<(big?14:7);i++)spark(x+v5R(-1,1)*CW*cols,y+v5R(-1,1)*LH,col[(i+1)%5],4,big?260:180,.5);
+  if(p.blk!=null)try{nwPop(nwBlockPt(p.blk),'#ffffff',big?3:2);}catch(e){}
+  }catch(e){}}
+function inTick(dt){const P=PLAYER,I=INTRO;I.T+=dt;
+  dt*=FREEZE>0?0:(SLOW.s||1);I.t+=dt;const t=I.t;   /* critic: the intro runs on real time; hit-stops and slow motion must reach it */
+  if(I.T<1){try{for(const k of ['jump','attack','heavy'])I.p0[k]=IN.b[k]?IN.b[k].pressAt:-9;}catch(e){}}
+  if(I.ph!=='rise'&&I.ph!=='done'&&I.T>1&&inSkipWanted()){inSkip();return;}
+  if(I.ph!=='rise'){try{for(const k of ['dodge','grab','jump','attack','heavy'])if(IN.b[k])IN.consume(k);}catch(e){}}   /* her buttons do nothing until she lands */
+  const her=62*PK;
+  if(I.ph==='think'){P.x=I.walk0;P.y=I.y;P.vx=P.vy=0;P.setState&&P.state!=='ground'&&P.setState('ground');
+    // her brain thinks: real signals across the blocks, then the answer types like any answer
+    if(Math.random()<dt*14){const ks=Object.keys(SCR.blocks);const a=nwBlockPt(ks[Math.floor(Math.random()*ks.length)]),b=nwBlockPt(ks[Math.floor(Math.random()*ks.length)]);if(a&&b)nwSend(a,b,'#bff4ff');}
+    I.typed=Math.max(0,Math.floor((t-1.1)*20));if(I.typed>=I.ans.length+12){I.ph='fly';I.t=0;}}
+  else if(I.ph==='fly'){const u=Math.min(1,t/1.3),e=u*u*(3-2*u);GROW.k=GROW.target=.85+(.32-.85)*e;P.x=I.walk0;P.y=I.y+(SB.promptY+1-I.y)*e+Math.sin(u*Math.PI)*LH*3;P.vx=0;P.vy=0;
+    if(u<1&&P.state!=='air')P.setState('air');if(Math.random()<dt*20)spark(P.x,P.y+her*.4,'ice',2,60,.4);
+    if(u>=1){P.setState('ground');I.ph='walk';I.t=0;I.wx=P.x;}}
+  else if(I.ph==='walk'){const d=I.x-I.wx,dur=Math.max(.8,Math.abs(d)/(CW*14)),u=Math.min(1,t/dur);P.x=I.wx+d*u;P.y=SB.promptY+1;P.vx=Math.sign(d)*TUNE.walk*.9;P.face=Math.sign(d)||1;P.vy=0;
+    if(u>=1){P.vx=0;I.ph='lift';I.t=0;}}
+  else if(I.ph==='lift'){P.x=I.x;P.y=SB.promptY+1;P.vx=0;P.vy=0;if(t>.9){I.ph='smash';I.t=0;I.vy=0;I.hi=0;I.k=.32;FLASH.white=.6;FREEZE=Math.max(FREEZE,.14);shake(9,0,1);try{SFX.boom&&SFX.boom();}catch(e){}
+      inSmash({x:0,y:0,w:0,h:0,rows:[],blk:null},P.x,P.y,0,false);}}
+  else if(I.ph==='smash'){I.vy=Math.min(1500,I.vy+2600*dt);P.x=I.x;P.y-=I.vy*dt;P.vx=0;P.vy=0;if(P.state!=='air')P.setState('air');
+    if(Math.random()<dt*40)spawnMote(P.x+v5R(-1,1)*her,P.y+her,v5R(-80,80),v5R(100,300),0,'01{};()<>'[Math.floor(Math.random()*10)],0);
+    const h=I.hops.find(h=>!h.hit);
+    if(h&&P.y<=h.y){h.hit=true;I.hi++;const big=I.hi%3===0||I.hi===I.hops.length;P.y=h.y;I.vy*=.35;
+      inSmash(h.p,P.x,h.y,big?5:3,big);FREEZE=Math.max(FREEZE,big?.16:.08);shake(big?8:5,0,1);FLASH.white=Math.max(FLASH.white||0,big?.45:.22);
+      if(big){SLOW.s=.22;SLOW.hold=.45;}try{(big?SFX.boom:SFX.rip)&&(big?SFX.boom():SFX.rip());}catch(e){}
+      // smaller at every layer: from the cursor down to the size she starts the climb at, with a jolt on each impact
+      const left=I.hops.filter(h=>!h.hit).length+1;I.k=I.k+(I.k0-I.k)/left;GROW.k=GROW.target=I.k*(big?1.18:1.08);I.jolt=.18;
+      try{T('introSmash',1,'white');}catch(e){}}
+    if(I.jolt>0){I.jolt-=dt;if(I.jolt<=0)GROW.k=GROW.target=I.k;}
+    if(P.y<=I.land.y){P.y=I.land.y;I.ph='land';I.t=0;GROW.k=GROW.target=I.k0;
+      // the heap at the bottom: every block near her shatters into its characters
+      const R=Math.max(CW*14,her*9);for(const p of query('p',P.x-R,P.y-R*.6,P.x+R,P.y+R*.8))if(p.blk!=null)inSmash(p,P.x,P.y,Math.ceil(R/CW),true);
+      // the rubble settles on the floor around her (the characters she smashed out), and stays a while
+      {const R2=her*5;I.rub=I.rub.slice(-90).map((q,i)=>{const sd=Math.random()<.5?-1:1;return {...q,x:P.x+sd*(her*.8+Math.random()*R2),y:P.y+Math.random()*LH*.25,born:NOW+.3+Math.random()*.6};});}
+      FREEZE=Math.max(FREEZE,.22);SLOW.s=.2;SLOW.hold=.9;FLASH.white=.8;shake(12,0,1);P.vy=0;P.setState('ground');try{SFX.boom&&SFX.boom();}catch(e){}
+      try{spLog('intro: landed in the heap; the blocks around her shattered');}catch(e){}}}
+  else if(I.ph==='land'){P.x=I.land.x;P.vx=0;
+    // getting up and shaking it off: a brief crouch-and-rise, then she takes in the nearest pieces
+    if(t>1.0&&!I.absorbed){I.absorbed=true;for(let i=0;i<14;i++){const a=i/14*Math.PI*2,r=her*3;spawnMote(P.x+Math.cos(a)*r,P.y+her*.5+Math.sin(a)*r*.6,-Math.cos(a)*120,-Math.sin(a)*80,.0016,'01{}();<>='[i%10],.1+i*.03);}}
+    if(t>1.6&&!I.titled){I.titled=true;TST.done=false;}
+    if(t>2.6){I.ph='rise';I.t=0;P.iframes=1;inZombie();}}
+  else if(I.ph==='rise'){if(t>1.2){I.ph='done';I.on=false;I.done=true;BUG.spawnT=30;try{spLog('intro over: first fight');}catch(e){}}}}
+function inZombie(){const P=PLAYER,I=INTRO;try{const her=62*PK,bars=query('b',P.x-her*6,P.y-LH,P.x+her*6,P.y+LH).filter(b=>Math.abs(b.top-P.y)<LH*.6&&b.w>CW*4);
+  const bar=bars.sort((a,b)=>b.w-a.w)[0];if(!bar)return;const x=Math.min(bar.x+bar.w-CW,P.x+her*3.2),chars=(I.rub.slice(0,9).map(q=>q.ch).join('')+'{};()<>=+').slice(0,9);
+  const z={kind:'zombie',bar,x,y:bar.top,face:-1,hp:3,t:0,st:'recover',cd:1.4,s:her/LH*.9,flash:1,eat:0,calm:0,near:0,chars};BUG.list.push(z);I.zr=z;BUG.n.zombie=(BUG.n.zombie||0)+1;
+  {let n=0;for(const q of I.rub)if(Math.abs(q.x-x)<her*2.5&&n++<24)q.toZ=NOW;}
+  for(let i=0;i<18;i++)spawnMote(x+v5R(-1,1)*her*.6,bar.top,v5R(-160,160),v5R(80,300),0,'{}()[];<>01'[i%11],i*.03);burst(x,bar.top+her*.4,'rose',14);spark(x,bar.top,'amber',8,220,.5);shake(4,0,1);
+  try{spLog('intro: the rubble pulls itself together into a rubble walker: first fight');}catch(e){}}catch(e){try{spLog('intro zombie error '+e.message);}catch(_){}}}
+function inSkip(){const P=PLAYER,I=INTRO;for(const h of I.hops)if(!h.hit){h.hit=true;}
+  GROW.k=GROW.target=I.k0;P.x=I.land.x;P.y=I.land.y;P.vx=P.vy=0;P.setState('ground');P.iframes=1;I.on=false;I.done=true;I.ph='done';if(!I.titled){I.titled=true;TST.done=false;}BUG.spawnT=30;if(!I.zr)inZombie();
+  try{spLog('intro skipped');}catch(e){}}
+{const st=scrTick;scrTick=function(dt){st.apply(this,arguments);try{if(!SCR.on||!GAME.slice)return;
+  if(!INTRO.on&&!INTRO.done&&!INTRO.started){INTRO.started=true;const q=location.search;if(/[?&]intro=1/.test(q)||(!/[?&]intro=0/.test(q)&&!/[?&]test=1/.test(q)))inBegin();else INTRO.done=true;   /* the test harness opts in with intro=1 */}
+  if(INTRO.on)inTick(dt);}catch(e){try{spLog('intro error '+e.message);}catch(_){}try{inSkip();}catch(_){INTRO.on=false;INTRO.done=true;}}};}
+// the camera: first the whole screen as WICk shows it, then closer as she walks, then riding her down
+{const sz=sliceZoom;sliceZoom=function(P){const z=sz.apply(this,arguments);if(!INTRO.on)return z;const full=CAM.W/WORLD.W;
+  const I=INTRO;if(I.ph==='think'||I.ph==='fly')return full;if(I.ph==='walk')return full+(z*.5-full)*Math.min(1,I.t/1.5);if(I.ph==='lift')return z*.5;return z*(I.jolt>0?1.12:.85);};}
+{const dw=drawWorld;drawWorld=function(){try{if(INTRO.on&&(INTRO.ph==='think'||INTRO.ph==='fly')){const full=CAM.W/WORLD.W;CAM.z=full;CAM.x=WORLD.W/2;CAM.y=SB.promptY-CAM.H/2/full+LH*8;CAM.sx=0;CAM.sy=0;}}catch(e){}return dw.apply(this,arguments);};}
+// the answer on the cursor line, at the size WICk writes it; then it lifts, and comes down with her
+{const sh=scrHud;scrHud=function(c,P){const I=INTRO;if(!I.on||I.ph==='land'||I.ph==='rise'){return sh.apply(this,arguments);}
+  try{const W=CAM.W,fs=12;c.save();c.font=`600 ${fs}px ui-monospace,Menlo,monospace`;c.textBaseline='middle';c.textAlign='left';
+    const yLine=Math.min(CAM.H-120,Math.max(90,sy(SB.promptY)-16)),txt=I.ans.slice(0,Math.min(I.ans.length,I.typed||0));
+    if(I.ph==='think'&&(I.typed||0)===0){c.fillStyle='rgba(205,232,240,.6)';c.fillText('· · ·'.slice(0,1+Math.floor(I.t*3)%5),16,yLine);}
+    const tw=c.measureText(I.ans).width,x0=Math.max(12,Math.min(W-12-tw,(I.ph==='walk'||I.ph==='lift'||I.ph==='smash')?sx(I.x)-tw-6:16));
+    let lift=0,fall=null;if(I.ph==='lift')lift=Math.min(1,I.t/.7)*40;if(I.ph==='smash')fall=1;
+    for(let i=0;i<txt.length;i++){const ch=txt[i];const cx=x0+c.measureText(I.ans.slice(0,i)).width;let X=cx,Y=yLine-lift-Math.sin(i*.7+I.T*9)*(lift>0?2:0);
+      if(fall){X=sx(P.x)+(i-txt.length/2)*fs*.55;Y=sy(P.y)-62*PK*CAM.z-14-Math.abs(i-txt.length/2)*1.5;}
+      c.fillStyle=I.ph==='think'||I.ph==='fly'?'#ffd08a':`rgb(255,${200+Math.round(40*Math.sin(I.T*20+i))},140)`;c.fillText(ch,X,Y);}
+    if(I.ph==='think'&&(I.typed||0)<I.ans.length+6&&Math.sin(I.T*8)>0){const cx=x0+c.measureText(txt).width+2;c.fillStyle='#ffd08a';c.fillRect(cx,yLine-6,6,12);}
+    if(I.T>1&&I.ph!=='smash'){c.globalAlpha=.4;c.textAlign='right';c.font='10px ui-monospace,Menlo,monospace';c.fillStyle='#cfe8ff';c.fillText('JUMP ▸ skip',W-12,CAM.H-150);}
+    c.restore();}catch(e){}};}
+{const ss=scrStart;scrStart=function(){const r=ss.apply(this,arguments);if(INTRO.done)INTRO.started=true;return r;};}
+window.__intro=INTRO;
+
+// the rubble: her smashed code lying on the floor; a heap of it pulls together into the first creature; the rest fades in time
+{const dw=drawWorld;drawWorld=function(){const r=dw.apply(this,arguments);try{const I=INTRO;if(!I.rub.length||I.rub[0].x==null)return r;const g=bg;g.save();g.setTransform(DPR,0,0,DPR,0,0);
+  const z=I.zr&&!I.zr.dead?{x:I.zr.x,y:I.zr.y+62*PK*.4}:null;
+  if(NOW-(I.rubF||0)>1){I.rubF=NOW;I.rub=I.rub.filter(q=>NOW-q.born<45);}
+  const fz=FS*CAM.z;g.font=`600 ${fz.toFixed(1)}px ui-monospace,Menlo,monospace`;g.textAlign='center';
+  for(const q of I.rub){let u=Math.min(1,Math.max(0,(NOW-q.born)/.35)),x=q.x,y=q.y;if(u<=0)continue;
+    if(z&&q.toZ){const v=Math.min(1,(NOW-q.toZ)/.8);x+=(z.x-x)*v;y+=(z.y-y)*v;if(v>=1)continue;}
+    const a=Math.min(1,(45-(NOW-q.born))/6)*u;if(a<=0)continue;g.globalAlpha=a*.75;g.save();g.translate(sx(x),sy(y)-fz*q.s*.4);g.rotate(q.rot);g.scale(q.s,q.s);g.fillStyle=SCR_DOT&&q.p&&q.p.rows[q.r]?`rgb(${(SCR_DOT[q.p.rows[q.r].k[q.c]]||[200,170,140]).join(',')})`:'#e0a64e';g.fillText(q.ch,0,0);g.restore();}
+  g.restore();}catch(e){}return r;};}
 
 return{get P(){return PLAYER},act:c=>dirAct(c),cycles:()=>dirCycles(),perf:()=>dirPerf(),placeAt:o=>dirPlaceAt(o),flyStart:()=>flyStart(),dirCancel:w=>dirCancel(w),ascentWin,pileDone,sliceStart,startCredits,startSector,startAscent,cursorEnter,routeRoot,setExtraction,GAME,CAM,IN,HOOK,AUTO,WORLD,GROW,REAL,sx,sy,startGame,autoStart,autoStop,autoFinish,restoreCode,realWorld,realRefresh,get renderer(){return renderer},setHome(x){AUTO.homeX=x}}}var MiniMe=class{pileDone(){try{this.g&&this.g.pileDone()}catch{}}act(cmd){try{return this.g&&this.on?this.g.act(cmd):Promise.resolve({ok:!1,why:"not running"})}catch(e){return Promise.resolve({ok:!1,why:String(e)})}}cycles(){try{return this.g?this.g.cycles():[]}catch{return[]}}perf(){let z={avgMs:0,maxMs:0,frames:0};try{let p2=this.g&&this.g.perf();return p2&&p2.frames?p2:this.mm&&this.mm.lastPerf||this.lastPerf||p2||z}catch{return this.mm&&this.mm.lastPerf||this.lastPerf||z}}constructor(api){this.api=api||{},this.on=!1,this.driver=null,this.x=null,this.y=null,this.version=VERSION,this.g=null}async start(who,ms2,opts){this.starting&&await this.starting.catch(()=>{});let done;this.starting=new Promise(r=>done=r);try{return await this.start2(who,ms2,opts)}finally{this.starting=null,done()}}async start2(who,ms2,opts){try{if(this.on)return who==="you"&&this.driver!=="you"?await this.takeOver()!==!1:!0;let host=this.api.host;if(!host)return!1;if((this.api.motion&&(ML_WANT=!0),await loadAssets(this.api.base||"./")),!document.getElementById("minime-css")){let st2=document.createElement("style");st2.id="minime-css",st2.textContent=CSS,document.head.appendChild(st2)}let root=document.createElement("div");root.className="mm"+(this.api.field?" host-field":"")+(who==="wick"?" auto overlay":""),root.innerHTML=HTML,host.appendChild(root),this.root=root,this.mm={hostApi:this.api,alive:!0,offs:[],raf:0,qs:(who==="wick"?"?mute=0&world=game":"?mute=0")+(typeof location<"u"?location.search.replace(/^\?/,"&"):"")},this.g=createGame(root,this.mm);let G2=this.g;this.on=!0,this.driver=who,this.ended=!1,this.points=0,G2.HOOK.ev=(ev,d2)=>{if(ev!=="climb"){if(ev==="ending"){this.wonT||(this.wonT=setTimeout(()=>this.finish(),8e3));return}try{this.api.onEvent&&this.api.onEvent(ev,d2)}catch{}}},$x(root,"xbtn").addEventListener("click",e=>{e.stopPropagation(),this.stop(!1)}),G2.GAME.quiet=who==="wick",G2.HOOK.noKeys=who==="wick",G2.GAME.overlay=who==="wick",G2.startGame();let A2=this.api,code=A2.code;if(this.real=(who==="wick"||!!(opts&&opts.fly))&&!!(code&&typeof code.blocks=="function"&&typeof code.geo=="function"),this.real){let geo=code.geo(),E2=A2.holo&&A2.holo.E,homeX=E2?E2.x:geo.W/2;G2.HOOK.real=code,G2.realWorld({W:geo.W,H:geo.H,floor:geo.floor,blocks:code.blocks(),figureH:A2.figureH||27,homeX}),G2.P.spawn(Math.max(20,Math.min(geo.W-20,homeX)),G2.REAL.floorY),G2.P.iframes=0,this.root.classList.add("real"),this.lastBlocks=performance.now()}if(who==="you"&&opts&&opts.slice)G2.sliceStart();if(opts&&opts.fly){G2.HOOK.noKeys=!0;try{G2.flyStart()}catch(e){console.warn("[minime] fly",e)}}else if(who==="you"&&A2.field&&!(opts&&opts.campaign==="inner")){const O=this.mm.dbg&&this.mm.dbg.OPEN;if(O)O.on=!1;G2.startAscent()}if(who==="wick"){let sec=ms2?ms2/1e3:1e9;G2.autoStart(Math.max(6,sec-6),()=>this.finish());G2.AUTO.mood=opts&&opts.mood||"";if(opts&&opts.from)try{G2.placeAt(opts.from)}catch{}}return this.track(),ms2&&who!=="wick"&&(this.timer=setTimeout(()=>this.stop(!1),ms2)),!0}catch(e){return console.warn("[minime] could not start",e),this.teardown(),!1}}takeOver(){let G2=this.g;try{G2&&G2.dirCancel("the user took over")}catch{}if(G2){if(this.real){try{this.api.code.restore()}catch{}return this.teardown(),this.start2("you",0)}this.driver="you",G2.autoStop(),G2.GAME.quiet=!1,G2.HOOK.noKeys=!1,G2.GAME.overlay=!1,this.root.classList.remove("auto","overlay"),window.dispatchEvent(new Event("resize"))}}track(){if(!this.on)return;let G2=this.g,P2=G2&&G2.P;if(P2){this.x=G2.sx(P2.x),this.y=G2.sy(P2.y);let E2=this.api.holo&&this.api.holo.E;if(E2&&G2.CAM.z&&G2.setHome(G2.CAM.x+(E2.x-G2.CAM.W/2)/G2.CAM.z),this.driver==="wick"){let A2=G2.AUTO,k2=A2.phase!=="play"?A2.phase:A2.goal&&A2.goal.k;if(k2&&k2!==this.lastGoal){this.lastGoal=k2;let L2={stroll:"walk(slow)",cursor:"cursor()",look:"look()",run:"run()",climb:"climb(code)",toss:"throw(code)",fight:"fight(creature)",showoff:"kick()",pickup:"fetch(bit)",explore:"explore()",scale:"climb(top)",weapon:"rip(weapon)",combo:"combo(creature)",breakfix:"break(code)",pastime:"pastime()",flair:"flip()",trip:"trip(far)",prompt:"fight(prompt)",rewrite:"rewrite(code)",home:"goHome()",wave:"wave()",restore:"restore(code)"}[k2],H2=this.api.holo;if(L2&&H2&&typeof H2.cmd=="function")try{H2.cmd({x:this.x,y:this.y-14},"mini."+L2)}catch{}}}if(this.real&&performance.now()-this.lastBlocks>2e3){this.lastBlocks=performance.now();try{let geo=this.api.code.geo();G2.realRefresh(this.api.code.blocks(),geo.floor)}catch{}}this.points=(G2.GAME.kills||0)*5+(G2.GAME.rips||0)+Math.floor((G2.GAME.maxY||0)/400)}this.trackRaf=requestAnimationFrame(()=>this.track())}stop(now){if(!this.on||this.stopping)return;let G2=this.g;try{G2&&G2.dirCancel("stopped")}catch{}if(now||!G2){this.finish();return}if(this.stopping=!0,this.driver==="wick"){G2.autoFinish(),this.safety=setTimeout(()=>this.finish(),9e3);return}try{G2.restoreCode()}catch{}this.safety=setTimeout(()=>this.finish(),1300)}finishNow(){this.ended=!0;let pts=this.points||0;try{this.api.code&&this.api.code.restore&&this.api.code.restore()}catch{}this.teardown();try{this.api.onEvent&&this.api.onEvent("end",pts)}catch{}}finish(){if(this.ended)return;this.ended=!0;let pts=this.points||0;this.root&&this.root.classList.add("fade"),setTimeout(()=>{this.teardown();try{this.api.onEvent&&this.api.onEvent("end",pts)}catch{}},380)}teardown(){try{this.lastPerf=this.g&&this.g.perf()}catch{}clearTimeout(this.timer),clearTimeout(this.safety),clearTimeout(this.wonT),this.wonT=null,cancelAnimationFrame(this.trackRaf);let M2=this.mm;if(M2){M2.alive=!1,cancelAnimationFrame(M2.raf);for(let f of M2.offs)try{f()}catch{}M2.offs=[]}try{let r=this.g&&this.g.renderer;r&&(r.dispose(),r.forceContextLoss())}catch{}this.root&&this.root.remove(),this.root=null,this.g=null,this.mm=null,this.on=!1,this.real=!1,this.ended=!1,this.stopping=!1,this.driver=null,this.x=this.y=null}};function $x(root,id2){return root.querySelector('[data-mm="'+id2+'"]')}export{MiniMe as default};
 if (__rcPrevThree === undefined) delete globalThis.__THREE__; else globalThis.__THREE__ = __rcPrevThree;
