@@ -5424,7 +5424,7 @@ const WickBlade = (() => {
   return {intersects,hook:tetherHead,profile,carryMode,paintClass,ring,magnetic,isWord,sample,sweep,paint,block};
 })();
 
-var VERSION="1.51.0",CSS=`
+var VERSION="1.52.0",CSS=`
 .mm.micro-possessed .ascent-tools,.mm.micro-possessed .sector-controls,.mm.micro-possessed .settle-control{display:none!important}
 
   .mm{position:absolute;inset:0;z-index:4;background:#0a0d11;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;font-family:ui-monospace,Menlo,Consolas,"DejaVu Sans Mono",monospace;color:.mm [data-mm="cfe"]0ee}
@@ -11146,7 +11146,7 @@ function stepCredits(q,dt){
   }
   /* 1.30 (Jason, UAT 13: "one or two more rounds where each person joins you"): a round per echo. Wear the boss down a third and the
      next one comes through, with their name and words; the boss fires harder every round */
-  if(CR127&&q.phase===5&&(q.arr||1)<3&&q.hp<=q.maxHP*(1-(q.arr||1)/3)&&q.time-((q.arrT&&q.arrT[q.arrT.length-1])||-99)>8){   /* 1.51: helpers at least 8 s apart */q.arr=(q.arr||1)+1;q.arrT.push(q.time);q.volley=4+q.arr;const E=q.echoes[q.arr-1];
+  if(CR127&&q.phase===5&&(q.arr||1)<3&&q.time-((q.arrT&&q.arrT[q.arrT.length-1])||-99)>3){   /* 1.52 (UAT 17, NieR): once she accepts help they keep coming, one every 3 s, a formation building around her */q.arr=(q.arr||1)+1;q.arrT.push(q.time);q.volley=4+q.arr;const E=q.echoes[q.arr-1];
     q.toast={t:q.time,a:E?`${E.name} COMES THROUGH`:'ANOTHER ONE COMES THROUGH',b:E?`"${echoMessage(E)}"`:'',c:`ROUND ${q.arr} OF 3`};crEv('creditRound',{n:q.arr,name:E?.name||''});}
   if(CR127&&q.phase===5){const n=echoArrivals(q);while((q.got||0)<n){q.got=(q.got||0)+1;q.lives=Math.min(3,q.lives+1);creditBurst(q,q.x,q.y,'#ffe8a4',10,'+1');}}   // each echo that arrives brings a life back
   if(q.phase===5&&q.time>=q.nextCue){q.cues.push(['echo-rescue',q.time]);echoCue('echo-rescue');q.nextCue+=6.4;}
@@ -18300,6 +18300,7 @@ function mlGait(c){if(!c)return null;const iL=RIG.idx.thighL,iR=RIG.idx.thighR,s
   for(let f=0;f<c.frames;f++){mlQ(c,f,iL,_mlG1);mlQ(c,f,iR,_mlG2);const zl=_mlGv.set(0,-1,0).applyQuaternion(_mlG1).z,zr=_mlGv.set(0,-1,0).applyQuaternion(_mlG2).z;sig.push(zl-zr);mean+=zl-zr;}
   mean/=sig.length;const cr=[];for(let f=1;f<sig.length;f++)if(sig[f-1]-mean<0&&sig[f]-mean>=0)cr.push(f);
   if(cr.length<3)return null;return{cr,per:(cr[cr.length-1]-cr[0])/(cr.length-1)};}
+const _rQ=new Ri();let ML_RELAX=[];
 function mlSample(c,t,outQ,outR){const n=c.frames;t=Math.max(0,Math.min(n-1.001,t));const f0=Math.floor(t),f1=Math.min(n-1,f0+1),w=t-f0;
   for(let i=0;i<ML_NB;i++){mlQ(c,f0,i,_mlA);mlQ(c,f1,i,_mlB);outQ[i].slerpQuaternions(_mlA,_mlB,w);}
   const r0=mlRoot(c,f0),r1=mlRoot(c,f1);for(let k=0;k<3;k++)outR[k]=r0[k]+(r1[k]-r0[k])*w;}
@@ -18413,7 +18414,7 @@ function mlTick(P,dt){
   if(!ML.ready||ML.w<=0||this!==RIG)return r;
   try{mlApply(dt||1/60);}catch(e){mlEv({type:'error',where:'apply',error:String(e)});ML.w=0;}
   return r;};}
-const _yQ=new Ri,_up=V3(0,1,0);
+const _yQ=new Ri,_up=V3(0,1,0);ML_RELAX=[[8,V3(1,0,0),.55],[12,V3(1,0,0),.55],[7,V3(0,0,1),-.18],[11,V3(0,0,1),.18]];   /* elbows, then arms out (axes checked on screenshots) */
 const _ft=V3();
 function mlLowFoot(){   // the lowest point of her feet in model space: the toe tip, or the ankle less the sole (the animation chat's floor guard)
   const meta=ML_META();let low=1e9;
@@ -18443,6 +18444,10 @@ function mlApply(dt){
     ML.fade=Math.min(1,(ML.fade??1)+dt/.14);const f=ML.fade*ML.fade*(3-2*ML.fade);   // out of a move: back to the loop over 0.14 s
     for(let i=0;i<ML_NB;i++)ML.LQ[i].slerpQuaternions(ML.from[i],ML.SQ[i],f);
     y=yi+((yw+(yr-yw)*kRun)-yi)*kMove;
+    // 1.52 (UAT 13-17: "her arms still have that weird locked-in look"): standing still, soften the idle: elbows bend a little,
+    // arms hang slightly out from her sides, and they breathe. Fades out as she starts to move.
+    {const relax=(1-kMove)*(L.stand==='L01'?1:0)*(window.__armRelax??1);if(relax>.01){const br=Math.sin(NOW*1.7)*.04;
+      for(const [bi,ax,ang] of ML_RELAX){_rQ.setFromAxisAngle(ax,(ang+br*Math.sign(ang))*relax);ML.LQ[bi].multiply(_rQ);}}}
   }else return;
   for(let i=0;i<ML_NB;i++)B[i].quaternion.slerp(ML.LQ[i],ww);
   if(y!=null){const h=meta.bones[0].head;B[0].position.y+=(y-B[0].position.y)*ww;B[0].position.x+=(h[0]-B[0].position.x)*ww;B[0].position.z+=(h[2]-B[0].position.z)*ww;}
@@ -21138,7 +21143,7 @@ function clHitWorm(w,dmg,dir){if(w.dead)return;w.hp-=dmg;w.flash=1;w.wind=0;w.cd
   const i=clStep(GROW.k);if(CL.step<0){CL.step=i;CL.maxStep=i;}
   if(i>CL.step){CL.step=i;if(i<=(CL.maxStep||0)){}else{CL.maxStep=i;const s=CL_STEPS[i];clToast(s.n+' SIZE',s.say);T('sizeStep',1,'jade');clEv('sizeStep',{step:s.n});clLog(`size step ${s.n} at ${GROW.k.toFixed(2)}`);FLASH.white=Math.max(FLASH.white||0,.15);}}
   else if(i<CL.step)CL.step=i;
-  if(CL.prevK!=null&&GROW.k<CL.prevK-.15)clLog(`size fell ${CL.prevK.toFixed(2)} -> ${GROW.k.toFixed(2)} in one second`);
+  if(CL.prevK!=null&&GROW.k<CL.prevK-.15&&NOW-(CL.fellT||-9)>1.5){CL.fellT=NOW;clLog(`size fell ${CL.prevK.toFixed(2)} -> ${GROW.k.toFixed(2)} in one second`);}   /* 1.52: once, not every frame */
   if(NOW-(CL.kT||0)>1){CL.prevK=GROW.k;CL.kT=NOW;}
   // populate the world around her: glowers and worms, a few at a time
   CL.spawnT-=dt;
@@ -21247,7 +21252,7 @@ function nanoBits(c,ch,cx,cy,col,n,px,seed){   // 1.51 (UAT 16): the bits world 
 function nanoAmt(){const px=CW*CAM.z;return Math.max(0,Math.min(1,(px-150)/40));}
 function nanoCell(r,c){try{if(!SCR.cell)scrGrid();const row=SCR.cell[r];return row?row[Math.round(c)]:null;}catch(e){return null;}}
 // current: a pulse racing along a row of text, from her real thinking, from her steps, and around her
-function nanoPulse(r,c,dir,o){if(NANO.pulses.length>=48)return;NANO.pulses.push({r,c,dir,v:(o&&o.v)||v5R(14,22),life:(o&&o.life)||v5R(1.2,2.4),t:0,col:(o&&o.col)||null});}
+function nanoPulse(r,c,dir,o){if(NANO.pulses.length>=48)return;const sl=1-.8*nanoAmt();NANO.pulses.push({r,c,dir,v:((o&&o.v)||v5R(14,22))*sl,life:(o&&o.life)||v5R(1.2,2.4),t:0,col:(o&&o.col)||null});}
 function nanoHerCell(P){const q=cellAt(P.x,P.y-LH*.5);if(!q)return null;const g=scrGlobal(q.p,q.r,q.c);return g?{r:g[0],c:g[1],p:q.p}:null;}
 function nanoTick(dt,P){
   NANO.t+=dt;const n=nanoAmt();
@@ -21278,8 +21283,9 @@ function nanoDraw(c){
       const [x,y]=slotPos(q.p,q.lr,q.lc),code=ch.charCodeAt(0)&255,a=(1-k/5)*Math.min(1,u.t*4)*Math.min(1,(u.life-u.t)*3)*n;
       for(let i=0;i<8;i++){if(!((code>>(7-i))&1))continue;const col2=i&1,row=i>>1,seed=0;
         const bx=x+(col2-.5)*CW*.46,by=y-(row-1.5)*LH*.22;
-        c.globalAlpha=a;c.fillStyle=k===0?'#ffffff':(u.col||'#bff4ff');c.beginPath();c.arc(sx(bx),sy(by),Math.max(1,LH*CAM.z*(k===0?.13:.1)),0,Math.PI*2);c.fill();}
-      if(k===0){c.globalAlpha=.22*a;c.fillStyle=u.col||'#bff4ff';c.beginPath();c.arc(sx(x),sy(y),CW*CAM.z*.3,0,Math.PI*2);c.fill();}}}
+        const fz=LH*CAM.z*.21;c.globalAlpha=a;c.fillStyle=k===0?'#ffffff':(u.col||'#bff4ff');c.font=`700 ${fz.toFixed(1)}px ui-monospace,Menlo,monospace`;c.textAlign='center';c.textBaseline='middle';c.fillText('1',sx(bx),sy(by));
+        c.globalAlpha=a*.5;c.strokeStyle=u.col||'#bff4ff';c.lineWidth=1;c.beginPath();c.arc(sx(bx),sy(by),fz*.7,0,Math.PI*2);c.stroke();}
+      if(k===0){c.globalAlpha=.08*a;c.fillStyle=u.col||'#bff4ff';c.beginPath();c.arc(sx(x),sy(y),CW*CAM.z*.22,0,Math.PI*2);c.fill();}}}
   if(NANO.trail.length>1){c.globalAlpha=.8;c.strokeStyle='#bff4ff';c.lineWidth=Math.max(1.5,62*PK*CAM.z*.08);c.beginPath();
     NANO.trail.forEach((p,i)=>{const X=sx(p[0]),Y=sy(p[1]);i?c.lineTo(X,Y):c.moveTo(X,Y);});c.stroke();}
   c.restore();}
@@ -21298,15 +21304,15 @@ function v5StrayTick(s,dt,P){s.t+=dt;s.flash=Math.max(0,s.flash-dt*4);const her=
   const dx=P.x-s.x,dy=(P.y+her*.6)-s.y,d=Math.hypot(dx,dy)||1,calm=!P.atk&&NOW-(V5.lastAtk||-9)>1;
   if(!calm&&d<her*5){s.mood='scared';}else if(d<her*7)s.mood='curious';else s.mood='shy';
   let tx=s.hx,ty=s.hy;
-  if(s.mood==='curious'){tx=P.x-Math.sign(dx)*her*1.6;ty=P.y+her*.9;}
+  if(s.mood==='curious'){tx=s.hx;ty=s.hy+Math.sin(s.t)*her*.3;}   /* 1.52: curious ones watch from where they are; you go to them */
   if(s.mood==='scared'){tx=s.x-dx/d*her*4;ty=s.y-dy/d*her*2+her;}
   const sp=(s.mood==='scared'?3:1.2);s.vx+=((tx-s.x)*sp-s.vx)*Math.min(1,dt*2);s.vy+=((ty-s.y)*sp-s.vy)*Math.min(1,dt*2);
   s.x+=s.vx*dt;s.y+=s.vy*dt+Math.sin(s.t*2+s.ph)*her*.15*dt;
   // mending: she stays calm within reach
-  if(!s.fixed&&calm&&d<her*2.4){s.mend+=dt;const need=.9+s.w.length*.12;
+  if(!s.fixed&&calm&&d<her*2.2){s.mend+=dt;const need=1.8+s.w.length*.15;
     const k=Math.floor(s.mend/need*s.w.length);for(let i=0;i<Math.min(k,s.w.length);i++)if(s.cur[i]!==s.w[i]){const j=s.cur.indexOf(s.w[i],i);if(j>i){[s.cur[i],s.cur[j]]=[s.cur[j],s.cur[i]];AUDIO.tone&&AUDIO.tone(600+i*90,700+i*90,.08,'sine',.02);}}
     if(s.mend>=need){s.fixed=1;s.cur=s.w.split('');V5.fixed++;V5.mercy++;T('strayFixed',1,'jade');clEv&&clEv('strayFixed',{w:s.w});clToast&&clToast('FIXED','“'+s.w+'” follows you now');
-      V5.friends.push(s);burst(s.x,s.y,'jade',16);try{spLog(`fixed a stray: “${s.w}” (friends ${V5.friends.length})`);}catch(e){}}}
+      V5.friends.push(s);s.home=v5HomeBlock(s);burst(s.x,s.y,'jade',16);try{spLog(`fixed a stray: “${s.w}” (friends ${V5.friends.length})`);}catch(e){}}}
   else if(!s.fixed)s.mend=Math.max(0,s.mend-dt*.5);
 }
 function v5FriendTick(s,dt,P,i){s.t+=dt;const her=62*PK;const tx=P.x-P.face*her*(1+i*.7),ty=P.y+her*(1.3+.25*Math.sin(s.t*2+i));
@@ -21336,9 +21342,9 @@ function v5HitStray(s,dmg,dir){if(s.fixed)return;s.hp-=dmg;s.flash=1;s.vx+=dir*2
 function v5C(){return{rk:V5.ripKills,fx:V5.fixed,gl:(CL.n&&CL.n.glower)||0,tm:V5.tamed,th:(CL.n&&CL.n.throw)||0,fr:V5.friends.length};}
 function v5D(k){const a=v5C(),b=V5.base||a;return a[k]-b[k];}   // counted from the moment this size step began (1.50 critics)
 const V5_GATES=[null,null,
-  {say:'beat 2 rippers · or fix a stray',ok:()=>v5D('rk')>=2||v5D('fx')>=1},       // LETTER → WORD
+  {say:'beat 2 rippers · or mend broken code',ok:()=>v5D('rk')>=2||v5D('fx')>=1},       // LETTER → WORD
   {say:'catch a glower · or calm a ripper',ok:()=>v5D('gl')>=1||v5D('tm')>=1},     // WORD → ROW
-  {say:'throw a ripper · or make a new friend',ok:()=>v5D('th')>=1||v5D('fr')>=1}];  // ROW → PROMPT   // ROW → PROMPT
+  {say:'throw a ripper · or mend broken code',ok:()=>v5D('th')>=1||v5D('fr')>=1}];  // ROW → PROMPT   // ROW → PROMPT
 function v5Gate(){const i=clStep(GROW.k);if(V5.baseStep!==i){V5.baseStep=i;V5.base=v5C();V5.stepT=NOW;}const g=V5_GATES[i+1];if(!g||V5.gateDone[i+1])return null;if(g.ok()||NOW-(V5.stepT||NOW)>40){V5.gateDone[i+1]=true;T('gateOpen',1,'jade');try{spLog(`gate to ${CL_STEPS[i+1].n} open`);}catch(e){}clToast&&clToast('READY','she can grow on');return null;}return {g,next:CL_STEPS[i+1]};}
 function v5Kq(i){return Math.max(.07,CL_STEPS[i].k);}
 function v5Zf(k){return(.4+.6*k)/Math.max(.05,k);}
@@ -21363,9 +21369,9 @@ function v5CamStep(){const i=clStep(GROW.k);if(V5.camStep==null||i>V5.camStep||G
       const h=nanoHerCell(P);if(h)for(let k=0;k<10;k++)nanoPulse(h.r+k-5,h.c,k&1?1:-1,{v:30,life:2});}}
   // creatures: strays appear from Letter size, a few at a time
   V5.spawnT=(V5.spawnT||6)-dt;
-  if(!FIN.on&&V5.spawnT<=0&&NOW-(FX131.start||0)>20){V5.spawnT=7;V5.strays=V5.strays.filter(s=>!s.dead&&(s.fixed||Math.hypot(s.x-P.x,s.y-P.y)<2400));if(V5.strays.filter(s=>!s.fixed).length<2)v5SpawnStray(P);}
+  if(!FIN.on&&V5.spawnT<=0&&NOW-(FX131.start||0)>20){V5.spawnT=35;V5.strays=V5.strays.filter(s=>!s.dead&&!s.gone&&Math.hypot(s.x-P.x,s.y-P.y)<2400);if(V5.strays.filter(s=>!s.fixed).length<1)v5SpawnStray(P);}
   for(const s of V5.strays)if(!s.dead&&!s.fixed)v5StrayTick(s,dt,P);
-  V5.friends.forEach((s,i)=>v5FriendTick(s,dt,P,i));
+  for(const s of V5.friends)if(!s.gone)v5GoHome(s,dt);
   if(NANO.on&&!FIN.on)nanoTick(dt,P);else if(NANO.base){NANO.ride=null;nanoRide(P,false);}
   if(P.atk)V5.lastAtk=NOW;
   if(NOW-(V5.logT||0)>10){V5.logT=NOW;try{spLog(`v150 kills ${V5.kills} · fixed ${V5.fixed} · calmed ${V5.tamed} · friends ${V5.friends.length} · pulses ${NANO.pulses.length} · nano ${nanoAmt().toFixed(2)}${G?' · gate: '+G.g.say:''}`);}catch(e){}}
@@ -21380,10 +21386,10 @@ function v5CamStep(){const i=clStep(GROW.k);if(V5.camStep==null||i>V5.camStep||G
 function v5FinTick(dt,P){const ty=FIN.typing;if(!ty||!ty.v5)return;const v=ty.v5;
   if(v.phase==='type'){const was=Math.floor(v.shown);v.shown=Math.min(ty.ask.length,v.shown+dt*13);ty.shown=v.shown;
     if(Math.floor(v.shown)>was&&ty.ask[Math.floor(v.shown)-1]!==' '){AUDIO.tone&&AUDIO.tone(1400+Math.random()*300,1500,.03,'square',.012);
-      try{const st=Math.floor(Math.random()*SCR_STEP.length),l=Math.floor(Math.random()*8);nwLayer(st,l);}catch(e){}}
+      try{const l=Math.floor(v.shown)%32;nwLayer(v.s0+Math.floor(v.shown/32),l);}catch(e){}}
     if(v.shown>=ty.ask.length){v.phase='think';v.t=NOW;T('sheThinks',1,'white');}}
-  else if(v.phase==='think'){ty.shown=ty.ask.length;const u=(NOW-v.t)/2.2;const L=Math.floor(u*32);
-    while(v.step<=Math.min(31,L)){try{const st=v.s0+Math.floor(v.step/4);nwLayer(st,v.step);nwLayer(st+1,v.step);}catch(e){}v.step++;}   /* her recorded steps, in order, climbing the 32 layers */
+  else if(v.phase==='think'){ty.shown=ty.ask.length;const u=(NOW-v.t)/3.2;const L=Math.floor(u*32);
+    while(v.step<=Math.min(31,L)){try{nwLayer(v.s0+Math.floor(v.step/4),v.step);}catch(e){}v.step++;}   /* her recorded steps, in order, climbing the 32 layers */
     if(u>=1){v.phase='answer';v.t=NOW;FLASH.white=Math.max(FLASH.white||0,.2);}}
   else if(v.phase==='answer'){ty.shown=ty.ask.length;v.ansShown=Math.min(v.ans.length,v.ansShown+dt*22);
     if(v.ansShown>=v.ans.length*.5&&ty.next>NOW+100){ty.next=NOW+.3;T('answerOut',1,'amber');}
@@ -21406,6 +21412,7 @@ function v5DashTick(dt,P){const D=V5.dash;if(!D)return;D.t+=dt;const u=Math.min(
 function v5Draw(c){const her=62*PK;c.save();c.textAlign='center';c.textBaseline='middle';
   for(const s of V5.strays){if(s.dead)continue;const x=sx(s.x),y=sy(s.y);if(x<-120||x>CAM.W+120||y<-60||y>CAM.H+60)continue;
     const fs=Math.max(10,Math.min(16,her*CAM.z*.55));
+    if(s.fixed&&s.gone)continue;
     if(s.fixed){   // 1.51: a friend is a little function, not a floating word: ƒ with eyes, its name small beneath
       const bob=Math.sin(NOW*3+s.ph)*2;c.globalAlpha=.25;c.fillStyle='#8fffd8';c.beginPath();c.arc(x,y+bob,fs*.9,0,Math.PI*2);c.fill();
       c.globalAlpha=1;c.fillStyle='#c9fff0';c.font=`italic 700 ${(fs*1.4)|0}px ui-monospace,Menlo,monospace`;c.fillText('ƒ',x,y+bob);
@@ -21415,8 +21422,8 @@ function v5Draw(c){const her=62*PK;c.save();c.textAlign='center';c.textBaseline=
     for(let i=0;i<n;i++){const ok=s.cur[i]===s.w[i],j=ok?0:Math.sin(NOW*17+i*3)*fs*.08;
       c.globalAlpha=.9;c.fillStyle=s.flash>0?'#fff':ok?'#e2d6ff':'#a982ff';
       c.fillText(s.cur[i],x+(i-(n-1)/2)*wd+j,y+(ok?0:Math.cos(NOW*13+i)*fs*.08)+Math.sin(NOW*3+i*.6+s.ph)*fs*.06);}
-    if(s.mend>0){c.globalAlpha=.8;c.strokeStyle='#8fffd8';c.lineWidth=2;const need=.9+s.w.length*.12;c.beginPath();c.arc(x,y,fs*n*.36,-Math.PI/2,-Math.PI/2+Math.PI*2*Math.min(1,s.mend/need));c.stroke();}
-    if(s.mood!=='scared'&&Math.hypot(PLAYER.x-s.x,PLAYER.y-s.y)<her*6){c.globalAlpha=.85;c.fillStyle='#d9c8ff';c.font='600 10px ui-monospace,Menlo,monospace';c.fillText('broken code · stay close, don\'t hit',x,y-fs*1.1);}
+    if(s.mend>0){c.globalAlpha=.8;c.strokeStyle='#8fffd8';c.lineWidth=2;const need=1.8+s.w.length*.15;c.beginPath();c.arc(x,y,fs*n*.36,-Math.PI/2,-Math.PI/2+Math.PI*2*Math.min(1,s.mend/need));c.stroke();}
+    if(s.mood!=='scared'&&Math.hypot(PLAYER.x-s.x,PLAYER.y-s.y)<her*6){c.globalAlpha=.35+.25*Math.sin(NOW*4);c.strokeStyle='#d9c8ff';c.lineWidth=1.5;c.setLineDash([3,4]);c.beginPath();c.arc(x,y,fs*n*.36,0,Math.PI*2);c.stroke();c.setLineDash([]);}
     if(s.mood==='scared'){c.globalAlpha=.9;c.fillStyle='#ffd0e0';c.font='12px ui-monospace';c.fillText('!',x,y-fs*.9);}}
   // friends' help
   for(let i=V5.zap.length-1;i>=0;i--){const z=V5.zap[i],u=(NOW-z.t)/.3;if(u>1){V5.zap.splice(i,1);continue;}
@@ -21436,9 +21443,9 @@ function v5DrawTop(c){c.save();
     c.textAlign='left';c.textBaseline='bottom';c.font='600 12px ui-monospace,Menlo,monospace';
     const ql=wrap('> '+ty.ask.replace(/^> /,'').slice(0,Math.max(0,Math.floor(v.shown)-2)),W);
     c.font='11px ui-monospace,Menlo,monospace';const al=(v.phase==='answer'||v.phase==='fight')?wrap(v.ans,W):[];
-    let y=ly-18-al.length*14-(v.phase==='think'?14:0);   // stack upward from the line: question above, answer just above the line
-    c.font='600 12px ui-monospace,Menlo,monospace';y-=ql.length*15;
-    ql.forEach((l,i)=>{c.globalAlpha=1;c.fillStyle='#e8fff8';c.shadowColor='#bff4ff';c.shadowBlur=v.phase==='type'?6:0;c.fillText(l+(i===ql.length-1&&v.phase==='type'&&Math.floor(NOW*3)%2?'▌':''),x0,y+15*(i+1));});c.shadowBlur=0;y+=ql.length*15;
+    const H=ql.length*15+(v.phase==='think'?14:0)+al.length*14;let y=ly-22-H;   // top-down from above the line, nothing overlaps
+    c.font='600 12px ui-monospace,Menlo,monospace';
+    ql.forEach((l,i)=>{c.globalAlpha=1;c.fillStyle='#e8fff8';c.shadowColor='#bff4ff';c.shadowBlur=v.phase==='type'?6:0;c.fillText(l+(i===ql.length-1&&v.phase==='type'&&Math.floor(NOW*3)%2?'▌':''),x0,y+15);y+=15;});c.shadowBlur=0;
     if(v.phase==='think'){c.font='11px ui-monospace,Menlo,monospace';c.globalAlpha=.55+.45*Math.sin(NOW*9);c.fillStyle='#bff4ff';c.fillText('·'.repeat(1+Math.floor(NOW*4)%3),x0,y+14);y+=14;c.globalAlpha=1;}
     if(al.length){c.font='11px ui-monospace,Menlo,monospace';const shown=Math.floor(v.ansShown),launched=ty.wi||0;let ci=0,wi=0;
       for(const l of al){let x=x0;y+=14;for(const word of l.split(' ')){const vis=Math.max(0,Math.min(word.length,shown-ci));if(vis>0){c.fillStyle=wi<launched?'rgba(122,106,72,.45)':'#ffd08a';c.fillText(word.slice(0,vis),x,y);}x+=c.measureText(word+' ').width;ci+=word.length+1;wi++;}}}}
@@ -21468,6 +21475,10 @@ function v5DrawTop(c){c.save();
       if(V5.kills===0){g.fillStyle='#e8fff8';g.fillText('she hurt nothing on the way up',cx,40);}}
     if(t<6)requestAnimationFrame(draw);};
   requestAnimationFrame(draw);
+  // 1.52 (UAT 17: "a lot of telling not showing"): the end shows; only the words she can keep and the buttons stay
+  for(const k of kids){const txt=!k.querySelector('button')&&k.tagName!=='BUTTON';if(txt)k.style.display='none';}
+  for(const b of d.querySelectorAll('button')){if(/^[A-Z'\-]+$/.test(b.textContent.trim())){b.style.animation='mmFloat 3s ease-in-out infinite';b.style.boxShadow='0 0 18px rgba(255,214,150,.45)';}}
+  if(!document.getElementById('mmFloatCss')){const st=document.createElement('style');st.id='mmFloatCss';st.textContent='@keyframes mmFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}';document.head.appendChild(st);}
   setTimeout(()=>{for(const k of kids)k.style.opacity='1';},3200);
   try{spLog(`end · kills ${V5.kills} · fixed ${V5.fixed} · calmed ${V5.tamed} · friends ${friends.join(',')}`);}catch(e){}
 }catch(e){}};}
@@ -21489,6 +21500,44 @@ V5.api={spawnStray:()=>v5SpawnStray(PLAYER),pulse:(r,c,d)=>nanoPulse(r,c,d),herC
 {const hu=Player.prototype.hurt;Player.prototype.hurt=function(){if(SCR.on&&this===PLAYER&&FIN.done)return false;return hu.apply(this,arguments);};}
 // the final battle on the line itself: no HUD over it, the question typed on the line where she fights, the answer under it
 {const sh=scrHud;scrHud=function(c,P){if(V5.on&&SCR.on&&(FIN.on||FIN.done)){try{v5DrawTop(c);}catch(e){}return;}return sh.apply(this,arguments);};}
+
+// ════════════════════════════════════════════════════════════════
+//  1.52 · Jason's UAT 17 (video 1000016906, his 1.51 log) and his list
+// ════════════════════════════════════════════════════════════════
+// mended code goes home: it flies into a block of her text and that block lights up and runs with current (no followers:
+// "ten, twenty F's that are now following me around")
+function v5HomeBlock(s){let best=null,bd=1e18;for(const B of SCR.blocks){const d=Math.hypot(B.x+B.w/2-s.x,B.y+B.h/2-s.y);if(d<bd&&d>40){bd=d;best=B;}}return best;}
+function v5GoHome(s,dt){const B=s.home;if(!B){s.gone=1;return;}s.t+=dt;const tx=B.x+B.w/2,ty=B.y+B.h/2;s.x+=(tx-s.x)*Math.min(1,dt*2.5);s.y+=(ty-s.y)*Math.min(1,dt*2.5);
+  if(Math.hypot(tx-s.x,ty-s.y)<6){s.gone=1;B.heat=1;B.dirty=true;try{for(let k=0;k<B.rows.length;k++){const g=scrGlobal(B,k,0);if(g){nanoPulse(g[0],g[1],1,{col:'#8fffd8',v:20,life:2});nanoPulse(g[0],g[1]+8,-1,{col:'#8fffd8',v:20,life:2});}}
+    nwPop({x:tx,y:ty,blk:B},NW_C.white,1.2);}catch(e){}burst(tx,ty,'jade',20);T('codeHome',1,'jade');try{spLog(`mended code went home: “${s.w}”`);}catch(e){}}}
+// down: stick down + JUMP drops through the block she stands on ("I just wanna move down and get out of this")
+function v5DropThrough(P){let p=null;for(const q of query('p',P.x-1,P.y-8,P.x+1,P.y-1)){if(P.x>=q.x&&P.x<=q.x+q.w&&P.y-4>=q.y&&P.y-4<=q.y+q.h){p=q;break;}}if(!p)return false;const below=p.y-4;
+  for(const q of query('p',P.x-P.w,below-P.h,P.x+P.w,below)){if(q!==p)return false;}
+  P.y=below-P.h;P.setState('air');P.vy=-120*PJ;T('dropThrough',1,'ice');return true;}
+// at the smallest sizes she can run up the faces of the text, holding up against it
+function v5WallRun(P,dt){if(nanoAmt()<.3||P.state!=='air'||IN.y<.5)return;const f=Math.abs(IN.x)>.2?Math.sign(IN.x):P.face;
+  if(cellAt(P.x+f*(P.w*.6+2),P.y+P.h*.5)){P.vy=Math.max(P.vy,150*PJ);if(Math.random()<dt*8)spark(P.x+f*P.w*.5,P.y+P.h*.4,'ice',1,40,.2);}}
+// electric: the bits crackle between lit 1s near her, and wherever her real thinking lands
+const ZAP=[];
+function nanoZap(x,y,n){for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,r=v5R(.4,1.2)*LH;ZAP.push({x0:x,y0:y,x1:x+Math.cos(a)*r,y1:y+Math.sin(a)*r,t:NOW,life:v5R(.08,.18)});}if(ZAP.length>160)ZAP.splice(0,ZAP.length-160);}
+{const np=nwPop;nwPop=function(pt){const r=np.apply(this,arguments);try{if(NANO.on&&SCR.on&&pt&&pt.blk&&nanoAmt()>.2){const X=sx(pt.x),Y=sy(pt.y);if(X>-40&&X<CAM.W+40&&Y>-40&&Y<CAM.H+40)nanoZap(pt.x,pt.y,6);}}catch(e){}return r;};}
+function nanoZapTick(P){const n=nanoAmt();if(n<.2)return;const h=nanoHerCell(P);if(!h)return;
+  for(let k=0;k<Math.round(2+4*n);k++){const r=h.r+Math.round(v5R(-7,7)),c=h.c+Math.round(v5R(-10,10)),q=nanoCell(r,c);if(!q)continue;const ch=q.p.rows[q.lr].s[q.lc];if(!ch||ch===' ')continue;
+    if(Math.random()<.6){const [x,y]=slotPos(q.p,q.lr,q.lc);nanoZap(x,y,1);}}
+  if(Math.random()<.05*n){const r=h.r+Math.round(v5R(-6,6));nanoPulse(r,h.c-12,1,{col:'#e8f6ff',v:v5R(24,34),life:1.4});}}
+function nanoZapDraw(c){if(!ZAP.length)return;c.save();c.globalCompositeOperation='lighter';c.lineCap='round';
+  for(let i=ZAP.length-1;i>=0;i--){const z=ZAP[i],u=(NOW-z.t)/z.life;if(u>1){ZAP.splice(i,1);continue;}
+    const X0=sx(z.x0),Y0=sy(z.y0),X1=sx(z.x1),Y1=sy(z.y1);c.globalAlpha=(1-u)*.9;c.strokeStyle='#cfeaff';c.lineWidth=1.2;c.beginPath();c.moveTo(X0,Y0);
+    for(let k=1;k<5;k++){const t=k/5;c.lineTo(X0+(X1-X0)*t+v5R(-3,3),Y0+(Y1-Y0)*t+v5R(-3,3));}c.lineTo(X1,Y1);c.stroke();
+    c.globalAlpha=(1-u)*.3;c.strokeStyle='#7fc8ff';c.lineWidth=4;c.stroke();}
+  c.restore();}
+{const st=scrTick;scrTick=function(dt){st.apply(this,arguments);if(!v5Live()||FIN.on)return;try{const P=PLAYER;
+  if(P.state==='ground'&&IN.y<-.6&&IN.pressed('jump',.15,NOW)){if(v5DropThrough(P))IN.consume('jump');}
+  v5WallRun(P,dt);nanoZapTick(P);}catch(e){}};}
+{const sd=scrDraw;scrDraw=function(c){sd.apply(this,arguments);try{if(NANO.on&&SCR.on)nanoZapDraw(c);}catch(e){}};}
+// the final battle reads: the brain fires with each key she presses (one layer per key, not a storm), and the text never overlaps
+
+window.__zap=ZAP;
 
 return{get P(){return PLAYER},act:c=>dirAct(c),cycles:()=>dirCycles(),perf:()=>dirPerf(),placeAt:o=>dirPlaceAt(o),flyStart:()=>flyStart(),dirCancel:w=>dirCancel(w),ascentWin,pileDone,sliceStart,startCredits,startSector,startAscent,cursorEnter,routeRoot,setExtraction,GAME,CAM,IN,HOOK,AUTO,WORLD,GROW,REAL,sx,sy,startGame,autoStart,autoStop,autoFinish,restoreCode,realWorld,realRefresh,get renderer(){return renderer},setHome(x){AUTO.homeX=x}}}var MiniMe=class{pileDone(){try{this.g&&this.g.pileDone()}catch{}}act(cmd){try{return this.g&&this.on?this.g.act(cmd):Promise.resolve({ok:!1,why:"not running"})}catch(e){return Promise.resolve({ok:!1,why:String(e)})}}cycles(){try{return this.g?this.g.cycles():[]}catch{return[]}}perf(){let z={avgMs:0,maxMs:0,frames:0};try{let p2=this.g&&this.g.perf();return p2&&p2.frames?p2:this.mm&&this.mm.lastPerf||this.lastPerf||p2||z}catch{return this.mm&&this.mm.lastPerf||this.lastPerf||z}}constructor(api){this.api=api||{},this.on=!1,this.driver=null,this.x=null,this.y=null,this.version=VERSION,this.g=null}async start(who,ms2,opts){this.starting&&await this.starting.catch(()=>{});let done;this.starting=new Promise(r=>done=r);try{return await this.start2(who,ms2,opts)}finally{this.starting=null,done()}}async start2(who,ms2,opts){try{if(this.on)return who==="you"&&this.driver!=="you"?await this.takeOver()!==!1:!0;let host=this.api.host;if(!host)return!1;if((this.api.motion&&(ML_WANT=!0),await loadAssets(this.api.base||"./")),!document.getElementById("minime-css")){let st2=document.createElement("style");st2.id="minime-css",st2.textContent=CSS,document.head.appendChild(st2)}let root=document.createElement("div");root.className="mm"+(this.api.field?" host-field":"")+(who==="wick"?" auto overlay":""),root.innerHTML=HTML,host.appendChild(root),this.root=root,this.mm={hostApi:this.api,alive:!0,offs:[],raf:0,qs:(who==="wick"?"?mute=0&world=game":"?mute=0")+(typeof location<"u"?location.search.replace(/^\?/,"&"):"")},this.g=createGame(root,this.mm);let G2=this.g;this.on=!0,this.driver=who,this.ended=!1,this.points=0,G2.HOOK.ev=(ev,d2)=>{if(ev!=="climb"){if(ev==="ending"){this.wonT||(this.wonT=setTimeout(()=>this.finish(),8e3));return}try{this.api.onEvent&&this.api.onEvent(ev,d2)}catch{}}},$x(root,"xbtn").addEventListener("click",e=>{e.stopPropagation(),this.stop(!1)}),G2.GAME.quiet=who==="wick",G2.HOOK.noKeys=who==="wick",G2.GAME.overlay=who==="wick",G2.startGame();let A2=this.api,code=A2.code;if(this.real=(who==="wick"||!!(opts&&opts.fly))&&!!(code&&typeof code.blocks=="function"&&typeof code.geo=="function"),this.real){let geo=code.geo(),E2=A2.holo&&A2.holo.E,homeX=E2?E2.x:geo.W/2;G2.HOOK.real=code,G2.realWorld({W:geo.W,H:geo.H,floor:geo.floor,blocks:code.blocks(),figureH:A2.figureH||27,homeX}),G2.P.spawn(Math.max(20,Math.min(geo.W-20,homeX)),G2.REAL.floorY),G2.P.iframes=0,this.root.classList.add("real"),this.lastBlocks=performance.now()}if(who==="you"&&opts&&opts.slice)G2.sliceStart();if(opts&&opts.fly){G2.HOOK.noKeys=!0;try{G2.flyStart()}catch(e){console.warn("[minime] fly",e)}}else if(who==="you"&&A2.field&&!(opts&&opts.campaign==="inner")){const O=this.mm.dbg&&this.mm.dbg.OPEN;if(O)O.on=!1;G2.startAscent()}if(who==="wick"){let sec=ms2?ms2/1e3:1e9;G2.autoStart(Math.max(6,sec-6),()=>this.finish());G2.AUTO.mood=opts&&opts.mood||"";if(opts&&opts.from)try{G2.placeAt(opts.from)}catch{}}return this.track(),ms2&&who!=="wick"&&(this.timer=setTimeout(()=>this.stop(!1),ms2)),!0}catch(e){return console.warn("[minime] could not start",e),this.teardown(),!1}}takeOver(){let G2=this.g;try{G2&&G2.dirCancel("the user took over")}catch{}if(G2){if(this.real){try{this.api.code.restore()}catch{}return this.teardown(),this.start2("you",0)}this.driver="you",G2.autoStop(),G2.GAME.quiet=!1,G2.HOOK.noKeys=!1,G2.GAME.overlay=!1,this.root.classList.remove("auto","overlay"),window.dispatchEvent(new Event("resize"))}}track(){if(!this.on)return;let G2=this.g,P2=G2&&G2.P;if(P2){this.x=G2.sx(P2.x),this.y=G2.sy(P2.y);let E2=this.api.holo&&this.api.holo.E;if(E2&&G2.CAM.z&&G2.setHome(G2.CAM.x+(E2.x-G2.CAM.W/2)/G2.CAM.z),this.driver==="wick"){let A2=G2.AUTO,k2=A2.phase!=="play"?A2.phase:A2.goal&&A2.goal.k;if(k2&&k2!==this.lastGoal){this.lastGoal=k2;let L2={stroll:"walk(slow)",cursor:"cursor()",look:"look()",run:"run()",climb:"climb(code)",toss:"throw(code)",fight:"fight(creature)",showoff:"kick()",pickup:"fetch(bit)",explore:"explore()",scale:"climb(top)",weapon:"rip(weapon)",combo:"combo(creature)",breakfix:"break(code)",pastime:"pastime()",flair:"flip()",trip:"trip(far)",prompt:"fight(prompt)",rewrite:"rewrite(code)",home:"goHome()",wave:"wave()",restore:"restore(code)"}[k2],H2=this.api.holo;if(L2&&H2&&typeof H2.cmd=="function")try{H2.cmd({x:this.x,y:this.y-14},"mini."+L2)}catch{}}}if(this.real&&performance.now()-this.lastBlocks>2e3){this.lastBlocks=performance.now();try{let geo=this.api.code.geo();G2.realRefresh(this.api.code.blocks(),geo.floor)}catch{}}this.points=(G2.GAME.kills||0)*5+(G2.GAME.rips||0)+Math.floor((G2.GAME.maxY||0)/400)}this.trackRaf=requestAnimationFrame(()=>this.track())}stop(now){if(!this.on||this.stopping)return;let G2=this.g;try{G2&&G2.dirCancel("stopped")}catch{}if(now||!G2){this.finish();return}if(this.stopping=!0,this.driver==="wick"){G2.autoFinish(),this.safety=setTimeout(()=>this.finish(),9e3);return}try{G2.restoreCode()}catch{}this.safety=setTimeout(()=>this.finish(),1300)}finishNow(){this.ended=!0;let pts=this.points||0;try{this.api.code&&this.api.code.restore&&this.api.code.restore()}catch{}this.teardown();try{this.api.onEvent&&this.api.onEvent("end",pts)}catch{}}finish(){if(this.ended)return;this.ended=!0;let pts=this.points||0;this.root&&this.root.classList.add("fade"),setTimeout(()=>{this.teardown();try{this.api.onEvent&&this.api.onEvent("end",pts)}catch{}},380)}teardown(){try{this.lastPerf=this.g&&this.g.perf()}catch{}clearTimeout(this.timer),clearTimeout(this.safety),clearTimeout(this.wonT),this.wonT=null,cancelAnimationFrame(this.trackRaf);let M2=this.mm;if(M2){M2.alive=!1,cancelAnimationFrame(M2.raf);for(let f of M2.offs)try{f()}catch{}M2.offs=[]}try{let r=this.g&&this.g.renderer;r&&(r.dispose(),r.forceContextLoss())}catch{}this.root&&this.root.remove(),this.root=null,this.g=null,this.mm=null,this.on=!1,this.real=!1,this.ended=!1,this.stopping=!1,this.driver=null,this.x=this.y=null}};function $x(root,id2){return root.querySelector('[data-mm="'+id2+'"]')}export{MiniMe as default};
 if (__rcPrevThree === undefined) delete globalThis.__THREE__; else globalThis.__THREE__ = __rcPrevThree;
