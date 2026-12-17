@@ -7,6 +7,7 @@ Every release is kept in this repository's history. A new version never overwrit
 
 | Version | What changed | Play | Code |
 |---|---|---|---|
+| v5.35 | Rules Engine v5.35: one tests menu, automatic repeat guard | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/54b479acaf/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/54b479acaf/index.html) |
 | v5.34 | Rules Engine v5.34: not that one (retire a take) | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/d8b20850f2/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/d8b20850f2/index.html) |
 | v5.33 | Rules Engine v5.33: circuit reach in any direction, holographic ball game, word jewels, fresh takes | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/790178782d/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/790178782d/index.html) |
 | v5.32 | Rules Engine v5.32: cursor glides both ways, mini me opens the new one | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/d1e929ad7c/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/d1e929ad7c/index.html) |
