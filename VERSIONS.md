@@ -7,6 +7,7 @@ Every release is kept in this repository's history. A new version never overwrit
 
 | Version | What changed | Play | Code |
 |---|---|---|---|
+| v5.28 | Rules Engine v5.28: the Deck, game music, Synapse/Maze/Blackjack looks | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/a8eec7974b/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/a8eec7974b/index.html) |
 | v5.27 | Rules Engine v5.27: vector-monitor Muncher, Invaders, Defense, Stack; core keeps up | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/95f103a022/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/95f103a022/index.html) |
 | v5.26 | Rules Engine v5.26: EQ routed under the picture, mind plates, still picture, hand into the cartridge strip | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/f924676c17/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/f924676c17/index.html) |
 | v5.25 | Rules Engine v5.25: grow-out arms in many shapes, calmer reaching | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/f57a7db8fc/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/f57a7db8fc/index.html) |
