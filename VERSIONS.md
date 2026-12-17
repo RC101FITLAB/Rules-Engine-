@@ -7,6 +7,7 @@ Every release is kept in this repository's history. A new version never overwrit
 
 | Version | What changed | Play | Code |
 |---|---|---|---|
+| v5.27 | Rules Engine v5.27: vector-monitor Muncher, Invaders, Defense, Stack; core keeps up | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/95f103a022/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/95f103a022/index.html) |
 | v5.26 | Rules Engine v5.26: EQ routed under the picture, mind plates, still picture, hand into the cartridge strip | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/f924676c17/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/f924676c17/index.html) |
 | v5.25 | Rules Engine v5.25: grow-out arms in many shapes, calmer reaching | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/f57a7db8fc/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/f57a7db8fc/index.html) |
 | v5.24 | Rules Engine v5.24: living-code load/close, cursor tour, no ticking, adaptive drawing | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/b4b4bab71a/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/b4b4bab71a/index.html) |
