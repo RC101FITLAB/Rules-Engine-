@@ -5424,7 +5424,7 @@ const WickBlade = (() => {
   return {intersects,hook:tetherHead,profile,carryMode,paintClass,ring,magnetic,isWord,sample,sweep,paint,block};
 })();
 
-var VERSION="1.56.0",CSS=`
+var VERSION="1.57.0",CSS=`
 .mm.micro-possessed .ascent-tools,.mm.micro-possessed .sector-controls,.mm.micro-possessed .settle-control{display:none!important}
 
   .mm{position:absolute;inset:0;z-index:4;background:#0a0d11;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;font-family:ui-monospace,Menlo,Consolas,"DejaVu Sans Mono",monospace;color:.mm [data-mm="cfe"]0ee}
@@ -21765,11 +21765,17 @@ window.__bug={BUG,spawn:()=>bugSpawn(PLAYER),allies:()=>alliesFromRun()};
 // After the three echoes, everyone she spared in this run comes through too, one every 1.1 s: each stray she mended (by its
 // word), each ripper she calmed, each caret mite that trusted her, and the words she kept. They fly in a widening V behind
 // her and fire when she fires. A bullet that reaches one is taken by it: it falls, its name flashes once and is gone.
-// Nothing is invented: if she spared no one, no one extra comes. A NieR-style line at the bottom says who joined or fell.
+// Nothing is invented. If she spared fewer than 10, her own answer's words (real, from the tape) fill the formation to 10. A NieR-style line at the bottom says who joined or fell.
 function alliesFromRun(){const out=[];try{for(const s of V5.friends)if(s&&s.w)out.push({name:`“${s.w}”`,kind:'mended'});
   const mites=BUG.calmed||0,rips=Math.max(0,(V5.tamed||0)-mites);for(let i=0;i<rips;i++)out.push({name:`ripper ${i+1}`,kind:'calmed'});for(let i=0;i<mites;i++)out.push({name:`caret mite ${i+1}`,kind:'trusted'});
   let kept=[];try{const r=JSON.parse(localStorage.getItem('wick.rewards')||'{}');kept=(r.words||[]).map(o=>o&&o.word).filter(Boolean);}catch(e){}
-  for(const w of kept.slice(-8))out.push({name:`“${w}”`,kind:'kept'});}catch(e){}return out.slice(0,28);}
+  for(const w of kept.slice(-8))out.push({name:`“${w}”`,kind:'kept'});
+  // 1.57 (Jason: someone who ran straight through, sparing no one, must still get help): her own words come. They are real:
+  // the words she typed in her answer (SCR_TAPE), surest first, so there are always at least 10 in the formation.
+  if(out.length<10){const seen=new Set(out.map(a=>a.name.toLowerCase())),words=[];
+    for(const [,w,p] of (SCR_TAPE.picks||[])){const k=String(w).trim();if(k.length<3||!/^[A-Za-z'’-]+$/.test(k))continue;const n=`“${k.toLowerCase()}”`;if(seen.has(n))continue;seen.add(n);words.push([n,p]);}
+    words.sort((a,b)=>b[1]-a[1]);for(const [n] of words){if(out.length>=10)break;out.push({name:n,kind:'her word'});}}
+  }catch(e){}return out.slice(0,28);}
 {const sc=stepCredits;stepCredits=function(q,dt){const v0=q.volleys||0;sc.apply(this,arguments);try{if(!q||q.finished)return;
   if(q.phase===5&&!q.al){q.al=alliesFromRun().map((a,i)=>({...a,i,hp:2,at:null,fall:null}));q.alNext=null;q.alLog=[];}
   const A=q.al;if(!A||q.phase!==5)return;
@@ -21788,7 +21794,7 @@ function alliesFromRun(){const out=[];try{for(const s of V5.friends)if(s&&s.w)ou
   for(const a of q.al){if(a.at==null)continue;
     if(a.fall){const u=q.time-a.fall.t;if(u>1.6)continue;const x=a.fall.x*w-u*30,y=a.fall.y*h+u*u*120;c.globalAlpha=1-u/1.6;c.save();c.translate(x,y);c.rotate(u*7);c.font='600 12px monospace';c.fillStyle='#ffb3a0';c.fillText('>',0,0);c.restore();
       if(u<.9){c.globalAlpha=1-u/.9;c.font='600 9px monospace';c.fillStyle='#ffd2c4';c.fillText(a.name,a.fall.x*w,a.fall.y*h-12);}continue;}
-    const x=a.x*w,y=a.y*h,col=a.kind==='kept'?'#e0c8f3':a.kind==='mended'?'#96ffd7':'#ffe8a4';c.globalAlpha=1;c.font='600 12px monospace';c.fillStyle=col;c.fillText('>',x,y);
+    const x=a.x*w,y=a.y*h,col=a.kind==='kept'?'#e0c8f3':a.kind==='mended'?'#96ffd7':a.kind==='her word'?'#ffd08a':'#ffe8a4';c.globalAlpha=1;c.font='600 12px monospace';c.fillStyle=col;c.fillText('>',x,y);
     c.globalAlpha=.55;c.font='500 7px monospace';c.fillText(a.name,x-2,y+9);if(a.hp<2){c.globalAlpha=.6;c.fillStyle='#ff9db0';c.fillRect(x-5,y-8,10,1);}}
   // the line at the bottom: who joined, who fell
   const L=(q.alLog||[]).filter(l=>q.time-l.t<4).slice(-4);c.textAlign='left';c.font='500 9px monospace';
