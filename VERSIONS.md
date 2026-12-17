@@ -7,6 +7,7 @@ Every release is kept in this repository's history. A new version never overwrit
 
 | Version | What changed | Play | Code |
 |---|---|---|---|
+| v5.37 | Rules Engine v5.37: one sound card, spark throws, steady field, inhermind | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/71805271ca/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/71805271ca/index.html) |
 | v5.36 | Rules Engine v5.36: balls of light, built sentences, calmer 20Q | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/3da42366e7/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/3da42366e7/index.html) |
 | v5.35 | Rules Engine v5.35: one tests menu, automatic repeat guard | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/54b479acaf/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/54b479acaf/index.html) |
 | v5.34 | Rules Engine v5.34: not that one (retire a take) | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/d8b20850f2/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/d8b20850f2/index.html) |
