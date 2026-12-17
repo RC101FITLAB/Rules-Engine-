@@ -7,6 +7,7 @@ Every release is kept in this repository's history. A new version never overwrit
 
 | Version | What changed | Play | Code |
 |---|---|---|---|
+| v5.21 | Rules Engine v5.21: smoother opening, calm 20Q hands, idle play, vector look, cleaner music | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/e7ec433332/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/e7ec433332/index.html) |
 | v5.20 | Rules Engine v5.20: her day's music, tidy-up close, rise to reach, steady pace | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/be77bd0fe7/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/be77bd0fe7/index.html) |
 | v5.19 | Rules Engine v5.19: fewer GPU fills, minds everywhere, trackball, key clicks | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/5ae43653f0/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/5ae43653f0/index.html) |
 | v5.18 | Rules Engine v5.18: living score, Rocks, Gyre, real controls | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/af72c40e82/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/af72c40e82/index.html) |
