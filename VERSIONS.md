@@ -7,6 +7,7 @@ Every release is kept in this repository's history. A new version never overwrit
 
 | Version | What changed | Play | Code |
 |---|---|---|---|
+| v5.30 | Rules Engine v5.30: kept-word seeds, catch, circuit reaches, no snapping, quieter room | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/0ec8bee7cc/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/0ec8bee7cc/index.html) |
 | v5.29 | Rules Engine v5.29: WickField + WickRoom, real gel, vector Breakout | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/efb89369b8/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/efb89369b8/index.html) |
 | v5.28 | Rules Engine v5.28: the Deck, game music, Synapse/Maze/Blackjack looks | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/a8eec7974b/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/a8eec7974b/index.html) |
 | v5.27 | Rules Engine v5.27: vector-monitor Muncher, Invaders, Defense, Stack; core keeps up | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/95f103a022/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/95f103a022/index.html) |
