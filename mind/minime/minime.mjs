@@ -5424,7 +5424,7 @@ const WickBlade = (() => {
   return {intersects,hook:tetherHead,profile,carryMode,paintClass,ring,magnetic,isWord,sample,sweep,paint,block};
 })();
 
-var VERSION="1.55.0",CSS=`
+var VERSION="1.56.0",CSS=`
 .mm.micro-possessed .ascent-tools,.mm.micro-possessed .sector-controls,.mm.micro-possessed .settle-control{display:none!important}
 
   .mm{position:absolute;inset:0;z-index:4;background:#0a0d11;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;font-family:ui-monospace,Menlo,Consolas,"DejaVu Sans Mono",monospace;color:.mm [data-mm="cfe"]0ee}
@@ -21807,6 +21807,91 @@ function alliesFromRun(){const out=[];try{for(const s of V5.friends)if(s&&s.w)ou
   if(!gone.length){FREEZE=Math.max(FREEZE,.04);}}catch(e){}return n;};}
 {const fs=finStart;finStart=function(){FIN.struck=new Map();return fs.apply(this,arguments);};}
 window.__finHit=(...a)=>finHit(...a);
+
+// ═════════ 1.56 · inhermind, WRITTEN IN HER OWN CODE (Jason: title, credits and end card written in the same code blocks as
+// everything else, interacting, reaching out into the world as real code) ═════════
+// One renderer for the name everywhere: each letter is a token cell like the world's, its byte as eight bits under it, a
+// current running through the word. Colours follow the world: "in" ice, "her" amber (her words), "mind" jade (the code).
+const TTL={word:'inhermind',parts:[[0,2,[156,199,232]],[2,5,[224,166,78]],[5,9,[87,196,160]]]};
+function ttlCol(i){for(const [a,b,c] of TTL.parts)if(i>=a&&i<b)return c;return [200,214,255];}
+// c: a 2D context in screen pixels. x,y: the left/top of the word. cw: one cell's width. lit(i): 0..1 extra light per letter.
+// gap(i): extra space before letter i (used to close "in her mind" into one word). Returns the letters' centres.
+function ttlDraw(c,x,y,cw,t,o){o=o||{};const ch=cw*1.5,out=[],W=TTL.word;let gx=0;c.save();c.textAlign='center';c.textBaseline='middle';
+  for(let i=0;i<W.length;i++){gx+=(o.gap?o.gap(i):0);const cx=x+gx+i*cw*1.08+cw/2,cy=y+ch/2,col=ttlCol(i),wave=Math.max(0,Math.cos((t*2.2-i*.45)))**6,lit=Math.min(1,(o.lit?o.lit(i):0)+wave*.8);
+    const a=o.alpha?o.alpha(i):1;if(a<=0){out.push([cx,cy]);continue;}c.globalAlpha=a;
+    c.fillStyle='rgba(13,18,24,.88)';c.fillRect(cx-cw/2,cy-ch/2,cw,ch);c.strokeStyle=`rgba(${col[0]},${col[1]},${col[2]},${(.25+.5*lit).toFixed(2)})`;c.lineWidth=1;c.strokeRect(cx-cw/2+.5,cy-ch/2+.5,cw-1,ch-1);
+    c.font=`600 ${(cw*.95).toFixed(1)}px ui-monospace,Menlo,monospace`;c.fillStyle=`rgb(${(col[0]+(255-col[0])*lit*.7)|0},${(col[1]+(255-col[1])*lit*.7)|0},${(col[2]+(255-col[2])*lit*.7)|0})`;
+    if(lit>.3){c.shadowColor=`rgb(${col})`;c.shadowBlur=8*lit;}c.fillText(W[i],cx,cy-ch*.08);c.shadowBlur=0;
+    const code=W.charCodeAt(i);for(let k=0;k<8;k++){const on=(code>>(7-k))&1,bx=cx-cw*.38+k*cw*.108,by=cy+ch*.36;c.fillStyle=on?`rgba(255,255,255,${(.45+.5*lit).toFixed(2)})`:`rgba(${col[0]},${col[1]},${col[2]},.3)`;c.fillRect(bx,by,on?cw*.07:cw*.05,on?cw*.07:cw*.05);}
+    out.push([cx,cy]);}
+  c.restore();return out;}
+function ttlWidth(cw){return TTL.word.length*cw*1.08;}
+
+function ttlTake(c){try{const row=c.p.rows[c.r];c.orig=row.s[c.q];row.s=row.s.slice(0,c.q)+' '+row.s.slice(c.q+1);cellPaint(c.p,c.r,c.q);c.p.dirty=true;c.out=true;}catch(e){}}
+function ttlPut(c){try{if(!c||!c.out)return;const row=c.p.rows[c.r];if(row.s[c.q]===' ')row.s=row.s.slice(0,c.q)+c.orig+row.s.slice(c.q+1);cellPaint(c.p,c.r,c.q);c.p.dirty=true;c.out=false;}catch(e){}}
+// ── the start: her name is pulled out of the real text on screen, letter by letter, fires into her brain, then goes home ──
+const TST={on:false,t:0,L:null};
+function ttlStartBegin(){const L=[];const z=CAM.z,vw=CAM.W/z,vh=CAM.H/z,X0=CAM.x-vw/2,X1=CAM.x+vw/2,Y0=CAM.y-vh/2,Y1=CAM.y+vh/2,cells=[];
+  try{for(const p of query('p',X0,Y0,X1,Y1)){if(p.blk==null)continue;p.rows.forEach((row,r)=>{for(let q=0;q<row.s.length;q++){const ch=row.s[q];if(ch&&ch!==' '){const [x,y]=slotPos(p,r,q);if(x>X0&&x<X1&&y>Y0&&y<Y1)cells.push({p,r,q,ch:ch.toLowerCase(),x,y});}}});}}catch(e){}
+  for(let i=0;i<TTL.word.length;i++){const want=TTL.word[i],m=cells.filter(c=>c.ch===want);const src=m.length?m[Math.floor(Math.random()*m.length)]:cells[Math.floor(Math.random()*Math.max(1,cells.length))]||null;
+    L.push({src,sent:false,home:false});if(src){cells.splice(cells.indexOf(src),1);ttlTake(src);}}
+  TST.on=true;TST.t=0;TST.L=L;try{spLog('title: inhermind, pulled from the text on screen');}catch(e){}}
+function ttlToWorld(X,Y){return [CAM.x+CAM.sx+(X-CAM.W/2)/CAM.z,CAM.y+CAM.sy-(Y-CAM.H/2)/CAM.z];}
+{const st=scrTick;scrTick=function(dt){st.apply(this,arguments);try{if(!SCR.on||!GAME.slice)return;
+  if(!TST.on&&!TST.done&&typeof ML!=='undefined'&&ML.ready&&NOW-(FIRST.t0??NOW)>.6){TST.done=true;ttlStartBegin();}
+  if(!TST.on)return;TST.t+=dt;const t=TST.t,cw=Math.min(30,(CAM.W-40)/(TTL.word.length*1.08)),x0=(CAM.W-ttlWidth(cw))/2,y0=CAM.H*.3;
+  TST.L.forEach((l,i)=>{const X=x0+i*cw*1.08+cw/2,Y=y0+cw*.75;
+    // assembled: each letter fires a real signal into a block of her brain
+    if(!l.sent&&t>1.6+i*.12){l.sent=true;const [wx,wy]=ttlToWorld(X,Y);const blks=Object.keys(SCR.blocks||{});const b=blks.length?nwBlockPt(blks[Math.floor(Math.random()*blks.length)]):null;
+      if(b)nwSend({x:wx,y:wy},b,`rgb(${ttlCol(i)})`,()=>nwPop(b,`rgb(${ttlCol(i)})`,1.2),{delay:0});}
+    if(!l.home&&t>5.5+i*.07){l.home=true;if(l.src){ttlPut(l.src);try{spark(l.src.x,l.src.y,'jade',3,30,.4);}catch(e){}}}});
+  if(t>6.3){TST.on=false;for(const l of TST.L)ttlPut(l.src);}}catch(e){TST.on=false;try{for(const l of TST.L||[])ttlPut(l.src);}catch(_){}}};}
+{const sh=scrHud;scrHud=function(c,P){sh.apply(this,arguments);try{if(!TST.on||!TST.L)return;const t=TST.t,cw=Math.min(30,(CAM.W-40)/(TTL.word.length*1.08)),x0=(CAM.W-ttlWidth(cw))/2,y0=CAM.H*.3;
+  const pos=(i,phase)=>{const l=TST.L[i],X=x0+i*cw*1.08+cw/2,Y=y0+cw*.75;if(!l.src)return [X,Y];const sX=sx(l.src.x),sY=sy(l.src.y);
+    if(phase==='in'){const u=Math.min(1,Math.max(0,(t-i*.09)/1.1)),e=1-(1-u)**3;return [sX+(X-sX)*e,sY+(Y-sY)*e-Math.sin(e*Math.PI)*40];}
+    const u=Math.min(1,Math.max(0,(t-4.6-i*.07)/.9)),e=u*u;return [X+(sX-X)*e,Y+(sY-Y)*e];};
+  const leaving=t>4.6;
+  // the letters in flight: the real character from the screen travelling to its place (and back)
+  for(let i=0;i<TTL.word.length;i++){const l=TST.L[i];const inPlace=t>1.2+i*.09&&!(leaving&&t>4.6+i*.07);
+    if(!inPlace){const [X,Y]=pos(i,leaving?'out':'in');const col=ttlCol(i);c.save();c.globalAlpha=leaving?Math.max(0,1-(t-4.6-i*.07)/.9):Math.min(1,t*3);c.fillStyle=`rgb(${col})`;c.font=`600 ${(cw*.95).toFixed(1)}px ui-monospace,Menlo,monospace`;c.textAlign='center';c.textBaseline='middle';c.fillText(TTL.word[i],X,Y);
+      if(l.src){c.globalAlpha*=.35;c.strokeStyle=`rgb(${col})`;c.setLineDash([2,4]);c.beginPath();c.moveTo(sx(l.src.x),sy(l.src.y));c.lineTo(X,Y);c.stroke();c.setLineDash([]);}c.restore();}}
+  ttlDraw(c,x0,y0,cw,t,{alpha:i=>{const a0=1.2+i*.09,a1=4.6+i*.07;return t<a0?0:t>a1?0:Math.min(1,(t-a0)*5,(a1-t)*5);},lit:i=>{const s=1.6+i*.12;return t>s&&t<s+.35?1-(t-s)/.35:0;}});
+  // where each letter's real signal leaves for her brain
+  c.save();c.globalCompositeOperation='lighter';TST.L.forEach((l,i)=>{const s=1.6+i*.12;if(t<s||t>s+.6)return;const X=x0+i*cw*1.08+cw/2,Y=y0+cw*1.5,u=(t-s)/.6;c.globalAlpha=1-u;c.strokeStyle=`rgb(${ttlCol(i)})`;c.lineWidth=1.5;c.beginPath();c.moveTo(X,Y);c.lineTo(X,Y+u*CAM.H*.25);c.stroke();});c.restore();
+  }catch(e){}};}
+{const ss=scrStart;scrStart=function(){TST.on=false;TST.done=false;return ss.apply(this,arguments);};}
+window.__ttl={TST,begin:()=>ttlStartBegin()};
+
+// ── the credits: her name heads them, and its letters reach out and knock her attackers' noise out of the air ──
+{const sc=stepCredits;stepCredits=function(q,dt){sc.apply(this,arguments);try{if(!q||q.finished||q.phase===4||!q.noise)return;q.ttl=q.ttl||{next:q.time+2,zaps:[]};
+  if(q.time>=q.ttl.next&&q.noise.length){const i=Math.floor(Math.random()*TTL.word.length),w=CAM.W,cw=Math.min(22,(w-40)/(TTL.word.length*1.08)),x0=(w-ttlWidth(cw))/2;
+    const lx=(x0+i*cw*1.08+cw/2)/w,ly=(CAM.H*.15+cw*.75)/CAM.H;let best=null,bd=1e9;for(const b of q.noise){if(b.hit)continue;const d=Math.hypot(b.x-lx,b.y-ly);if(d<bd){bd=d;best=b;}}
+    if(best){best.hit=true;q.ttl.zaps.push({i,x:best.x,y:best.y,t:q.time});creditBurst(q,best.x,best.y,`rgb(${ttlCol(i)})`,6,TTL.word[i]+'01');crEv('titleZap',{letter:TTL.word[i]});}
+    q.ttl.next=q.time+1.4+Math.random()*1.4;q.noise=q.noise.filter(b=>!b.hit);}
+  q.ttl.zaps=q.ttl.zaps.filter(z=>q.time-z.t<.35);}catch(e){}};}
+{const dc=drawCredits;drawCredits=function(q){dc.apply(this,arguments);try{if(!q)return;const cv=$id('fx'),c=cv.getContext('2d'),w=CAM.W,h=CAM.H;c.save();c.setTransform(cv.width/w,0,0,cv.height/h,0,0);
+  const cw=Math.min(22,(w-40)/(TTL.word.length*1.08)),x0=(w-ttlWidth(cw))/2,y0=h*.15,Z=(q.ttl&&q.ttl.zaps)||[];
+  const P=ttlDraw(c,x0,y0,cw,q.time,{lit:i=>Z.some(z=>z.i===i)?1:q.finished?.5:0});
+  c.globalCompositeOperation='lighter';for(const z of Z){const [X,Y]=P[z.i],u=(q.time-z.t)/.35;c.globalAlpha=1-u;c.strokeStyle=`rgb(${ttlCol(z.i)})`;c.lineWidth=1.5;c.beginPath();c.moveTo(X,Y+cw*.75);
+    for(let k=1;k<6;k++){const f=k/6;c.lineTo(X+(z.x*w-X)*f+(Math.random()-.5)*6,Y+(z.y*h-Y)*f+(Math.random()-.5)*6);}c.lineTo(z.x*w,z.y*h);c.stroke();}
+  c.restore();}catch(e){}};}
+
+// ── the end card: "in her mind" closes into one word, and the name's letters send their current down to what she did ──
+{const ec=finEndCard;finEndCard=function(){ec.apply(this,arguments);try{const d=ROOT.querySelector('[data-mm="slice-end"]');if(!d)return;
+  const W=Math.min(320,CAM.W-24),H=64,cv=document.createElement('canvas');cv.width=W*2;cv.height=H*2;cv.style.cssText=`width:${W}px;height:${H}px`;d.insertBefore(cv,d.firstChild);
+  const g=cv.getContext('2d');g.scale(2,2);const t0=performance.now(),cw=Math.min(26,(W-16)/(TTL.word.length*1.08+.8));
+  const stats=d.querySelector('canvas:not(:first-child)');
+  const draw=()=>{const t=(performance.now()-t0)/1000;g.clearRect(0,0,W,H);
+    const close=Math.min(1,Math.max(0,(t-1.6)/1.1)),e=close*close*(3-2*close),sp=cw*.4*(1-e);   // the two spaces close
+    const tw=ttlWidth(cw)+sp*2,x0=(W-tw)/2;
+    const P=ttlDraw(g,x0,6,cw,t,{gap:i=>i===2||i===5?sp:0,alpha:i=>Math.min(1,Math.max(0,(t-i*.08)*3)),lit:i=>close>0&&close<1?.6:0});
+    // current from each letter down into the picture of her climb below
+    if(t>2.8){g.save();g.globalCompositeOperation='lighter';for(let i=0;i<P.length;i++){const u=((t-2.8)*.8+i*.13)%1;const [X,Y]=P[i];g.globalAlpha=(1-u)*.8;g.fillStyle=`rgb(${ttlCol(i)})`;g.fillRect(X-1,Y+cw*.8+u*(H-Y-cw*.8),2,3);}g.restore();}
+    if(t<14)requestAnimationFrame(draw);};
+  requestAnimationFrame(draw);
+  for(const k of d.children)if(k.tagName==='CANVAS'){k.style.position='relative';k.style.inset='auto';k.style.flex='none';}   /* the page styles canvases absolute; on the card they flow */
+  for(const k of d.querySelectorAll('div'))if(/She answered herself/.test(k.textContent)&&k.children.length===0)k.style.display='none';
+  try{spLog('end card: inhermind');}catch(e){}}catch(e){}};}
 
 return{get P(){return PLAYER},act:c=>dirAct(c),cycles:()=>dirCycles(),perf:()=>dirPerf(),placeAt:o=>dirPlaceAt(o),flyStart:()=>flyStart(),dirCancel:w=>dirCancel(w),ascentWin,pileDone,sliceStart,startCredits,startSector,startAscent,cursorEnter,routeRoot,setExtraction,GAME,CAM,IN,HOOK,AUTO,WORLD,GROW,REAL,sx,sy,startGame,autoStart,autoStop,autoFinish,restoreCode,realWorld,realRefresh,get renderer(){return renderer},setHome(x){AUTO.homeX=x}}}var MiniMe=class{pileDone(){try{this.g&&this.g.pileDone()}catch{}}act(cmd){try{return this.g&&this.on?this.g.act(cmd):Promise.resolve({ok:!1,why:"not running"})}catch(e){return Promise.resolve({ok:!1,why:String(e)})}}cycles(){try{return this.g?this.g.cycles():[]}catch{return[]}}perf(){let z={avgMs:0,maxMs:0,frames:0};try{let p2=this.g&&this.g.perf();return p2&&p2.frames?p2:this.mm&&this.mm.lastPerf||this.lastPerf||p2||z}catch{return this.mm&&this.mm.lastPerf||this.lastPerf||z}}constructor(api){this.api=api||{},this.on=!1,this.driver=null,this.x=null,this.y=null,this.version=VERSION,this.g=null}async start(who,ms2,opts){this.starting&&await this.starting.catch(()=>{});let done;this.starting=new Promise(r=>done=r);try{return await this.start2(who,ms2,opts)}finally{this.starting=null,done()}}async start2(who,ms2,opts){try{if(this.on)return who==="you"&&this.driver!=="you"?await this.takeOver()!==!1:!0;let host=this.api.host;if(!host)return!1;if((this.api.motion&&(ML_WANT=!0),await loadAssets(this.api.base||"./")),!document.getElementById("minime-css")){let st2=document.createElement("style");st2.id="minime-css",st2.textContent=CSS,document.head.appendChild(st2)}let root=document.createElement("div");root.className="mm"+(this.api.field?" host-field":"")+(who==="wick"?" auto overlay":""),root.innerHTML=HTML,host.appendChild(root),this.root=root,this.mm={hostApi:this.api,alive:!0,offs:[],raf:0,qs:(who==="wick"?"?mute=0&world=game":"?mute=0")+(typeof location<"u"?location.search.replace(/^\?/,"&"):"")},this.g=createGame(root,this.mm);let G2=this.g;this.on=!0,this.driver=who,this.ended=!1,this.points=0,G2.HOOK.ev=(ev,d2)=>{if(ev!=="climb"){if(ev==="ending"){this.wonT||(this.wonT=setTimeout(()=>this.finish(),8e3));return}try{this.api.onEvent&&this.api.onEvent(ev,d2)}catch{}}},$x(root,"xbtn").addEventListener("click",e=>{e.stopPropagation(),this.stop(!1)}),G2.GAME.quiet=who==="wick",G2.HOOK.noKeys=who==="wick",G2.GAME.overlay=who==="wick",G2.startGame();let A2=this.api,code=A2.code;if(this.real=(who==="wick"||!!(opts&&opts.fly))&&!!(code&&typeof code.blocks=="function"&&typeof code.geo=="function"),this.real){let geo=code.geo(),E2=A2.holo&&A2.holo.E,homeX=E2?E2.x:geo.W/2;G2.HOOK.real=code,G2.realWorld({W:geo.W,H:geo.H,floor:geo.floor,blocks:code.blocks(),figureH:A2.figureH||27,homeX}),G2.P.spawn(Math.max(20,Math.min(geo.W-20,homeX)),G2.REAL.floorY),G2.P.iframes=0,this.root.classList.add("real"),this.lastBlocks=performance.now()}if(who==="you"&&opts&&opts.slice)G2.sliceStart();if(opts&&opts.fly){G2.HOOK.noKeys=!0;try{G2.flyStart()}catch(e){console.warn("[minime] fly",e)}}else if(who==="you"&&A2.field&&!(opts&&opts.campaign==="inner")){const O=this.mm.dbg&&this.mm.dbg.OPEN;if(O)O.on=!1;G2.startAscent()}if(who==="wick"){let sec=ms2?ms2/1e3:1e9;G2.autoStart(Math.max(6,sec-6),()=>this.finish());G2.AUTO.mood=opts&&opts.mood||"";if(opts&&opts.from)try{G2.placeAt(opts.from)}catch{}}return this.track(),ms2&&who!=="wick"&&(this.timer=setTimeout(()=>this.stop(!1),ms2)),!0}catch(e){return console.warn("[minime] could not start",e),this.teardown(),!1}}takeOver(){let G2=this.g;try{G2&&G2.dirCancel("the user took over")}catch{}if(G2){if(this.real){try{this.api.code.restore()}catch{}return this.teardown(),this.start2("you",0)}this.driver="you",G2.autoStop(),G2.GAME.quiet=!1,G2.HOOK.noKeys=!1,G2.GAME.overlay=!1,this.root.classList.remove("auto","overlay"),window.dispatchEvent(new Event("resize"))}}track(){if(!this.on)return;let G2=this.g,P2=G2&&G2.P;if(P2){this.x=G2.sx(P2.x),this.y=G2.sy(P2.y);let E2=this.api.holo&&this.api.holo.E;if(E2&&G2.CAM.z&&G2.setHome(G2.CAM.x+(E2.x-G2.CAM.W/2)/G2.CAM.z),this.driver==="wick"){let A2=G2.AUTO,k2=A2.phase!=="play"?A2.phase:A2.goal&&A2.goal.k;if(k2&&k2!==this.lastGoal){this.lastGoal=k2;let L2={stroll:"walk(slow)",cursor:"cursor()",look:"look()",run:"run()",climb:"climb(code)",toss:"throw(code)",fight:"fight(creature)",showoff:"kick()",pickup:"fetch(bit)",explore:"explore()",scale:"climb(top)",weapon:"rip(weapon)",combo:"combo(creature)",breakfix:"break(code)",pastime:"pastime()",flair:"flip()",trip:"trip(far)",prompt:"fight(prompt)",rewrite:"rewrite(code)",home:"goHome()",wave:"wave()",restore:"restore(code)"}[k2],H2=this.api.holo;if(L2&&H2&&typeof H2.cmd=="function")try{H2.cmd({x:this.x,y:this.y-14},"mini."+L2)}catch{}}}if(this.real&&performance.now()-this.lastBlocks>2e3){this.lastBlocks=performance.now();try{let geo=this.api.code.geo();G2.realRefresh(this.api.code.blocks(),geo.floor)}catch{}}this.points=(G2.GAME.kills||0)*5+(G2.GAME.rips||0)+Math.floor((G2.GAME.maxY||0)/400)}this.trackRaf=requestAnimationFrame(()=>this.track())}stop(now){if(!this.on||this.stopping)return;let G2=this.g;try{G2&&G2.dirCancel("stopped")}catch{}if(now||!G2){this.finish();return}if(this.stopping=!0,this.driver==="wick"){G2.autoFinish(),this.safety=setTimeout(()=>this.finish(),9e3);return}try{G2.restoreCode()}catch{}this.safety=setTimeout(()=>this.finish(),1300)}finishNow(){this.ended=!0;let pts=this.points||0;try{this.api.code&&this.api.code.restore&&this.api.code.restore()}catch{}this.teardown();try{this.api.onEvent&&this.api.onEvent("end",pts)}catch{}}finish(){if(this.ended)return;this.ended=!0;let pts=this.points||0;this.root&&this.root.classList.add("fade"),setTimeout(()=>{this.teardown();try{this.api.onEvent&&this.api.onEvent("end",pts)}catch{}},380)}teardown(){try{this.lastPerf=this.g&&this.g.perf()}catch{}clearTimeout(this.timer),clearTimeout(this.safety),clearTimeout(this.wonT),this.wonT=null,cancelAnimationFrame(this.trackRaf);let M2=this.mm;if(M2){M2.alive=!1,cancelAnimationFrame(M2.raf);for(let f of M2.offs)try{f()}catch{}M2.offs=[]}try{let r=this.g&&this.g.renderer;r&&(r.dispose(),r.forceContextLoss())}catch{}this.root&&this.root.remove(),this.root=null,this.g=null,this.mm=null,this.on=!1,this.real=!1,this.ended=!1,this.stopping=!1,this.driver=null,this.x=this.y=null}};function $x(root,id2){return root.querySelector('[data-mm="'+id2+'"]')}export{MiniMe as default};
 if (__rcPrevThree === undefined) delete globalThis.__THREE__; else globalThis.__THREE__ = __rcPrevThree;
