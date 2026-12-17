@@ -4,8 +4,9 @@
 const fs = require('fs'), path = require('path'), Mind = require('../engine.js');
 const d = process.argv[2], page = fs.readFileSync(process.argv[3] || 'index.html', 'utf8'), R = Math.random;
 const grab = re => { const m = page.match(re); if (!m) throw new Error('not in page: ' + re); return m[0]; };
+// v5.41 fix: since v5.29 the page also carries the music field's own MOODS (song moods, not word lists), which came first and broke this test; match the mind's MOODS by its first entry.
 const SYSTEM = eval(page.match(/const MIND_SYSTEM = ('(?:[^'\\]|\\.)*');/)[1]);
-eval(grab(/const MOODS = \{[\s\S]*?\};/).replace('const ', 'var ') + grab(/const EMOTES = \[[\s\S]*?\.map\(\(\[e, m, mo\]\) => \(\{ e, m: m\.split\(' '\), mo \}\)\);/).replace('const ', 'var ')
+eval(grab(/const MOODS = \{ happy: \[[\s\S]*?\};/).replace('const ', 'var ') + grab(/const EMOTES = \[[\s\S]*?\.map\(\(\[e, m, mo\]\) => \(\{ e, m: m\.split\(' '\), mo \}\)\);/).replace('const ', 'var ')
   + grab(/function moodRead[\s\S]*?\n\}\n/) + grab(/const MOOD_MASS = [^;]*;/).replace('const ', 'var '));
 const tok = new Mind.Tokenizer(fs.readFileSync(path.join(d, 'tokenizer.json'), 'utf8')), cfg = JSON.parse(fs.readFileSync(path.join(d, 'config.json'), 'utf8'));
 const ws = new Mind.WeightStream(), buf = fs.readFileSync(path.join(d, 'model.safetensors'));
