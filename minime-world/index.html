@@ -3,7 +3,7 @@
 <style>html,body{margin:0;height:100%;background:#05080b;overflow:hidden;overscroll-behavior:none;touch-action:none}
 #game{position:fixed;inset:0}#again{position:fixed;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;gap:12px;color:#cfe9e2;font:14px ui-monospace,Menlo,monospace;background:#05080b}
 #again button{padding:12px 22px;background:#0f2128;border:1px solid #57c4a0;color:#e9fff7;font:600 14px ui-monospace,Menlo,monospace;border-radius:6px}</style></head>
-<body><div id="game"></div><div id="again"><div>WICk · the screen world</div><button onclick="location.reload()">Play</button></div>
+<body><div id="game"></div><div id="again"><div>WICk · the screen world</div><button onclick="location.reload()">Play</button><button id="savelog">Save flight log</button><div style="font-size:11px;opacity:.7">The log keeps your last 4 runs on this phone, even after Play.</div></div>
 <script type="module">
 // The 2.0 prototype: the Mini-Me world is the Rules Engine screen, blown up (world=screen). Real motion on.
 if (!new URLSearchParams(location.search).has('world')) history.replaceState(null, '', '?world=screen' + (location.search ? '&' + location.search.slice(1) : ''));
@@ -13,5 +13,13 @@ const K = (await import(base + v.module + '?v=' + v.version)).default;
 const host = document.getElementById('game');
 const mm = new K({ host, base, motion: true, onEvent: (ev) => { if (ev === 'end') { document.getElementById('again').style.display = 'flex'; } } });
 window.MM = mm;
+// 1.29: save the flight log from the end screen (it lives on this phone, so this works even after the game has stopped)
+document.getElementById('savelog').onclick = () => {
+  if (window.MM_FLIGHTLOG) return window.MM_FLIGHTLOG.save();
+  let runs = []; try { runs = JSON.parse(localStorage.getItem('minime.flightlog.v1') || '[]'); } catch (e) {}
+  const txt = runs.map((r, i) => [`== RUN ${i + 1} · ${r.v} · started ${r.start} · ${r.ua}`, `screen ${r.screen}`, '', ...(r.lines || []), ''].join('\n')).join('\n');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([txt], { type: 'text/plain' }));
+  a.download = 'minime-log-' + new Date().toISOString().slice(0, 16).replace(/[:T]/g, '') + '.txt'; document.body.appendChild(a); a.click();
+};
 mm.start('you', 0, { campaign: 'inner', slice: true });
 </script></body></html>

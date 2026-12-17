@@ -5424,7 +5424,7 @@ const WickBlade = (() => {
   return {intersects,hook:tetherHead,profile,carryMode,paintClass,ring,magnetic,isWord,sample,sweep,paint,block};
 })();
 
-var VERSION="1.28.0",CSS=`
+var VERSION="1.29.0",CSS=`
 .mm.micro-possessed .ascent-tools,.mm.micro-possessed .sector-controls,.mm.micro-possessed .settle-control{display:none!important}
 
   .mm{position:absolute;inset:0;z-index:4;background:#0a0d11;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;font-family:ui-monospace,Menlo,Consolas,"DejaVu Sans Mono",monospace;color:.mm [data-mm="cfe"]0ee}
@@ -11231,7 +11231,7 @@ function drawCredits(q){
     if(CR127){const E=q.echoes[q.offer%Math.max(1,q.echoes.length)]||{name:'AN ECHO',word:'HELP'},msg=echoMessage(E),typed=msg.slice(0,Math.floor(Math.max(0,age-.9)*34));
       write('A SIGNAL. SOMEONE IS STILL OUT HERE.',w*.5,h*.44,11,'#aef4f8');write(E.name,w*.5,h*.51,13,'#ffe9bb');
       const words=typed.split(' ');let line='',ly=h*.57;for(const wd of words){if((line+' '+wd).length>34){write(line.trim(),w*.5,ly,11,'#e6f2f4');ly+=16;line=wd;}else line+=' '+wd;}write(line.trim(),w*.5,ly,11,'#e6f2f4');
-      if(age>1.1+msg.length/34){write('ACCEPT HELP? [Y/N]',w*.5,h*.72,14,'#ffe9bb');write('Light / Y \u00b7 yes     Heavy / N \u00b7 go on alone',w*.5,h*.78,10,'#abc5d0');}}
+      if(age>1.1+msg.length/34){write('ACCEPT HELP? [Y/N]',w*.5,h*.72,14,'#ffe9bb');write('YES button: accept     ALONE button: go on alone',w*.5,h*.78,10,'#abc5d0');}}
     else{write('CONNECTION LOST? // NO.',w*.5,h*.51,14,'#aef4f8');
     if(age>1.10){write('OVERRIDE ISOLATION? [Y/N]',w*.5,h*.62,15,'#ffe9bb');
       write(q.declined?'Solo channel open. Light calls the echoes.':'Light / Y · accept     Heavy / N · wait',w*.5,h*.72,10,'#abc5d0');}}
@@ -19320,7 +19320,16 @@ const SCR_DOT={s:[224,166,78],n:[156,199,232],k:[87,196,160]};   // 1.22 Keeper:
 // the camera keeps up with her (at this zoom she crosses the screen in half a second); as the cursor it pulls back
 // so the text reads at the size it had in the earlier combat (UAT 10: "the cursor seems a little big")
 {const fc=flyCamSafe;flyCamSafe=function(dt){fc(dt);try{if(SCR.on&&GAME.slice&&PLAYER&&!(GW.over)){const P=PLAYER,C=P.state==='cursor'&&P.cur;
-  const tx=C?C.wx:P.x+P.vx*.18,ty=C?C.wy:P.y+30*PK+P.vy*.08,a=Math.min(1,dt*9);CAM.x=lerp(CAM.x,tx,a);CAM.y=lerp(CAM.y,ty,a);}}catch(e){}};}
+  /* 1.29 (Jason, UAT 13: "the shaking is insane"): it wasn't shake; the camera chased a point ahead of her by her speed, so every
+     swarm zip and cursor hop flung the whole screen sideways. Now: a dead zone (small moves don't move it), a capped look-ahead,
+     a smooth spring with a top speed, and a hard catch-up only if she nears the edge. */
+  const vw=CAM.W/CAM.z,vh=CAM.H/CAM.z,la=x=>Math.max(-vw*.1,Math.min(vw*.1,x));
+  const tx=C?C.wx:P.x+la(P.vx*.12),ty=C?C.wy:P.y+30*PK+Math.max(-vh*.06,Math.min(vh*.06,P.vy*.05));
+  const dz=(d,w)=>Math.abs(d)<w?0:d-Math.sign(d)*w;let dx=dz(tx-CAM.x,vw*.09),dy=dz(ty-CAM.y,vh*.07);
+  const w=6;CAM.fvx=(CAM.fvx||0)+(dx*w*w-2*w*(CAM.fvx||0))*dt;CAM.fvy=(CAM.fvy||0)+(dy*w*w-2*w*(CAM.fvy||0))*dt;
+  const cap=2.4;CAM.fvx=Math.max(-vw*cap,Math.min(vw*cap,CAM.fvx));CAM.fvy=Math.max(-vh*cap,Math.min(vh*cap,CAM.fvy));
+  CAM.x+=CAM.fvx*dt;CAM.y+=CAM.fvy*dt;
+  if(Math.abs(P.x-CAM.x)>vw*.4)CAM.x=lerp(CAM.x,P.x,Math.min(1,dt*10));if(Math.abs(P.y+30*PK-CAM.y)>vh*.38)CAM.y=lerp(CAM.y,P.y+30*PK,Math.min(1,dt*10));}}catch(e){}};}
 // creatures in the code at every scale: rippers that tear out of a word and lash, tentacles hidden in words.
 // Low in the field they are her size; higher up, where she will be bigger, they are bigger.
 function scrFoes(){
@@ -19330,7 +19339,7 @@ function scrFoes(){
   const st=PLAYER;SCR.blocks.forEach((p,i)=>{const near=Math.hypot(p.x-st.x,p.y-st.y)<260,h=near?(i%3?99:i%2?2:7):h32(i*31+5)%100;if(h>=(near?9:20))return;const f=(p.y-rMin)/(rMax-rMin||1),kE=lerp(.125,1,f),S=kE/.62;
     const cells=regionCells(p,0,p.rows.length-1,0,99).filter(q=>q.ch&&q.ch!==' ');if(cells.length<4)return;
     if(h<5){let hx=0,hy=0;for(const q of cells){const [a,b]=slotPos(p,q.r,q.c);hx+=a;hy+=b;}hx/=cells.length;hy/=cells.length;const hp=Math.round(5+5*f);
-      SL2.rippers.push({type:'ripper',home:{p,cells,x:hx,y:hy},x:hx,y:hy,vx:0,vy:0,R:15*S,sc:S,hp,hpMax:hp,st:'lurk',t:Math.random()*3,cd:near?8:0,flash:0,legs:[],lash:null,stag:0,regen:0,dead:0,face:1});}
+      SL2.rippers.push({type:'ripper',home:{p,cells,x:hx,y:hy},x:hx,y:hy,vx:0,vy:0,R:15*S,sc:S,hp,hpMax:hp,st:'lurk',t:Math.random()*3,cd:near?20:0,flash:0,legs:[],lash:null,stag:0,regen:0,dead:0,face:1});}
     else{const t={type:'tentacle',p,cells,hp:Math.round(4+4*f),st:'dormant',t:Math.random()*9,cd:near?8:0,anger:0,nodes:null,dead:0,flash:0,budget:.03,budget0:.03,slice:true};LIFE.push(t);s.tentacles.push(t);}});
 }
 function scrHud(c,P){
@@ -19539,7 +19548,7 @@ function finHit(x0,y0,x1,y1,A){
 // 1.25: the win leads into the NieR-style playable credits (Astra and Gemini's, from the Inner Brain), then the end card
 function finWin(){FIN.on=false;FIN.done=true;FIN.wonAt=NOW;T('finaleWon',1,'jade');FLASH.white=.8;
   setTimeout(()=>{try{startCredits();if(GAME.credits)GAME.credits.finale=true;FIN.credits=true;try{spLog('credits start');}catch(e){}}catch(e){finEndCard();}},3500);}
-{const st=scrTick;scrTick=function(dt){st.apply(this,arguments);if(FIN.credits&&!GAME.credits&&!FIN.carded){FIN.carded=true;try{spLog('credits end');}catch(e){}setTimeout(()=>{try{finEndCard();}catch(e){}},800);}};}
+{const st=scrTick;scrTick=function(dt){st.apply(this,arguments);if(FIN.credits&&!GAME.credits&&!FIN.carded){FIN.carded=true;try{spLog('credits end');}catch(e){}try{spKeep();}catch(e){}setTimeout(()=>{try{finEndCard();}catch(e){}},800);}};}
 function finEndCard(){
   const d=document.createElement('div');d.setAttribute('data-mm','slice-end');
   d.style.cssText='position:absolute;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:rgba(6,12,16,.86);color:#d9f3ec;font:13px ui-monospace,Menlo,monospace;text-align:center;pointer-events:auto;padding:24px';
@@ -19644,11 +19653,28 @@ function spFrame(P){
     let awake=0;for(const c of SL2.rippers||[])if(c.st!=='lurk'&&!c.dead)awake++;
     spLog(`perf ${avg.toFixed(1)}ms avg · p95 ${a[Math.floor(a.length*.95)].toFixed(0)}ms · slow ${SP.slow} · redraws ${SCR.renders||0} · ${sbRegion?sbRegion(P):''} · v${GROW.k.toFixed(2)} · zoom ${CAM.z.toFixed(2)}${SP.far?' far':''} · life ${LIFE.length} · rippers awake ${awake} · motes ${MOTES.length} · state ${P.state}`);
     SP.avg=avg;    try{MM_EV('perf',{avgMs:+avg.toFixed(1)});}catch(e){}
-    SP.fr.length=0;SP.slow=0;SCR.renders=0;}
+    SP.fr.length=0;SP.slow=0;SCR.renders=0;if(NOW-(SP.kept||0)>5){SP.kept=NOW;spKeep();}}
 }
+/* 1.29 (Jason, UAT 13: the end screen covered LOG, Play reloaded the page, and the whole run's log was gone): like Rules Engine's
+   log, it lives on the phone. The current run is kept in localStorage every 5 s and when the page hides or closes, with the
+   last 3 runs; LOG (and the end screen's "Save flight log") writes all of them, newest first, so a reload loses nothing. */
+const SP_KEY='minime.flightlog.v1';
+SP.run={id:Date.now(),v:VERSION,start:new Date().toISOString(),ua:navigator.userAgent,screen:''};
+function spRuns(){try{return JSON.parse(localStorage.getItem(SP_KEY)||'[]');}catch(e){return[];}}
+function spKeep(){try{SP.run.screen=`${CAM.W}x${CAM.H} dpr ${DPR}`;SP.run.saved=new Date().toISOString();
+  const runs=spRuns().filter(r=>r.id!==SP.run.id);let lines=SP.log.slice(-2500);
+  runs.unshift(Object.assign({},SP.run,{lines}));while(runs.length>4)runs.pop();
+  let txt=JSON.stringify(runs);while(txt.length>900000&&runs.length>1){runs.pop();txt=JSON.stringify(runs);}
+  localStorage.setItem(SP_KEY,txt);}catch(e){}}
+function spText(){spKeep();const runs=spRuns();const out=[`WICk Mini-Me flight log · saved ${new Date().toISOString()} · ${runs.length} run(s), newest first`,''];
+  runs.forEach((r,i)=>{out.push(`== RUN ${i+1}${r.id===SP.run.id?' (this one)':''} · ${r.v} · started ${r.start} · last kept ${r.saved||'?'} · ${r.ua}`,`screen ${r.screen} · world=screen`,'');out.push(...(r.lines||[]),'');});
+  return out.join('\n');}
+try{addEventListener('pagehide',spKeep);addEventListener('visibilitychange',()=>{if(document.hidden)spKeep();});
+  addEventListener('error',e=>{try{spLog('error '+(e.message||e.error)+' @'+(e.lineno||''));}catch(x){}});
+  addEventListener('unhandledrejection',e=>{try{spLog('error (promise) '+String(e.reason&&e.reason.message||e.reason));}catch(x){}});
+  window.MM_FLIGHTLOG={text:spText,save:()=>spSave()};}catch(e){}
 function spSave(){
-  const head=[`WICk Mini-Me flight log · ${VERSION} · ${new Date().toISOString()} · ${navigator.userAgent}`,`screen ${CAM.W}x${CAM.H} dpr ${DPR} · world=screen`,''];
-  const blob=new Blob([head.concat(SP.log).join('\n')],{type:'text/plain'}),a=document.createElement('a');
+  const blob=new Blob([spText()],{type:'text/plain'}),a=document.createElement('a');
   a.href=URL.createObjectURL(blob);a.download=`minime-log-${new Date().toISOString().slice(0,16).replace(/[:T]/g,'')}.txt`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},2000);
 }
 function spButton(){if(SP.btn||!ROOT)return;const b=document.createElement('button');b.textContent='LOG';b.setAttribute('data-mm','flight-log');
@@ -19689,8 +19715,11 @@ function alSpark(x,y,big){
   // to be more random"): a hit pulls 2-4 signals down from random pieces of her layers, along circuit routes, to where it landed
   if(!AL.on||!SCR.on||!SB.on||(typeof MIC!=='undefined'&&MIC.on))return;
   if(typeof nwSend==='function'&&NW.on){if(NOW-AL.lastSpark<.22)return;AL.lastSpark=NOW;const n=big?4:2;
-    for(let i=0;i<n;i++){const l=Math.floor(Math.random()*32),k=Math.floor(Math.random()*24),a=nwPiece(l,k),b={x:x+(Math.random()-.5)*CW*6,y:y+(Math.random()-.5)*LH*2};
-      nwSend(a,b,i%2?NW_C.ice:NW_C.amber,()=>nwPop(b,NW_C.white,big?1:.7),{delay:i*.06});}
+    // 1.29 (Jason: "the white line straight up through the play field super consistently"): the 1.28 signals came down from her
+    // layers far above, and their last leg fell straight down her column. Now they come in from random words near her, any direction.
+    const R=CAM.W/CAM.z*.45,near=[];for(const p of SCR.blocks){const cx=p.x+p.w/2,cy=p.y+p.h/2,d=Math.hypot(cx-x,cy-y);if(d>R*.25&&d<R)near.push(p);if(near.length>60)break;}
+    for(let i=0;i<n&&near.length;i++){const p=near[Math.floor(Math.random()*near.length)],a={x:p.x+Math.random()*p.w,y:p.y+p.h/2},b={x:x+(Math.random()-.5)*CW*2,y:y+(Math.random()-.5)*LH};
+      nwSend(a,b,i%2?NW_C.ice:NW_C.amber,()=>nwPop(b,NW_C.white,big?1:.7),{delay:i*.07,straight:true,speed:2600});}
     return;}
   if(true)return;
   if(NOW-AL.lastSpark<(big?.15:.33)||AL.sparks.length>=14)return;AL.lastSpark=NOW;
@@ -20055,7 +20084,25 @@ const RIP={maxHunt:3,lose:3,maxT:25};
 {const sh=shake;shake=function(n,dx,dy){if(SCR.on){const k=Math.min(1,1.2/Math.max(.2,CAM.z));return sh(n*k,(dx||0)*k,(dy||0)*k);}return sh.apply(this,arguments);};}
 function bitsCanRise(){return typeof MIC!=='undefined'&&MIC.on&&!MIC.busy&&MIC.on.kind!=='rebuild';}
 {const st=sliceTick;sliceTick=function(){try{if(SCR.on&&bitsCanRise()&&IN.pressed('dodge',.14,NOW)){IN.consume('dodge');if(micTryRise(PLAYER)){shake(6,0,1);T('bitsRise',1,'ice');}}}catch(e){}return st.apply(this,arguments);};}
-{const pm=padMeaning;padMeaning=function(key){const r=pm.apply(this,arguments);try{if(SCR.on&&key==='dodge'&&r&&typeof MIC!=='undefined'&&MIC.on)r.label=MIC.on.kind==='rebuild'?'DIVE':'UP';}catch(e){}return r;};}
+{const pm=padMeaning;padMeaning=function(key){const r=pm.apply(this,arguments);try{if(SCR.on&&key==='dodge'&&r&&typeof MIC!=='undefined'&&MIC.on)r.label=MIC.on.kind==='rebuild'?'DIVE':'UP';}catch(e){}
+  try{if(r&&GAME.credits&&GAME.credits.phase===4&&typeof CR127!=='undefined'&&CR127){if(key==='attack')r.label='YES';else if(key==='heavy')r.label='ALONE';}}catch(e){}   /* 1.29 (UAT 13: "how do I click Y?"): the offer's buttons say what they do */return r;};}
+
+// ════════════════════════════════════════════════════════════════
+//  1.29 · the fighting camera (Jason, UAT 13: "the shaking is insane"; "a much smarter camera for the two kinds of fighting
+//  is extremely important")
+//  The "shake" was the camera: at the start zoom a swarm zip covers more than a screen width, and the old combat camera then
+//  yanked the view to keep her inside its margins (headless: up to 785 px in one frame). Now in the screen world:
+//  · the old combat camera stands down (the world's own follow camera, with its dead zone and spring, does the work)
+//  · while she fights, the camera eases back until her zip range fits on screen, and holds it 2 s after the fight,
+//    so the whole swarm reads and her zips cross the screen instead of flinging it
+// ════════════════════════════════════════════════════════════════
+const FC={k:1,hold:0};
+{const cc=combatCamera;combatCamera=function(p,dt){if(SCR.on&&!(FIN.on||FIN.done)){p.combatCam=CAM.x;return;}return cc.apply(this,arguments);};}
+{const sz=sliceZoom;sliceZoom=function(P,climbing){const z=sz.apply(this,arguments);if(!SCR.on||!P||FIN.on||FIN.done||P.state==='cursor')return z;
+  const fighting=(P.combatT||0)>0||SW.lock||SW.zip;if(fighting)FC.hold=NOW+2;
+  const zNow=CAM.z/Math.max(.05,FC.k),want=NOW<FC.hold?Math.max(.2,Math.min(1,CAM.W/(2.6*swRange(P)*zNow))):1;   // CAM.z without this factor
+  FC.k+=(want-FC.k)*Math.min(1,(want<FC.k?2.2:1.1)*(1/60));   // ease out quickly into a fight, back in slowly
+  return z*FC.k;};}
 
 const MMLIB={};
 /* WickBand 0.1: the living songbook for Rules Engine, WICk, the games and Mini-Me.
