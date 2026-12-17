@@ -7,6 +7,7 @@ Every release is kept in this repository's history. A new version never overwrit
 
 | Version | What changed | Play | Code |
 |---|---|---|---|
+| v5.44 | Rules Engine v5.44: opening from her emitter and your tap, real hello, knuckled pointing hand | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/2f6f433c88/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/2f6f433c88/index.html) |
 | v5.43 | Rules Engine v5.43: waking up rebuilt, less startup stutter | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/0c1545ee7d/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/0c1545ee7d/index.html) |
 | v5.42 | Rules Engine v5.42: she really types on her keyboard; steadier core at the top | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/1de9fd8c9c/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/1de9fd8c9c/index.html) |
 | v5.41 | Rules Engine v5.41: her keyboard can't get stuck open | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/bafb817537/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/bafb817537/index.html) |
