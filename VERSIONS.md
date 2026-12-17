@@ -7,6 +7,7 @@ Every release is kept in this repository's history. A new version never overwrit
 
 | Version | What changed | Play | Code |
 |---|---|---|---|
+| v5.39 | Rules Engine v5.39: ethereal balls of light, floor scoops, spaced Mini-Me | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/dc6b22d37d/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/dc6b22d37d/index.html) |
 | v5.38 | Rules Engine v5.38: no dark panel over her, chasing balls of light, she leaves her own Deck | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/2baf495385/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/2baf495385/index.html) |
 | v5.37 | Rules Engine v5.37: one sound card, spark throws, steady field, inhermind | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/71805271ca/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/71805271ca/index.html) |
 | v5.36 | Rules Engine v5.36: balls of light, built sentences, calmer 20Q | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/3da42366e7/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/3da42366e7/index.html) |
