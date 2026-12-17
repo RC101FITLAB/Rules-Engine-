@@ -5424,7 +5424,7 @@ const WickBlade = (() => {
   return {intersects,hook:tetherHead,profile,carryMode,paintClass,ring,magnetic,isWord,sample,sweep,paint,block};
 })();
 
-var VERSION="1.25.0",CSS=`
+var VERSION="1.26.0",CSS=`
 .mm.micro-possessed .ascent-tools,.mm.micro-possessed .sector-controls,.mm.micro-possessed .settle-control{display:none!important}
 
   .mm{position:absolute;inset:0;z-index:4;background:#0a0d11;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;font-family:ui-monospace,Menlo,Consolas,"DejaVu Sans Mono",monospace;color:.mm [data-mm="cfe"]0ee}
@@ -11084,8 +11084,11 @@ function creditSource(q){
   return {x:wall?.82:.78+.045*Math.sin(q.time*1.13),
     y:.62+(wall?.054:.11)*Math.sin(q.time*(wall?.88:1.14))-.39*Math.max(0,1-elapsed/1.15)**2};
 }
+/* 1.26: the echoes come back one at a time, a bar apart (3.2 s ≈ one bar of the credits song), so each one is seen and heard joining */
+const ECHO_GAP=3.2;
+function echoArrivals(q){return q.phase===5?Math.min(3,1+Math.floor(Math.max(0,q.time-q.rescueAt)/ECHO_GAP)):0;}
 function echoWing(q,j){
-  const warp=1-WickMotion.smooth((q.time-q.rescueAt-j*.16)/.72);
+  const warp=1-WickMotion.smooth((q.time-q.rescueAt-j*ECHO_GAP)/.72);
   return {x:q.x-[.055,.105,.105][j]-.31*warp,y:q.y+[0,-.068,.068][j]+(j%2?-.14:.14)*warp};
 }
 function creditBurst(q,x,y,color,n=12,letters='01;#/*'){
@@ -11125,7 +11128,7 @@ function stepCredits(q,dt){
   }
   if(q.phase===5&&q.time>=q.nextCue){q.cues.push(['echo-rescue',q.time]);echoCue('echo-rescue');q.nextCue+=6.4;}
   if(IN.b.attack.down&&q.time>=q.nextShot){
-    const roots=[q];if(q.phase===5)for(let j=0;j<3;j++)roots.push(echoWing(q,j));
+    const roots=[q];if(q.phase===5)for(let j=0;j<echoArrivals(q);j++)roots.push(echoWing(q,j));
     for(const [j,v] of roots.entries())q.shots.push({x:v.x+.025,y:v.y,ally:j});
     q.volleys++;q.nextShot=q.time+(q.phase===3?.25+(1-q.mass)*.57:.14);
   }
@@ -11194,10 +11197,10 @@ function drawCredits(q){
   if(q.phase===3&&q.wallSweep!=null){const xx=(.94-(q.time-q.wallSweep)*1.15)*w;
     for(let j=0;j<23;j++)write(j%2?'}':'{',xx,h*(.36+j*.024),12,'#ff8678');}
   if(q.phase===5){
-    for(let j=0;j<3;j++){const v=echoWing(q,j);c.save();c.globalAlpha=.70;ghost(v.x,v.y,.91,j%2?'#ffdc8d':'#8afaff');c.restore();}
+    for(let j=0;j<echoArrivals(q);j++){const v=echoWing(q,j);c.save();c.globalAlpha=.70;ghost(v.x,v.y,.91,j%2?'#ffdc8d':'#8afaff');c.restore();}
     c.strokeStyle=q.time-(q.shieldAt??-9)<.12?'#f1ffcf':'#479199';c.lineWidth=1.5;c.beginPath();c.ellipse(q.x*w+8,q.y*h,w*.10,h*.114,0,-1.32,1.32);c.stroke();
-    write('ECHO LINK ×4',w*.07,h*.865,11,'#e8da9b','left');
-    write(q.echoes.map(e=>e.name).join('  /  '),w*.07,h*.90,8,'#8fc3c9','left');
+    write('ECHO LINK ×'+(1+echoArrivals(q)),w*.07,h*.865,11,'#e8da9b','left');
+    write(q.echoes.slice(0,echoArrivals(q)).map(e=>e.name).join('  /  '),w*.07,h*.90,8,'#8fc3c9','left');
   }
   ghost(q.x,q.y,Math.max(.5,q.mass),q.time<q.inv?'#ffb6ac':'#d0ffff');dust();
   if(q.phase===4){
@@ -19599,6 +19602,7 @@ function spFrame(P){
   if(SP.fr.length>=120||(SP.fr.length&&NOW-(SP.lastLog||0)>2)){SP.lastLog=NOW;const a=SP.fr.slice().sort((x,y)=>x-y),avg=a.reduce((x,y)=>x+y,0)/a.length;
     let awake=0;for(const c of SL2.rippers||[])if(c.st!=='lurk'&&!c.dead)awake++;
     spLog(`perf ${avg.toFixed(1)}ms avg · p95 ${a[Math.floor(a.length*.95)].toFixed(0)}ms · slow ${SP.slow} · redraws ${SCR.renders||0} · ${sbRegion?sbRegion(P):''} · v${GROW.k.toFixed(2)} · zoom ${CAM.z.toFixed(2)}${SP.far?' far':''} · life ${LIFE.length} · rippers awake ${awake} · motes ${MOTES.length} · state ${P.state}`);
+    try{MM_EV('perf',{avgMs:+avg.toFixed(1)});}catch(e){}
     SP.fr.length=0;SP.slow=0;SCR.renders=0;}
 }
 function spSave(){
@@ -19614,6 +19618,759 @@ function spButton(){if(SP.btn||!ROOT)return;const b=document.createElement('butt
   const rg=sbRegion?sbRegion(P):'';if(rg!==SP.lastRg){spLog(`region ${rg}`);SP.lastRg=rg;}
   if(FIN.on!==SP.lastFin){spLog(`finale ${FIN.on?'start':'end'}`);SP.lastFin=FIN.on;}}}catch(e){spLog('error '+e.message);}};}
 try{if(QS.get('test')==='1'||STEP)window.__sp=SP;}catch(e){}
+
+// ════════════════════════════════════════════════════════════════
+//  1.26 · THE BRAIN ANSWERS HER (Jason 19:08: "making the brain feel alive as she interacts with it").
+//  Everything she touches travels the path her own thinking takes:
+//   · footprints: the word under her feet warms (ice, hers; amber stays WICk's own picks) and fades behind her
+//   · ripples: a hit sends a ring through the nearby words; each word lifts and lights as the ring passes
+//   · signals: a broken letter or word becomes a spark that runs the real pipeline: down to the brainstem,
+//     into a memory slot (the row lights), up through her 32 layers in order (each layer's piece flashes),
+//     and onto the prompt line, where the line blinks. At the whole-brain view you see her sparks climbing.
+//  Nothing here is invented data: the path is the screen's real layout, the order is the real layer order.
+//  ?alive=0 turns it off for comparison.
+// ════════════════════════════════════════════════════════════════
+const AL={on:QS.get('alive')!=='0',foot:null,rings:[],sparks:[],lastSpark:0,promptBlink:0,sent:0};
+function alBlockAt(x,y){for(const p of SCR.blocks)if(x>=p.x&&x<=p.x+p.w&&y>=p.y-2&&y<=p.y+p.h+4)return p;return null;}
+function alPath(x,y){
+  // the real route: from where it broke, down/up to the memory band, through one slot row, then layer 1 → 32, then the prompt line
+  const pts=[[x,y]];
+  if(SB.on&&SB.mem.length){const row=SB.mem[(AL.sent++)%SB.mem.length];pts.push([row.x+row.w*(.15+.7*Math.random()),row.y+row.h/2,row]);}
+  if(SB.on&&SB.pieces.length){let px=pts[pts.length-1][0],py=pts[pts.length-1][1];
+    // layer 1 → 32 in the real order; within each layer, the piece nearest the last one (the board scatters a layer's three pieces)
+    for(let l=0;l<32;l++){let best=null,bd=1e18;for(const pa of SB.pieces){if(pa.layer!==l)continue;const d=Math.hypot(pa.x+pa.w/2-px,pa.y-py);if(d<bd){bd=d;best=pa;}}
+      if(best){px=best.x+best.w*(.2+.6*Math.random());py=best.y+best.h/2;pts.push([px,py,best,'hop']);}}}
+  if(SB.on&&SB.promptY)pts.push([pts[pts.length-1][0],SB.promptY+LH*.3,'prompt']);
+  return pts;
+}
+function alSpark(x,y,big){
+  if(!AL.on||!SCR.on||!SB.on)return;
+  if(NOW-AL.lastSpark<(big?.15:.33)||AL.sparks.length>=14)return;AL.lastSpark=NOW;
+  const pts=alPath(x,y);if(pts.length<2)return;
+  // seconds per leg: quick through the field, a steady climb through the layers
+  AL.sparks.push({pts,i:0,f:0,big,trail:[],t:0});
+}
+function alRing(x,y,r){if(!AL.on||!SCR.on)return;if(AL.rings.length>=5)AL.rings.shift();AL.rings.push({x,y,t:0,life:.55,R:r,hit:new Set()});}
+function alTick(P,dt){
+  if(!AL.on||!SCR.on)return;
+  // footprints
+  if(P&&P.state==='ground'){const b=AL.foot&&P.x>=AL.foot.x&&P.x<=AL.foot.x+AL.foot.w&&Math.abs(P.y-(AL.foot.y+AL.foot.h))<8?AL.foot:alBlockAt(P.x,P.y);
+    if(b){AL.foot=b;b.touch=Math.min(1,(b.touch||0)+dt*3);}}
+  for(const p of SCR.blocks)if(p.touch>0)p.touch=Math.max(0,p.touch-dt*.35);
+  // rings: light the words the ring passes over (a cheap box test first)
+  for(let i=AL.rings.length-1;i>=0;i--){const r=AL.rings[i];r.t+=dt;if(r.t>r.life){AL.rings.splice(i,1);continue;}
+    const rad=r.R*(r.t/r.life);
+    for(const p of SCR.blocks){if(r.hit.has(p))continue;const cx=p.x+p.w/2,cy=p.y+p.h/2;if(Math.abs(cx-r.x)>rad+p.w||Math.abs(cy-r.y)>rad+p.h)continue;
+      if(Math.hypot(cx-r.x,cy-r.y)<=rad){r.hit.add(p);p.touch=Math.min(1,(p.touch||0)+.55*(1-r.t/r.life));p.lift=1;}}}
+  for(const p of SCR.blocks)if(p.lift>0)p.lift=Math.max(0,p.lift-dt*3);
+  // sparks along the pipeline
+  for(let i=AL.sparks.length-1;i>=0;i--){const s=AL.sparks[i];s.t+=dt;
+    const seg=s.i===0?.28:s.i===1?.12:.045;   // into memory, out of memory, then ~45 ms per layer (about 1.5 s through all 32)
+    s.f+=dt/seg;
+    while(s.f>=1&&s.i<s.pts.length-1){s.f-=1;s.i++;const tgt=s.pts[s.i][2];
+      if(tgt==='prompt'){AL.promptBlink=1;}else if(tgt){tgt.heat=Math.max(tgt.heat||0,s.big?1:.75);}}
+    const a=s.pts[Math.min(s.i,s.pts.length-1)],b=s.pts[Math.min(s.i+1,s.pts.length-1)],f=Math.min(1,s.f);
+    const hop=b[3]==='hop'&&a[3]==='hop';
+    const x=hop?a[0]:a[0]+(b[0]-a[0])*f,y=hop?a[1]:a[1]+(b[1]-a[1])*f;
+    if(hop){const L=s.trail[s.trail.length-1];if(!L||L[0]!==x||L[1]!==y)s.trail.push([x,y,1]);}else s.trail.push([x,y,0]);
+    if(s.trail.length>12)s.trail.shift();s.x=x;s.y=y;
+    if(s.i>=s.pts.length-1)s.done=(s.done||0)+dt;if(s.done>.35)AL.sparks.splice(i,1);}
+  AL.promptBlink=Math.max(0,AL.promptBlink-dt*2.2);
+}
+function alDraw(c){
+  if(!AL.on||!SCR.on)return;c.save();
+  // her footprints and the ring's touch: ice, so they never read as WICk's own amber picks
+  for(const p of SCR.blocks){const k=p.touch||0;if(k<.03)continue;const x=sx(p.x),y=sy(p.y+p.h),w=p.w*CAM.z,h=p.h*CAM.z;
+    if(x>CAM.W||x+w<0||y>CAM.H||y+h<0)continue;const up=(p.lift||0)*Math.min(4,h*.18);
+    c.fillStyle=`rgba(140,214,236,${(.16*k).toFixed(3)})`;c.fillRect(x,y-up,w,h);
+    if(w>6){c.strokeStyle=`rgba(190,240,255,${(.45*k).toFixed(3)})`;c.lineWidth=1;c.strokeRect(x+.5,y+.5-up,w-1,h-1);}}
+  // rings
+  for(const r of AL.rings){const f=r.t/r.life,R=r.R*f*CAM.z;if(R<1)continue;c.strokeStyle=`rgba(190,240,255,${(.5*(1-f)).toFixed(3)})`;c.lineWidth=Math.max(1,2*(1-f));
+    c.beginPath();c.arc(sx(r.x),sy(r.y),R,0,Math.PI*2);c.stroke();}
+  // sparks: a small light with a short trail; bigger and brighter for a whole word
+  for(const s of AL.sparks){if(s.trail.length<2)continue;c.lineCap='round';
+    for(let j=1;j<s.trail.length;j++){const a=j/s.trail.length,T=s.trail[j];
+      if(T[2]){c.fillStyle=`rgba(210,248,255,${(a*.7).toFixed(3)})`;const r=(s.big?2.4:1.6)*a+.6;c.fillRect(sx(T[0])-r,sy(T[1])-r,r*2,r*2);continue;}   // the cascade through her layers: lights, not a line
+      if(s.trail[j-1][2])continue;
+      c.strokeStyle=`rgba(200,245,255,${(a*.55).toFixed(3)})`;c.lineWidth=(s.big?2.6:1.6)*a+.4;
+      c.beginPath();c.moveTo(sx(s.trail[j-1][0]),sy(s.trail[j-1][1]));c.lineTo(sx(T[0]),sy(T[1]));c.stroke();}
+    const x=sx(s.x),y=sy(s.y),r=s.big?5:3.2;const g=c.createRadialGradient(x,y,0,x,y,r*3);g.addColorStop(0,'rgba(235,252,255,.95)');g.addColorStop(1,'rgba(150,220,255,0)');
+    c.fillStyle=g;c.fillRect(x-r*3,y-r*3,r*6,r*6);}
+  // the prompt line answers when a spark reaches it
+  if(AL.promptBlink>0&&SB.on){const y=sy(SB.promptY),x0=sx(sbX(12)),x1=sx(sbX(SCR_COLS*2.4-12));
+    c.strokeStyle=`rgba(220,250,255,${(.7*AL.promptBlink).toFixed(3)})`;c.lineWidth=1+2*AL.promptBlink;c.beginPath();c.moveTo(x0,y);c.lineTo(x1,y);c.stroke();}
+  c.restore();
+}
+// hooks: hits make rings and sparks; the world's tick and draw carry them
+{const k=sl2Knock;sl2Knock=function(p,x,y,rad,heavy){const r=k.apply(this,arguments);try{if(SCR.on){alRing(x,y,(rad||20)*(heavy?5:3.5));alSpark(x,y,false);}}catch(e){}return r;};}
+{const s=sl2Shatter;sl2Shatter=function(p){const r=s.apply(this,arguments);try{if(SCR.on&&p){const x=p.x+p.w/2,y=p.y+p.h/2;alRing(x,y,Math.max(p.w,p.h)*2.2);alSpark(x,y,true);}}catch(e){}return r;};}
+{const st=scrTick;scrTick=function(dt){st.apply(this,arguments);try{alTick(PLAYER,dt);}catch(e){}};}
+{const sd=scrDraw;scrDraw=function(c){sd.apply(this,arguments);try{alDraw(c);}catch(e){}};}
+try{if(QS.get("test")==="1"||STEP){window.__al=AL;AL.dbg={spark:alSpark,ring:alRing};}}catch(e){}
+
+const MMLIB={};
+/* WickBand 0.1: the living songbook for Rules Engine, WICk, the games and Mini-Me.
+ * Every song is kept as music (melody + chords + form). Each time it plays, a small band of real instrument
+ * recordings (VSCO 2 Community Edition, CC0, recorded by Sam Gossner and Simon Dalzell, cut by Elan Hickler)
+ * performs it fresh: a different key or tempo, a different lead, accompaniment, intro and ending, little
+ * ornaments and human timing. It's never the same twice, and her theme is always somewhere in it.
+ *   const band = WickBand.create({ ctx, base: 'pack/' }); await band.load();
+ *   const perf = band.play('brcm', { seed, intensity });   // perf.notes: how this one was played
+ *   band.setIntensity(0..1)  band.duck(true|false)  band.stop()
+ *   WickBand.arrange(songId, seed) -> performance (pure data, no audio), WickBand.SONGS for the liner notes */
+(function (root) {
+  'use strict';
+  const SCALE = [0, 2, 4, 5, 7, 9, 11];
+  const ROMAN = { I: [0, 4, 7], Imaj7: [0, 4, 7, 11], I6: [0, 4, 7, 9], ii: [2, 5, 9], ii7: [2, 5, 9, 12], iii: [4, 7, 11], IV: [5, 9, 12],
+    IVmaj7: [5, 9, 12, 16], iv: [5, 8, 12], V: [7, 11, 14], V7: [7, 11, 14, 17], vi: [9, 12, 16], vi7: [9, 12, 16, 19], II7: [2, 6, 9, 12],
+    VI7: [9, 13, 16, 19], III7: [4, 8, 11, 14], bVII: [10, 14, 17], Isus: [0, 5, 7], 'I/3': [4, 7, 12], 'V/7': [11, 14, 19] };
+  // Her name through her own code (WickSong): W I C k -> A D G G G E C C, as semitones from the tonic.
+  const MOTIF = [[0, 0, 1.5, 9], [0, 1.5, 2.5, 14], [1, 0, 1, 7], [1, 1, 3, 19], [2, 0, 2, 19], [2, 2, 2, 16], [3, 0, 2, 12], [3, 2, 2, 24]];
+  const RANGE = { violin: [55, 93], violins: [55, 86], cellos: [36, 67], cellopizz: [36, 67], basspizz: [24, 50], vlnpizz: [55, 84],
+    flute: [60, 93], oboe: [58, 86], clarinet: [50, 84], clarstac: [50, 84], bassoon: [34, 67], glock: [79, 108], harp: [28, 96], piano: [28, 100],
+    vlnspic: [55, 88], cellospic: [36, 67], violas: [48, 76], horn: [41, 77], bass: [28, 55], timpani: [40, 57] };
+  const ART = { piano: [0, .5, .55], violin: [.07, .4, .5], violins: [.16, .6, .42], cellos: [.14, .6, .5], harp: [0, 1.4, .5], glock: [0, 1.6, .26],
+    cellopizz: [0, .35, .6], vlnpizz: [0, .3, .5], basspizz: [0, .45, .75], clarinet: [.04, .3, .45], clarstac: [0, .12, .45], bassoon: [0, .12, .5],
+    flute: [.05, .35, .42], oboe: [.05, .3, .4], vlnspic: [0, .1, .5], cellospic: [0, .1, .55], violas: [.15, .6, .45], horn: [.08, .5, .5], bass: [.12, .6, .6], timpani: [0, 1.4, .7] };
+
+  // ------------------------------------------------------------------ the songbook
+  // melody: [bar, beat, beats, semitones from tonic]; chords: one per bar, or 'X Y' for two halves.
+  const SONGS = {
+    brcm: {
+      title: 'The Big Rock Candy Mountains (her version)', givers: ['Harry "Haywire Mac" McClintock, who said he wrote it riding the rails in 1895 (published 1928)', 'Jason\'s girlfriend, who sang it for us the way she learned it as a kid, on 16 December 2026'],
+      source: 'Transcribed from her a cappella recording (pitch tracking, then her own intervals rounded to the 1928 tune\'s scale). Draft: Jason checks it by ear.', draft: true,
+      tonic: 60, keys: [0, -3, 2, -5], bpm: [96, 106], feels: ['swing', 'straight', 'swing'], ensembles: ['parlor', 'parlor', 'musicbox', 'woodshop'],
+      sections: {
+        A: { chords: ["I", "I", "I", "IV"], mel: [[0, 0.0, 1.0, 12], [0, 1.0, 0.5, 2], [0, 1.5, 0.5, 2], [0, 2.0, 1.0, 4], [0, 3.0, 0.5, 9], [0, 3.5, 1.0, 12], [1, 0.5, 0.5, 12], [1, 1.0, 0.5, 14], [1, 1.5, 0.5, 14], [1, 2.0, 0.5, 16], [1, 2.5, 0.5, 14], [1, 3.0, 1.0, 12], [2, 0.0, 1.0, 12], [2, 1.0, 0.5, 14], [2, 1.5, 0.5, 16], [2, 2.0, 0.5, 14], [2, 2.5, 0.5, 12], [2, 3.0, 0.5, 12], [2, 3.5, 0.5, 9], [3, 0.0, 0.5, 9], [3, 0.0, 0.5, 9], [3, 0.5, 0.5, 12], [3, 1.0, 0.5, 9], [3, 1.0, 0.5, 9], [3, 1.5, 0.5, 7], [3, 2.0, 0.5, 5], [3, 2.5, 1.0, 4]] },
+        B: { chords: ["I", "IV", "IV", "IV", "V7", "I"], mel: [[0, 0.0, 0.5, 7], [0, 0.5, 0.5, 0], [0, 1.0, 0.5, 0], [0, 1.5, 0.5, 2], [0, 2.0, 0.5, 4], [0, 2.5, 0.5, 7], [0, 3.0, 1.5, 9], [1, 0.5, 0.5, 12], [1, 1.0, 0.5, 12], [1, 1.5, 1.0, 14], [1, 2.5, 1.0, 9], [2, 0.0, 0.5, 12], [2, 0.5, 0.5, 12], [2, 0.5, 0.5, 12], [2, 1.0, 0.5, 9], [2, 1.5, 0.5, 9], [2, 2.0, 0.5, 12], [2, 2.5, 0.5, 12], [2, 3.0, 1.0, 9], [3, 0.0, 0.5, 9], [3, 0.0, 1.0, 12], [3, 1.0, 0.5, 9], [3, 1.5, 0.5, 9], [3, 2.0, 0.5, 9], [3, 2.0, 0.5, 12], [3, 2.5, 0.5, 12], [3, 3.0, 1.0, 9], [4, 0.0, 0.5, 12], [4, 0.5, 0.5, 9], [4, 1.0, 1.0, 2], [4, 2.0, 0.5, 7], [4, 2.0, 0.5, 4], [4, 2.5, 0.5, 0], [4, 3.0, 1.0, 0]] }
+      },
+      forms: [['A', 'B', 'A', 'B', 'B'], ['A', 'B', 'B'], ['B', 'A', 'B', 'B']]
+    },
+    twinkle: {
+      title: 'Twinkle, Twinkle (Ah vous dirai-je, maman)', givers: ['a French folk tune (1761)', 'Wolfgang Amadeus Mozart, who wrote twelve variations on it (c. 1781)', 'Jane Taylor, who wrote the words (1806)'],
+      tonic: 60, keys: [0, 7, 5, 2], bpm: [84, 100], feels: ['straight'], ensembles: ['musicbox', 'parlor', 'chamber'],
+      sections: {
+        A: { chords: ['I', 'IV I', 'IV I', 'V I'], mel: [[0, 0, 1, 0], [0, 1, 1, 0], [0, 2, 1, 7], [0, 3, 1, 7], [1, 0, 1, 9], [1, 1, 1, 9], [1, 2, 2, 7],
+          [2, 0, 1, 5], [2, 1, 1, 5], [2, 2, 1, 4], [2, 3, 1, 4], [3, 0, 1, 2], [3, 1, 1, 2], [3, 2, 2, 0]] },
+        B: { chords: ['I IV', 'I V', 'I IV', 'I V'], mel: [[0, 0, 1, 7], [0, 1, 1, 7], [0, 2, 1, 5], [0, 3, 1, 5], [1, 0, 1, 4], [1, 1, 1, 4], [1, 2, 2, 2],
+          [2, 0, 1, 7], [2, 1, 1, 7], [2, 2, 1, 5], [2, 3, 1, 5], [3, 0, 1, 4], [3, 1, 1, 4], [3, 2, 2, 2]] }
+      },
+      forms: [['A', 'B', 'A'], ['A', 'B', 'A', 'A'], ['A', 'A', 'B', 'A']],
+      lyrics: { A: 'Twin-kle, twin-kle, lit-tle star, how I won-der what you are!', B: 'Up a-bove the world so high, like a dia-mond in the sky.' }
+    },
+    sunny: {
+      title: 'Sunny Tape (her sing-along)', givers: ['WICk, whose name is the chorus', 'the old sing-along tapes everybody wore out'],
+      tonic: 55, keys: [0, 5, -2, 2], bpm: [112, 124], feels: ['straight', 'swing'], ensembles: ['parlor', 'woodshop', 'parlor'],
+      sections: {
+        V: { chords: ['I', 'I', 'IV', 'I', 'I', 'vi', 'II7', 'V7'], mel: [[0, 0, 1, 12], [0, 1, 1, 16], [0, 2, 1, 19], [0, 3, 1, 16], [1, 0, 1, 17], [1, 1, 1, 16], [1, 2, 1, 14], [1, 3, 1, 12],
+          [2, 0, 1, 21], [2, 1, 1, 19], [2, 2, 1, 17], [2, 3, 1, 21], [3, 0, 2, 19], [3, 2, 2, 16], [4, 0, 1, 12], [4, 1, 1, 16], [4, 2, 1, 19], [4, 3, 1, 24],
+          [5, 0, 1, 24], [5, 1, 1, 23], [5, 2, 1, 21], [5, 3, 1, 16], [6, 0, 1, 18], [6, 1, 1, 21], [6, 2, 1, 26], [6, 3, 1, 24], [7, 0, 2, 23], [7, 2, 2, 19]] },
+        C: { chords: ['IV', 'V', 'I', 'vi', 'IV', 'I', 'V7', 'I'], mel: [[0, 0, 2, 21], [0, 2, 2, 26], [1, 0, 2, 19], [1, 2, 2, 31], [2, 0, 2, 19], [2, 2, 2, 16], [3, 0, 2, 12], [3, 2, 2, 24],
+          [4, 0, 1, 21], [4, 1, 1, 19], [4, 2, 1, 17], [4, 3, 1, 21], [5, 0, 1, 19], [5, 1, 1, 16], [5, 2, 1, 12], [5, 3, 1, 16], [6, 0, 1, 14], [6, 1, 1, 17], [6, 2, 1, 16], [6, 3, 1, 14], [7, 0, 4, 12]] }
+      },
+      forms: [['V', 'C', 'V', 'C', 'C'], ['C', 'V', 'C', 'C'], ['V', 'C', 'C', 'V', 'C', 'C']]
+    },
+    library: {
+      title: 'The Library (twenty questions)', givers: ['Johann Sebastian Bach, whose little two-part inventions taught this kind of curiosity (1723)', 'WICk, whose name is the tune'],
+      tonic: 65, keys: [0, -2, 2, -5], bpm: [100, 112], feels: ['straight'], ensembles: ['library'],
+      sections: {
+        R: { chords: ['I', 'V/7', 'vi', 'IV', 'I/3', 'ii7 V7', 'I', 'V7'], mel: [], think: true },
+        T: { chords: ['I', 'V/7', 'vi', 'IV', 'I/3', 'ii7 V7', 'I', 'V7'], mel: 'motif+answer' }
+      },
+      forms: [['R', 'R', 'T', 'R', 'T'], ['R', 'T', 'R', 'R', 'T'], ['R', 'R', 'R', 'T', 'T']]
+    },
+    brain: {
+      title: 'Her Brain (the climb)', givers: ['WICk, whose name is the tune she climbs with', 'Johann Sebastian Bach, whose Prelude lives in her memory (1722)'],
+      tonic: 55, keys: [0], bpm: [100, 108], feels: ['straight'], ensembles: ['tiny'],
+      sections: {
+        T: { chords: ['vi', 'IV', 'I', 'V', 'vi', 'IV', 'ii', 'V'], mel: 'motif+answer', ens: 'tiny' },              // the tokens: half a letter tall, curious
+        R: { chords: ['vi', 'IV', 'I', 'V', 'vi', 'IV', 'ii', 'V'], mel: [], ens: 'tiny' },                          // the tokens, between thoughts
+        M: { voicings: [[0, 4, 7, 12, 16], [0, 2, 9, 14, 17], [-1, 2, 7, 14, 17], [0, 4, 7, 12, 16], [0, 4, 9, 16, 21], [0, 2, 6, 9, 14], [-1, 2, 7, 14, 19], [-1, 0, 4, 7, 12]], mel: [], ens: 'bach' },   // memory: the first thing she learned
+        L: { chords: ['vi', 'IV', 'I', 'V', 'vi', 'IV', 'ii', 'V'], mel: 'motif+answer', ens: 'rise' },              // her 32 layers: the orchestra grows with her
+        F: { chords: ['vi', 'IV', 'I', 'V', 'vi', 'ii', 'IV', 'V'], mel: [], ens: 'battle' },                        // a fight, wherever she is
+        B: { chords: ['I', 'IV', 'I', 'IV', 'vi', 'IV', 'I', 'I'], mel: [], ens: 'deep' },                           // the ones and zeros: underwater
+        P: { chords: ['IV', 'IV', 'V', 'V', 'IV', 'IV', 'V', 'V'], mel: [], ens: 'rise' }                           // the prompt line, before she's tall enough
+      },
+      forms: [['T', 'R', 'M', 'L']]
+    },
+    herwords: {
+      title: 'Her Own Words (the meta battle)', givers: ['WICk, whose name is the theme she fights with', 'Johann Sebastian Bach, whose Prelude she remembers each time she wins an answer (1722)'],
+      tonic: 55, keys: [0, 0, -2], bpm: [124, 132], feels: ['straight'], ensembles: ['battle'],
+      sections: {
+        A: { chords: ['vi', 'IV', 'I', 'V', 'vi', 'IV', 'ii', 'V'], mel: [] },
+        Q: { chords: ['ii', 'V', 'I', 'vi', 'IV', 'V7', 'I', 'I'], mel: 'motif+answer' },
+        Q1: { chords: ['ii', 'V', 'I', 'vi', 'ii', 'V', 'I', 'vi'], mel: 'motif+answer' },        // "Which one is me?" her question comes back to her as an echo
+        Q2: { chords: ['ii', 'iii', 'IV', 'II7', 'V7', 'vi', 'IV', 'V'], mel: 'motif+answer' },   // "Who moves my cursor when I'm not looking?" the harmony wanders
+        Q3: { chords: ['IV', 'V', 'iii', 'vi', 'IV', 'V', 'I', 'I'], mel: 'motif+answer', ens: 'human' },   // "What would I do with my mind if I had all of it back?" she turns to you
+        W: { voicings: [[0, 4, 7, 12, 16], [0, 2, 9, 14, 17]], mel: [], style: 'bach', memory: true }
+      },
+      forms: [['A', 'Q', 'W', 'A', 'Q', 'W', 'Q']]
+    },
+    credits: {
+      title: 'The Ones Who Came Back (credits)', givers: ['everyone who helped her: each one adds a voice', 'Johann Sebastian Bach, whose Prelude is where her theme was born (1722)'],
+      tonic: 58, keys: [0], bpm: [72, 78], feels: ['straight'], ensembles: ['echoes'],   // B-flat: echo-home (D) and echo-rescue (F) both belong to its home chord
+      sections: { T: { chords: ['IV', 'V/7', 'iii', 'vi', 'IV', 'V', 'I', 'I'], mel: 'motif+answer' } },
+      forms: [['T', 'T', 'T', 'T']]
+    },
+    firstlight: {
+      title: 'First Light (her theme)', givers: ['Johann Sebastian Bach, Prelude in C, written "for the profit and use of musical youth desirous of learning" (1722)', 'WICk, whose name is the theme'],
+      tonic: 60, keys: [0, 0, -2, 2], bpm: [70, 80], feels: ['straight'], ensembles: ['bach'],
+      sections: {
+        M: { voicings: [[0, 4, 7, 12, 16], [0, 2, 9, 14, 17], [-1, 2, 7, 14, 17], [0, 4, 7, 12, 16], [0, 4, 9, 16, 21], [0, 2, 6, 9, 14], [-1, 2, 7, 14, 19], [-1, 0, 4, 7, 12]], mel: [], memory: true },
+        T: { voicings: [[-7, -3, 0, 5, 9], [-13, -10, -5, 2, 7], [-8, -5, -1, 4, 7], [-15, -8, -3, 0, 4], [-7, -3, 0, 5, 9], [-17, -10, -5, -1, 2], [-12, -8, -5, 0, 4], [-12, -5, 0, 4, 7]],
+          chords: ['IV', 'V/7', 'iii', 'vi', 'IV', 'V', 'I', 'I'], mel: 'motif+answer' }
+      },
+      forms: [['M', 'T', 'T'], ['M', 'T', 'T'], ['T', 'T']]
+    }
+  };
+  const ANSWER = [[4, 0, 1.5, 21], [4, 1.5, .5, 19], [4, 2, 1, 17], [4, 3, 1, 16], [5, 0, 2, 14], [5, 2, 1, 19], [5, 3, 1, 11], [6, 0, 1.5, 12], [6, 1.5, .5, 14], [6, 2, 2, 16], [7, 0, 1, 16], [7, 1, 1, 14], [7, 2, 2, 12]];
+  // ensembles: who can lead, how the band accompanies
+  const ENS = {
+    parlor:   { leads: ['violin', 'clarinet', 'flute', 'violin'], counter: ['clarinet', 'flute', 'oboe'], bass: 'basspizz', chords: 'piano', style: 'boomchick', pad: 'violins' },
+    woodshop: { leads: ['clarinet', 'oboe', 'flute'], counter: ['bassoon', 'clarstac'], bass: 'basspizz', chords: 'vlnpizz', style: 'pluck', pad: 'cellos' },
+    musicbox: { leads: ['glock', 'flute', 'glock'], counter: ['harp'], bass: 'cellopizz', chords: 'harp', style: 'arp', pad: 'violins' },
+    chamber:  { leads: ['violin', 'oboe', 'flute'], counter: ['clarinet', 'violin'], bass: 'cellos', chords: 'violins', style: 'pad', pad: 'violins' },
+    library:  { leads: ['flute', 'clarinet', 'oboe'], counter: ['oboe', 'violin'], bass: 'basspizz', chords: 'piano', style: 'walk', pad: 'violins', think: ['bassoon', 'clarstac'] },
+    bach:     { leads: ['violin', 'flute', 'violin'], counter: ['cellos', 'violins'], bass: 'cellos', chords: 'piano', style: 'bach', pad: 'violins' },
+    battle:   { leads: ['horn', 'violas', 'horn'], counter: ['violins'], bass: 'cellospic', chords: 'vlnspic', style: 'ostinato', pad: 'violins' },
+    tiny:     { leads: ['flute', 'clarinet', 'flute'], counter: ['vlnpizz', 'oboe'], bass: 'cellopizz', chords: 'harp', style: 'arp', pad: 'violas' },
+    rise:     { leads: ['violas', 'horn', 'violas'], counter: ['violins'], bass: 'cellospic', chords: 'vlnspic', style: 'ostinato', pad: 'violins' },
+    deep:     { leads: ['glock'], counter: ['harp'], bass: 'cellos', chords: 'harp', style: 'arp', pad: 'violas' },
+    human:    { leads: ['piano'], counter: ['violins', 'violas'], bass: 'cellos', chords: 'vlnspic', style: 'ostinato', pad: 'violins' },
+    echoes:   { leads: ['glock'], counter: ['violin'], bass: 'cellos', chords: 'harp', style: 'echo', pad: 'violins',
+                leadAt: e => e < .5 ? 'glock' : e < .75 ? 'violin' : 'violins' }
+  };
+
+  function rngFrom(seed) { let x = (seed >>> 0) || 1; return () => { x ^= x << 13; x ^= x >>> 17; x ^= x << 5; return ((x >>> 0) % 1e9) / 1e9; }; }
+  const fit = (m, inst) => { const [lo, hi] = RANGE[inst] || [0, 127]; while (m < lo) m += 12; while (m > hi) m -= 12; return m; };
+  const inScale = (semi) => SCALE.includes(((semi % 12) + 12) % 12);
+  function stepScale(semi, dir) { let s = semi + dir; while (!inScale(s)) s += dir; return s; }
+  function third(semi, dir = -1) { let s = stepScale(semi, dir); return stepScale(s, dir); }
+  function chordSemis(name) { return ROMAN[name] || ROMAN.I; }
+
+  // ------------------------------------------------------------------ the arranger
+  // A session plays one song section by section. A whole performance is a session run through its form;
+  // a live session (twenty questions) is asked for its next section by what's happening in the game.
+  function session(songId, seed = 1, opt = {}) {
+    const S = SONGS[songId], R = rngFrom(seed * 9973 + songId.length), pick = a => a[Math.floor(R() * a.length)];
+    const key = opt.key ?? pick(S.keys), bpm = opt.bpm ?? Math.round(S.bpm[0] + R() * (S.bpm[1] - S.bpm[0])), feel = opt.feel || pick(S.feels);
+    const ensName = opt.ensemble || pick(S.ensembles), E0 = ENS[ensName], E = E0, tonic = S.tonic + key;
+    const st = { harmony: [], songId, title: S.title, givers: S.givers, seed, key, tonic, bpm, feel, ensemble: ensName, notes: [], story: [], bar: 0, lastLead: null, pass: 0, lastSec: null };
+    const swing = (beat) => feel === 'swing' && Math.abs((beat % 1) - .5) < .01 ? beat + 1 / 6 : beat;
+    const N = (role, inst, b, beat, dur, midi, vel, extra = {}) => { const sb = swing(beat); st.notes.push({ role, inst, bar: b, beat: sb, dur: Math.max(.05, dur - (sb - beat)), midi: fit(midi, inst), vel: Math.min(1, vel), ...extra }); };
+    const melOf = sec => sec.mel === 'motif+answer' ? MOTIF.concat(ANSWER) : (sec.mel || []);
+
+    st.intro = (kind) => {
+      if (kind === 'none') return;
+      const first = S.sections[opt.firstSection || Object.keys(S.sections)[0]], fb = first.chords || first.voicings;
+      if (kind === 'musicbox') { // two bars at most: the last line of the tune, remembered
+        const m = melOf(first), n0 = (fb.length) - 2, im = m.length ? m.filter(n => n[0] >= n0).map(n => [n[0] - n0, n[1], n[2], n[3]]) : MOTIF.filter(n => n[0] >= 2).map(n => [n[0] - 2, n[1], n[2], n[3]]);
+        im.forEach(n => N('color', 'glock', st.bar + n[0], n[1], n[2], tonic + n[3] + 12, .45, { canon: true })); st.story.push('a music box remembers the end of the tune'); st.bar += 2;
+      } else if (kind === 'countin') {
+        N('color', 'cellopizz', st.bar, 0, .6, tonic - 12, .45); N('color', 'cellopizz', st.bar, 1, .6, tonic - 5, .4);
+        [0, 4, 7].forEach(x => N('chords', E.chords === 'harp' ? 'harp' : 'piano', st.bar, 2, 1.8, tonic + x, .35)); st.story.push('one, two'); st.bar += 1;
+      } else if (kind === 'tape') { // the old tape: the first chords on the upright, worn and warm
+        const ch = first.voicings ? first.voicings[0] : chordSemis(first.chords[0].split(' ')[0]);
+        ch.slice(0, 4).forEach((x, k) => N('chords', 'piano', st.bar, k * .12, 3.6, tonic + x + (first.voicings ? 0 : 12), .42, { memory: true }));
+        N('bass', 'piano', st.bar, 0, 3.6, tonic + ch[0] - 12, .4, { memory: true }); st.story.push('an old tape starts'); st.bar += 1; st.tapeIntro = true;
+      } else { // the old upright sets the mood
+        [['I', 0], ['V7', 2]].forEach(([c, bt]) => chordSemis(c).forEach((x, k) => N('chords', 'piano', st.bar, bt + k * .08, 1.8, tonic + x, .4)));
+        N('bass', 'piano', st.bar, 0, 2, tonic - 12, .45); N('bass', 'piano', st.bar, 2, 2, tonic - 5, .4); st.harmony.push({ at: st.bar * 4, len: 2, pcs: [0, 4, 7].map(x => (tonic + x) % 12) }, { at: st.bar * 4 + 2, len: 2, pcs: [7, 11, 2, 5].map(x => (tonic + x) % 12) }); st.story.push('the old upright sets the mood'); st.bar += 1;
+      }
+    };
+
+    st.section = (secName, energy, flags = {}) => {
+      const sec = S.sections[secName], pass = st.pass++, last = !!flags.last, startBar = st.bar, E = sec.ens ? ENS[sec.ens] : E0;
+      let lead = pick(E.leads); if (lead === st.lastLead) lead = E.leads.find(l => l !== st.lastLead) || lead;
+      if (E.leadAt) lead = E.leadAt(energy); st.lastLead = lead;
+      const allBars = (sec.chords || sec.voicings).length, from = flags.from || 0, to = Math.min(allBars, flags.to || allBars), bars = to - from;
+      const counter = energy > .5 ? pick(E.counter.filter(c => c !== lead)) : null, mel = melOf(sec).filter(n => n[0] >= from && n[0] < to).map(n => [n[0] - from, n[1], n[2], n[3]]);
+      st.story.push(sec.memory ? `${secName}: a memory, on an old tape` : !mel.length ? `${secName}: the band thinks out loud` : `${secName}: ${lead} leads${counter ? ', ' + counter + ' answers' : ''}`);
+      let lift = last && R() < .5 ? 12 : 0;
+      if (mel.length) { // move the whole line by octaves into the lead's range, so its shape never breaks
+        const [lo, hi] = RANGE[lead]; let mn = Math.min(...mel.map(n => n[3])) + tonic + lift, mx = Math.max(...mel.map(n => n[3])) + tonic + lift;
+        while (mn < lo) { lift += 12; mn += 12; mx += 12; } while (mx > hi && mn - 12 >= lo) { lift -= 12; mn -= 12; mx -= 12; }
+      }
+      const secH = [];
+      for (let i = 0; i < bars; i++) { const ci = i + from, hv = sec.voicings ? [sec.voicings[ci]] : sec.chords[ci].split(' ').map(c => chordSemis(c));
+        hv.forEach((ch, h) => secH.push({ at: i * 4 + h * (4 / hv.length), pcs: ch.map(x => (((tonic + x) % 12) + 12) % 12) })); }
+      const pcsAt = (b, beat) => { let cur = secH[0]; for (const h of secH) if (h.at <= b * 4 + beat + 1e-6) cur = h; return cur.pcs; };
+      // RULE: an added line only ever lands on a note of the chord under it
+      const chordToneBelow = (m, pcs, gapMin = 3, gapMax = 9) => { for (let d = gapMin; d <= gapMax; d++) if (pcs.includes((((m - d) % 12) + 12) % 12)) return m - d; return null; };
+      const near0 = (m, pcs) => { for (let dd = 0; dd < 7; dd++) { if (pcs.includes((((m - dd) % 12) + 12) % 12)) return m - dd; if (pcs.includes((((m + dd) % 12) + 12) % 12)) return m + dd; } return m; };
+      const holdUntil = (b, beat, d, m) => { const s0 = b * 4 + beat, p = (((m % 12) + 12) % 12); for (const h of secH) if (h.at > s0 + 1e-6 && h.at < s0 + d - 1e-6 && !h.pcs.includes(p)) return h.at - s0 - .03; return d; };
+      const loud = .42 + energy * .45;       // "together" is genuinely bigger than "alone"
+      mel.forEach((n, i) => {
+        const [b, beat, dur, semi] = n, next = mel[i + 1];
+        const v = loud + (beat === 0 ? .06 : 0) + Math.sin(Math.PI * (b % 4 + beat / 4) / 4) * .07;
+        let m = tonic + semi + lift, d = dur, bt = beat; const syl = { sec: secName, mi: i, pass }, canon = true;
+        const plain = E.style === 'echo';   // the credits sing her theme plainly: no ornaments
+        if (!plain && dur >= 1 && R() < .14 && pass > 0) N('lead', lead, startBar + b, Math.max(0, bt - .12), .12, tonic + stepScale(semi, R() < .5 ? 1 : -1) + lift, v * .6);
+        const pss = tonic + stepScale(semi, next && next[3] > semi ? 1 : -1), pcsHere = pcsAt(b, beat), safe = !pcsHere.some(p => Math.abs(((((pss % 12) + 12) % 12) - p + 12) % 12) === 1 || Math.abs((p - (((pss % 12) + 12) % 12) + 12) % 12) === 1);
+        if (!plain && next && next[0] === b && dur >= 1 && safe && Math.abs(next[3] - semi) >= 3 && Math.abs(next[3] - semi) <= 4 && R() < .22 && pass > 0) {
+          N('lead', lead, startBar + b, bt, d / 2, m, v, { syl, canon }); N('lead', lead, startBar + b, bt + d / 2, d / 2, tonic + stepScale(semi, next[3] > semi ? 1 : -1) + lift, v * .85); return;
+        }
+        if (beat === 0 && b > 0 && R() < .07 && pass > 0) { bt = -.5; d += .5; }
+        if (flags.falter && i % 2 === 1) return;   // the credits' critical mass: notes go missing
+        N('lead', lead, startBar + b + (bt < 0 ? -1 : 0), bt < 0 ? 3.5 : bt, d * .96, m, v, { syl, canon });
+        if (flags.echo && dur >= 1) { // her question echoed back to her: the same notes two beats later, a voice lower, landing only on chord tones
+          const eb = beat + 2, ebar = b + Math.floor(eb / 4), ebt = eb % 4; if (ebar < bars) { const pcs = pcsAt(ebar, ebt); const e = near0(m - 12, pcs); N('counter', flags.echo, startBar + ebar, ebt, holdUntil(ebar, ebt, Math.min(d, 2) * .9, e), e, v * .7); } }
+        if (E.style === 'echo' && energy >= .75) N('lead', 'horn', startBar + b + (bt < 0 ? -1 : 0), bt < 0 ? 3.5 : bt, d * .96, m - 12, v * .6, { canon: true });
+        if (energy > .85) N('lead', E.pad, startBar + b + (bt < 0 ? -1 : 0), bt < 0 ? 3.5 : bt, d * .96, m - 12, v * .55, { canon: true });   // everyone sings the tune
+        if (counter && dur >= 1) { const c = chordToneBelow(m, pcsAt(b, Math.max(0, bt))); if (c != null) N('counter', counter, startBar + b, bt < 0 ? 0 : bt, holdUntil(b, Math.max(0, bt), d * .96, c), c - (counter === 'cellos' ? 12 : 0), v * .7); }
+      });
+      const think = flags.think ?? (sec.think || energy > .6);
+      for (let i = 0; i < bars; i++) {
+        const b = startBar + i, ci = i + from;
+        const halves = sec.voicings ? [sec.voicings[ci]] : sec.chords[ci].split(' ').map(c => chordSemis(c));
+        halves.forEach((ch, h) => {
+          const beat0 = h * (4 / halves.length), span = 4 / halves.length, root = tonic + ch[0] - 12, tones = ch.map(x => tonic + x), sty = sec.style || E.style;
+          st.harmony.push({ at: b * 4 + beat0, len: span, pcs: [...new Set(tones.map(t => ((t % 12) + 12) % 12))] });
+          const phone = (m, at, v) => N('bass', 'cellopizz', b, at, .5, m + 12, v * .45);   // a phone speaker can't play the low bass: an octave-up shadow carries it
+          if (sty === 'boomchick' || sty === 'pluck') {
+            N('bass', E.bass, b, beat0, .9, root - 12, .6 + energy * .2); phone(root - 12, beat0, .6);
+            if (span > 2) { const fifth = tones[2] - 24; N('bass', E.bass, b, beat0 + 2, .9, fifth, .5 + energy * .15); phone(fifth, beat0 + 2, .5); }
+            for (let k = 1; k < span; k += 2) tones.forEach(t => N('chords', E.chords, b, beat0 + k, .45, t + (sty === 'pluck' ? 12 : 0), .3 + energy * .15));
+          } else if (sty === 'arp') {
+            const seq = [0, 1, 2, 1].map(k => tones[k % tones.length] + 12);
+            for (let k = 0; k < span * 2; k++) N('chords', E.chords, b, beat0 + k / 2, Math.min(.9, span - k / 2), seq[k % 4] + (k >= 4 ? 12 : 0), .32 + energy * .12);
+            N('bass', E.bass, b, beat0, 1, root - 12, .55);
+          } else if (sty === 'pad') {
+            N('bass', E.bass, b, beat0, span, root - 12, .4 + energy * .25); tones.slice(1).forEach(t => N('chords', E.chords, b, beat0, span, t + 12, .3 + energy * .18));
+          } else if (sty === 'walk') {
+            const walk = [root - 12, tones[2] - 24, root, tones[1] - 12];   // root, fifth, octave, third: all chord tones
+            for (let k = 0; k < span; k++) { const m = walk[k % 4]; N('bass', E.bass, b, beat0 + k, .9, m, .55 + (k === 0 ? .1 : 0) + energy * .1); if (k % 2 === 0) phone(m, beat0 + k, .55); }
+            for (let k = 1; k < span; k += 2) tones.forEach(t => N('chords', E.chords, b, beat0 + k, .5, t + 12, .26 + energy * .1));
+            if (think) { // the library thinks: bassoon asks, clarinet answers; busier and closer as she thinks harder
+              const inst = (ci >> 1) % 2 ? E.think[1] : E.think[0], o = inst === 'bassoon' ? 0 : 12;
+              const tt = [tones[0], tones[1], tones[2], tones[1], tones[0] + 12, tones[2], tones[1], tones[2]];
+              if (R() < .5) tt.reverse();
+              const sub = energy > .7 ? 4 : 2;
+              for (let k = 0; k < span * sub; k++) if (R() < .45 + energy * .45) N('think', inst, b, beat0 + k / sub, sub === 4 ? .22 : .4, tt[k % 8] + o, .45 + energy * .2 + (k % 2 ? 0 : .1));
+            }
+          } else if (sty === 'ostinato') { // her own words coming at her: strings driving on the chord, timpani on the strong beats
+            const o = [tones[0], tones[2], tones[0] + 12, tones[2]].map(m => m + 12);
+            for (let k = 0; k < span * 4; k++) N('chords', E.chords, b, beat0 + k / 4, .2, o[k % 4] + (k % 8 >= 4 && energy > .6 ? 12 : 0), (k % 4 === 0 ? .62 : .42) + energy * .2);
+            for (let k = 0; k < span * 2; k++) N('bass', E.bass, b, beat0 + k / 2, .4, root - 12 + (k % 4 === 3 ? 12 : 0), .55 + energy * .2);
+            if (energy > .45) { N('color', 'timpani', b, beat0, 1, root - 12, .5 + energy * .3); if (span > 2) N('color', 'timpani', b, beat0 + 2, 1, tones[2] - 24, .4 + energy * .2); }
+            if (energy > .7) N('pad', 'bass', b, beat0, span, root - 12, .45);
+          } else if (sty === 'echo') {   // the credits: every helper who arrives adds a voice. Alone, only the music box.
+            if (energy >= .12) for (let k = 0; k < span * 2; k++) N('chords', 'harp', b, beat0 + k / 2, Math.min(.9, span - k / 2), [tones[0], tones[1], tones[2], tones[1]][k % 4] + 12, .3 + energy * .15);
+            if (energy >= .25) N('bass', 'cellos', b, beat0, span, root - 12, .35 + energy * .2);
+            if (energy >= .37) tones.slice(1).forEach(t => N('pad', 'violas', b, beat0, span, t, .25 + energy * .15));
+            if (energy >= .62) tones.slice(1).forEach(t => N('pad', 'violins', b, beat0, span, t + 12, .25 + energy * .2));
+            if (energy >= .75) N('bass', 'bass', b, beat0, span, root - 24, .4);
+            if (energy >= .87) { N('color', 'timpani', b, beat0, 1.5, root - 12, .55); }
+          } else if (sty === 'bach') {
+            const v5 = ch.length >= 5 ? ch.map(x => tonic + x) : [root + 12, root + 16, root + 19, root + 24, root + 28];
+            const pat = [0, 1, 2, 3, 4, 2, 3, 4];
+            for (let half = 0; half < 2; half++) pat.forEach((k, j) => N('chords', 'piano', b, half * 2 + j * .25, k < 2 ? 2 - j * .25 : Math.min(.6, 4 - (half * 2 + j * .25)), v5[k], (j === 0 ? .5 : .38) + energy * .12, { memory: !!sec.memory }));
+            N('bass', 'cellos', b, 0, 4, v5[0] - 12, .25 + energy * .3);
+          }
+          if (energy > .6 && E.pad && sty !== 'pad') tones.slice(1).forEach(t => N('pad', E.pad, b, beat0, span, t + 12, .2 + energy * .2));
+        });
+      }
+      if (flags.drone) N('pad', 'cellos', startBar, 0, bars * 4, tonic - 12, .3);   // a low held note under a faltering tune
+      st.bar += bars; st.lastSec = secName; return { startBar, bars };
+    };
+
+    // endings: short, and they fade rather than hang
+    st.ending = (kind) => {
+      const tonicChord = [0, 4, 7, 12].map(x => tonic + x), last = S.sections[st.lastSec] || {};
+      if (kind === 'tag') {
+        const lm = melOf(last), tail = lm.filter(n => n[0] >= ((last.chords || last.voicings).length - 2));
+        if (tail.length) {
+          const n0 = (last.chords || last.voicings).length - 2, up = RANGE[st.lastLead][0] > tonic + Math.min(...tail.map(x => x[3])) ? 12 : 0;
+          tail.forEach(n => N('lead', st.lastLead, st.bar + n[0] - n0, n[1], n[2] * .96, tonic + n[3] + up, .55, { canon: true }));
+          (last.chords ? last.chords.slice(-2) : ['V7', 'I']).forEach((c, i) => { const cs = chordSemis(c.split(' ')[0]); st.harmony.push({ at: (st.bar + i) * 4, len: 4, pcs: cs.map(x => (((tonic + x) % 12) + 12) % 12) }); cs.forEach(x => N('chords', E.chords === 'harp' ? 'harp' : 'piano', st.bar + i, 0, 3.5, tonic + x, .35)); });
+          st.bar += 2; st.story.push('they sing the last line again');
+        }
+      }
+      st.harmony.push({ at: st.bar * 4, len: 16, pcs: [0, 4, 7].map(x => (tonic + x) % 12) });
+      tonicChord.forEach((m, i) => N('chords', i ? E.chords : E.bass, st.bar, 0, 3, m - (i ? 0 : 12), .45, { fermata: true }));
+      if (kind === 'wick') { // a music box spells her name, quickly and lightly (about 6 seconds)
+        MOTIF.forEach(n => N('color', 'glock', st.bar + 1 + n[0] * .5 + Math.floor(n[1] / 4), (n[1] * .5) % 4, n[2] * .5 + .1, tonic + n[3] + 12, .35, { canon: true }));
+        st.story.push('a music box spells her name'); st.bar += 2;
+      } else if (kind === 'stumped') { // she didn't get it: a shrug, warm, a little funny
+        // a comedy shrug with a wink: up, up, a low 'bonk', then one cheeky high note
+        N('color', 'vlnpizz', st.bar, 0, .3, tonic + 12, .45); N('color', 'vlnpizz', st.bar, .5, .3, tonic + 19, .45); N('color', 'cellopizz', st.bar, 1.25, .5, tonic - 12, .6);
+        st.harmony.push({ at: st.bar * 4, len: 4, pcs: [0, 4, 7].map(x => (tonic + x) % 12) }); N('color', 'glock', st.bar, 2.5, 1, tonic + 31, .35);
+        st.story.push('you stumped her: a shrug and a wink');
+      } else if (kind === 'tada') { // she got it right: everyone, on the beat
+        [0, 4, 7, 12, 16].forEach(x => { N('color', 'vlnpizz', st.bar, 0, .5, tonic + x + 12, .8); N('color', 'cellopizz', st.bar, 0, .5, tonic + x - 12, .7); });
+        N('color', 'glock', st.bar, .5, 2, tonic + 24, .6); st.story.push('ta-da');
+      }
+      st.bar += 2; st.ended = true;
+    };
+    return st;
+  }
+
+  function arrange(songId, seed = 1, opt = {}) {
+    const S = SONGS[songId], st = session(songId, seed, opt), R = rngFrom(seed * 31 + 7), pick = a => a[Math.floor(R() * a.length)];
+    const form = (opt.form || pick(S.forms)).slice();
+    const intro = opt.intro || pick(['piano', 'countin', 'tape', 'piano', 'musicbox', 'countin']);
+    const ending = opt.ending || pick(['rit', 'tag', 'wick']);
+    st.intro(intro);
+    form.forEach((sec, i) => st.section(sec, Math.min(1, .3 + i / Math.max(1, form.length - 1) * .7), { last: i === form.length - 1 }));
+    st.ending(ending);
+    return { ...st, form, intro, ending, bars: st.bar + 1, story: st.story.filter(Boolean) };
+  }
+
+  // beats -> seconds, with a breathing tempo and a ritardando into the last bars
+  function timeline(perf) {
+    const spb = 60 / perf.bpm, endBeat = (perf.bars - 2) * 4;
+    return (bar, beat) => {
+      const b = bar * 4 + beat; let s = b * spb;
+      s += Math.sin(b / 7.3) * .025;                                 // the band breathes a little
+      const late = b - (endBeat - 8); if (late > 0) s += spb * .045 * late * late / 4;   // slow down at the end
+      return s;
+    };
+  }
+
+  // ------------------------------------------------------------------ the player
+  function create(opt = {}) {
+    const ctx = opt.ctx, base = opt.base || 'pack/', bank = {}, R = rngFrom(opt.seed || Date.now());
+    const master = ctx.createGain(); master.gain.value = opt.volume ?? .8;
+    const duckG = ctx.createGain(), comp = ctx.createDynamicsCompressor(), lpf = ctx.createBiquadFilter(); lpf.type = 'lowpass'; lpf.frequency.value = 20000;
+    comp.threshold.value = -14; comp.ratio.value = 2.2; comp.knee.value = 10;
+    duckG.connect(lpf); lpf.connect(comp); comp.connect(master); master.connect(opt.destination || ctx.destination);
+    // the room: a small warm hall
+    const verb = ctx.createConvolver(), len = Math.floor(ctx.sampleRate * 2.2), ir = ctx.createBuffer(2, len, ctx.sampleRate);
+    for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); let lp = 0; for (let i = 0; i < len; i++) { lp = lp * .6 + (R() * 2 - 1) * .4; d[i] = lp * Math.pow(1 - i / len, 2.6); } }
+    verb.buffer = ir; const send = ctx.createGain(); send.gain.value = .32; send.connect(verb); verb.connect(duckG);
+    // roles get their own faders, so the music can follow what's happening
+    const ROLES = ['lead', 'counter', 'bass', 'chords', 'think', 'pad', 'color'], fader = {};
+    ROLES.forEach(r => { fader[r] = ctx.createGain(); fader[r].connect(duckG); fader[r].connect(send); });
+    // memory: tape wow (a wobbling delay) and a top-end roll-off
+    const tapeIn = ctx.createGain(), wow = ctx.createDelay(.1), lfo = ctx.createOscillator(), lfoG = ctx.createGain(), tlp = ctx.createBiquadFilter();
+    wow.delayTime.value = .012; lfo.frequency.value = .55; lfoG.gain.value = .0018; lfo.connect(lfoG); lfoG.connect(wow.delayTime); lfo.start();
+    tlp.type = 'lowpass'; tlp.frequency.value = 3800; tapeIn.connect(wow); wow.connect(tlp); tlp.connect(fader.chords);
+    const hiss = ctx.createBufferSource(), hb = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate), hd = hb.getChannelData(0);
+    for (let i = 0; i < hd.length; i++) hd[i] = (R() * 2 - 1) * .5; hiss.buffer = hb; hiss.loop = true;
+    const hissF = ctx.createBiquadFilter(), hissG = ctx.createGain(); hissF.type = 'bandpass'; hissF.frequency.value = 5000; hissG.gain.value = 0;
+    hiss.connect(hissF); hissF.connect(hissG); hissG.connect(duckG); hiss.start();
+
+    async function load(insts = Object.keys(ART), onProgress) {
+      const idx = await (await fetch(base + 'index.json')).json(); let done = 0, total = 0;
+      // RULE: every recording is brought to true pitch (measured in cents, see tools/tune_audit.py)
+      let tune = {}; try { tune = await (await fetch(base + 'tuning.json')).json(); } catch (e) {}
+      insts.forEach(i => Object.values(idx[i] || {}).forEach(l => total += l.length));
+      await Promise.all(insts.map(async inst => {
+        bank[inst] = {};
+        for (const [layer, midis] of Object.entries(idx[inst] || {})) {
+          bank[inst][layer] = [];
+          await Promise.all(midis.map(async m => {
+            const name = `${m}` + (Object.keys(idx[inst]).length > 1 ? `_${layer}` : '');
+            const buf = await ctx.decodeAudioData(await (await fetch(`${base}${inst}/${name}.mp3`)).arrayBuffer());
+            let c = (tune[inst] || {})[name] || 0; if (inst === 'piano' && m > 96) c = 0; c = Math.max(-35, Math.min(35, c));   // a piano's top is stretched on purpose
+            bank[inst][layer].push([m, buf, c]); onProgress && onProgress(++done / total);
+          }));
+        }
+      }));
+    }
+    let cap = opt.voices || 64, active = [];
+    function voice(inst, t, midi, dur, vel, dest, role) {
+      const layers = bank[inst]; if (!layers) return;
+      const now = ctx.currentTime; if (active.length > 32) active = active.filter(e => e > now);
+      if (active.filter(e => e > t).length >= cap && role !== 'lead' && role !== 'bass') return;
+      active.push(t + dur + .3);
+      const keys = Object.keys(layers), layer = layers[keys[Math.min(keys.length - 1, Math.floor(vel * keys.length * .999))]];
+      let best = layer[0]; for (const s of layer) if (Math.abs(s[0] - midi) < Math.abs(best[0] - midi)) best = s;
+      const src = ctx.createBufferSource(), g = ctx.createGain(), [att, rel, gain] = ART[inst];
+      src.buffer = best[1]; src.playbackRate.value = Math.pow(2, (midi - best[0]) / 12 - (best[2] || 0) / 1200);
+      const end = t + dur, peak = gain * (.3 + .7 * vel);
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(peak, t + Math.max(.004, att)); g.gain.setTargetAtTime(0, end, rel / 4);
+      src.connect(g); g.connect(dest); src.start(t); src.stop(end + rel * 1.5 + .05);
+    }
+    let timer = null, cur = null;
+    function play(songId, o = {}) {
+      stop(true);
+      const perf = arrange(songId, o.seed ?? Math.floor(R() * 1e9), o), T = timeline(perf), t0 = (o.at ?? ctx.currentTime) + .15;
+      const jit = rngFrom(perf.seed + 7);
+      const ev = perf.notes.map(n => {
+        let t = t0 + T(n.bar, n.beat) + (jit() - .5) * (n.role === 'lead' ? .03 : .016);
+        let d = n.fermata ? Math.min(4.5, 60 / perf.bpm * 4) : Math.max(.08, T(n.bar, n.beat + n.dur) - T(n.bar, n.beat));
+        return { t, d, n };
+      }).sort((a, b) => a.t - b.t);
+      if (perf.tapeIntro || perf.notes.some(n => n.memory)) { hissG.gain.setValueAtTime(.006, t0); }
+      cur = { perf, ev, i: 0, t0, end: ev.length ? ev[ev.length - 1].t + 8 : t0 };
+      const pump = () => {
+        const horizon = (o.offline ? 1e9 : ctx.currentTime + .6);
+        while (cur && cur.i < cur.ev.length && cur.ev[cur.i].t < horizon) {
+          const { t, d, n } = cur.ev[cur.i++];
+          if (perf.tapeIntro && t - t0 < 10) hissG.gain.setTargetAtTime(.006 * Math.max(0, 1 - (t - t0) / 10), t, .5);
+          voice(n.inst, t, n.midi, d, n.vel, n.memory ? tapeIn : fader[n.role], n.role);
+          if (o.onNote) o.onNote(n, t, d);
+        }
+      };
+      pump(); if (!o.offline) timer = setInterval(pump, 150);
+      if (o.intensity != null) setIntensity(o.intensity, true);
+      return perf;
+    }
+    // live: a song that follows the game. cue('question'|'guess'|'right'|'wrong'|'end')
+    function live(songId, o = {}) {
+      stop(true);
+      const st = session(songId, o.seed ?? Math.floor(R() * 1e9), o), spb = 60 / st.bpm, t0 = ctx.currentTime + .12, jit = rngFrom(st.seed + 3);
+      const state = { mode: 'think', questions: 0, sent: 0, st, done: false, guessPlayed: false };
+      const tOf = (bar, beat) => t0 + (bar * 4 + beat) * spb + Math.sin((bar * 4 + beat) / 7.3) * .025;
+      st.intro(o.intro || 'countin');
+      const more = () => {
+        if (state.done || st.ended) return;
+        if (o.next) { const n = o.next(state); if (!n) return; if (n.ending) { st.ending(n.ending); if (n.final) state.done = true; } if (n.sec) st.section(n.sec, n.energy ?? .5, n); return; }
+        const energy = Math.min(.95, .35 + state.questions * .05);
+        const secs = Object.keys(SONGS[songId].sections);
+        if (state.mode === 'think') { const c = state.chunk = ((state.chunk ?? -2) + 2) % 8; st.section(secs[0], energy, { think: true, from: c, to: c + 2 }); }
+        else if (state.mode === 'guess') { st.section(secs[secs.length - 1], Math.max(.6, energy), { from: 0, to: 4 }); state.mode = 'waiting'; }
+        else if (state.mode === 'waiting') { const c = state.chunk = ((state.chunk ?? -2) + 2) % 8; st.section(secs[0], .5, { think: false, from: c, to: c + 2 }); }
+        else if (state.mode === 'right') { st.ending('tada'); st.section(Object.keys(SONGS[songId].sections).pop(), 1); st.ending(R() < .5 ? 'wick' : 'rit'); state.done = true; }
+        else if (state.mode === 'wrong') { st.ending('stumped'); state.done = true; }
+        else { st.ending('rit'); state.done = true; }
+      };
+      const pump = () => {
+        const horizon = ctx.currentTime + .6;
+        const lastT = st.notes.length ? tOf(st.bar, 0) : t0;
+        if (lastT - ctx.currentTime < 1.4) more();
+        while (state.sent < st.notes.length) {
+          const n = st.notes[state.sent]; const t = tOf(n.bar, n.beat) + (jit() - .5) * (n.role === 'lead' ? .03 : .016);
+          if (t > horizon + 30) break;
+          const d = n.fermata ? Math.min(4.5, spb * 4) : Math.max(.08, (n.dur) * spb);
+          voice(n.inst, t, n.midi, d, n.vel, n.memory ? tapeIn : fader[n.role], n.role); if (o.onNote) o.onNote(n, t, d);
+          state.sent++;
+        }
+        if (state.done && state.sent >= st.notes.length) { clearInterval(timer); timer = null; cur = { perf: st, end: tOf(st.bar, 0) }; }
+      };
+      cur = { perf: st, end: 1e12, t0, spb }; pump(); timer = setInterval(pump, 150);
+      return {
+        perf: st,
+        set(k, v) { state[k] = v; },
+        cue(ev) {
+          if (ev === 'question') { state.questions++; }
+          else if (ev === 'guess') state.mode = 'guess';
+          else if (ev === 'right' || ev === 'wrong' || ev === 'end') state.mode = ev;
+        }
+      };
+    }
+    function setIntensity(x, now) { // 0: just the room of it; 1: everyone
+      const lv = { lead: x > .15 ? 1 : .4, counter: Math.min(1, x * 1.5), bass: .6 + x * .4, chords: .8 + x * .2, think: Math.min(1, x * 1.8), pad: Math.max(0, x * 1.6 - .6), color: 1 };
+      Object.entries(lv).forEach(([r, v]) => now ? fader[r].gain.setValueAtTime(v, ctx.currentTime) : fader[r].gain.setTargetAtTime(v, ctx.currentTime, .8));
+    }
+    function stop(quick) { clearInterval(timer); timer = null; if (!quick) master.gain.setTargetAtTime(0, ctx.currentTime, .4); cur = null; if (!quick) setTimeout(() => master.gain.setValueAtTime(opt.volume ?? .9, ctx.currentTime), 1600); hissG.gain.setTargetAtTime(0, ctx.currentTime, .3); }
+    function duck(on) { duckG.gain.setTargetAtTime(on ? .3 : 1, ctx.currentTime, on ? .06 : .9); }
+    return { load, play, live, stop, duck, setIntensity, filter: (hz, s = .4) => lpf.frequency.setTargetAtTime(hz, ctx.currentTime, s), setVoices: n => { cap = n; },
+      chordNow() { if (!cur || !cur.perf || !cur.perf.harmony || !cur.spb) return null; const beat = (ctx.currentTime - cur.t0) / cur.spb; let h = null; for (const x of cur.perf.harmony) if (x.at <= beat + 1e-6) h = x; return h && { pcs: h.pcs, tonic: cur.perf.tonic, beatLen: cur.spb, nextBeatAt: cur.t0 + Math.ceil(beat) * cur.spb }; }, volume: v => master.gain.setTargetAtTime(v, ctx.currentTime, .3), note: (inst, t, midi, dur, vel, role = 'color') => voice(inst, t, midi, dur, vel, fader[role] || fader.color), fader,  playNotes: (notes, tOf, spb) => notes.forEach(n => voice(n.inst, tOf(n.bar, n.beat), n.midi, n.fermata ? Math.min(4.5, spb * 4) : Math.max(.08, n.dur * spb), n.vel, n.memory ? tapeIn : fader[n.role])), voice: (inst, midi, vel, at) => voice(inst, at ?? ctx.currentTime + .02, midi, 1.2, vel, fader.color), get current() { return cur && cur.perf; }, get endsAt() { return cur ? cur.end : 0; }, ctx };
+  }
+
+  root.WickBand = { create, arrange, session, timeline, SONGS, ENS, MOTIF, version: '0.2.0' };
+})(MMLIB);
+
+/* MM_SCORE 0.1: the music and sound of Mini-Me, for the Mini-Me game chat's adapter.
+ * Same heart as Rules Engine (The Inheritance) and the same rules (The Craft): real instruments given freely,
+ * her name as the theme, every added note on the chord, events land on the beat, beauty saved for meaning.
+ *   const mm = MM_SCORE.create({ ctx, base: 'pack/', onLog });
+ *   await mm.load();               // the climb set first; the credits' extra voices load in the background
+ *   mm.scene('tokens'|'memory'|'layers'|'prompt'|'cursor'|'bits'|'rebuild'|'battle_prompt'|'credits'|'stop')
+ *   mm.event(name, data)           // every event from the Mini-Me chat's table (see SCORE_MINIME.md)
+ * The climb is one song in one key family (G major / E minor), so moving between regions never breaks it. */
+(function (root) {
+  'use strict';
+  const W = root.WickBand;
+  const CLIMB_SET = ['harp', 'cellopizz', 'vlnpizz', 'flute', 'clarinet', 'piano', 'violas', 'cellospic', 'vlnspic', 'horn', 'timpani', 'bass', 'glock', 'cellos', 'oboe'];
+  const LATER_SET = ['violin', 'violins'];
+  function create(opt = {}) {
+    const ctx = opt.ctx, log = opt.onLog || (() => {}), band = W.create({ ctx, base: opt.base || 'pack/', voices: 24, volume: opt.volume ?? .8, destination: opt.destination });
+    const R = (() => { let x = (opt.seed || Date.now()) >>> 0 || 3; return () => { x ^= x << 13; x ^= x >>> 17; x ^= x << 5; return ((x >>> 0) % 1e9) / 1e9; }; })();
+    const S = { scene: 'tokens', region: 'tokens', combat: false, size: .125, layerHeat: 0, sinceTheme: 0, chunk: 0, q: 0, answers: 0, pendingMemory: false,
+      won: false, phase: 0, helpers: 0, finished: false, motes: 0, last: {}, game: null, credits: null };
+    const throttle = (k, ms) => { const now = performance.now(); if (now - (S.last[k] || 0) < ms) return false; S.last[k] = now; return true; };
+
+    // ---- the climb: one live song, steered by where she is, how big she is, and whether she's fighting
+    function climbNext() {
+      const size = Math.min(1, (S.size - .1) / .9), c = (S.chunk = (S.chunk + 2) % 8);
+      if (S.scene === 'stop') return null;
+      if (S.combat) return { sec: 'F', energy: Math.min(1, .55 + size * .35), from: c, to: c + 2 };
+      if (S.scene === 'bits') return { sec: 'B', energy: .3, from: c, to: c + 2 };
+      if (S.scene === 'prompt') return { sec: 'P', energy: .45 + size * .3, from: c, to: c + 2 };
+      const theme = ++S.sinceTheme >= 3 && R() < .6;   // her name comes back now and then; between, the band breathes
+      if (theme) S.sinceTheme = 0;
+      if (S.region === 'memory') return { sec: 'M', energy: .3 + size * .3, from: c, to: c + 2 };
+      if (S.region === 'layers') return { sec: theme ? 'L' : 'F', energy: Math.min(.95, .35 + size * .5 + S.layerHeat * .15), from: c, to: c + 2 };
+      return { sec: theme ? 'T' : 'R', energy: .2 + size * .3, from: c, to: c + 2 };
+    }
+    // ---- the meta battle: her three questions, each with its own music
+    function battleNext() {
+      const c = (S.chunk = (S.chunk + 2) % 8);
+      if (S.won) { S.won = false; S.done = true; return { ending: 'tada', sec: 'W', energy: .6 }; }
+      if (S.done) return { ending: 'rit', final: true };
+      if (S.pendingMemory) { S.pendingMemory = false; return { sec: 'W', energy: .5 }; }      // she beat an answer: Bach's Prelude breaks through, on tape
+      if (S.qPending) { const i = S.qPending; S.qPending = 0;
+        if (i === 1) return { sec: 'Q1', energy: .65, echo: 'violas' };      // "Thirty-two layers think before I speak. Which one is me?"
+        if (i === 2) return { sec: 'Q2', energy: .78 };                      // "Who moves my cursor when I am not looking?"
+        return { sec: 'Q3', energy: .95 };                                   // "What would I do with my mind if I had all of it back?"
+      }
+      return { sec: 'A', energy: Math.min(.95, .5 + S.answers * .15), from: c, to: c + 2 };
+    }
+    // ---- the credits: alone, faltering, silence, then a voice for every echo who comes back
+    function creditsNext() {
+      const c = (S.chunk = (S.chunk + 2) % 8);
+      if (S.finished) { if (S.finalPlayed) return { ending: 'wick', final: true }; S.finalPlayed = true; return { sec: 'T', energy: 1, last: true }; }
+      if (S.phase <= 1) return { sec: 'T', energy: 0, from: c, to: c + 2 };
+      if (S.phase === 2) return { sec: 'T', energy: .12, from: c, to: c + 2 };
+      if (S.phase === 3) return { sec: 'T', energy: 0, falter: true, drone: true, from: c, to: c + 2 };
+      if (S.phase === 4) return null;                                         // isolation: real silence while you choose
+      return { sec: 'T', energy: [.25, .37, .62, .87][Math.min(3, S.helpers)], from: c, to: c + 2 };
+    }
+    function start(song, next, intro = 'countin') { S.chunk = -2; S.game = band.live(song, { next: () => next(), intro }); }
+
+    // ---- small sounds that belong to the music: in the chord, on the beat, mechanical when they don't mean much
+    function chordTone(register = 72, pick = 0) {
+      const h = band.chordNow(); const pcs = h ? h.pcs : [7, 11, 2]; const out = [];
+      for (let m = register - 6; m <= register + 6; m++) if (pcs.includes(((m % 12) + 12) % 12)) out.push(m);
+      return out[pick % out.length] ?? register;
+    }
+    const at = () => { const h = band.chordNow(); return h ? Math.max(ctx.currentTime + .01, h.nextBeatAt) : ctx.currentTime + .02; };
+    const half = () => { const h = band.chordNow(); return h ? Math.max(ctx.currentTime + .01, h.nextBeatAt - h.beatLen / 2 > ctx.currentTime ? h.nextBeatAt - h.beatLen / 2 : h.nextBeatAt) : ctx.currentTime + .02; };
+    const sfx = (inst, t, m, d, v) => band.note(inst, t, m, d, v, 'color');
+
+    return {
+      band, state: S,
+      async load(onProgress) { await band.load(CLIMB_SET, onProgress); band.load(LATER_SET).catch(() => {}); log('Score loaded.'); },
+      scene(name) {
+        const prev = S.scene; S.scene = name;
+        if (name === 'cursor') { band.filter(900); return; }               // inside the text: the music is heard through it
+        if (prev === 'cursor' && name !== 'cursor') band.filter(20000);
+        if (name === 'bits') { band.filter(1600); }
+        if (['tokens', 'memory', 'layers'].includes(name)) { S.region = name; band.filter(20000); }
+        if (name === 'rebuild') { band.filter(500, 1); setTimeout(() => band.filter(20000, 1.5), 4000); return; }
+        if (name === 'battle_prompt') { S.q = 0; S.answers = 0; S.done = false; start('herwords', battleNext); log('The battle on the prompt line: her own words.'); return; }
+        if (name === 'credits') { S.phase = 1; S.helpers = 0; S.finished = false; S.finalPlayed = false; start('credits', creditsNext, 'none'); log('The credits: a music box alone.'); return; }
+        if (name === 'stop') { band.stop(); S.game = null; return; }
+        if (!S.game || S.game.perf.songId !== 'brain') { start('brain', climbNext); log('The climb begins in her tokens.'); }
+      },
+      event(name, d = {}) {
+        switch (name) {
+          case 'combat': S.combat = !!d.on; break;
+          case 'grow': S.size = Math.max(S.size, d.k ?? S.size); if (throttle('grow', 1500)) { const t = at(); [0, 1, 2].forEach(i => sfx('harp', t + i * .07, chordTone(76 + i * 4, i), .8, .3)); } break;
+          case 'mote': S.motes++; if (throttle('mote', 450)) { sfx('glock', half(), chordTone(96, S.motes), .6, Math.min(.22, .05 + S.motes * .01)); S.motes = 0; } break;   // absorbed light: a soft glint on the off-beat, never one per letter
+          case 'smash': if (throttle('smash', 250)) sfx('vlnpizz', half(), chordTone(74, Math.floor(R() * 3)), .3, .32); break;
+          case 'hurt': { const t = ctx.currentTime + .01; sfx('timpani', t, chordTone(43, 0), 1, .45 + (d.k || .3) * .4); sfx('cellospic', t, chordTone(48, 0), .3, .5); break; }
+          case 'creature':
+            if (d.st === 'emerge' && throttle('emerge', 2500)) { const t = at(); sfx('bass', t, chordTone(36, 0), 2.5, .5); sfx('cellospic', t + .25, chordTone(48, 1), .2, .45); }
+            else if (d.st === 'lash' && throttle('lash', 600)) sfx('cellospic', half(), chordTone(52, 2), .15, .4);
+            else if (d.st === 'dead') { const t = at(); [2, 1, 0].forEach((k, i) => sfx('vlnpizz', t + i * .09, chordTone(79 - i * 4, k), .3, .35)); }
+            break;
+          case 'layer': S.layerHeat = S.layerHeat * .9 + (d.s || 0) * .1; break;
+          case 'tooSmall': if (throttle('small', 6000)) { const t = at(); sfx('vlnpizz', t, chordTone(79, 0), .3, .3); sfx('vlnpizz', t + .25, chordTone(72, 0), .4, .25); } break;   // not yet
+          case 'question': S.q = d.i ?? S.q + 1; S.qPending = S.q; break;
+          case 'wordBeaten': if (throttle('wb', 150)) sfx('vlnpizz', half(), chordTone(81, Math.floor(R() * 3)), .25, .4); break;
+          case 'wordHitHer': sfx('timpani', ctx.currentTime + .01, chordTone(45, 0), .8, .45); break;
+          case 'answerBeaten': S.answers++; S.pendingMemory = true; break;
+          case 'won': S.won = true; break;
+          case 'creditPhase': S.phase = d.n; log(['', 'first signatures: alone', 'source armor: a harp joins', 'critical mass: the tune falters', 'isolation: silence', 'echo formation: they come back'][d.n] || ''); break;
+          case 'helper': S.helpers = Math.min(3, S.helpers + 1); log(`An echo comes back: voices ${S.helpers}.`); break;
+          case 'creditsFinished': S.finished = true; break;
+          case 'perf': band.setVoices(S.scene === 'credits' ? 40 : (d.avgMs > 28 ? 16 : 24)); break;
+          case 'talking': band.duck(true); break; case 'quiet': band.duck(false); break;
+        }
+      },
+      mute(on) { band.volume(on ? 0 : .8); }
+    };
+  }
+  root.MM_SCORE = { create, version: '0.1.0' };
+})(MMLIB);
+
+// ════════════════════════════════════════════════════════════════
+//  1.26 · MM_SCORE adapter (the score chat's "Mini-Me score" 0.1, on WickBand 0.2 and the corrected VSCO pack).
+//  The game only reports what really happened. The score decides what it sounds like.
+//  Names and data are exactly the table in the hub note 2026-12-16_1905 (Mini-Me → score chat).
+//  · the pack lives next to the module: <module folder>/score/pack/ (lazy: the climb set first)
+//  · if the pack can't load, the old soundtrack.js keeps playing (nothing goes silent by accident)
+//  · ♪ pill, ?mute=1 and Wick's own solo play behave as before; ?score=0 keeps the old music for comparison
+//  · every scene, event burst and perf report is written into the flight log (LOG button)
+// ════════════════════════════════════════════════════════════════
+const MMS={mm:null,state:'off',scene:'',err:'',last:{},prev:{},ev:{},evT:0,muted:null,rip:new WeakMap(),ten:new WeakMap(),grow:0,layT:0,
+  off:QS.get('score')==='0'};
+function mmsLog(s){try{spLog('score '+s);}catch(e){}}
+function mmsSend(kind,name,data){
+  if(!MMS.mm||MMS.state!=='ready')return;
+  try{if(kind==='scene'){if(MMS.scene===name)return;MMS.scene=name;MMS.mm.scene(name);mmsLog('scene '+name);}
+    else{MMS.mm.event(name,data||{});MMS.ev[name]=(MMS.ev[name]||0)+1;}}catch(e){mmsLog('error '+e.message);}
+}
+const MM_EV=(name,data)=>mmsSend('event',name,data);
+function mmsInit(){
+  if(MMS.state!=='off'||MMS.off||!AUDIO.ctx||typeof MMLIB==='undefined'||!MMLIB.MM_SCORE)return;
+  MMS.state='loading';const base=(ASSET_BASE||'./')+'score/pack/';mmsLog('loading '+base);
+  try{MMS.mm=MMLIB.MM_SCORE.create({ctx:AUDIO.ctx,base,onLog:t=>mmsLog('· '+t)});}catch(e){MMS.state='failed';MMS.err=e.message;mmsLog('failed '+e.message);return;}
+  const t0=performance.now();
+  MMS.mm.load().then(()=>{MMS.state='ready';mmsLog(`ready in ${((performance.now()-t0)/1000).toFixed(1)} s`);
+    if(MUSIC.gain&&AUDIO.ctx)MUSIC.gain.gain.setTargetAtTime(0,AUDIO.ctx.currentTime,.2);
+  }).catch(e=>{MMS.state='failed';MMS.err=String(e&&e.message||e);mmsLog('failed '+MMS.err+' · the old soundtrack keeps playing');});
+}
+// the old score steps aside once the new one is ready
+{const ms=musicSchedule;musicSchedule=function(){if(MMS.state==='ready')return;return ms.apply(this,arguments);};}
+{const mt=musicTick;musicTick=function(dt){mt.apply(this,arguments);if(MMS.state==='ready'&&MUSIC.gain&&AUDIO.ctx)MUSIC.gain.gain.setTargetAtTime(0,AUDIO.ctx.currentTime,.05);};}
+
+// where she is, as the score knows it
+function mmsWhere(P){
+  if(GAME.credits)return'credits';
+  if(FIN.done)return MMS.scene==='credits'?'credits':'battle_prompt';  // after the win the battle song plays its ta-da and ending
+  if(FIN.on)return'battle_prompt';
+  if(typeof MIC!=='undefined'&&MIC.on)return MIC.on.mmsKind==='rebuild'?'rebuild':'bits';
+  if(P.state==='cursor'||GAME.sector?.cursor)return'cursor';
+  const r=sbRegion(P);
+  if(r==='THE PROMPT')return'prompt';if(r.startsWith('THE BRAIN'))return'layers';if(r.startsWith('MEMORY'))return'memory';return'tokens';
+}
+function mmsTick(P,dt){
+  const playing=!GAME.overlay&&!AUDIO.mute&&GAME.started&&!document.hidden;
+  if(playing)mmsInit();
+  if(MMS.state!=='ready')return;
+  const mute=!playing||MUSIC.muted;if(mute!==MMS.muted){MMS.muted=mute;MMS.mm.mute(mute);mmsLog(mute?'muted':'unmuted');}
+  // scene
+  const w=mmsWhere(P);if(w!==MMS.scene){
+    if(MMS.scene==='cursor'&&w!=='cursor')MMS.scene='';   // leaving the text lifts the filter (scene() clears it)
+    mmsSend('scene',w);}
+  // combat
+  const fight=(P.combatT||0)>0;if(fight!==MMS.prev.fight){MMS.prev.fight=fight;MM_EV('combat',{on:fight});}
+  // creatures: report each change of state, rippers and tentacles
+  for(const c of SL2.rippers||[]){const st=c.dead?'dead':c.st==='wind'?'lash':c.st;const o=MMS.rip.get(c);if(o!==st){MMS.rip.set(c,st);
+    if(o!==undefined&&(st==='emerge'||st==='hunt'||st==='lash'||st==='retreat'||st==='dead'))MM_EV('creature',{type:'ripper',st});}}
+  for(const c of GAME.slice?.tentacles||[]){const st=c.dead?'dead':c.st==='dormant'?'dormant':c.st==='wind'?'lash':'emerge';const o=MMS.ten.get(c);if(o!==st){MMS.ten.set(c,st);
+    if(o!==undefined&&st!=='dormant')MM_EV('creature',{type:'tentacle',st});}}
+  // growth: every rise of her size target, and each letter's worth absorbed (the score thins these itself)
+  const g=GROW.target;if(MMS.grow&&g>MMS.grow+.001){const n=Math.min(6,Math.round((g-MMS.grow)/.0045));for(let i=0;i<n;i++)MM_EV('mote');
+    if(g>=(MMS.prev.growStep||0)+.02){MMS.prev.growStep=g;MM_EV('grow',{k:+g.toFixed(3)});}}
+  if(g<(MMS.prev.growStep||0))MMS.prev.growStep=g;MMS.grow=g;
+  // her layers' activity, 10 times a second, as one number (the mean strength across her 32 layers right now)
+  MMS.layT+=dt;if(MMS.layT>=.1&&SB.on&&SCR_LAYT){MMS.layT=0;const b=Math.floor(((NOW-SCR.t0)*1000)%SCR_TAPE.ms/100);let s=0;
+    for(let l=0;l<32;l++)s+=parseInt(SCR_LAYT[l]?.[b]||'0',36)/35;MM_EV('layer',{s:+(s/32).toFixed(3)});}
+  // the prompt line: too small
+  if(FIN.msgT&&FIN.msgT!==MMS.prev.msgT&&NOW-(MMS.prev.msgAt||-99)>4){MMS.prev.msgAt=NOW;MM_EV('tooSmall',{k:+GROW.k.toFixed(3)});}MMS.prev.msgT=FIN.msgT;
+  // the meta battle
+  if(FIN.typing&&FIN.typing!==MMS.prev.typing){MMS.prev.typing=FIN.typing;const q=FIN.q[FIN.qi];MM_EV('question',{i:FIN.qi+1,text:q?q[2]:''});mmsLog(`question ${FIN.qi+1}: ${q?q[2]:''}`);}
+  if(FIN.typing&&FIN.typing.wi!==MMS.prev.wi){if(FIN.typing.wi>(MMS.prev.wi||0))MM_EV('wordIn',{s:FIN.typing.words[FIN.typing.wi-1]});MMS.prev.wi=FIN.typing.wi;}
+  if(!FIN.typing)MMS.prev.wi=0;
+  if(FIN.qi!==MMS.prev.qi){if(FIN.qi>(MMS.prev.qi||0)){MM_EV('answerBeaten',{i:FIN.qi});mmsLog('answer '+FIN.qi+' cleared');}MMS.prev.qi=FIN.qi;}
+  if(FIN.done&&!MMS.prev.won){MMS.prev.won=true;MM_EV('won');mmsLog('won');}
+  // the credits
+  const q=GAME.credits;
+  if(q){if(q.phase!==MMS.prev.cph){MMS.prev.cph=q.phase;if(q.phase>1||MMS.scene==='credits')MM_EV('creditPhase',{n:q.phase});mmsLog('credits phase '+q.phase);}
+    if(q.phase===5){const n=echoArrivals(q);while((MMS.prev.helpers||0)<n){MMS.prev.helpers=(MMS.prev.helpers||0)+1;MM_EV('helper',{i:MMS.prev.helpers-1,name:q.echoes[MMS.prev.helpers-1]?.name||''});mmsLog('helper '+MMS.prev.helpers);}}
+    if(q.finished&&!MMS.prev.cfin){MMS.prev.cfin=true;MM_EV('creditsFinished');mmsLog('credits finished');}}
+  // a short tally of the busy events every 10 s, so the log shows the rates without a line per letter
+  if(NOW-MMS.evT>10){MMS.evT=NOW;const k=Object.keys(MMS.ev);if(k.length)mmsLog('events '+k.map(n=>n+' '+MMS.ev[n]).join(' · '));MMS.ev={};}
+}
+// beaten into bits (rebuild) or dove in on purpose (bits): remember which
+{const mb=micBuild;micBuild=function(src,r,c,kind){const M=mb.apply(this,arguments);try{if(M)M.mmsKind=kind;}catch(e){}return M;};}
+// smashing letters and words
+{const k=sl2Knock;sl2Knock=function(){const r=k.apply(this,arguments);if(SCR.on)MM_EV('smash',{});return r;};}
+{const s=sl2Shatter;sl2Shatter=function(){const r=s.apply(this,arguments);if(SCR.on)MM_EV('smash',{word:true});return r;};}
+// hits: in the battle a word hitting her is its own sound
+{const hu=Player.prototype.hurt;Player.prototype.hurt=function(){const was=this.iframes;const r=hu.apply(this,arguments);
+  if(SCR.on&&this===PLAYER&&!(was>0)){if(FIN.on)MM_EV('wordHitHer');else MM_EV('hurt',{k:+GROW.k.toFixed(3)});}return r;};}
+// a beaten word on the prompt line
+{const fh=finHit;finHit=function(){const n0=FIN.words.length;const r=fh.apply(this,arguments);for(let i=FIN.words.length;i<n0;i++)MM_EV('wordBeaten');return r;};}
+// the score is fed from the screen world's tick
+{const st=scrTick;scrTick=function(dt){st.apply(this,arguments);try{if(SCR.on)mmsTick(PLAYER,dt);}catch(e){mmsLog('error '+e.message);}};}
+try{if(QS.get("test")==="1"||STEP){window.__mms=MMS;MMS.dbg={creditPhase,startCredits,finWin,FIN};}}catch(e){}
 
 return{get P(){return PLAYER},act:c=>dirAct(c),cycles:()=>dirCycles(),perf:()=>dirPerf(),placeAt:o=>dirPlaceAt(o),flyStart:()=>flyStart(),dirCancel:w=>dirCancel(w),ascentWin,pileDone,sliceStart,startCredits,startSector,startAscent,cursorEnter,routeRoot,setExtraction,GAME,CAM,IN,HOOK,AUTO,WORLD,GROW,REAL,sx,sy,startGame,autoStart,autoStop,autoFinish,restoreCode,realWorld,realRefresh,get renderer(){return renderer},setHome(x){AUTO.homeX=x}}}var MiniMe=class{pileDone(){try{this.g&&this.g.pileDone()}catch{}}act(cmd){try{return this.g&&this.on?this.g.act(cmd):Promise.resolve({ok:!1,why:"not running"})}catch(e){return Promise.resolve({ok:!1,why:String(e)})}}cycles(){try{return this.g?this.g.cycles():[]}catch{return[]}}perf(){let z={avgMs:0,maxMs:0,frames:0};try{let p2=this.g&&this.g.perf();return p2&&p2.frames?p2:this.mm&&this.mm.lastPerf||this.lastPerf||p2||z}catch{return this.mm&&this.mm.lastPerf||this.lastPerf||z}}constructor(api){this.api=api||{},this.on=!1,this.driver=null,this.x=null,this.y=null,this.version=VERSION,this.g=null}async start(who,ms2,opts){this.starting&&await this.starting.catch(()=>{});let done;this.starting=new Promise(r=>done=r);try{return await this.start2(who,ms2,opts)}finally{this.starting=null,done()}}async start2(who,ms2,opts){try{if(this.on)return who==="you"&&this.driver!=="you"?await this.takeOver()!==!1:!0;let host=this.api.host;if(!host)return!1;if((this.api.motion&&(ML_WANT=!0),await loadAssets(this.api.base||"./")),!document.getElementById("minime-css")){let st2=document.createElement("style");st2.id="minime-css",st2.textContent=CSS,document.head.appendChild(st2)}let root=document.createElement("div");root.className="mm"+(this.api.field?" host-field":"")+(who==="wick"?" auto overlay":""),root.innerHTML=HTML,host.appendChild(root),this.root=root,this.mm={hostApi:this.api,alive:!0,offs:[],raf:0,qs:(who==="wick"?"?mute=0&world=game":"?mute=0")+(typeof location<"u"?location.search.replace(/^\?/,"&"):"")},this.g=createGame(root,this.mm);let G2=this.g;this.on=!0,this.driver=who,this.ended=!1,this.points=0,G2.HOOK.ev=(ev,d2)=>{if(ev!=="climb"){if(ev==="ending"){this.wonT||(this.wonT=setTimeout(()=>this.finish(),8e3));return}try{this.api.onEvent&&this.api.onEvent(ev,d2)}catch{}}},$x(root,"xbtn").addEventListener("click",e=>{e.stopPropagation(),this.stop(!1)}),G2.GAME.quiet=who==="wick",G2.HOOK.noKeys=who==="wick",G2.GAME.overlay=who==="wick",G2.startGame();let A2=this.api,code=A2.code;if(this.real=(who==="wick"||!!(opts&&opts.fly))&&!!(code&&typeof code.blocks=="function"&&typeof code.geo=="function"),this.real){let geo=code.geo(),E2=A2.holo&&A2.holo.E,homeX=E2?E2.x:geo.W/2;G2.HOOK.real=code,G2.realWorld({W:geo.W,H:geo.H,floor:geo.floor,blocks:code.blocks(),figureH:A2.figureH||27,homeX}),G2.P.spawn(Math.max(20,Math.min(geo.W-20,homeX)),G2.REAL.floorY),G2.P.iframes=0,this.root.classList.add("real"),this.lastBlocks=performance.now()}if(who==="you"&&opts&&opts.slice)G2.sliceStart();if(opts&&opts.fly){G2.HOOK.noKeys=!0;try{G2.flyStart()}catch(e){console.warn("[minime] fly",e)}}else if(who==="you"&&A2.field&&!(opts&&opts.campaign==="inner")){const O=this.mm.dbg&&this.mm.dbg.OPEN;if(O)O.on=!1;G2.startAscent()}if(who==="wick"){let sec=ms2?ms2/1e3:1e9;G2.autoStart(Math.max(6,sec-6),()=>this.finish());G2.AUTO.mood=opts&&opts.mood||"";if(opts&&opts.from)try{G2.placeAt(opts.from)}catch{}}return this.track(),ms2&&who!=="wick"&&(this.timer=setTimeout(()=>this.stop(!1),ms2)),!0}catch(e){return console.warn("[minime] could not start",e),this.teardown(),!1}}takeOver(){let G2=this.g;try{G2&&G2.dirCancel("the user took over")}catch{}if(G2){if(this.real){try{this.api.code.restore()}catch{}return this.teardown(),this.start2("you",0)}this.driver="you",G2.autoStop(),G2.GAME.quiet=!1,G2.HOOK.noKeys=!1,G2.GAME.overlay=!1,this.root.classList.remove("auto","overlay"),window.dispatchEvent(new Event("resize"))}}track(){if(!this.on)return;let G2=this.g,P2=G2&&G2.P;if(P2){this.x=G2.sx(P2.x),this.y=G2.sy(P2.y);let E2=this.api.holo&&this.api.holo.E;if(E2&&G2.CAM.z&&G2.setHome(G2.CAM.x+(E2.x-G2.CAM.W/2)/G2.CAM.z),this.driver==="wick"){let A2=G2.AUTO,k2=A2.phase!=="play"?A2.phase:A2.goal&&A2.goal.k;if(k2&&k2!==this.lastGoal){this.lastGoal=k2;let L2={stroll:"walk(slow)",cursor:"cursor()",look:"look()",run:"run()",climb:"climb(code)",toss:"throw(code)",fight:"fight(creature)",showoff:"kick()",pickup:"fetch(bit)",explore:"explore()",scale:"climb(top)",weapon:"rip(weapon)",combo:"combo(creature)",breakfix:"break(code)",pastime:"pastime()",flair:"flip()",trip:"trip(far)",prompt:"fight(prompt)",rewrite:"rewrite(code)",home:"goHome()",wave:"wave()",restore:"restore(code)"}[k2],H2=this.api.holo;if(L2&&H2&&typeof H2.cmd=="function")try{H2.cmd({x:this.x,y:this.y-14},"mini."+L2)}catch{}}}if(this.real&&performance.now()-this.lastBlocks>2e3){this.lastBlocks=performance.now();try{let geo=this.api.code.geo();G2.realRefresh(this.api.code.blocks(),geo.floor)}catch{}}this.points=(G2.GAME.kills||0)*5+(G2.GAME.rips||0)+Math.floor((G2.GAME.maxY||0)/400)}this.trackRaf=requestAnimationFrame(()=>this.track())}stop(now){if(!this.on||this.stopping)return;let G2=this.g;try{G2&&G2.dirCancel("stopped")}catch{}if(now||!G2){this.finish();return}if(this.stopping=!0,this.driver==="wick"){G2.autoFinish(),this.safety=setTimeout(()=>this.finish(),9e3);return}try{G2.restoreCode()}catch{}this.safety=setTimeout(()=>this.finish(),1300)}finishNow(){this.ended=!0;let pts=this.points||0;try{this.api.code&&this.api.code.restore&&this.api.code.restore()}catch{}this.teardown();try{this.api.onEvent&&this.api.onEvent("end",pts)}catch{}}finish(){if(this.ended)return;this.ended=!0;let pts=this.points||0;this.root&&this.root.classList.add("fade"),setTimeout(()=>{this.teardown();try{this.api.onEvent&&this.api.onEvent("end",pts)}catch{}},380)}teardown(){try{this.lastPerf=this.g&&this.g.perf()}catch{}clearTimeout(this.timer),clearTimeout(this.safety),clearTimeout(this.wonT),this.wonT=null,cancelAnimationFrame(this.trackRaf);let M2=this.mm;if(M2){M2.alive=!1,cancelAnimationFrame(M2.raf);for(let f of M2.offs)try{f()}catch{}M2.offs=[]}try{let r=this.g&&this.g.renderer;r&&(r.dispose(),r.forceContextLoss())}catch{}this.root&&this.root.remove(),this.root=null,this.g=null,this.mm=null,this.on=!1,this.real=!1,this.ended=!1,this.stopping=!1,this.driver=null,this.x=this.y=null}};function $x(root,id2){return root.querySelector('[data-mm="'+id2+'"]')}export{MiniMe as default};
 if (__rcPrevThree === undefined) delete globalThis.__THREE__; else globalThis.__THREE__ = __rcPrevThree;
