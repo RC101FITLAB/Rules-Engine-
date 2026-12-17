@@ -5424,7 +5424,7 @@ const WickBlade = (() => {
   return {intersects,hook:tetherHead,profile,carryMode,paintClass,ring,magnetic,isWord,sample,sweep,paint,block};
 })();
 
-var VERSION="1.31.0",CSS=`
+var VERSION="1.40.0",CSS=`
 .mm.micro-possessed .ascent-tools,.mm.micro-possessed .sector-controls,.mm.micro-possessed .settle-control{display:none!important}
 
   .mm{position:absolute;inset:0;z-index:4;background:#0a0d11;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;font-family:ui-monospace,Menlo,Consolas,"DejaVu Sans Mono",monospace;color:.mm [data-mm="cfe"]0ee}
@@ -17918,10 +17918,10 @@ function sl2RipperTick(c,dt,P){
   for(const S of query('s',c.x-c.R,c.y-c.R,c.x+c.R,c.y+c.R)){if(c.y>S.y+S.h-4){c.y=S.y+S.h+c.R;c.vy=Math.max(0,c.vy);}else if(c.y<S.y+4){c.y=S.y-c.R;c.vy=Math.min(0,c.vy);}else{c.x+=c.x<S.x+S.w/2?-2:2;c.vx*=-.3;}}
   if(Math.abs(c.vx)>8)c.face=Math.sign(c.vx);
   // lash: one tentacle winds back, then whips at her
-  if(c.st==='hunt'&&!c.lash&&c.cd<=0&&d<88*S&&!P.dead&&c.stag<=0){const leg=c.legs[Math.floor(Math.random()*c.legs.length)];c.lash={leg,t:0,aim:[px+P.vx*.12,py]};c.cd=1.5;T('ripperWinds',.6,'rose');}
+  if(c.st==='hunt'&&!c.lash&&c.cd<=0&&d<88*S&&!P.dead&&c.stag<=0&&(typeof CL==='undefined'||CL.lashing()<2)){   /* 1.40: attack tokens, at most 2 lash at once */const leg=c.legs[Math.floor(Math.random()*c.legs.length)];c.lash={leg,t:0,aim:[px+P.vx*.12,py]};c.cd=1.5;T('ripperWinds',.6,'rose');}
   if(c.lash){const Lh=c.lash,L=Lh.leg;Lh.t+=dt;
-    if(Lh.t<.32){L.x=lerp(L.x,c.x-(Lh.aim[0]-c.x)*.35,dt*10);L.y=lerp(L.y,c.y+26*S,dt*10);}
-    else if(Lh.t<.5){const u=(Lh.t-.32)/.18;L.x=lerp(L.x,Lh.aim[0],u);L.y=lerp(L.y,Lh.aim[1],u);
+    if(Lh.t<.42){L.x=lerp(L.x,c.x-(Lh.aim[0]-c.x)*.35,dt*10);L.y=lerp(L.y,c.y+26*S,dt*10);}   /* 1.40: the wind-up is a readable telegraph (0.42 s, was 0.32) */
+    else if(Lh.t<.6){const u=(Lh.t-.42)/.18;L.x=lerp(L.x,Lh.aim[0],u);L.y=lerp(L.y,Lh.aim[1],u);
       if(!Lh.hit&&P.iframes<=0&&!P.dead&&P.state!=='cursor'&&Math.abs(L.x-P.x)<P.w/2+6&&L.y>P.y&&L.y<P.y+P.h){Lh.hit=true;P.hurt(c.x,1);}}
     else{c.lash=null;L.on=false;}}
 }
@@ -20856,7 +20856,7 @@ function mmsTick(P,dt){
   const playing=!GAME.overlay&&!AUDIO.mute&&GAME.started&&!document.hidden;
   if(playing)mmsInit();
   if(MMS.state!=='ready')return;
-  const mute=!playing||MUSIC.muted;if(mute!==MMS.muted){MMS.muted=mute;MMS.mm.mute(mute);mmsLog(mute?'muted':'unmuted');}
+  const mute=!playing||MUSIC.muted;if(mute!==MMS.muted){MMS.muted=mute;MMS.mm.mute(mute);mmsLog(mute?'muted · because '+[GAME.overlay?'an overlay is open':'',AUDIO.mute?'sound is off (♪ or ?mute=1)':'',!GAME.started?'game not started':'',document.hidden?'app in background':'',MUSIC.muted?'music toggle off':''].filter(Boolean).join(', '):'unmuted');}
   // scene
   const w=mmsWhere(P);if(w!==MMS.scene){
     if(MMS.scene==='cursor'&&w!=='cursor')MMS.scene='';   // leaving the text lifts the filter (scene() clears it)
@@ -20931,6 +20931,264 @@ const FX131={mlLogged:false,zs:0,zt:0,start:null};
   if(!FX131.zs)FX131.zs=z;FX131.zs=Math.exp(Math.log(FX131.zs)+(Math.log(z)-Math.log(FX131.zs))*(1-Math.exp(-dt/.7)));return FX131.zs;};}
 // a safe start
 {const hu=Player.prototype.hurt;Player.prototype.hurt=function(){if(SCR.on&&this===PLAYER&&FX131.start!=null&&NOW-FX131.start<20&&!FIN.on)return false;return hu.apply(this,arguments);};}
+
+// ════════════════════════════════════════════════════════════════
+//  1.40 · THE CORE LOOP, built into the whole screen world (CORE_LOOP.md draft 2 + Jason's answers 2026-12-17:
+//  "I don't want to step really far back to doing small vertical slices" · "Shrink on purpose too" · weapons "Keep until dropped")
+//  Everything here runs in the real game world (SCR.on); nothing is a separate arena.
+//   · feel: hit-stop on every hit · attack tokens (at most 2 lash at once) · a visible red telegraph on every wind-up ·
+//     parry (hit the winding tentacle) staggers long · perfect dodge (DIVE inside the strike) slows time
+//   · size steps (MOTE · LETTER · WORD · LINE · BLOCK) announced as she grows, each with what it unlocks
+//   · shrink on purpose: in the text, DIVE + down sheds a size step into an orbit of her own bits; DIVE + up takes it back.
+//     The separate ones-and-zeros world is retired: beaten all the way down she rebuilds where she stands.
+//   · stomp: creatures she has outgrown pop under her feet (land on them, or just walk over them once she is 4x their size)
+//   · glowers: fat glowing creatures that run from her; catching one is the fastest way to grow
+//   · grab and throw: GRAB a staggered (or smaller) ripper, GRAB again to throw it through other creatures and the text
+//   · line-worms: red runs of letters that crawl along a line of text; the cursor hunts them (LIGHT/HEAVY lunge), they bite
+//     the cursor out of the text
+//   · weapons pulled from the screen stay until dropped (GRAB + down drops one)
+//   · every system writes to the flight log; every size drop says why
+//   ?core=0 turns all of it off.
+// ════════════════════════════════════════════════════════════════
+const CL={on:QS.get('core')!=='0',held:null,bank:0,orbit:[],glowers:[],worms:[],toast:null,step:-1,
+  n:{hitstop:0,parry:0,perfect:0,stomp:0,glower:0,grab:0,throw:0,throwHit:0,worm:0,wormBite:0,shrink:0,grow:0,rebuild:0,weaponKept:0,weaponDrop:0},
+  last:{},seen:{},spawnT:0,logT:0,prevK:null,
+  lashing(){let n=0;for(const c of SL2.rippers)if(!c.dead&&c.lash&&c.lash.t<.6)n++;return n;}};
+const CL_STEPS=[{n:'MOTE',k:0,say:'tiny · slip under attacks'},{n:'LETTER',k:.11,say:'punch letters loose'},
+  {n:'WORD',k:.3,say:'stomp the mites you outgrew'},{n:'LINE',k:.55,say:'rip weapons out of the screen · throw rippers'},
+  {n:'BLOCK',k:.85,say:'walk over the small ones · the prompt line is close'}];
+function clStep(k){let i=0;for(let j=0;j<CL_STEPS.length;j++)if(k>=CL_STEPS[j].k)i=j;return i;}
+function clR(a,b){return a+Math.random()*(b-a);}
+function clLive(){return CL.on&&typeof SCR!=='undefined'&&SCR.on&&GAME.slice&&PLAYER&&!GAME.credits&&!(FIN&&FIN.on);}
+function clLog(s){try{spLog(s);}catch(e){}}
+function clEv(n,d){try{MM_EV(n,d||{});}catch(e){}}
+function clToast(big,small){CL.toast={big,small,t:NOW};}
+
+// ── input: remember presses even when another system consumes them first
+{const cs=IN.consume.bind(IN);IN.consume=function(k){try{CL.seen[k]=Math.max(CL.seen[k]||-9,this.b[k].pressAt);}catch(e){}return cs(k);};}
+function clNewPress(k){const b=IN.b[k];if(!b)return false;const at=Math.max(b.pressAt,CL.seen[k]||-9);if(at>-1&&at!==CL.last[k]&&NOW-at<.2){CL.last[k]=at;return true;}return false;}
+
+// ── feel: hit-stop, parry, attack tokens (slice2.js lash uses CL.lashing())
+{const hr=sl2HitRippers;sl2HitRippers=function(x0,y0,x1,y1,A,dir,hits){
+  const lashed=CL.on?SL2.rippers.filter(c=>c.lash&&!c.dead&&c.lash.t<.42):[];
+  const n=hr.apply(this,arguments);
+  if(!clLive()||!n)return n;
+  FREEZE=Math.max(FREEZE,A&&A.big?.075:.045);CL.n.hitstop++;
+  for(const c of lashed)if(!c.lash&&!c.dead){c.stag=1.2;c.cd=Math.max(c.cd,2.2);FREEZE=Math.max(FREEZE,.11);SLOW.s=Math.min(SLOW.s,.45);SLOW.hold=Math.max(SLOW.hold,.18);
+    CL.n.parry++;T('parry',1,'white');clEv('parry');burst(c.x,c.y,'white',18);}
+  return n;};}
+
+// ── perfect dodge: DIVE pressed while a lash is in its strike window close to her
+function clPerfect(P){
+  for(const c of SL2.rippers){const L=c.lash;if(!L||c.dead||L.hit)continue;
+    if(L.t<.4||L.t>.6)continue;const S=c.sc||1;
+    if(NOW-(CL.perfT||-9)<1.5)return false;
+    if(Math.hypot(L.aim[0]-P.x,L.aim[1]-(P.y+30*PK))>70*S+P.w)continue;
+    L.hit=true;CL.perfT=NOW;P.iframes=Math.max(P.iframes,.7);SLOW.s=.3;SLOW.hold=.5;CL.n.perfect++;T('perfectDodge',1,'white');clEv('perfectDodge');
+    clToast('PERFECT','time slows · hit back');return true;}
+  return false;}
+
+// ── size steps, shrink and grow on purpose
+function clShrink(P){
+  const i=clStep(GROW.target);const lo=i>0?CL_STEPS[i-1].k:GROW.min;const to=Math.max(GROW.min,Math.min(lo,GROW.target*.6));
+  const give=GROW.target-to;if(give<.01){clToast('SMALLEST','she cannot shed more');return true;}
+  CL.bank+=give;GROW.target=to;CL.n.shrink++;T('shrinkOnPurpose',1,'ice');clEv('shrink',{to});
+  for(let j=0;j<10;j++)CL.orbit.push({a:j/10*Math.PI*2,r:clR(.8,1.3),ch:'01'[j%2]});
+  clToast('SHRINK','DIVE + up takes it back');clLog(`shrink on purpose ${GROW.k.toFixed(2)} -> ${to.toFixed(2)} (banked ${CL.bank.toFixed(2)})`);return true;}
+function clGrowBack(P){
+  if(CL.bank<.01)return false;
+  const to=Math.min(GROW.max,GROW.target+CL.bank);CL.n.grow++;T('growBack',1,'jade');clEv('growBack',{to});
+  clLog(`grow back ${GROW.target.toFixed(2)} -> ${to.toFixed(2)}`);GROW.target=to;CL.bank=0;CL.orbit.length=0;
+  burst(P.x,P.y+30*PK,'jade',16);clToast('GROW','her bits come home');return true;}
+{const me=micEnter;micEnter=function(kind){
+  if(!clLive())return me.apply(this,arguments);
+  const P=PLAYER;
+  if(kind==='rebuild'){   // beaten all the way down: she rebuilds where she stands, no other world
+    CL.n.rebuild++;P.iframes=3;GROW.target=Math.max(GROW.target,CL_STEPS[1].k);
+    for(let i=0;i<24;i++)spawnMote(P.x+clR(-40,40)*PK,P.y+clR(0,60)*PK,clR(-120,120),clR(60,240),.002,'01'[i%2],.2);
+    T('rebuiltInPlace',1,'jade');clEv('rebuilt');clToast('REBUILT','her bits pull back together');clLog('beaten to bits · rebuilt in place');return;}
+  return clShrink(P);};}
+{const mr=micTryRise;micTryRise=function(P){if(clLive()&&!MIC.on)return clGrowBack(P);return mr.apply(this,arguments);};}
+
+// ── weapons from the screen stay until dropped
+{const uw=updWeapon;updWeapon=function(P,dt){
+  const W=P&&P.weapon;if(!W||!clLive())return uw.apply(this,arguments);
+  if(W.ttl<2){W.ttl=2.6;if(!W.kept){W.kept=1;CL.n.weaponKept++;T('weaponKept',.6,'amber');}}
+  if(['face','wall','hang','ledge','mantle'].includes(P.state)){P.weapon=null;CL.stash=W;return;}   // climbing: carried on her back
+  return uw.apply(this,arguments);};}
+
+// ── grab and throw (wraps the rip on GRAB)
+function clGrabbable(P){
+  const her=62*PK;let best=null,bd=1e9;
+  for(const c of SL2.rippers){if(c.dead||c.st==='lurk'||c.st==='emerge'||c===CL.held)continue;
+    const d=Math.hypot(c.x-P.x,c.y-(P.y+30*PK));if(d>c.R+44*PK)continue;
+    if(!(c.stag>0||c.hp<c.hpMax*.6||c.R*2.2<her))continue;if(d<bd){bd=d;best=c;}}
+  return best;}
+{const tr=sl2TryRip;sl2TryRip=function(P){
+  if(!clLive())return tr.apply(this,arguments);
+  if(IN.y<-.5&&P.weapon&&P.state==='ground'){P.dropWeapon();CL.n.weaponDrop++;T('weaponDropped',.6,'amber');return true;}
+  if(CL.held){clThrow(P);return true;}
+  const c=clGrabbable(P);if(c){CL.held=c;c.lash=null;c.clHeld=1;CL.n.grab++;SFX.grab&&SFX.grab();FREEZE=Math.max(FREEZE,.06);T('grabRipper',1,'amber');clEv('grab');
+    teach('throw','holding it · GRAB again throws it the way you point',3);return true;}
+  return tr.apply(this,arguments);};}
+function clThrow(P){const c=CL.held;CL.held=null;if(!c)return;c.clHeld=0;
+  const m=Math.hypot(IN.x,IN.y),dx=m>.3?IN.x/m:P.face,dy=m>.3?IN.y/m:.15,v=620*Math.sqrt(PK/.125)*.6+260;
+  c.thrown={vx:dx*v,vy:dy*v+80,t:0,hits:new Set([c])};c.stag=1.5;CL.n.throw++;SFX2.whoosh&&SFX2.whoosh(1);T('throwRipper',1,'amber');clEv('throw');}
+{const rt=sl2RipperTick;sl2RipperTick=function(c,dt,P){
+  if(c.clHeld){if(c.dead||!clLive()){c.clHeld=0;CL.held=null;return rt.apply(this,arguments);}
+    c.x=lerp(c.x,P.x+P.face*30*PK,Math.min(1,dt*18));c.y=lerp(c.y,P.y+50*PK,Math.min(1,dt*18));c.vx=c.vy=0;c.stag=.5;c.t+=dt;
+    for(const L of c.legs){L.on=false;L.x=lerp(L.x,c.x+Math.cos(c.t*9+L.a)*10,dt*10);L.y=lerp(L.y,c.y+Math.sin(c.t*9+L.a)*8,dt*10);}return;}
+  if(c.thrown&&!c.dead){const q=c.thrown;q.t+=dt;q.vy-=500*dt;c.x+=q.vx*dt;c.y+=q.vy*dt;c.vx=q.vx;c.vy=q.vy;
+    const r=c.R+6;
+    for(const o of SL2.rippers){if(o.dead||q.hits.has(o)||o.st==='lurk')continue;if(Math.hypot(o.x-c.x,o.y-c.y)<r+o.R){q.hits.add(o);
+      sl2HitRippers(o.x-o.R,o.y-o.R,o.x+o.R,o.y+o.R,{dmg:6,kx:300,ky:200,big:1},Math.sign(q.vx)||1,new Set());CL.n.throwHit++;T('throwHit',1,'white');}}
+    let hitText=false;
+    for(const p of query('p',c.x-r,c.y-r,c.x+r,c.y+r)){if(!p.rows||p.bits)continue;if(sl2Knock(p,c.x,c.y,r*1.4,true,Math.sign(q.vx)||1)>0)hitText=true;}
+    if(hitText||q.t>1.2){shake(5,Math.sign(q.vx)||1,0);c.thrown=null;sl2HitRippers(c.x-c.R,c.y-c.R,c.x+c.R,c.y+c.R,{dmg:5,kx:100,ky:100,big:1},1,new Set());}
+    return;}
+  return rt.apply(this,arguments);};}
+
+// ── stomp: what she has outgrown pops under her feet
+function clStomp(P){
+  const her=62*PK,fx=P.x,fy=P.y;
+  for(const c of SL2.rippers){if(c.dead||c.st==='lurk'||c.clHeld||c.thrown)continue;
+    const small=c.R*2<her*.8,tiny=c.R*2<her*.45;if(!small)continue;
+    const under=Math.abs(c.x-fx)<P.w*.6+c.R&&c.y<fy+c.R*.8&&c.y>fy-c.R*1.6;if(!under)continue;
+    const falling=P.state==='air'&&P.vy<-60,walking=P.state==='ground'&&tiny;if(!falling&&!walking)continue;
+    sl2HitRippers(c.x-c.R,c.y-c.R,c.x+c.R,c.y+c.R,{dmg:99,kx:0,ky:0,big:1},P.face,new Set());
+    if(falling)P.vy=Math.max(P.vy,260*Math.sqrt(PK));CL.n.stomp++;T('stomp',1,'white');clEv('stomp');shake(4,0,0);}
+  for(const g of CL.glowers){if(g.dead||g.R*2>her*.8)continue;if(Math.abs(g.x-fx)<P.w*.6+g.R&&Math.abs(g.y-fy)<g.R*1.4&&P.state==='air'&&P.vy<-60)clHitGlower(g,99,P.face);}
+}
+
+// ── glowers: fat glowing creatures that run; catch them to grow fast
+function clSpawnGlower(P){
+  const her=62*PK,R=Math.max(6,her*clR(.7,1.1));
+  let x=P.x+clR(-1,1)*CAM.W/CAM.z*.9,y=P.y+clR(-.6,.6)*CAM.H/CAM.z*.9;
+  if(Math.hypot(x-P.x,y-P.y)<her*4)x+=her*6*(Math.random()<.5?-1:1);
+  CL.glowers.push({x,y,hx:x,hy:y,vx:0,vy:0,R,hp:3,hpMax:3,st:'wander',stam:3,t:0,flash:0,ph:Math.random()*6,val:.012+.01*PK});T('glowerAppears',.6,'jade');}
+function clHitGlower(g,dmg,dir){if(g.dead)return;g.hp-=dmg;g.flash=1;g.vx+=dir*160;g.st='flee';
+  for(let i=0;i<3;i++)spawnMote(g.x,g.y,clR(-140,140),clR(60,220),g.val*.25,'*',.15);
+  if(g.hp<=0){g.dead=1;CL.n.glower++;T('glowerCaught',1,'jade');clEv('glower');burst(g.x,g.y,'jade',22);FREEZE=Math.max(FREEZE,.07);
+    for(let i=0;i<14;i++)spawnMote(g.x,g.y,clR(-220,220),clR(80,360),g.val,'◆',.2);clToast('GLOWER','a burst of growth');}}
+function clGlowerTick(g,dt,P){g.t+=dt;g.flash=Math.max(0,g.flash-dt*4);
+  const dx=g.x-P.x,dy=g.y-(P.y+30*PK),d=Math.hypot(dx,dy)||1,see=62*PK*6+120;
+  if(g.st==='wander'){if(d<see)g.st='flee';g.vx+=(Math.cos(g.t*.7+g.ph)*30-g.vx)*dt;g.vy+=(Math.sin(g.t*.9+g.ph)*20-g.vy)*dt;}
+  else if(g.st==='flee'){g.stam-=dt;const sp=30+55*Math.sqrt(PK);g.vx+=(dx/d*sp-g.vx)*dt*3;g.vy+=(dy/d*sp*.6-g.vy)*dt*3;
+    if(g.stam<=0){g.st='tired';g.t2=2.4;}if(d>see*1.6)g.st='wander';}
+  else if(g.st==='tired'){g.vx*=Math.pow(.2,dt);g.vy*=Math.pow(.2,dt);g.t2-=dt;if(g.t2<=0){g.st='flee';g.stam=2;}}
+  // stay near home, out of the solid text
+  g.vx+=(g.hx-g.x)*.15*dt;g.vy+=(g.hy-g.y)*.15*dt;
+  g.x+=g.vx*dt;g.y+=g.vy*dt;}
+
+// ── line-worms: red runs of letters crawling along a line of text
+function clG(p,r,c){try{return scrGlobal(p,r,c);}catch(e){return null;}}
+function clCell(r,c){if(!SCR.cell)scrGrid();const row=SCR.cell[r];return row?row[Math.round(c)]:null;}
+function clSpawnWorm(P){
+  const near=sliceCellNear(P,320);if(!near)return;const g=clG(near.p,near.r,near.c);if(!g)return;
+  for(let k=0;k<12;k++){const r=Math.max(0,Math.min(SCR_ROWS-1,g[0]+Math.round(clR(-7,7)))),c=Math.max(0,Math.min(SCR_COLS-1,g[1]+Math.round(clR(-14,14))));
+    if(!clCell(r,c)||Math.abs(r-g[0])+Math.abs(c-g[1])<3)continue;
+    CL.worms.push({r,c,dir:Math.random()<.5?-1:1,len:4,hp:3,wind:0,cd:0,flash:0,t:0});T('wormAppears',.5,'rose');return;}}
+function clWormXY(w,i){let cc=Math.round(w.c-i*w.dir);for(let k=0;k<4&&!clCell(w.r,cc);k++)cc+=w.dir;const q=clCell(w.r,cc)||clCell(w.r,Math.round(w.c));
+  if(!q)return [w.lx||0,w.ly||0];const xy=slotPos(q.p,q.lr,q.lc);w.lx=xy[0];w.ly=xy[1];return xy;}
+function clCurG(P){if(P.state!=='cursor'||!P.cur)return null;return clG(P.cur.p,P.cur.r,P.cur.c);}
+function clWormTick(w,dt,P){w.t+=dt;w.cd-=dt;w.flash=Math.max(0,w.flash-dt*4);
+  if(!clCell(w.r,w.c)){w.dead=1;return;}
+  const g=clCurG(P),C=g&&g[0]===w.r?g:null;
+  if(C&&w.wind<=0&&w.cd<=0&&Math.abs(C[1]-w.c)<2.2){w.wind=.45;T('wormWinds',.6,'rose');}
+  if(w.wind>0){w.wind-=dt;if(w.wind<=0){w.cd=2;const g2=clCurG(P);
+      if(g2&&g2[0]===w.r&&Math.abs(g2[1]-w.c)<2.6){CL.n.wormBite++;T('wormBite',1,'rose');clEv('wormBite');P.popOut(-w.dir*140*PS,260*PJ);P.iframes=0;P.hurt(P.x-w.dir,1);}}
+    return;}
+  const sp=C?4.5:2.2;if(C)w.dir=Math.sign(C[1]-w.c)||w.dir;
+  const nc=w.c+w.dir*sp*dt;if(!clCell(w.r,nc+w.dir*.5)){w.dir=-w.dir;return;}w.c=nc;}
+function clHitWorm(w,dmg,dir){if(w.dead)return;w.hp-=dmg;w.flash=1;w.wind=0;w.cd=1;w.len=Math.max(1,w.len-1);
+  const [x,y]=clWormXY(w,0);burst(x,y,'rose',8);
+  if(w.hp<=0){w.dead=1;CL.n.worm++;T('wormKilled',1,'white');clEv('wormKilled');for(let i=0;i<8;i++)spawnMote(x,y,clR(-160,160),clR(80,260),.006,'~',.2);}}
+{const ct=sl2CursorTargets;sl2CursorTargets=function(){const a=ct.apply(this,arguments);if(!clLive())return a;
+  for(const w of CL.worms)if(!w.dead){const [x,y]=clWormXY(w,0);a.push({x,y,clw:w});}
+  for(const g of CL.glowers)if(!g.dead)a.push({x:g.x,y:g.y,clg:g});return a;};}
+{const hl=hitLife;hitLife=function(x0,y0,x1,y1,A,dir,hits){let n=hl.apply(this,arguments);if(!clLive())return n;
+  const dmg=(A&&A.dmg)||1;
+  for(const g of CL.glowers){if(g.dead||hits&&hits.has(g))continue;if(g.x+g.R>x0&&g.x-g.R<x1&&g.y+g.R>y0&&g.y-g.R<y1){hits&&hits.add(g);clHitGlower(g,dmg>2?2:1,dir);n++;}}
+  for(const w of CL.worms){if(w.dead||hits&&hits.has(w))continue;for(let i=0;i<w.len;i++){const [x,y]=clWormXY(w,i);if(x>x0-4&&x<x1+4&&y>y0-4&&y<y1+4){hits&&hits.add(w);clHitWorm(w,dmg>2?2:1,dir);n++;break;}}}
+  return n;};}
+
+// ── growth stays honest: overflowing motes pay straight in instead of vanishing (MOTES caps at 260 and dropped the oldest)
+{const sm=spawnMote;spawnMote=function(x,y,vx,vy,val){if(clLive()&&MOTES.length>=200&&typeof val==='number'&&val>0){GROW.target=Math.min(GROW.max,GROW.target+val*(SCR.on?GROWX:1));CL.n.paidIn=(CL.n.paidIn||0)+1;return;}return sm.apply(this,arguments);};}
+// ── every size drop says why (his 1.30 log: v1.14 -> v0.62 at 241 s with no reason logged)
+{const hu=Player.prototype.hurt;Player.prototype.hurt=function(fromX,dmg){const k0=GROW.target,r=hu.apply(this,arguments);
+  try{if(clLive()&&this===PLAYER&&GROW.target<k0-.001){CL.hurtN=(CL.hurtN||0)+1;
+    // a hit costs at most 0.06 of size here (1.30: 0.12 a hit at her biggest, four quick hits took half of her)
+    if(k0-GROW.target>.06)GROW.target=k0-.06;
+    const near=SL2.rippers.filter(c=>!c.dead&&Math.hypot(c.x-this.x,c.y-this.y)<200).length;
+    clLog(`hurt #${CL.hurtN} size ${k0.toFixed(2)} -> ${GROW.target.toFixed(2)} · from x ${Math.round((fromX||0)-this.x)} · rippers near ${near} · worms ${CL.worms.filter(w=>!w.dead).length} · state ${this.state}`);}}catch(e){}
+  return r;};}
+
+// ── the tick
+{const st=scrTick;scrTick=function(dt){st.apply(this,arguments);if(!clLive())return;try{
+  const P=PLAYER;
+  if(clNewPress('dodge'))clPerfect(P);
+  if(CL.stash&&!['face','wall','hang','ledge','mantle'].includes(P.state)){if(!P.weapon)P.weapon=CL.stash;CL.stash=null;}
+  clStomp(P);
+  // size steps
+  const i=clStep(GROW.k);if(CL.step<0){CL.step=i;CL.maxStep=i;}
+  if(i>CL.step){CL.step=i;if(i<=(CL.maxStep||0)){}else{CL.maxStep=i;const s=CL_STEPS[i];clToast(s.n+' SIZE',s.say);T('sizeStep',1,'jade');clEv('sizeStep',{step:s.n});clLog(`size step ${s.n} at ${GROW.k.toFixed(2)}`);FLASH.white=Math.max(FLASH.white||0,.15);}}
+  else if(i<CL.step)CL.step=i;
+  if(CL.prevK!=null&&GROW.k<CL.prevK-.15)clLog(`size fell ${CL.prevK.toFixed(2)} -> ${GROW.k.toFixed(2)} in one second`);
+  if(NOW-(CL.kT||0)>1){CL.prevK=GROW.k;CL.kT=NOW;}
+  // populate the world around her: glowers and worms, a few at a time
+  CL.spawnT-=dt;
+  if(CL.spawnT<=0&&NOW-(FX131.start||0)>25){CL.spawnT=4;
+    CL.glowers=CL.glowers.filter(g=>!g.dead&&Math.hypot(g.x-P.x,g.y-P.y)<2200);CL.worms=CL.worms.filter(w=>!w.dead&&Math.hypot((w.lx||P.x)-P.x,(w.ly||P.y)-P.y)<1600);
+    if(CL.glowers.length<2&&Math.random()<.6)clSpawnGlower(P);
+    if(CL.worms.length<4)clSpawnWorm(P);}
+  for(const g of CL.glowers)if(!g.dead)clGlowerTick(g,dt,P);
+  for(const w of CL.worms)if(!w.dead)clWormTick(w,dt,P);
+  for(const o of CL.orbit)o.a+=dt*2.4;
+  if(NOW-CL.logT>10){CL.logT=NOW;const n=CL.n;const parts=Object.keys(n).filter(k=>n[k]).map(k=>k+' '+n[k]);if(parts.length)clLog('core '+parts.join(' · ')+(CL.bank?` · banked ${CL.bank.toFixed(2)}`:''));}
+}catch(e){clLog('core error '+(e&&e.message));}};}
+
+// ── drawing: telegraphs, glowers, worms, the orbit of banked bits, the size toast
+function clDraw(c){
+  const z=CAM.z;c.save();
+  // glowers
+  for(const g of CL.glowers){if(g.dead)continue;const x=sx(g.x),y=sy(g.y),R=Math.max(4,g.R*z);if(x<-R*3||x>CAM.W+R*3||y<-R*3||y>CAM.H+R*3)continue;
+    const pulse=.75+.25*Math.sin(NOW*5+g.ph),gr=c.createRadialGradient(x,y,0,x,y,R*2.2);
+    gr.addColorStop(0,g.flash>0?'rgba(255,255,255,.95)':`rgba(150,255,215,${.85*pulse})`);gr.addColorStop(.45,`rgba(80,230,190,${.35*pulse})`);gr.addColorStop(1,'rgba(40,200,160,0)');
+    c.globalAlpha=1;c.fillStyle=gr;c.beginPath();c.arc(x,y,R*2.2,0,Math.PI*2);c.fill();
+    c.fillStyle=g.flash>0?'#fff':'rgba(215,255,240,.92)';c.beginPath();c.ellipse(x,y,R*.6,R*.5*(1+.08*Math.sin(NOW*6+g.ph)),0,0,Math.PI*2);c.fill();
+    c.fillStyle='#0b3a30';const e=Math.sign((PLAYER.x-g.x))*R*.12*(g.st==='flee'?-1:1);c.beginPath();c.arc(x-R*.2+e,y-R*.08,R*.08,0,7);c.arc(x+R*.2+e,y-R*.08,R*.08,0,7);c.fill();
+    if(g.st==='tired'){c.fillStyle='#dffff3';c.font=`${Math.max(8,R*.7)|0}px monospace`;c.textAlign='center';c.fillText('z',x+R,y-R);}}
+  for(const g of CL.glowers){if(g.dead)continue;const x=sx(g.x),y=sy(g.y);if(x>-10&&x<CAM.W+10&&y>-10&&y<CAM.H+10)continue;
+    const P=PLAYER;if(Math.hypot(g.x-P.x,g.y-P.y)*z>CAM.W*2.5)continue;const cx=Math.max(16,Math.min(CAM.W-16,x)),cy=Math.max(96,Math.min(CAM.H-16,y)),a=Math.atan2(y-cy,x-cx);
+    c.save();c.translate(cx,cy);c.rotate(a);c.globalAlpha=.6+.3*Math.sin(NOW*4);c.fillStyle='#8fffd8';c.beginPath();c.arc(0,0,5,0,Math.PI*2);c.fill();c.beginPath();c.moveTo(12,0);c.lineTo(5,-4);c.lineTo(5,4);c.closePath();c.fill();c.restore();}
+  // line-worms
+  for(const w of CL.worms){if(w.dead)continue;const fs=Math.max(6,CW*z*1.15);
+    c.font=`bold ${fs|0}px monospace`;c.textAlign='center';c.textBaseline='middle';
+    for(let i=0;i<w.len;i++){const [wx,wy]=clWormXY(w,i),x=sx(wx),y=sy(wy);if(x<-20||x>CAM.W+20||y<-20||y>CAM.H+20)continue;
+      const ch=i===0?(w.dir>0?'>':'<'):'~';c.globalAlpha=w.wind>0?.6+.4*Math.sin(NOW*40):1;c.fillStyle=w.flash>0?'#fff':i===0?'#ff5a6e':'#d0304a';
+      c.fillText(ch,x,y+Math.sin(NOW*8+i)*fs*.12);}}
+  // banked bits circling her
+  if(CL.orbit.length){const P=PLAYER,x=sx(P.x),y=sy(P.y+30*PK),R=Math.max(14,62*PK*z*.7);c.font='10px monospace';c.fillStyle='#bff4ff';c.textAlign='center';
+    for(const o of CL.orbit){c.globalAlpha=.7;c.fillText(o.ch,x+Math.cos(o.a)*R*o.r,y+Math.sin(o.a)*R*o.r*.6);}}
+  c.restore();}
+{const sd=scrDraw;scrDraw=function(c){sd.apply(this,arguments);try{if(clLive())clDraw(c);}catch(e){CL.drawErr=String(e);}};}
+function clDrawTop(c){const z=CAM.z;c.save();
+  // red telegraph on every winding tentacle
+  for(const r of SL2.rippers){const L=r.lash;if(!L||r.dead||L.t>=.42)continue;const u=L.t/.42,x=sx(L.leg.x),y=sy(L.leg.y);
+    c.globalAlpha=.35+.55*u;c.strokeStyle='#ff4060';c.lineWidth=2;c.beginPath();c.arc(x,y,Math.max(6,(1-u)*26+6),0,Math.PI*2);c.stroke();
+    c.globalAlpha=.25*u;c.beginPath();c.moveTo(sx(r.x),sy(r.y));c.lineTo(sx(L.aim[0]),sy(L.aim[1]));c.stroke();
+    const bx=sx(r.x),by=sy(r.y),bR=r.R*z;c.globalAlpha=.55+.45*u;c.strokeStyle=(NOW*12|0)%2?'#ffffff':'#ff4060';c.lineWidth=3;c.beginPath();c.arc(bx,by,bR+5+4*(1-u),0,Math.PI*2);c.stroke();
+    c.globalAlpha=1;c.fillStyle='#ff4060';c.font='bold 22px monospace';c.textAlign='center';c.fillText('!',bx,by-bR-10);}
+  // toast
+  const T0=CL.toast;if(T0&&NOW-T0.t<2.2){const a=Math.min(1,(2.2-(NOW-T0.t))/.5);c.globalAlpha=a;c.textAlign='center';c.fillStyle='#e8fff8';
+    c.font='bold 22px monospace';c.fillText(T0.big,CAM.W/2,CAM.H*.22);c.font='12px monospace';c.fillStyle='#9cc7c0';c.fillText(T0.small,CAM.W/2,CAM.H*.22+20);}
+  c.restore();}
+{const sh=scrHud;scrHud=function(c,P){sh.apply(this,arguments);try{if(clLive())clDrawTop(c);}catch(e){CL.drawErr=String(e);}};}
+// the HUD label says what DIVE does now
+{const tc=teach;teach=function(id,s,dur){if(clLive()&&id==='bits')return tc.call(this,'shrink','in the text: DIVE + down shrinks her a size · DIVE + up grows her back · LIGHT/HEAVY lunge at worms and creatures',dur);return tc.apply(this,arguments);};}
+window.__cl=CL;CL.api={P:()=>PLAYER,SL2,GROW,IN,SCR,shrink:()=>clShrink(PLAYER),grow:()=>clGrowBack(PLAYER),glower:()=>clSpawnGlower(PLAYER),worm:()=>clSpawnWorm(PLAYER),
+  hitGlower:(g)=>clHitGlower(g,1,1),hitWorm:(w)=>clHitWorm(w,1,1),grab:()=>sl2TryRip(PLAYER),micEnter:(k)=>micEnter(k),live:()=>clLive(),now:()=>NOW,freeze:()=>FREEZE,slow:()=>SLOW,
+  hit:(x0,y0,x1,y1)=>sl2HitRippers(x0,y0,x1,y1,{dmg:1,kx:50,ky:50},1,new Set()),perfect:()=>clPerfect(PLAYER),log:()=>window.MM_FLIGHTLOG&&MM_FLIGHTLOG.text()};
 
 return{get P(){return PLAYER},act:c=>dirAct(c),cycles:()=>dirCycles(),perf:()=>dirPerf(),placeAt:o=>dirPlaceAt(o),flyStart:()=>flyStart(),dirCancel:w=>dirCancel(w),ascentWin,pileDone,sliceStart,startCredits,startSector,startAscent,cursorEnter,routeRoot,setExtraction,GAME,CAM,IN,HOOK,AUTO,WORLD,GROW,REAL,sx,sy,startGame,autoStart,autoStop,autoFinish,restoreCode,realWorld,realRefresh,get renderer(){return renderer},setHome(x){AUTO.homeX=x}}}var MiniMe=class{pileDone(){try{this.g&&this.g.pileDone()}catch{}}act(cmd){try{return this.g&&this.on?this.g.act(cmd):Promise.resolve({ok:!1,why:"not running"})}catch(e){return Promise.resolve({ok:!1,why:String(e)})}}cycles(){try{return this.g?this.g.cycles():[]}catch{return[]}}perf(){let z={avgMs:0,maxMs:0,frames:0};try{let p2=this.g&&this.g.perf();return p2&&p2.frames?p2:this.mm&&this.mm.lastPerf||this.lastPerf||p2||z}catch{return this.mm&&this.mm.lastPerf||this.lastPerf||z}}constructor(api){this.api=api||{},this.on=!1,this.driver=null,this.x=null,this.y=null,this.version=VERSION,this.g=null}async start(who,ms2,opts){this.starting&&await this.starting.catch(()=>{});let done;this.starting=new Promise(r=>done=r);try{return await this.start2(who,ms2,opts)}finally{this.starting=null,done()}}async start2(who,ms2,opts){try{if(this.on)return who==="you"&&this.driver!=="you"?await this.takeOver()!==!1:!0;let host=this.api.host;if(!host)return!1;if((this.api.motion&&(ML_WANT=!0),await loadAssets(this.api.base||"./")),!document.getElementById("minime-css")){let st2=document.createElement("style");st2.id="minime-css",st2.textContent=CSS,document.head.appendChild(st2)}let root=document.createElement("div");root.className="mm"+(this.api.field?" host-field":"")+(who==="wick"?" auto overlay":""),root.innerHTML=HTML,host.appendChild(root),this.root=root,this.mm={hostApi:this.api,alive:!0,offs:[],raf:0,qs:(who==="wick"?"?mute=0&world=game":"?mute=0")+(typeof location<"u"?location.search.replace(/^\?/,"&"):"")},this.g=createGame(root,this.mm);let G2=this.g;this.on=!0,this.driver=who,this.ended=!1,this.points=0,G2.HOOK.ev=(ev,d2)=>{if(ev!=="climb"){if(ev==="ending"){this.wonT||(this.wonT=setTimeout(()=>this.finish(),8e3));return}try{this.api.onEvent&&this.api.onEvent(ev,d2)}catch{}}},$x(root,"xbtn").addEventListener("click",e=>{e.stopPropagation(),this.stop(!1)}),G2.GAME.quiet=who==="wick",G2.HOOK.noKeys=who==="wick",G2.GAME.overlay=who==="wick",G2.startGame();let A2=this.api,code=A2.code;if(this.real=(who==="wick"||!!(opts&&opts.fly))&&!!(code&&typeof code.blocks=="function"&&typeof code.geo=="function"),this.real){let geo=code.geo(),E2=A2.holo&&A2.holo.E,homeX=E2?E2.x:geo.W/2;G2.HOOK.real=code,G2.realWorld({W:geo.W,H:geo.H,floor:geo.floor,blocks:code.blocks(),figureH:A2.figureH||27,homeX}),G2.P.spawn(Math.max(20,Math.min(geo.W-20,homeX)),G2.REAL.floorY),G2.P.iframes=0,this.root.classList.add("real"),this.lastBlocks=performance.now()}if(who==="you"&&opts&&opts.slice)G2.sliceStart();if(opts&&opts.fly){G2.HOOK.noKeys=!0;try{G2.flyStart()}catch(e){console.warn("[minime] fly",e)}}else if(who==="you"&&A2.field&&!(opts&&opts.campaign==="inner")){const O=this.mm.dbg&&this.mm.dbg.OPEN;if(O)O.on=!1;G2.startAscent()}if(who==="wick"){let sec=ms2?ms2/1e3:1e9;G2.autoStart(Math.max(6,sec-6),()=>this.finish());G2.AUTO.mood=opts&&opts.mood||"";if(opts&&opts.from)try{G2.placeAt(opts.from)}catch{}}return this.track(),ms2&&who!=="wick"&&(this.timer=setTimeout(()=>this.stop(!1),ms2)),!0}catch(e){return console.warn("[minime] could not start",e),this.teardown(),!1}}takeOver(){let G2=this.g;try{G2&&G2.dirCancel("the user took over")}catch{}if(G2){if(this.real){try{this.api.code.restore()}catch{}return this.teardown(),this.start2("you",0)}this.driver="you",G2.autoStop(),G2.GAME.quiet=!1,G2.HOOK.noKeys=!1,G2.GAME.overlay=!1,this.root.classList.remove("auto","overlay"),window.dispatchEvent(new Event("resize"))}}track(){if(!this.on)return;let G2=this.g,P2=G2&&G2.P;if(P2){this.x=G2.sx(P2.x),this.y=G2.sy(P2.y);let E2=this.api.holo&&this.api.holo.E;if(E2&&G2.CAM.z&&G2.setHome(G2.CAM.x+(E2.x-G2.CAM.W/2)/G2.CAM.z),this.driver==="wick"){let A2=G2.AUTO,k2=A2.phase!=="play"?A2.phase:A2.goal&&A2.goal.k;if(k2&&k2!==this.lastGoal){this.lastGoal=k2;let L2={stroll:"walk(slow)",cursor:"cursor()",look:"look()",run:"run()",climb:"climb(code)",toss:"throw(code)",fight:"fight(creature)",showoff:"kick()",pickup:"fetch(bit)",explore:"explore()",scale:"climb(top)",weapon:"rip(weapon)",combo:"combo(creature)",breakfix:"break(code)",pastime:"pastime()",flair:"flip()",trip:"trip(far)",prompt:"fight(prompt)",rewrite:"rewrite(code)",home:"goHome()",wave:"wave()",restore:"restore(code)"}[k2],H2=this.api.holo;if(L2&&H2&&typeof H2.cmd=="function")try{H2.cmd({x:this.x,y:this.y-14},"mini."+L2)}catch{}}}if(this.real&&performance.now()-this.lastBlocks>2e3){this.lastBlocks=performance.now();try{let geo=this.api.code.geo();G2.realRefresh(this.api.code.blocks(),geo.floor)}catch{}}this.points=(G2.GAME.kills||0)*5+(G2.GAME.rips||0)+Math.floor((G2.GAME.maxY||0)/400)}this.trackRaf=requestAnimationFrame(()=>this.track())}stop(now){if(!this.on||this.stopping)return;let G2=this.g;try{G2&&G2.dirCancel("stopped")}catch{}if(now||!G2){this.finish();return}if(this.stopping=!0,this.driver==="wick"){G2.autoFinish(),this.safety=setTimeout(()=>this.finish(),9e3);return}try{G2.restoreCode()}catch{}this.safety=setTimeout(()=>this.finish(),1300)}finishNow(){this.ended=!0;let pts=this.points||0;try{this.api.code&&this.api.code.restore&&this.api.code.restore()}catch{}this.teardown();try{this.api.onEvent&&this.api.onEvent("end",pts)}catch{}}finish(){if(this.ended)return;this.ended=!0;let pts=this.points||0;this.root&&this.root.classList.add("fade"),setTimeout(()=>{this.teardown();try{this.api.onEvent&&this.api.onEvent("end",pts)}catch{}},380)}teardown(){try{this.lastPerf=this.g&&this.g.perf()}catch{}clearTimeout(this.timer),clearTimeout(this.safety),clearTimeout(this.wonT),this.wonT=null,cancelAnimationFrame(this.trackRaf);let M2=this.mm;if(M2){M2.alive=!1,cancelAnimationFrame(M2.raf);for(let f of M2.offs)try{f()}catch{}M2.offs=[]}try{let r=this.g&&this.g.renderer;r&&(r.dispose(),r.forceContextLoss())}catch{}this.root&&this.root.remove(),this.root=null,this.g=null,this.mm=null,this.on=!1,this.real=!1,this.ended=!1,this.stopping=!1,this.driver=null,this.x=this.y=null}};function $x(root,id2){return root.querySelector('[data-mm="'+id2+'"]')}export{MiniMe as default};
 if (__rcPrevThree === undefined) delete globalThis.__THREE__; else globalThis.__THREE__ = __rcPrevThree;
