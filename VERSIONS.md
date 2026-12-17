@@ -7,6 +7,7 @@ Every release is kept in this repository's history. A new version never overwrit
 
 | Version | What changed | Play | Code |
 |---|---|---|---|
+| v5.32 | Rules Engine v5.32: cursor glides both ways, mini me opens the new one | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/d1e929ad7c/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/d1e929ad7c/index.html) |
 | v5.31 | Rules Engine v5.31: circuit holes and arcs, hologram arms, flex, old vs new, less crunch | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/e4e39395de/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/e4e39395de/index.html) |
 | v5.30 | Rules Engine v5.30: kept-word seeds, catch, circuit reaches, no snapping, quieter room | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/0ec8bee7cc/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/0ec8bee7cc/index.html) |
 | v5.29 | Rules Engine v5.29: WickField + WickRoom, real gel, vector Breakout | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/efb89369b8/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/efb89369b8/index.html) |
