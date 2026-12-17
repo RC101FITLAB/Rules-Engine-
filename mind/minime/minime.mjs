@@ -5424,7 +5424,7 @@ const WickBlade = (() => {
   return {intersects,hook:tetherHead,profile,carryMode,paintClass,ring,magnetic,isWord,sample,sweep,paint,block};
 })();
 
-var VERSION="1.40.0",CSS=`
+var VERSION="1.41.0",CSS=`
 .mm.micro-possessed .ascent-tools,.mm.micro-possessed .sector-controls,.mm.micro-possessed .settle-control{display:none!important}
 
   .mm{position:absolute;inset:0;z-index:4;background:#0a0d11;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;font-family:ui-monospace,Menlo,Consolas,"DejaVu Sans Mono",monospace;color:.mm [data-mm="cfe"]0ee}
@@ -20954,9 +20954,9 @@ const CL={on:QS.get('core')!=='0',held:null,bank:0,orbit:[],glowers:[],worms:[],
   n:{hitstop:0,parry:0,perfect:0,stomp:0,glower:0,grab:0,throw:0,throwHit:0,worm:0,wormBite:0,shrink:0,grow:0,rebuild:0,weaponKept:0,weaponDrop:0},
   last:{},seen:{},spawnT:0,logT:0,prevK:null,
   lashing(){let n=0;for(const c of SL2.rippers)if(!c.dead&&c.lash&&c.lash.t<.6)n++;return n;}};
-const CL_STEPS=[{n:'MOTE',k:0,say:'tiny · slip under attacks'},{n:'LETTER',k:.11,say:'punch letters loose'},
-  {n:'WORD',k:.3,say:'stomp the mites you outgrew'},{n:'LINE',k:.55,say:'rip weapons out of the screen · throw rippers'},
-  {n:'BLOCK',k:.85,say:'walk over the small ones · the prompt line is close'}];
+const CL_STEPS=[{n:'BIT',k:0,say:'tiny · slip under attacks'},{n:'LETTER',k:.11,say:'punch letters loose'},
+  {n:'WORD',k:.3,say:'stomp the mites you outgrew'},{n:'ROW',k:.55,say:'rip weapons out of the screen · throw rippers'},
+  {n:'PROMPT',k:.85,say:'walk over the small ones · the prompt line is close'}];
 function clStep(k){let i=0;for(let j=0;j<CL_STEPS.length;j++)if(k>=CL_STEPS[j].k)i=j;return i;}
 function clR(a,b){return a+Math.random()*(b-a);}
 function clLive(){return CL.on&&typeof SCR!=='undefined'&&SCR.on&&GAME.slice&&PLAYER&&!GAME.credits&&!(FIN&&FIN.on);}
@@ -20970,19 +20970,19 @@ function clNewPress(k){const b=IN.b[k];if(!b)return false;const at=Math.max(b.pr
 
 // ── feel: hit-stop, parry, attack tokens (slice2.js lash uses CL.lashing())
 {const hr=sl2HitRippers;sl2HitRippers=function(x0,y0,x1,y1,A,dir,hits){
-  const lashed=CL.on?SL2.rippers.filter(c=>c.lash&&!c.dead&&c.lash.t<.42):[];
+  const heldC=CL.held;if(heldC&&hits)hits.add(heldC);const lashed=CL.on?SL2.rippers.filter(c=>c.lash&&!c.dead&&c.lash.t>=.27&&c.lash.t<.42):[];   /* 1.41 critics: parry is the last 0.15 s of the wind-up, not the whole of it */
   const n=hr.apply(this,arguments);
   if(!clLive()||!n)return n;
-  FREEZE=Math.max(FREEZE,A&&A.big?.075:.045);CL.n.hitstop++;
-  for(const c of lashed)if(!c.lash&&!c.dead){c.stag=1.2;c.cd=Math.max(c.cd,2.2);FREEZE=Math.max(FREEZE,.11);SLOW.s=Math.min(SLOW.s,.45);SLOW.hold=Math.max(SLOW.hold,.18);
+  FREEZE=Math.max(FREEZE,A&&A.big?.1:.06);CL.n.hitstop++;
+  for(const c of lashed)if(!c.lash&&!c.dead){c.stag=1.4;c.cd=Math.max(c.cd,2.2);FREEZE=Math.max(FREEZE,.15);SLOW.s=Math.min(SLOW.s,.45);SLOW.hold=Math.max(SLOW.hold,.18);
     CL.n.parry++;T('parry',1,'white');clEv('parry');burst(c.x,c.y,'white',18);}
   return n;};}
 
 // ── perfect dodge: DIVE pressed while a lash is in its strike window close to her
 function clPerfect(P){
   for(const c of SL2.rippers){const L=c.lash;if(!L||c.dead||L.hit)continue;
-    if(L.t<.4||L.t>.6)continue;const S=c.sc||1;
-    if(NOW-(CL.perfT||-9)<1.5)return false;
+    if(L.t<.28||L.t>.5)continue;const S=c.sc||1;
+    if(NOW-(CL.perfT||-9)<.8)return false;
     if(Math.hypot(L.aim[0]-P.x,L.aim[1]-(P.y+30*PK))>70*S+P.w)continue;
     L.hit=true;CL.perfT=NOW;P.iframes=Math.max(P.iframes,.7);SLOW.s=.3;SLOW.hold=.5;CL.n.perfect++;T('perfectDodge',1,'white');clEv('perfectDodge');
     clToast('PERFECT','time slows · hit back');return true;}
@@ -21028,14 +21028,14 @@ function clGrabbable(P){
   if(!clLive())return tr.apply(this,arguments);
   if(IN.y<-.5&&P.weapon&&P.state==='ground'){P.dropWeapon();CL.n.weaponDrop++;T('weaponDropped',.6,'amber');return true;}
   if(CL.held){clThrow(P);return true;}
-  const c=clGrabbable(P);if(c){CL.held=c;c.lash=null;c.clHeld=1;CL.n.grab++;SFX.grab&&SFX.grab();FREEZE=Math.max(FREEZE,.06);T('grabRipper',1,'amber');clEv('grab');
+  const c=clGrabbable(P);if(c){CL.held=c;c.lash=null;c.clHeld=1;c.clHeldT=NOW;CL.n.grab++;SFX.grab&&SFX.grab();FREEZE=Math.max(FREEZE,.06);T('grabRipper',1,'amber');clEv('grab');
     teach('throw','holding it · GRAB again throws it the way you point',3);return true;}
   return tr.apply(this,arguments);};}
 function clThrow(P){const c=CL.held;CL.held=null;if(!c)return;c.clHeld=0;
   const m=Math.hypot(IN.x,IN.y),dx=m>.3?IN.x/m:P.face,dy=m>.3?IN.y/m:.15,v=620*Math.sqrt(PK/.125)*.6+260;
   c.thrown={vx:dx*v,vy:dy*v+80,t:0,hits:new Set([c])};c.stag=1.5;CL.n.throw++;SFX2.whoosh&&SFX2.whoosh(1);T('throwRipper',1,'amber');clEv('throw');}
 {const rt=sl2RipperTick;sl2RipperTick=function(c,dt,P){
-  if(c.clHeld){if(c.dead||!clLive()){c.clHeld=0;CL.held=null;return rt.apply(this,arguments);}
+  if(c.clHeld){if(c.dead||!clLive()||NOW-(c.clHeldT||NOW)>2.5){if(!c.dead&&clLive()){T('ripperBreaksFree',.8,'rose');c.stag=0;}c.clHeld=0;CL.held=null;return rt.apply(this,arguments);}
     c.x=lerp(c.x,P.x+P.face*30*PK,Math.min(1,dt*18));c.y=lerp(c.y,P.y+50*PK,Math.min(1,dt*18));c.vx=c.vy=0;c.stag=.5;c.t+=dt;
     for(const L of c.legs){L.on=false;L.x=lerp(L.x,c.x+Math.cos(c.t*9+L.a)*10,dt*10);L.y=lerp(L.y,c.y+Math.sin(c.t*9+L.a)*8,dt*10);}return;}
   if(c.thrown&&!c.dead){const q=c.thrown;q.t+=dt;q.vy-=500*dt;c.x+=q.vx*dt;c.y+=q.vy*dt;c.vx=q.vx;c.vy=q.vy;
@@ -21044,7 +21044,7 @@ function clThrow(P){const c=CL.held;CL.held=null;if(!c)return;c.clHeld=0;
       sl2HitRippers(o.x-o.R,o.y-o.R,o.x+o.R,o.y+o.R,{dmg:6,kx:300,ky:200,big:1},Math.sign(q.vx)||1,new Set());CL.n.throwHit++;T('throwHit',1,'white');}}
     let hitText=false;
     for(const p of query('p',c.x-r,c.y-r,c.x+r,c.y+r)){if(!p.rows||p.bits)continue;if(sl2Knock(p,c.x,c.y,r*1.4,true,Math.sign(q.vx)||1)>0)hitText=true;}
-    if(hitText||q.t>1.2){shake(5,Math.sign(q.vx)||1,0);c.thrown=null;sl2HitRippers(c.x-c.R,c.y-c.R,c.x+c.R,c.y+c.R,{dmg:5,kx:100,ky:100,big:1},1,new Set());}
+    if(hitText||q.t>1.2){c.thrown=null;sl2HitRippers(c.x-c.R,c.y-c.R,c.x+c.R,c.y+c.R,{dmg:5,kx:100,ky:100,big:1},1,new Set());}
     return;}
   return rt.apply(this,arguments);};}
 
@@ -21056,7 +21056,7 @@ function clStomp(P){
     const under=Math.abs(c.x-fx)<P.w*.6+c.R&&c.y<fy+c.R*.8&&c.y>fy-c.R*1.6;if(!under)continue;
     const falling=P.state==='air'&&P.vy<-60,walking=P.state==='ground'&&tiny;if(!falling&&!walking)continue;
     sl2HitRippers(c.x-c.R,c.y-c.R,c.x+c.R,c.y+c.R,{dmg:99,kx:0,ky:0,big:1},P.face,new Set());
-    if(falling)P.vy=Math.max(P.vy,260*Math.sqrt(PK));CL.n.stomp++;T('stomp',1,'white');clEv('stomp');shake(4,0,0);}
+    if(falling)P.vy=Math.max(P.vy,260*Math.sqrt(PK));CL.n.stomp++;T('stomp',1,'white');clEv('stomp');if(NOW-(CL.stompT||-9)>.3){CL.stompT=NOW;FREEZE=Math.max(FREEZE,.03);}if(CL.n.stomp===1)clToast('STOMP','you outgrew it');}
   for(const g of CL.glowers){if(g.dead||g.R*2>her*.8)continue;if(Math.abs(g.x-fx)<P.w*.6+g.R&&Math.abs(g.y-fy)<g.R*1.4&&P.state==='air'&&P.vy<-60)clHitGlower(g,99,P.face);}
 }
 
@@ -21096,7 +21096,7 @@ function clWormTick(w,dt,P){w.t+=dt;w.cd-=dt;w.flash=Math.max(0,w.flash-dt*4);
   const g=clCurG(P),C=g&&g[0]===w.r?g:null;
   if(C&&w.wind<=0&&w.cd<=0&&Math.abs(C[1]-w.c)<2.2){w.wind=.45;T('wormWinds',.6,'rose');}
   if(w.wind>0){w.wind-=dt;if(w.wind<=0){w.cd=2;const g2=clCurG(P);
-      if(g2&&g2[0]===w.r&&Math.abs(g2[1]-w.c)<2.6){CL.n.wormBite++;T('wormBite',1,'rose');clEv('wormBite');P.popOut(-w.dir*140*PS,260*PJ);P.iframes=0;P.hurt(P.x-w.dir,1);}}
+      if(g2&&g2[0]===w.r&&Math.abs(g2[1]-w.c)<2.6){CL.n.wormBite++;T('wormBite',1,'rose');clEv('wormBite');P.popOut(-w.dir*140*PS,260*PJ);P.hurt(P.x-w.dir,1);}}
     return;}
   const sp=C?4.5:2.2;if(C)w.dir=Math.sign(C[1]-w.c)||w.dir;
   const nc=w.c+w.dir*sp*dt;if(!clCell(w.r,nc+w.dir*.5)){w.dir=-w.dir;return;}w.c=nc;}
@@ -21118,7 +21118,7 @@ function clHitWorm(w,dmg,dir){if(w.dead)return;w.hp-=dmg;w.flash=1;w.wind=0;w.cd
 {const hu=Player.prototype.hurt;Player.prototype.hurt=function(fromX,dmg){const k0=GROW.target,r=hu.apply(this,arguments);
   try{if(clLive()&&this===PLAYER&&GROW.target<k0-.001){CL.hurtN=(CL.hurtN||0)+1;
     // a hit costs at most 0.06 of size here (1.30: 0.12 a hit at her biggest, four quick hits took half of her)
-    if(k0-GROW.target>.06)GROW.target=k0-.06;
+    if(k0-GROW.target>.09)GROW.target=k0-.09;if(CL.bank>0){CL.bank*=.5;CL.orbit.length=Math.ceil(CL.orbit.length/2);}   /* 1.41: banked bits are not a free shield */
     const near=SL2.rippers.filter(c=>!c.dead&&Math.hypot(c.x-this.x,c.y-this.y)<200).length;
     clLog(`hurt #${CL.hurtN} size ${k0.toFixed(2)} -> ${GROW.target.toFixed(2)} · from x ${Math.round((fromX||0)-this.x)} · rippers near ${near} · worms ${CL.worms.filter(w=>!w.dead).length} · state ${this.state}`);}}catch(e){}
   return r;};}
@@ -21126,7 +21126,7 @@ function clHitWorm(w,dmg,dir){if(w.dead)return;w.hp-=dmg;w.flash=1;w.wind=0;w.cd
 // ── the tick
 {const st=scrTick;scrTick=function(dt){st.apply(this,arguments);if(!clLive())return;try{
   const P=PLAYER;
-  if(clNewPress('dodge'))clPerfect(P);
+  if(clNewPress('dodge')){const mash=NOW-(CL.prevDodge||-9)<.6;CL.prevDodge=NOW;if(!mash)clPerfect(P);}   /* 1.41: a mashed DIVE never earns slow-mo */
   if(CL.stash&&!['face','wall','hang','ledge','mantle'].includes(P.state)){if(!P.weapon)P.weapon=CL.stash;CL.stash=null;}
   clStomp(P);
   // size steps
@@ -21145,7 +21145,7 @@ function clHitWorm(w,dmg,dir){if(w.dead)return;w.hp-=dmg;w.flash=1;w.wind=0;w.cd
   for(const w of CL.worms)if(!w.dead)clWormTick(w,dt,P);
   for(const o of CL.orbit)o.a+=dt*2.4;
   if(NOW-CL.logT>10){CL.logT=NOW;const n=CL.n;const parts=Object.keys(n).filter(k=>n[k]).map(k=>k+' '+n[k]);if(parts.length)clLog('core '+parts.join(' · ')+(CL.bank?` · banked ${CL.bank.toFixed(2)}`:''));}
-}catch(e){clLog('core error '+(e&&e.message));}};}
+}catch(e){if(!CL.errLogged){CL.errLogged=1;clLog('core error '+(e&&e.message));}}};}
 
 // ── drawing: telegraphs, glowers, worms, the orbit of banked bits, the size toast
 function clDraw(c){
@@ -21165,7 +21165,7 @@ function clDraw(c){
   for(const w of CL.worms){if(w.dead)continue;const fs=Math.max(6,CW*z*1.15);
     c.font=`bold ${fs|0}px monospace`;c.textAlign='center';c.textBaseline='middle';
     for(let i=0;i<w.len;i++){const [wx,wy]=clWormXY(w,i),x=sx(wx),y=sy(wy);if(x<-20||x>CAM.W+20||y<-20||y>CAM.H+20)continue;
-      const ch=i===0?(w.dir>0?'>':'<'):'~';c.globalAlpha=w.wind>0?.6+.4*Math.sin(NOW*40):1;c.fillStyle=w.flash>0?'#fff':i===0?'#ff5a6e':'#d0304a';
+      const ch=i===0?(w.dir>0?'>':'<'):'~';c.globalAlpha=w.wind>0?.65+.35*Math.sin(NOW*18):1;c.fillStyle=w.flash>0?'#fff':w.wind>0?'#ffe08a':i===0?'#ffb43c':'#d88a20';
       c.fillText(ch,x,y+Math.sin(NOW*8+i)*fs*.12);}}
   // banked bits circling her
   if(CL.orbit.length){const P=PLAYER,x=sx(P.x),y=sy(P.y+30*PK),R=Math.max(14,62*PK*z*.7);c.font='10px monospace';c.fillStyle='#bff4ff';c.textAlign='center';
@@ -21177,15 +21177,18 @@ function clDrawTop(c){const z=CAM.z;c.save();
   for(const r of SL2.rippers){const L=r.lash;if(!L||r.dead||L.t>=.42)continue;const u=L.t/.42,x=sx(L.leg.x),y=sy(L.leg.y);
     c.globalAlpha=.35+.55*u;c.strokeStyle='#ff4060';c.lineWidth=2;c.beginPath();c.arc(x,y,Math.max(6,(1-u)*26+6),0,Math.PI*2);c.stroke();
     c.globalAlpha=.25*u;c.beginPath();c.moveTo(sx(r.x),sy(r.y));c.lineTo(sx(L.aim[0]),sy(L.aim[1]));c.stroke();
-    const bx=sx(r.x),by=sy(r.y),bR=r.R*z;c.globalAlpha=.55+.45*u;c.strokeStyle=(NOW*12|0)%2?'#ffffff':'#ff4060';c.lineWidth=3;c.beginPath();c.arc(bx,by,bR+5+4*(1-u),0,Math.PI*2);c.stroke();
+    const bx=sx(r.x),by=sy(r.y),bR=r.R*z;c.globalAlpha=.55+.45*u;c.strokeStyle=(NOW*6|0)%2?'#ffffff':'#ff4060';c.lineWidth=3;c.beginPath();c.arc(bx,by,bR+5+4*(1-u),0,Math.PI*2);c.stroke();
     c.globalAlpha=1;c.fillStyle='#ff4060';c.font='bold 22px monospace';c.textAlign='center';c.fillText('!',bx,by-bR-10);}
   // toast
   const T0=CL.toast;if(T0&&NOW-T0.t<2.2){const a=Math.min(1,(2.2-(NOW-T0.t))/.5);c.globalAlpha=a;c.textAlign='center';c.fillStyle='#e8fff8';
-    c.font='bold 22px monospace';c.fillText(T0.big,CAM.W/2,CAM.H*.22);c.font='12px monospace';c.fillStyle='#9cc7c0';c.fillText(T0.small,CAM.W/2,CAM.H*.22+20);}
+    c.font='bold 22px monospace';c.fillText(T0.big,CAM.W/2,CAM.H*.22);c.font='bold 14px monospace';c.fillStyle='#d8fff4';c.fillText(T0.small,CAM.W/2,CAM.H*.22+20);}
   c.restore();}
 {const sh=scrHud;scrHud=function(c,P){sh.apply(this,arguments);try{if(clLive())clDrawTop(c);}catch(e){CL.drawErr=String(e);}};}
 // the HUD label says what DIVE does now
-{const tc=teach;teach=function(id,s,dur){if(clLive()&&id==='bits')return tc.call(this,'shrink','in the text: DIVE + down shrinks her a size · DIVE + up grows her back · LIGHT/HEAVY lunge at worms and creatures',dur);return tc.apply(this,arguments);};}
+{const tc=teach;teach=function(id,s,dur){if(clLive()&&id==='bits')return tc.call(this,'shrink','as the cursor: DIVE+down shrink · DIVE+up grow · LIGHT hunts the amber worms',dur);return tc.apply(this,arguments);};}
+function clReset(){CL.held=null;CL.bank=0;CL.orbit.length=0;CL.stash=null;CL.step=-1;CL.maxStep=0;CL.glowers.length=0;CL.worms.length=0;CL.toast=null;CL.prevK=null;CL.errLogged=0;for(const k in CL.n)CL.n[k]=0;}
+{const ss=scrStart;scrStart=function(){clReset();return ss.apply(this,arguments);};}
+{const fs=finStart;finStart=function(){if(CL.bank>0){GROW.target=Math.min(GROW.max,GROW.target+CL.bank);CL.bank=0;CL.orbit.length=0;}CL.held=null;return fs.apply(this,arguments);};}
 window.__cl=CL;CL.api={P:()=>PLAYER,SL2,GROW,IN,SCR,shrink:()=>clShrink(PLAYER),grow:()=>clGrowBack(PLAYER),glower:()=>clSpawnGlower(PLAYER),worm:()=>clSpawnWorm(PLAYER),
   hitGlower:(g)=>clHitGlower(g,1,1),hitWorm:(w)=>clHitWorm(w,1,1),grab:()=>sl2TryRip(PLAYER),micEnter:(k)=>micEnter(k),live:()=>clLive(),now:()=>NOW,freeze:()=>FREEZE,slow:()=>SLOW,
   hit:(x0,y0,x1,y1)=>sl2HitRippers(x0,y0,x1,y1,{dmg:1,kx:50,ky:50},1,new Set()),perfect:()=>clPerfect(PLAYER),log:()=>window.MM_FLIGHTLOG&&MM_FLIGHTLOG.text()};
