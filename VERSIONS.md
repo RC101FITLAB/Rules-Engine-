@@ -7,6 +7,7 @@ Every release is kept in this repository's history. A new version never overwrit
 
 | Version | What changed | Play | Code |
 |---|---|---|---|
+| v5.41 | Rules Engine v5.41: her keyboard can't get stuck open | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/bafb817537/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/bafb817537/index.html) |
 | v5.40 | Rules Engine v5.40: the game log | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/66729ce604/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/66729ce604/index.html) |
 | v5.39 | Rules Engine v5.39: ethereal balls of light, floor scoops, spaced Mini-Me | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/dc6b22d37d/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/dc6b22d37d/index.html) |
 | v5.38 | Rules Engine v5.38: no dark panel over her, chasing balls of light, she leaves her own Deck | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/2baf495385/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/2baf495385/index.html) |
