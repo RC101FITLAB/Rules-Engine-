@@ -7,6 +7,7 @@ Every release is kept in this repository's history. A new version never overwrit
 
 | Version | What changed | Play | Code |
 |---|---|---|---|
+| v5.50 | v5.50: Mini-Me and upgrades take turns; lighter rip backing | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/59eec059b9/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/59eec059b9/index.html) |
 | v5.49 | v5.49: tiny standing self without flicker; thinking profiled | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/c827e14356/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/c827e14356/index.html) |
 | v5.48 | v5.48: keyboard walk back, rare hunt-and-peck, quieter air, gentler opening, lighter reading | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/f3f83a5850/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/f3f83a5850/index.html) |
 | v5.47 | v5.47: no pile-ups, caret typing, her hands on the Deck, paced brain lines | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/7663e61211/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/7663e61211/index.html) |
