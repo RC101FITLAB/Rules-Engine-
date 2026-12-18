@@ -7,6 +7,7 @@ Every release is kept in this repository's history. A new version never overwrit
 
 | Version | What changed | Play | Code |
 |---|---|---|---|
+| v5.71 | Rules Engine v5.71: the black box was her torn-out code | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/37cf13c758/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/37cf13c758/index.html) |
 | v5.70 | Rules Engine v5.70: test failures fixed, varied opening, box finder | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/c5583c78a2/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/c5583c78a2/index.html) |
 | v5.69 | Rules Engine v5.69: Parable sound | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/33dea3f7b8/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/33dea3f7b8/index.html) |
 | v5.68 | Rules Engine v5.68: she no longer gets parked off the edge | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/36b8373bee/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/36b8373bee/index.html) |
