@@ -7,6 +7,7 @@ Every release is kept in this repository's history. A new version never overwrit
 
 | Version | What changed | Play | Code |
 |---|---|---|---|
+| v5.46 | v5.46: centered zoom, holographic physics blocks, strand-simulated hair | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/6aa458bb57/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/6aa458bb57/index.html) |
 | v5.45 | v5.45: she becomes the cursor on lines of text | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/3ccc93a6aa/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/3ccc93a6aa/index.html) |
 | v5.44 | Rules Engine v5.44: opening from her emitter and your tap, real hello, knuckled pointing hand | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/2f6f433c88/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/2f6f433c88/index.html) |
 | v5.43 | Rules Engine v5.43: waking up rebuilt, less startup stutter | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/0c1545ee7d/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/0c1545ee7d/index.html) |
