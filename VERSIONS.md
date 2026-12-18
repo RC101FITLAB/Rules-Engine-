@@ -7,6 +7,7 @@ Every release is kept in this repository's history. A new version never overwrit
 
 | Version | What changed | Play | Code |
 |---|---|---|---|
+| v5.76 | Rules Engine v5.76: command audit, 20Q answers no longer eaten by commands, help | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/a890966a79/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/a890966a79/index.html) |
 | v5.75 | Rules Engine v5.75: the box is gone (Astra's find: v4.85's strip behind her at the memory band) | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/332aaa4545/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/332aaa4545/index.html) |
 | v5.74 | Rules Engine v5.74: box probe | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/ff9216e010/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/ff9216e010/index.html) |
 | v5.73 | Rules Engine v5.73: her black read per phone (the box), four different openings | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/4adca78dc5/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/4adca78dc5/index.html) |
