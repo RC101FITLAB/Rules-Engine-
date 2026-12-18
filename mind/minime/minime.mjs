@@ -5424,7 +5424,7 @@ const WickBlade = (() => {
   return {intersects,hook:tetherHead,profile,carryMode,paintClass,ring,magnetic,isWord,sample,sweep,paint,block};
 })();
 
-var VERSION="1.58.0",CSS=`
+var VERSION="1.59.0",CSS=`
 .mm.micro-possessed .ascent-tools,.mm.micro-possessed .sector-controls,.mm.micro-possessed .settle-control{display:none!important}
 
   .mm{position:absolute;inset:0;z-index:4;background:#0a0d11;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;font-family:ui-monospace,Menlo,Consolas,"DejaVu Sans Mono",monospace;color:.mm [data-mm="cfe"]0ee}
@@ -17799,7 +17799,7 @@ function sl2Seal(b){
 // ── DIVE: launch as the cursor at the code in reach ──────────────
 function sl2DiveTarget(P){
   const m=Math.hypot(IN.x,IN.y),dx=m>.3?IN.x/m:P.face*.92,dy=m>.3?IN.y/m:(P.state==='air'?.38:0);
-  const ox=P.x,oy=P.y+30*PK,R=150*PK;
+  const ox=P.x,oy=P.y+30*PK,R=100*PK;   /* 1.59 (UAT 19: 'we might need to limit how far she can launch'): 150 → 100 */
   for(let d=0;d<=R;d+=5*PK){const x=ox+dx*d,y=oy+dy*d;
     const cell=cellAt(x,y);if(cell&&cell.p.rows[cell.r]?.s?.[cell.c]&&cell.p.rows[cell.r].s[cell.c]!==' ')return{kind:'text',cell,x,y,d};
     for(const b of query('s',x-1,y-1,x+1,y+1))if(b.kind==='block'&&b.rows)return{kind:'block',b,x,y,d};}
@@ -17847,7 +17847,7 @@ function sl2CursorTargets(){
   return targets().map(t=>t.c&&t.c.type==='tentacle'&&t.c.st==='dormant'?{...t,dormant:true}:t);
 }
 function sl2Lunge(P,heavy){
-  const C=P.cur,R=150*PK;let best=null,bd=R;
+  const C=P.cur,R=100*PK;let best=null,bd=R;   /* 1.59: 150 → 100 */
   for(const t of sl2CursorTargets()){const d=Math.hypot(t.x-C.wx,t.y-C.wy);if(d<bd){bd=d;best=t;}}
   if(!best)return false;
   if(best.dormant){best.c.st='wind';best.c.t=0;best.c.windT=.5;takeGlyphs(best.c.p,best.c.cells);}
@@ -18414,7 +18414,7 @@ function mlTick(P,dt){
   if(!ML.ready||ML.w<=0||this!==RIG)return r;
   try{mlApply(dt||1/60);}catch(e){mlEv({type:'error',where:'apply',error:String(e)});ML.w=0;}
   return r;};}
-const _yQ=new Ri,_up=V3(0,1,0);ML_RELAX=[[8,V3(1,0,0),.55],[12,V3(1,0,0),.55],[7,V3(0,0,1),-.18],[11,V3(0,0,1),.18]];   /* elbows, then arms out (axes checked on screenshots) */
+const _yQ=new Ri,_up=V3(0,1,0);ML_RELAX=[[8,V3(1,0,0),-.6],[12,V3(1,0,0),-.6],[7,V3(0,0,1),-.18],[11,V3(0,0,1),.18]];   /* elbows, then arms out. 1.59 (UAT 19, 'her elbows bend the wrong way'): measured, not eyeballed: the standing clip's elbows sit slightly in front of the shoulder-wrist line (hyperextended) and 1.52's +.55 pushed them further forward; -.6 puts both elbows behind the line, the way a relaxed arm hangs (tools/telb.py) */
 const _ft=V3();
 function mlLowFoot(){   // the lowest point of her feet in model space: the toe tip, or the ankle less the sole (the animation chat's floor guard)
   const meta=ML_META();let low=1e9;
@@ -18446,7 +18446,7 @@ function mlApply(dt){
     y=yi+((yw+(yr-yw)*kRun)-yi)*kMove;
     // 1.52 (UAT 13-17: "her arms still have that weird locked-in look"): standing still, soften the idle: elbows bend a little,
     // arms hang slightly out from her sides, and they breathe. Fades out as she starts to move.
-    {const relax=(1-kMove)*(L.stand==='L01'?1:0)*(window.__armRelax??1);if(relax>.01){const br=Math.sin(NOW*1.7)*.04;
+    {const relax=(1-kMove)*(L.stand==='L01'?1:0)*(window.__armRelax??1);if(Math.abs(relax)>.01){const br=Math.sin(NOW*1.7)*.04;
       for(const [bi,ax,ang] of ML_RELAX){_rQ.setFromAxisAngle(ax,(ang+br*Math.sign(ang))*relax);ML.LQ[bi].multiply(_rQ);}}}
   }else return;
   for(let i=0;i<ML_NB;i++)B[i].quaternion.slerp(ML.LQ[i],ww);
@@ -19337,7 +19337,7 @@ const SCR_DOT={s:[224,166,78],n:[156,199,232],k:[87,196,160]};   // 1.22 Keeper:
   p.cache=cv;p.ck=key;p.dirty=false;return cv;};}
 // no green ledge line over every word (the bars still hold her; they show only close up, faint)
 {const dw=drawWorld;drawWorld=function(){SCR.noBars=SCR.on;try{return dw.apply(this,arguments);}finally{SCR.noBars=false;}};}
-{const q=query;query=function(t){if(SCR.noBars&&t==='b'){const o=q.apply(this,arguments);if(CW*CAM.z>=13)for(const b of o){const x=sx(b.x),y=sy(b.top);bg.fillStyle='rgba(224,166,78,.18)';bg.fillRect(x,y-.5,b.w*CAM.z,1);}return[];}return q.apply(this,arguments);};}
+{const q=query;query=function(t){if(SCR.noBars&&t==='b'){const o=q.apply(this,arguments);if(CW*CAM.z>=13){bg.fillStyle='rgba(224,166,78,.13)';bg.beginPath();for(const b of o){const y=sy(b.top),cw=CW*CAM.z;for(let x=b.x;x<b.x+b.w-1;x+=CW){const X=sx(x);if(X<-cw||X>CAM.W)continue;bg.rect(X+cw*.3,y-.5,cw*.4,1);}}bg.fill();}   /* 1.59 (UAT 19: 'an excel sheet'): no ruled lines across; a short tick under each letter's place */return[];}return q.apply(this,arguments);};}
 // the camera keeps up with her (at this zoom she crosses the screen in half a second); as the cursor it pulls back
 // so the text reads at the size it had in the earlier combat (UAT 10: "the cursor seems a little big")
 {const fc=flyCamSafe;flyCamSafe=function(dt){fc(dt);try{if(SCR.on&&GAME.slice&&PLAYER&&!(GW.over)){const P=PLAYER,C=P.state==='cursor'&&P.cur;
@@ -21249,7 +21249,7 @@ function nanoBits(c,ch,cx,cy,col,n,px,seed){   // 1.51 (UAT 16): the bits world 
       c.fillStyle=`rgba(${Math.min(255,col[0]+70)},${Math.min(255,col[1]+70)},${Math.min(255,col[2]+70)},${(.95*n).toFixed(3)})`;c.fillText('1',x,y);}
     else{c.fillStyle=`rgba(${col[0]},${col[1]},${col[2]},${(.38*n).toFixed(3)})`;c.fillText('0',x,y);}}
   c.restore();}
-function nanoAmt(){const px=CW*CAM.z;return Math.max(0,Math.min(1,(px-150)/40));}
+function nanoAmt(){const px=CW*CAM.z;return Math.max(0,Math.min(1,(px-115)/35));}   /* 1.59: the camera sits 20% further back, so the bits begin a little earlier */
 function nanoCell(r,c){try{if(!SCR.cell)scrGrid();const row=SCR.cell[r];return row?row[Math.round(c)]:null;}catch(e){return null;}}
 // current: a pulse racing along a row of text, from her real thinking, from her steps, and around her
 function nanoPulse(r,c,dir,o){if(NANO.pulses.length>=48)return;const sl=1-.8*nanoAmt();NANO.pulses.push({r,c,dir,v:((o&&o.v)||v5R(14,22))*sl,life:(o&&o.life)||v5R(1.2,2.4),t:0,col:(o&&o.col)||null});}
@@ -21310,7 +21310,7 @@ function v5StrayTick(s,dt,P){s.t+=dt;s.flash=Math.max(0,s.flash-dt*4);const her=
   // mending: she stays calm within reach
   if(!s.fixed&&calm&&d<her*2.2){s.mend+=dt;const need=1.8+s.w.length*.15;
     const k=Math.floor(s.mend/need*s.w.length);for(let i=0;i<Math.min(k,s.w.length);i++)if(s.cur[i]!==s.w[i]){const j=s.cur.indexOf(s.w[i],i);if(j>i){[s.cur[i],s.cur[j]]=[s.cur[j],s.cur[i]];AUDIO.tone&&AUDIO.tone(600+i*90,700+i*90,.08,'sine',.02);}}
-    if(s.mend>=need){s.fixed=1;s.cur=s.w.split('');V5.fixed++;V5.mercy++;T('strayFixed',1,'jade');clEv&&clEv('strayFixed',{w:s.w});clToast&&clToast('FIXED','“'+s.w+'” follows you now');
+    if(s.mend>=need){s.fixed=1;s.cur=s.w.split('');V5.fixed++;V5.mercy++;T('strayFixed',1,'jade');clEv&&clEv('strayFixed',{w:s.w});clToast&&clToast('MENDED','“'+s.w+'” goes home');
       V5.friends.push(s);s.home=v5HomeBlock(s);burst(s.x,s.y,'jade',16);try{spLog(`fixed a stray: “${s.w}” (friends ${V5.friends.length})`);}catch(e){}}}
   else if(!s.fixed)s.mend=Math.max(0,s.mend-dt*.5);
 }
@@ -21551,7 +21551,7 @@ const N53={cap:34,sw:null,evT:0};
 // one even lattice: a third of a letter apart everywhere, within a byte and between bytes (CW is read live: the screen world resizes it)
 function n53Node(cx,cy,k){const [dc,dr]=RING[k];return [cx+(dc-1)*CW/3,cy-(dr-1)*LH/3];}
 {const pc=panelCache;panelCache=function(p,k){
-  try{if(SCR.on&&p&&p.blk!=null&&CW*k/DPR>N53.cap){
+  try{if(SCR.on&&p&&p.rows&&CW*k/DPR>N53.cap){   /* 1.59: every panel, not only token blocks: memory rows are ~1,600 wide and crashed his phone at the smallest size (UAT 19) */
     if(!N53.sw){const cv=document.createElement('canvas');cv.width=cv.height=2;const g=cv.getContext('2d');g.fillStyle='rgba(13,18,24,.28)';g.fillRect(0,0,2,2);N53.sw=cv;}
     if(p.cache&&p.cache!==N53.sw){p.cache.width=p.cache.height=0;}p.cache=null;p.dirty=true;return N53.sw;}}catch(e){}
   const r=pc.apply(this,arguments);return r;};}
@@ -21566,7 +21566,7 @@ function n53Draw(){
   const vw=CAM.W/z,vh=CAM.H/z,X0=CAM.x+CAM.sx-vw/2-CW,X1=CAM.x+CAM.sx+vw/2+CW,Y0=CAM.y+CAM.sy-vh/2-LH,Y1=CAM.y+CAM.sy+vh/2+LH;
   g.save();g.setTransform(DPR,0,0,DPR,0,0);
   const T0=NOW,cells=[];
-  for(const p of query('p',X0,Y0,X1,Y1)){if(p.blk==null)continue;const top=p.y+p.h-PADY;
+  for(const p of query('p',X0,Y0,X1,Y1)){if(!p.rows||p.memRow!=null||p.layer!=null)continue;const top=p.y+p.h-PADY;   /* memory and neurons draw themselves (1.59) */
     const r0=Math.max(0,Math.floor((top-Y1)/LH)),r1=Math.min(p.rows.length-1,Math.floor((top-Y0)/LH)),c0=Math.max(0,Math.floor((X0-p.x-PADX)/CW)),c1=Math.floor((X1-p.x-PADX)/CW);
     for(let r=r0;r<=r1;r++){const row=p.rows[r];const cy=top-r*LH-LH/2;let prev=null;
       for(let q=c0;q<=Math.min(c1,row.s.length-1);q++){const ch=row.s[q],kd=row.k[q];if(ch===' '||kd===' '||ch===undefined){prev=null;continue;}
@@ -21914,15 +21914,24 @@ window.__ttl={TST,begin:()=>ttlStartBegin()};
 // Plays once per page load; JUMP or attack skips it (after the first second). ?intro=0 turns it off.
 const INTRO={rub:[],on:false,ph:'',t:0,T:0,done:false,ans:'Who am I? Am I real? Wake up.',L:[],k0:.125,hops:[],cam:null,zap:0};
 function inSkipWanted(){try{const b=IN.b;return ['jump','attack','heavy'].some(k=>b[k]&&b[k].pressAt>INTRO.p0[k]);}catch(e){return false;}}
-function inBegin(){const P=PLAYER;let best=null;for(const p of SCR.blocks)if(!best||p.x+(p.y*3)<best.x+(best.y*3))best=p;if(!best)return;
-  INTRO.on=true;INTRO.ph='think';INTRO.t=0;INTRO.T=0;INTRO.land={x:best.x+best.w/2,y:best.y+best.h+1,p:best};
+function inAdv(n){const c=INTRO.mc||(INTRO.mc=document.createElement('canvas').getContext('2d'));c.font='600 12px ui-monospace,Menlo,monospace';return c.measureText(INTRO.ans.slice(0,n)).width/(INTRO.full||CAM.W/WORLD.W);}
+function inBegin(){const P=PLAYER;INTRO.full=CAM.W/WORLD.W;
+  // 1.59: she falls straight down from where the answer ends; she lands on the lowest block in that column
+  const tx0=PADX+16/INTRO.full,colX=tx0+inAdv(INTRO.ans.length)+8/INTRO.full;let best=null;
+  for(const p of SCR.blocks)if(p.x+CW<=colX&&p.x+p.w-CW>=colX&&(!best||p.y<best.y))best=p;
+  if(!best)for(const p of SCR.blocks)if(!best||p.x+(p.y*3)<best.x+(best.y*3))best=p;if(!best)return;
+  const lx=Math.max(best.x+CW,Math.min(best.x+best.w-CW,colX));
+  INTRO.on=true;INTRO.ph='think';INTRO.t=0;INTRO.T=0;INTRO.land={x:lx,y:best.y+best.h+1,p:best};
+  // nothing waiting for her where she lands: rippers near the heap are moved off along the floor
+  try{for(const r of SL2.rippers){if(!r.dead&&Math.abs(r.x-lx)<420&&Math.abs(r.y-INTRO.land.y)<300){const d=r.x<lx?-1:1;r.x=lx+d*460;if(r.home){r.home.x=r.x;}}}}catch(e){}
   try{INTRO.p0={};for(const k of ['jump','attack','heavy'])INTRO.p0[k]=IN.b[k]?IN.b[k].pressAt:-9;}catch(e){INTRO.p0={jump:-9,attack:-9,heavy:-9};}
   if(TST.on)INTRO.titled=true;TST.done=true;
   // the column she will be driven down: every block between the cursor line and the heap at the bottom
   const x=INTRO.land.x;INTRO.hops=query('p',x-CW*2,INTRO.land.y+LH,x+CW*2,SB.promptY-LH).filter(p=>p.blk!=null&&p!==best&&p.y+p.h<SB.promptY-LH*2&&p.y+p.h>INTRO.land.y+LH).map(p=>({p,y:p.y+p.h,hit:false})).sort((a,b)=>b.y-a.y);
   // keep it dramatic, not endless: at most 9 impacts, spread over the fall
   if(INTRO.hops.length>9){const n=INTRO.hops.length,keep=[];for(let i=0;i<9;i++)keep.push(INTRO.hops[Math.round(i*(n-1)/8)]);INTRO.hops=keep;}
-  INTRO.x=x;INTRO.y=SB.promptY-LH*6;INTRO.walk0=Math.min(WORLD.W-40,x+Math.max(80,WORLD.W*.18));
+  INTRO.tw=inAdv(INTRO.ans.length);INTRO.tx0=Math.max(PADX+16/INTRO.full,x-INTRO.tw-8/INTRO.full);
+  INTRO.x=x;INTRO.y=SB.promptY-LH*30;INTRO.walk0=Math.min(WORLD.W-40,x+Math.max(80,WORLD.W*.18));
   GROW.k=GROW.target=.85;P.x=INTRO.walk0;P.y=INTRO.y;P.vx=P.vy=0;P.iframes=99;
   BUG.spawnT=999;try{spLog(`intro: answer, fly, walk, smash through ${INTRO.hops.length} layers`);}catch(e){}}
 function inSmash(p,x,y,cols,big){try{const top=p.y+p.h-PADY;const c0=Math.round((x-p.x-PADX)/CW-.5);let n=0;p.dirty=true;   /* critic: repaint the block once, not per character */
@@ -21941,15 +21950,19 @@ function inTick(dt){const P=PLAYER,I=INTRO;I.T+=dt;
   if(I.ph!=='rise'&&I.ph!=='done'&&I.T>1&&inSkipWanted()){inSkip();return;}
   if(I.ph!=='rise'){try{for(const k of ['dodge','grab','jump','attack','heavy'])if(IN.b[k])IN.consume(k);}catch(e){}}   /* her buttons do nothing until she lands */
   const her=62*PK;
-  if(I.ph==='think'){P.x=I.walk0;P.y=I.y;P.vx=P.vy=0;P.setState&&P.state!=='ground'&&P.setState('ground');
-    // her brain thinks: real signals across the blocks, then the answer types like any answer
+  // 1.59 (UAT 19: "her little hologram should float up to the top, turn into her cursor … and then the question should be
+  // asked"; "the words are just kind of floating around her"): think → she flies up to the start of the cursor line →
+  // the answer types out on the line with her as the caret, the way Rules Engine writes → she steps to the end → it lifts.
+  if(I.ph==='think'){P.x=WORLD.W/2;P.y=I.y;P.vx=P.vy=0;P.setState&&P.state!=='ground'&&P.setState('ground');
     if(Math.random()<dt*14){const ks=Object.keys(SCR.blocks);const a=nwBlockPt(ks[Math.floor(Math.random()*ks.length)]),b=nwBlockPt(ks[Math.floor(Math.random()*ks.length)]);if(a&&b)nwSend(a,b,'#bff4ff');}
-    I.typed=Math.max(0,Math.floor((t-1.1)*20));if(I.typed>=I.ans.length+12){I.ph='fly';I.t=0;}}
-  else if(I.ph==='fly'){const u=Math.min(1,t/1.3),e=u*u*(3-2*u);GROW.k=GROW.target=.85+(.32-.85)*e;P.x=I.walk0;P.y=I.y+(SB.promptY+1-I.y)*e+Math.sin(u*Math.PI)*LH*3;P.vx=0;P.vy=0;
+    if(t>1.2){I.ph='fly';I.t=0;I.fx=P.x;}}
+  else if(I.ph==='fly'){const u=Math.min(1,t/1.3),e=u*u*(3-2*u);P.x=I.fx+(I.tx0-I.fx)*e;P.y=I.y+(SB.promptY+1-I.y)*e+Math.sin(u*Math.PI)*LH*4;P.vx=0;P.vy=0;
     if(u<1&&P.state!=='air')P.setState('air');if(Math.random()<dt*20)spark(P.x,P.y+her*.4,'ice',2,60,.4);
-    if(u>=1){P.setState('ground');I.ph='walk';I.t=0;I.wx=P.x;}}
-  else if(I.ph==='walk'){const d=I.x-I.wx,dur=Math.max(.8,Math.abs(d)/(CW*14)),u=Math.min(1,t/dur);P.x=I.wx+d*u;P.y=SB.promptY+1;P.vx=Math.sign(d)*TUNE.walk*.9;P.face=Math.sign(d)||1;P.vy=0;
-    if(u>=1){P.vx=0;I.ph='lift';I.t=0;}}
+    if(u>=1){P.setState('ground');I.ph='type';I.t=0;I.typed=0;}}
+  else if(I.ph==='type'){I.typed=Math.min(I.ans.length,Math.floor(t*17));const wx=I.tx0+inAdv(I.typed)+3/I.full;P.vx=(wx-P.x)/Math.max(dt,1e-3)*.5;P.x+=(wx-P.x)*Math.min(1,dt*14);P.y=SB.promptY+1;P.vy=0;P.face=1;
+    if(I.typed>=I.ans.length&&t>I.ans.length/17+.7){I.ph='walk';I.t=0;I.wx=P.x;}}
+  else if(I.ph==='walk'){const d=I.x-I.wx,dur=Math.max(.35,Math.abs(d)*I.full/90),u=Math.min(1,t/dur);P.x=I.wx+d*u;P.y=SB.promptY+1;P.vx=Math.sign(d)*TUNE.walk*.9;P.face=Math.sign(d)||1;P.vy=0;
+    if(u>=1||Math.abs(d)<1){P.vx=0;I.ph='lift';I.t=0;}}
   else if(I.ph==='lift'){P.x=I.x;P.y=SB.promptY+1;P.vx=0;P.vy=0;if(t>.9){I.ph='smash';I.t=0;I.vy=0;I.hi=0;I.k=.32;FLASH.white=.6;FREEZE=Math.max(FREEZE,.14);shake(9,0,1);try{SFX.boom&&SFX.boom();}catch(e){}
       inSmash({x:0,y:0,w:0,h:0,rows:[],blk:null},P.x,P.y,0,false);}}
   else if(I.ph==='smash'){I.vy=Math.min(1500,I.vy+2600*dt);P.x=I.x;P.y-=I.vy*dt;P.vx=0;P.vy=0;if(P.state!=='air')P.setState('air');
@@ -21989,20 +22002,20 @@ function inSkip(){const P=PLAYER,I=INTRO;for(const h of I.hops)if(!h.hit){h.hit=
   if(INTRO.on)inTick(dt);}catch(e){try{spLog('intro error '+e.message);}catch(_){}try{inSkip();}catch(_){INTRO.on=false;INTRO.done=true;}}};}
 // the camera: first the whole screen as WICk shows it, then closer as she walks, then riding her down
 {const sz=sliceZoom;sliceZoom=function(P){const z=sz.apply(this,arguments);if(!INTRO.on)return z;const full=CAM.W/WORLD.W;
-  const I=INTRO;if(I.ph==='think'||I.ph==='fly')return full;if(I.ph==='walk')return full+(z*.5-full)*Math.min(1,I.t/1.5);if(I.ph==='lift')return z*.5;return z*(I.jolt>0?1.12:.85);};}
-{const dw=drawWorld;drawWorld=function(){try{if(INTRO.on&&(INTRO.ph==='think'||INTRO.ph==='fly')){const full=CAM.W/WORLD.W;CAM.z=full;CAM.x=WORLD.W/2;CAM.y=SB.promptY-CAM.H/2/full+LH*8;CAM.sx=0;CAM.sy=0;}}catch(e){}return dw.apply(this,arguments);};}
+  const I=INTRO;if(I.ph==='think'||I.ph==='fly'||I.ph==='type'||I.ph==='walk'||I.ph==='lift')return full;return z*(I.jolt>0?1.12:.85);};}
+{const dw=drawWorld;drawWorld=function(){try{if(INTRO.on&&['think','fly','type','walk','lift'].includes(INTRO.ph)){const full=CAM.W/WORLD.W;CAM.z=full;CAM.x=WORLD.W/2;CAM.y=SB.promptY-CAM.H/2/full+LH*8;CAM.sx=0;CAM.sy=0;}}catch(e){}return dw.apply(this,arguments);};}
 // the answer on the cursor line, at the size WICk writes it; then it lifts, and comes down with her
 {const sh=scrHud;scrHud=function(c,P){const I=INTRO;if(!I.on||I.ph==='land'||I.ph==='rise'){return sh.apply(this,arguments);}
-  try{const W=CAM.W,fs=12;c.save();c.font=`600 ${fs}px ui-monospace,Menlo,monospace`;c.textBaseline='middle';c.textAlign='left';
-    const yLine=Math.min(CAM.H-120,Math.max(90,sy(SB.promptY)-16)),txt=I.ans.slice(0,Math.min(I.ans.length,I.typed||0));
-    if(I.ph==='think'&&(I.typed||0)===0){c.fillStyle='rgba(205,232,240,.6)';c.fillText('· · ·'.slice(0,1+Math.floor(I.t*3)%5),16,yLine);}
-    const tw=c.measureText(I.ans).width,x0=Math.max(12,Math.min(W-12-tw,(I.ph==='walk'||I.ph==='lift'||I.ph==='smash')?sx(I.x)-tw-6:16));
-    let lift=0,fall=null;if(I.ph==='lift')lift=Math.min(1,I.t/.7)*40;if(I.ph==='smash')fall=1;
-    for(let i=0;i<txt.length;i++){const ch=txt[i];const cx=x0+c.measureText(I.ans.slice(0,i)).width;let X=cx,Y=yLine-lift-Math.sin(i*.7+I.T*9)*(lift>0?2:0);
-      if(fall){X=sx(P.x)+(i-txt.length/2)*fs*.55;Y=sy(P.y)-62*PK*CAM.z-14-Math.abs(i-txt.length/2)*1.5;}
-      c.fillStyle=I.ph==='think'||I.ph==='fly'?'#ffd08a':`rgb(255,${200+Math.round(40*Math.sin(I.T*20+i))},140)`;c.fillText(ch,X,Y);}
-    if(I.ph==='think'&&(I.typed||0)<I.ans.length+6&&Math.sin(I.T*8)>0){const cx=x0+c.measureText(txt).width+2;c.fillStyle='#ffd08a';c.fillRect(cx,yLine-6,6,12);}
-    if(I.T>1&&I.ph!=='smash'){c.globalAlpha=.4;c.textAlign='right';c.font='10px ui-monospace,Menlo,monospace';c.fillStyle='#cfe8ff';c.fillText('JUMP ▸ skip',W-12,CAM.H-150);}
+  try{const fs=12;c.save();c.font=`600 ${fs}px ui-monospace,Menlo,monospace`;c.textBaseline='alphabetic';c.textAlign='left';
+    const yLine=sy(SB.promptY)-4,x0=sx(I.tx0),n=I.ph==='think'||I.ph==='fly'?0:Math.min(I.ans.length,I.typed||0);
+    if(I.ph==='think'||I.ph==='fly'){c.fillStyle='rgba(205,232,240,.55)';c.fillText('·  ·  ·'.slice(0,1+Math.floor(I.T*4)%7),x0,yLine);}
+    let lift=0;if(I.ph==='lift')lift=Math.min(1,I.t/.7)*26;
+    const her=62*PK*CAM.z,hx=sx(P.x),hy=sy(P.y)-her-10,ww=c.measureText(I.ans).width;
+    for(let i=0;i<n;i++){const ch=I.ans[i],ax=x0+c.measureText(I.ans.slice(0,i)).width;let X=ax,Y=yLine-lift-(lift>0?Math.sin(i*.7+I.T*9)*1.5:0);
+      if(I.ph==='smash'){const u=Math.min(1,I.t/.25),tx=hx-ww/2+(ax-x0),ty=hy;X=ax+(tx-ax)*u;Y=Y+(ty-Y)*u;}   /* the line comes down on her and rides above her */
+      c.fillStyle=I.ph==='smash'?`rgb(255,${200+Math.round(40*Math.sin(I.T*20+i))},140)`:'#ffd08a';c.fillText(ch,X,Y);}
+    if(I.ph==='type'&&Math.sin(I.T*8)>0&&n<I.ans.length){}   /* she is the caret */
+    if(I.T>1&&I.ph!=='smash'){c.globalAlpha=.4;c.textAlign='right';c.font='10px ui-monospace,Menlo,monospace';c.fillStyle='#cfe8ff';c.fillText('JUMP ▸ skip',CAM.W-12,CAM.H-150);}
     c.restore();}catch(e){}};}
 {const ss=scrStart;scrStart=function(){const r=ss.apply(this,arguments);if(INTRO.done)INTRO.started=true;return r;};}
 window.__intro=INTRO;
@@ -22016,6 +22029,121 @@ window.__intro=INTRO;
     if(z&&q.toZ){const v=Math.min(1,(NOW-q.toZ)/.8);x+=(z.x-x)*v;y+=(z.y-y)*v;if(v>=1)continue;}
     const a=Math.min(1,(45-(NOW-q.born))/6)*u;if(a<=0)continue;g.globalAlpha=a*.75;g.save();g.translate(sx(x),sy(y)-fz*q.s*.4);g.rotate(q.rot);g.scale(q.s,q.s);g.fillStyle=SCR_DOT&&q.p&&q.p.rows[q.r]?`rgb(${(SCR_DOT[q.p.rows[q.r].k[q.c]]||[200,170,140]).join(',')})`:'#e0a64e';g.fillText(q.ch,0,0);g.restore();}
   g.restore();}catch(e){}return r;};}
+
+// ═════════ 1.59 (UAT 19, 2026-12-17 21:54) ═════════
+// ── the shaking he filmed for a whole minute at her smallest size ──
+// Two causes, both reproduced in a headless run at size 0.07:
+//  1. The camera had two writers. The engine eases CAM.y toward its own target (46 above her feet) and the screen world's
+//     spring then pulls it toward hers; at high zoom the two fought every frame and CAM.y jumped 55↔62 world units
+//     (90 px on screen) frame to frame. Now the screen world's camera is the only one: it starts each frame from where it
+//     left the camera, not from where the engine pushed it.
+//  2. Every time the adaptive sharpness changed (the log's "sharpness 1.75x" lines, every few seconds), the page resize
+//     reset the zoom to the engine's default (15.9 → 6.8) and it eased back over two seconds: the zoom pumping in and out
+//     that flipped the bits back into letters. A resize that doesn't change the screen size now keeps the zoom.
+{const rz=resize;resize=function(){const W0=CAM.W,H0=CAM.H,z0=CAM.z;rz.apply(this,arguments);try{if(GAME.slice&&W0===CAM.W&&H0===CAM.H&&z0>0)CAM.z=z0;}catch(e){}};}
+{const fc=flyCamSafe;flyCamSafe=function(dt){try{if(SCR.on&&GAME.slice&&PLAYER&&!GW.over&&!FIN.on&&!(INTRO&&INTRO.on)&&CAM.own){const vh=CAM.H/CAM.z;
+  if(Math.abs(CAM.y-CAM.own.y)<vh*1.5&&Math.abs(CAM.x-CAM.own.x)<CAM.W/CAM.z*1.5){CAM.x=CAM.own.x;CAM.y=CAM.own.y;}}}catch(e){}
+  fc.apply(this,arguments);try{CAM.own={x:CAM.x,y:CAM.y};}catch(e){}};}
+
+// ── the buttons (Jason, UAT 19): "instead of having a dodge button we could just change it to a dive button and then treat the
+// jump button kind of like a dodge … point the controller in a direction and press jump" ──
+//  · DIVE only dives: into the code under her, in front of her, or the block she stands on. If there is no code to dive
+//    into, nothing happens (a tiny spark), never a roll or a dash.
+//  · JUMP + left/right: a launch, low and long, with a moment where nothing can hit her (the old dodge, now on JUMP).
+//  · JUMP + down in the air: a slam straight down. JUMP + down on the ground still drops through. JUMP alone: as before.
+function f59Patch(){const Pr=Object.getPrototypeOf(PLAYER);if(!Pr||Pr.__f59)return;Pr.__f59=1;
+  const diveCell=(P)=>cellAt(P.x,P.y+30*PK)||cellAt(P.x,P.y+50*PK)||cellAt(P.x+P.face*CW,P.y+30*PK)||cellAt(P.x,P.y+8*PK);
+  const sg=Pr.stGround;Pr.stGround=function(dt,now,ix,iy,jumpP,atkP,dodgeP,grabP){
+    if(SCR.on&&GAME.slice&&dodgeP&&!this.carry){F59.dg=(F59.dg||0)+1;IN.consume('dodge');const cell=diveCell(this);if(cell){this.atk=null;F59.dc=(F59.dc||0)+1;return this.toCursor(cell);}
+      const bar=this.standOn(this.x,this.y),p=bar&&bar.owner&&bar.owner.t==='p'?bar.owner:null;
+      if(p){this.atk=null;return this.toCursor({p,r:0,c:clamp(Math.floor((this.x-p.x-PADX)/CW),0,p.cols-1)});}
+      this.atk=null;return this.doRoll(ix);}   /* critic: no code to dive into: the roll still gets her under low gaps */
+    const vx0=this.vx,r=sg.call(this,dt,now,ix,iy,jumpP,atkP,dodgeP,grabP);
+    if(SCR.on&&GAME.slice&&jumpP&&this.state==='air'&&this.vy>0&&Math.abs(ix)>.6&&Math.abs(vx0)<TUNE.walk*PS*.8)f59Launch(this,ix,iy);   /* critic: only from a standstill or a walk; a running jump stays a running jump */
+    return r;};
+  const sa=Pr.stAir;Pr.stAir=function(dt,now,ix,iy,jumpP,atkP,dodgeP,grabP){
+    if(SCR.on&&GAME.slice){
+      if(dodgeP&&!this.carry){IN.consume('dodge');const cell=diveCell(this);if(cell)return this.toCursor(cell);dodgeP=false;}
+      if(jumpP&&iy<-.6&&Math.abs(ix)<.5){IN.consume('jump');this.vy=Math.min(this.vy,-680*PJ);this.vx*=.3;this.iframes=Math.max(this.iframes,.12);GHOST.on=.2;burst(this.x,this.y+20*PK,'white',5);try{SFX.whoosh();}catch(e){}return;}}
+    const vy0=this.vy,r=sa.call(this,dt,now,ix,iy,jumpP,atkP,dodgeP,grabP);
+    if(SCR.on&&GAME.slice&&jumpP&&this.state==='air'&&this.vy>vy0+60&&Math.abs(ix)>.6)f59Launch(this,ix,iy,true);
+    return r;};}
+function f59Launch(P,ix,iy,air){const s=Math.sign(ix);P.vx=s*TUNE.run*PS*1.55;if(!air)P.vy*=iy>.4?1.08:.85;P.face=s;P.iframes=Math.max(P.iframes,.25);P.flip={t:0,dur:.45,ax:'x',dir:1};GHOST.on=.25;
+  burst(P.x,P.y+10*PK,'ice',6);try{SFX.whoosh();}catch(e){}F59.launches=(F59.launches||0)+1;}
+const F59={};
+{const st=scrTick;scrTick=function(dt){st.apply(this,arguments);try{if(PLAYER&&!F59.patched){f59Patch();F59.patched=true;}}catch(e){}};}
+window.__f59=F59;
+
+// ── the camera sits further back (Jason, UAT 19, again: "we need to pull the camera out") ──
+// 20% wider in the climb at every size. The intro and the final battle keep their own framing.
+{const sz=sliceZoom;sliceZoom=function(P){const z=sz.apply(this,arguments);try{if(SCR.on&&GAME.slice&&!FIN.on&&!FIN.done&&!(INTRO&&INTRO.on))return z*.8;}catch(e){}return z;};}
+
+// ── she and what's attacking her read against the busy world (UAT 19: "everything's really faded … ghosts of ghosts") ──
+// A soft dark pool behind her and behind every awake creature near her, so they stand out of the glowing code at any zoom.
+{const dw=drawWorld;drawWorld=function(){const r=dw.apply(this,arguments);try{if(!SCR.on||!GAME.slice||!PLAYER||FIN.on)return r;const g=bg,z=CAM.z,P=PLAYER;g.save();g.setTransform(DPR,0,0,DPR,0,0);
+  const pool=(x,y,R,a)=>{const X=sx(x),Y=sy(y);if(X<-R||X>CAM.W+R||Y<-R||Y>CAM.H+R)return;const gr=g.createRadialGradient(X,Y,0,X,Y,R);gr.addColorStop(0,`rgba(3,6,10,${a})`);gr.addColorStop(1,'rgba(3,6,10,0)');g.fillStyle=gr;g.fillRect(X-R,Y-R,R*2,R*2);};
+  const her=62*PK;pool(P.x,P.y+her*.5,Math.max(26,her*z*.95),.62);
+  for(const q of SL2.rippers){if(q.dead||!q.awake&&q.st==='lurk')continue;if(Math.abs(q.x-P.x)>CAM.W/z||Math.abs(q.y-P.y)>CAM.H/z)continue;pool(q.x,q.y,Math.max(18,(q.R||10)*z*2),.5);}
+  for(const q of BUG.list){if(q.dead)continue;pool(q.x,q.y+LH*.5*q.s,Math.max(14,LH*q.s*z*1.1),.45);}
+  g.restore();}catch(e){}return r;};}
+
+// ── closer in, her memory and her neurons open up (UAT 19: "once you start pulling in close they look like really simple
+// little squares … each one represents a very complex thing that's got a bunch of connections in it and weights") ──
+// Memory slots become slots: an outlined cell per slot, filled when used, holding the real token she read (its word once
+// readable, its first letter's 8 bits before that), wired to the next slot along the bank. Layer pieces become neurons: a
+// soma per neuron, dendrites to its neighbours, synapses reaching up and down toward the layers around it. Their light is
+// the layer's real strength, live.
+function f59IsBrain(p){return p&&(p.memRow!=null||p.layer!=null);}
+{const pc=panelCache;panelCache=function(p,k){try{if(SCR.on&&f59IsBrain(p)){const px=CW*k/DPR;if(px>=5&&px<=N53.cap)return f59BrainCache(p,k,px);
+  if(px>N53.cap){if(!N53.sw){const cv=document.createElement('canvas');cv.width=cv.height=2;const g=cv.getContext('2d');g.fillStyle='rgba(13,18,24,.28)';g.fillRect(0,0,2,2);N53.sw=cv;}
+    if(p.cache&&p.cache!==N53.sw){p.cache.width=p.cache.height=0;}p.cache=null;p.dirty=true;return N53.sw;}}}catch(e){}return pc.apply(this,arguments);};}
+function f59BrainCache(p,k,px){k=Math.min(Math.pow(2,Math.ceil(Math.log2(k)*3)/3),4096/p.w,4096/Math.max(1,p.h));   /* critic: never a canvas wider than 4096 */const key='b'+Math.round(k*100);if(p.cache&&p.ck===key&&!p.dirty)return p.cache;
+  const cv=p.cache&&p.cache!==N53.sw?p.cache:document.createElement('canvas'),W=Math.ceil(p.w*k)+2,H=Math.ceil(p.h*k)+2;if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H;}
+  const c=cv.getContext('2d');c.setTransform(k,0,0,k,0,0);c.clearRect(0,0,p.w+2,p.h+2);f59BrainCells(c,p,0,0,1,px);p.cache=cv;p.ck=key;p.dirty=false;return cv;}
+// draws a memory row or a layer piece at offset (ox,oy) in world units scaled by s (cache: s=1 in panel space; live: screen)
+function f59BrainCells(c,p,ox,oy,s,px,live,q0,q1){const row=p.rows[0];if(!row)return;q0=Math.max(0,Math.floor(q0??0));q1=Math.min(row.s.length-1,Math.ceil(q1??1e9));c.font=`600 ${(LH*.36*s).toFixed(2)}px ui-monospace,Menlo,monospace`;c.textAlign='center';c.textBaseline='middle';const y=oy+(PADY+LH/2)*s,lw=Math.max(.6,1/(live?1:1));
+  if(p.memRow!=null){const st=p.step||2,sw=CW*st*.8*s,sh=LH*.62*s;let prev=null;
+    for(let q=q0;q<=q1;q++){const ch=row.s[q],kd=row.k[q];if(ch===' '||kd===' ')continue;const x=ox+(PADX+(q+.5)*CW)*s,used=ch!=='·',col=SCR_DOT[kd]||[120,140,160];
+      if(prev){c.strokeStyle=`rgba(${col},.18)`;c.lineWidth=lw*.6;c.beginPath();c.moveTo(prev+sw/2,y);c.lineTo(x-sw/2,y);c.stroke();}prev=x;
+      c.strokeStyle=`rgba(${col},${used?.7:.28})`;c.lineWidth=lw;c.strokeRect(x-sw/2,y-sh/2,sw,sh);
+      if(used){c.fillStyle=`rgba(${col},.16)`;c.fillRect(x-sw/2,y-sh/2,sw,sh);
+        const t=Math.round(q/st),idx=p.memRow*64+t,w=(SCR_READS[idx%SCR_READS.length]||ch).trim();
+        if(px*st>=40){c.fillStyle=`rgba(${col},.95)`;c.fillText(w.slice(0,Math.max(1,Math.floor(st*1.6))),x,y);}
+        else{const code=w.charCodeAt(0)&255;for(let b=0;b<8;b++){const on=(code>>(7-b))&1;c.fillStyle=on?`rgba(${col},.95)`:`rgba(${col},.22)`;const bx=x-sw*.36+(b%4)*sw*.24,by=y-sh*.18+(b>>2)*sh*.36;c.fillRect(bx-sw*.06,by-sh*.1,sw*.12,sh*.2);}}}}}
+  else{const col=SCR_DOT[row.k.trim()[0]]||[87,196,160];const xs=[];for(let q=q0;q<=q1;q++)if(row.s[q]==='|')xs.push(ox+(PADX+(q+.5)*CW)*s);
+    for(let i=0;i<xs.length;i++){const x=xs[i],r=CW*.22*s;
+      if(i<xs.length-1){c.strokeStyle=`rgba(${col},.35)`;c.lineWidth=lw*.7;c.beginPath();c.moveTo(x+r,y);c.quadraticCurveTo((x+xs[i+1])/2,y-LH*.18*s*(i%2?1:-1),xs[i+1]-r,y);c.stroke();}
+      c.strokeStyle=`rgba(${col},.28)`;c.lineWidth=lw*.6;for(const d of [-1,1]){const h=(i*7+(d>0?3:0))%5;c.beginPath();c.moveTo(x,y+d*r);c.lineTo(x+(h-2)*CW*.12*s,y+d*LH*.42*s);c.stroke();}
+      c.fillStyle=`rgba(${col},.85)`;c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fill();}}}
+// live overlay: each layer's real strength right now lights its neurons
+{const dw=drawWorld;drawWorld=function(){const r=dw.apply(this,arguments);try{if(!SCR.on||!SB.on)return r;const z=CAM.z,px=CW*z;if(px<5)return r;const g=bg;g.save();g.setTransform(DPR,0,0,DPR,0,0);g.globalCompositeOperation='lighter';
+  const vw=CAM.W/z,vh=CAM.H/z,cx=CAM.x+CAM.sx,cy=CAM.y+CAM.sy;
+  for(const p of SB.pieces){if(!(p.heat>.05))continue;if(p.x>cx+vw/2||p.x+p.w<cx-vw/2||p.y>cy+vh/2||p.y+p.h<cy-vh/2)continue;const X=sx(p.x+PADX),Y=sy(p.y+p.h-PADY-LH/2),w=(p.w-PADX*2)*z;
+    const gr=g.createLinearGradient(X,Y,X+w,Y);gr.addColorStop(0,`rgba(87,196,160,0)`);gr.addColorStop(.5,`rgba(140,255,210,${(.35*p.heat).toFixed(2)})`);gr.addColorStop(1,'rgba(87,196,160,0)');g.fillStyle=gr;g.fillRect(X,Y-LH*z*.3,w,LH*z*.6);}
+  // past the near size the bank and the neurons are drawn live, only what is on screen
+  if(px>N53.cap){g.globalCompositeOperation='source-over';for(const arr of [SB.mem,SB.pieces])for(const p of arr){if(p.x>cx+vw/2||p.x+p.w<cx-vw/2||p.y>cy+vh/2||p.y+p.h<cy-vh/2)continue;
+    g.save();g.translate(sx(p.x),sy(p.y+p.h));g.scale(z,z);f59BrainCells(g,p,0,0,1,px,true,(cx-vw/2-p.x)/CW-2,(cx+vw/2-p.x)/CW+2);g.restore();}}
+  g.restore();}catch(e){if(!F59.berr)F59.berr=String(e);}return r;};}
+window.__sb=SB;
+// the flat rectangles laid over layer pieces and memory rows give way to the neuron/slot drawing once they can be told apart
+{const so=spOverlays;spOverlays=function(c){if(SCR.on&&CW*CAM.z>=5)return;return so.apply(this,arguments);};}
+
+// ── the rubble answers her hits (UAT 19: "all the rubble code that he left behind I would have liked to have been able to
+// kick and punch") ──  Rubble lying in her blow's reach is knocked flying the way she hit, spinning, and lands again.
+{const hl=hitLife;hitLife=function(x0,y0,x1,y1,A,dir,hits){const n=hl.apply(this,arguments);try{const I=INTRO;if(!I||!I.rub||!I.rub.length)return n;const d=dir||PLAYER.face||1;let k=0;
+  for(const q of I.rub){if(q.x==null||q.toZ)continue;const pad=LH;if(q.x<x0-pad||q.x>x1+pad||q.y<y0-pad||q.y>y1+pad*2)continue;
+    q.vx=d*v5R(90,220)*(A&&A.dmg>1?1.6:1);q.vy=v5R(120,260);q.vr=v5R(-12,12);q.air=true;k++;}
+  if(k){F59.kicked=(F59.kicked||0)+k;spark((x0+x1)/2,(y0+y1)/2,'amber',2,80,.3);}}catch(e){}return n;};}
+{const st=scrTick;scrTick=function(dt){st.apply(this,arguments);try{const I=INTRO;if(!I||!I.rub)return;for(const q of I.rub){if(!q.air)continue;
+  q.vy-=900*dt;q.x+=q.vx*dt;q.y+=q.vy*dt;q.rot+=q.vr*dt;const fl=I.land?I.land.y:q.y;if(q.y<=fl&&q.vy<0){q.y=fl+Math.random()*LH*.2;q.vy=0;q.vx*=.3;if(Math.abs(q.vx)<20){q.air=false;}}}}catch(e){}};}
+
+// ── at the bits scale she is a caret, not a block (UAT 19: "I'm not a cursor, I'm just a huge blue block") ──
+{const dc=drawCursorFX;drawCursorFX=function(c){try{const P=PLAYER,C=P&&P.cur;if(SCR.on&&P.state==='cursor'&&C&&nanoAmt()>.3){const z=CAM.z,X=sx(C.wx),Y=sy(C.wy),h=LH*z*.7,w=Math.max(3,CW*z*.07),on=Math.sin(NOW*9)>-.4;
+  c.save();c.globalCompositeOperation='lighter';const g=c.createRadialGradient(X,Y,0,X,Y,h*.9);g.addColorStop(0,'rgba(95,216,255,.35)');g.addColorStop(1,'rgba(95,216,255,0)');c.fillStyle=g;c.fillRect(X-h,Y-h,h*2,h*2);
+  if(on){c.fillStyle='rgba(200,240,255,.95)';c.fillRect(X-w/2,Y-h/2,w,h);}c.restore();return;}}catch(e){}return dc.apply(this,arguments);};}
+
+// critic: a healed cell must not paint a letter onto a slot/neuron picture; that picture redraws itself instead
+{const cp=cellPaint;cellPaint=function(p){if(p&&typeof p.ck==='string'){p.dirty=true;return;}return cp.apply(this,arguments);};}
 
 return{get P(){return PLAYER},act:c=>dirAct(c),cycles:()=>dirCycles(),perf:()=>dirPerf(),placeAt:o=>dirPlaceAt(o),flyStart:()=>flyStart(),dirCancel:w=>dirCancel(w),ascentWin,pileDone,sliceStart,startCredits,startSector,startAscent,cursorEnter,routeRoot,setExtraction,GAME,CAM,IN,HOOK,AUTO,WORLD,GROW,REAL,sx,sy,startGame,autoStart,autoStop,autoFinish,restoreCode,realWorld,realRefresh,get renderer(){return renderer},setHome(x){AUTO.homeX=x}}}var MiniMe=class{pileDone(){try{this.g&&this.g.pileDone()}catch{}}act(cmd){try{return this.g&&this.on?this.g.act(cmd):Promise.resolve({ok:!1,why:"not running"})}catch(e){return Promise.resolve({ok:!1,why:String(e)})}}cycles(){try{return this.g?this.g.cycles():[]}catch{return[]}}perf(){let z={avgMs:0,maxMs:0,frames:0};try{let p2=this.g&&this.g.perf();return p2&&p2.frames?p2:this.mm&&this.mm.lastPerf||this.lastPerf||p2||z}catch{return this.mm&&this.mm.lastPerf||this.lastPerf||z}}constructor(api){this.api=api||{},this.on=!1,this.driver=null,this.x=null,this.y=null,this.version=VERSION,this.g=null}async start(who,ms2,opts){this.starting&&await this.starting.catch(()=>{});let done;this.starting=new Promise(r=>done=r);try{return await this.start2(who,ms2,opts)}finally{this.starting=null,done()}}async start2(who,ms2,opts){try{if(this.on)return who==="you"&&this.driver!=="you"?await this.takeOver()!==!1:!0;let host=this.api.host;if(!host)return!1;if((this.api.motion&&(ML_WANT=!0),await loadAssets(this.api.base||"./")),!document.getElementById("minime-css")){let st2=document.createElement("style");st2.id="minime-css",st2.textContent=CSS,document.head.appendChild(st2)}let root=document.createElement("div");root.className="mm"+(this.api.field?" host-field":"")+(who==="wick"?" auto overlay":""),root.innerHTML=HTML,host.appendChild(root),this.root=root,this.mm={hostApi:this.api,alive:!0,offs:[],raf:0,qs:(who==="wick"?"?mute=0&world=game":"?mute=0")+(typeof location<"u"?location.search.replace(/^\?/,"&"):"")},this.g=createGame(root,this.mm);let G2=this.g;this.on=!0,this.driver=who,this.ended=!1,this.points=0,G2.HOOK.ev=(ev,d2)=>{if(ev!=="climb"){if(ev==="ending"){this.wonT||(this.wonT=setTimeout(()=>this.finish(),8e3));return}try{this.api.onEvent&&this.api.onEvent(ev,d2)}catch{}}},$x(root,"xbtn").addEventListener("click",e=>{e.stopPropagation(),this.stop(!1)}),G2.GAME.quiet=who==="wick",G2.HOOK.noKeys=who==="wick",G2.GAME.overlay=who==="wick",G2.startGame();let A2=this.api,code=A2.code;if(this.real=(who==="wick"||!!(opts&&opts.fly))&&!!(code&&typeof code.blocks=="function"&&typeof code.geo=="function"),this.real){let geo=code.geo(),E2=A2.holo&&A2.holo.E,homeX=E2?E2.x:geo.W/2;G2.HOOK.real=code,G2.realWorld({W:geo.W,H:geo.H,floor:geo.floor,blocks:code.blocks(),figureH:A2.figureH||27,homeX}),G2.P.spawn(Math.max(20,Math.min(geo.W-20,homeX)),G2.REAL.floorY),G2.P.iframes=0,this.root.classList.add("real"),this.lastBlocks=performance.now()}if(who==="you"&&opts&&opts.slice)G2.sliceStart();if(opts&&opts.fly){G2.HOOK.noKeys=!0;try{G2.flyStart()}catch(e){console.warn("[minime] fly",e)}}else if(who==="you"&&A2.field&&!(opts&&opts.campaign==="inner")){const O=this.mm.dbg&&this.mm.dbg.OPEN;if(O)O.on=!1;G2.startAscent()}if(who==="wick"){let sec=ms2?ms2/1e3:1e9;G2.autoStart(Math.max(6,sec-6),()=>this.finish());G2.AUTO.mood=opts&&opts.mood||"";if(opts&&opts.from)try{G2.placeAt(opts.from)}catch{}}return this.track(),ms2&&who!=="wick"&&(this.timer=setTimeout(()=>this.stop(!1),ms2)),!0}catch(e){return console.warn("[minime] could not start",e),this.teardown(),!1}}takeOver(){let G2=this.g;try{G2&&G2.dirCancel("the user took over")}catch{}if(G2){if(this.real){try{this.api.code.restore()}catch{}return this.teardown(),this.start2("you",0)}this.driver="you",G2.autoStop(),G2.GAME.quiet=!1,G2.HOOK.noKeys=!1,G2.GAME.overlay=!1,this.root.classList.remove("auto","overlay"),window.dispatchEvent(new Event("resize"))}}track(){if(!this.on)return;let G2=this.g,P2=G2&&G2.P;if(P2){this.x=G2.sx(P2.x),this.y=G2.sy(P2.y);let E2=this.api.holo&&this.api.holo.E;if(E2&&G2.CAM.z&&G2.setHome(G2.CAM.x+(E2.x-G2.CAM.W/2)/G2.CAM.z),this.driver==="wick"){let A2=G2.AUTO,k2=A2.phase!=="play"?A2.phase:A2.goal&&A2.goal.k;if(k2&&k2!==this.lastGoal){this.lastGoal=k2;let L2={stroll:"walk(slow)",cursor:"cursor()",look:"look()",run:"run()",climb:"climb(code)",toss:"throw(code)",fight:"fight(creature)",showoff:"kick()",pickup:"fetch(bit)",explore:"explore()",scale:"climb(top)",weapon:"rip(weapon)",combo:"combo(creature)",breakfix:"break(code)",pastime:"pastime()",flair:"flip()",trip:"trip(far)",prompt:"fight(prompt)",rewrite:"rewrite(code)",home:"goHome()",wave:"wave()",restore:"restore(code)"}[k2],H2=this.api.holo;if(L2&&H2&&typeof H2.cmd=="function")try{H2.cmd({x:this.x,y:this.y-14},"mini."+L2)}catch{}}}if(this.real&&performance.now()-this.lastBlocks>2e3){this.lastBlocks=performance.now();try{let geo=this.api.code.geo();G2.realRefresh(this.api.code.blocks(),geo.floor)}catch{}}this.points=(G2.GAME.kills||0)*5+(G2.GAME.rips||0)+Math.floor((G2.GAME.maxY||0)/400)}this.trackRaf=requestAnimationFrame(()=>this.track())}stop(now){if(!this.on||this.stopping)return;let G2=this.g;try{G2&&G2.dirCancel("stopped")}catch{}if(now||!G2){this.finish();return}if(this.stopping=!0,this.driver==="wick"){G2.autoFinish(),this.safety=setTimeout(()=>this.finish(),9e3);return}try{G2.restoreCode()}catch{}this.safety=setTimeout(()=>this.finish(),1300)}finishNow(){this.ended=!0;let pts=this.points||0;try{this.api.code&&this.api.code.restore&&this.api.code.restore()}catch{}this.teardown();try{this.api.onEvent&&this.api.onEvent("end",pts)}catch{}}finish(){if(this.ended)return;this.ended=!0;let pts=this.points||0;this.root&&this.root.classList.add("fade"),setTimeout(()=>{this.teardown();try{this.api.onEvent&&this.api.onEvent("end",pts)}catch{}},380)}teardown(){try{this.lastPerf=this.g&&this.g.perf()}catch{}clearTimeout(this.timer),clearTimeout(this.safety),clearTimeout(this.wonT),this.wonT=null,cancelAnimationFrame(this.trackRaf);let M2=this.mm;if(M2){M2.alive=!1,cancelAnimationFrame(M2.raf);for(let f of M2.offs)try{f()}catch{}M2.offs=[]}try{let r=this.g&&this.g.renderer;r&&(r.dispose(),r.forceContextLoss())}catch{}this.root&&this.root.remove(),this.root=null,this.g=null,this.mm=null,this.on=!1,this.real=!1,this.ended=!1,this.stopping=!1,this.driver=null,this.x=this.y=null}};function $x(root,id2){return root.querySelector('[data-mm="'+id2+'"]')}export{MiniMe as default};
 if (__rcPrevThree === undefined) delete globalThis.__THREE__; else globalThis.__THREE__ = __rcPrevThree;
