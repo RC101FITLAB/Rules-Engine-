@@ -7,6 +7,7 @@ Every release is kept in this repository's history. A new version never overwrit
 
 | Version | What changed | Play | Code |
 |---|---|---|---|
+| v5.48 | v5.48: keyboard walk back, rare hunt-and-peck, quieter air, gentler opening, lighter reading | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/f3f83a5850/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/f3f83a5850/index.html) |
 | v5.47 | v5.47: no pile-ups, caret typing, her hands on the Deck, paced brain lines | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/7663e61211/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/7663e61211/index.html) |
 | v5.46 | v5.46: centered zoom, holographic physics blocks, strand-simulated hair | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/6aa458bb57/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/6aa458bb57/index.html) |
 | v5.45 | v5.45: she becomes the cursor on lines of text | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/3ccc93a6aa/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/3ccc93a6aa/index.html) |
