@@ -7,6 +7,7 @@ Every release is kept in this repository's history. A new version never overwrit
 
 | Version | What changed | Play | Code |
 |---|---|---|---|
+| v5.53 | v5.53: Snake visual upgrade, hologram-cursor morph with hair fluff pop | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/5970f66516/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/5970f66516/index.html) |
 | v5.52 | v5.52: draw with me, letters in her cursor, readable circuit reaches | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/e98ba69b60/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/e98ba69b60/index.html) |
 | v5.51 | v5.51: her eyes, circuit spark, Deck mind and dance, no old Mini-Me on her own, lighter brain view | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/1cacf66079/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/1cacf66079/index.html) |
 | v5.50 | v5.50: Mini-Me and upgrades take turns; lighter rip backing | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/59eec059b9/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/59eec059b9/index.html) |
