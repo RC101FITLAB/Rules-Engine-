@@ -7,6 +7,7 @@ Every release is kept in this repository's history. A new version never overwrit
 
 | Version | What changed | Play | Code |
 |---|---|---|---|
+| v5.60 | Rules Engine v5.60: she just says hi | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/c2ca4c1d9d/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/c2ca4c1d9d/index.html) |
 | v5.59 | Rules Engine v5.59: keyboard fix, visible self-questions, smoother motion | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/a0590a0f2e/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/a0590a0f2e/index.html) |
 | v5.58 | Rules Engine v5.58: cursor dance and trophy room | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/c67075cc0e/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/c67075cc0e/index.html) |
 | v5.57 | v5.57: quiet memory and hologram ads, living-code drawing table, artist pacing, pictures turn into code | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/ed5621a511/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/ed5621a511/index.html) |
