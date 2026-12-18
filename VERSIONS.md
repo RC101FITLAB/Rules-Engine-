@@ -7,6 +7,7 @@ Every release is kept in this repository's history. A new version never overwrit
 
 | Version | What changed | Play | Code |
 |---|---|---|---|
+| v5.55 | v5.55: Seeing (sketch brain trained on Quick Draw, learns from you) and her bank of what she learns about you | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/75f2204556/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/75f2204556/index.html) |
 | v5.54 | v5.54: word card, words go in, calmer room, face proportions, fridge magnet, game songs, toy sounds | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/f9a22bf0f8/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/f9a22bf0f8/index.html) |
 | v5.53 | v5.53: Snake visual upgrade, hologram-cursor morph with hair fluff pop | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/5970f66516/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/5970f66516/index.html) |
 | v5.52 | v5.52: draw with me, letters in her cursor, readable circuit reaches | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/e98ba69b60/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/e98ba69b60/index.html) |
