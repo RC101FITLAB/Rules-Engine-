@@ -7,6 +7,7 @@ Every release is kept in this repository's history. A new version never overwrit
 
 | Version | What changed | Play | Code |
 |---|---|---|---|
+| v5.68 | Rules Engine v5.68: she no longer gets parked off the edge | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/36b8373bee/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/36b8373bee/index.html) |
 | v5.67 | Rules Engine v5.67: games list, in-her-mind inside, sensitive drawing brain | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/f367bdacb9/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/f367bdacb9/index.html) |
 | v5.66 | Rules Engine v5.66: WICk's Parable, native | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/c111712228/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/c111712228/index.html) |
 | v5.65 | Rules Engine v5.65: the box and her opening takes | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/4f34afe211/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/4f34afe211/index.html) |
