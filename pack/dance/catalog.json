@@ -1,0 +1,335 @@
+[
+ {
+  "key": "tom",
+  "title": "Les Grossman",
+  "recording": "1000016974.mp4",
+  "sourceStart": 5,
+  "duration": 64.0,
+  "gridBpm": 85.91,
+  "gridPhase": 0.233
+ },
+ {
+  "key": "e01",
+  "title": "Hound Dog",
+  "recording": "1000016126.mp4",
+  "sourceStart": 10.8,
+  "duration": 4.625,
+  "gridBpm": 92.52,
+  "gridPhase": 0.011
+ },
+ {
+  "key": "e02",
+  "title": "The Twist",
+  "recording": "1000016126.mp4",
+  "sourceStart": 20.5,
+  "duration": 7.916666666666667,
+  "gridBpm": 158.25,
+  "gridPhase": 0.31
+ },
+ {
+  "key": "e03",
+  "title": "Stayin' Alive",
+  "recording": "1000016126.mp4",
+  "sourceStart": 33.4,
+  "duration": 7.916666666666667,
+  "gridBpm": 103.68,
+  "gridPhase": 0.328
+ },
+ {
+  "key": "e04",
+  "title": "Y.M.C.A.",
+  "recording": "1000016126.mp4",
+  "sourceStart": 43.0,
+  "duration": 12.0,
+  "gridBpm": 125.28,
+  "gridPhase": 0.184
+ },
+ {
+  "key": "e05",
+  "title": "Kung Fu Fighting",
+  "recording": "1000016126.mp4",
+  "sourceStart": 59.0,
+  "duration": 5.791666666666667,
+  "gridBpm": 103.68,
+  "gridPhase": 0.019
+ },
+ {
+  "key": "e06",
+  "title": "Keep On",
+  "recording": "1000016126.mp4",
+  "sourceStart": 67.0,
+  "duration": 7.916666666666667,
+  "gridBpm": 115.65,
+  "gridPhase": 0.45
+ },
+ {
+  "key": "e07",
+  "title": "Greased Lightnin'",
+  "recording": "1000016126.mp4",
+  "sourceStart": 80.0,
+  "duration": 7.916666666666667,
+  "gridBpm": 162.53,
+  "gridPhase": 0.0
+ },
+ {
+  "key": "e08",
+  "title": "You Shook Me All Night Long",
+  "recording": "1000016126.mp4",
+  "sourceStart": 95.0,
+  "duration": 7.5,
+  "gridBpm": 130.73,
+  "gridPhase": 0.168
+ },
+ {
+  "key": "e09",
+  "title": "Billie Jean",
+  "recording": "1000016126.mp4",
+  "sourceStart": 104.5,
+  "duration": 6.916666666666667,
+  "gridBpm": 117.91,
+  "gridPhase": 0.271
+ },
+ {
+  "key": "e10",
+  "title": "Thriller",
+  "recording": "1000016126.mp4",
+  "sourceStart": 111.9,
+  "duration": 7.0,
+  "gridBpm": 117.91,
+  "gridPhase": 0.449
+ },
+ {
+  "key": "e11",
+  "title": "Oompa Loompa",
+  "recording": "1000016126.mp4",
+  "sourceStart": 120.1,
+  "duration": 5.0,
+  "gridBpm": 125.28,
+  "gridPhase": 0.0
+ },
+ {
+  "key": "e12",
+  "title": "Mr. Roboto",
+  "recording": "1000016126.mp4",
+  "sourceStart": 127.0,
+  "duration": 7.5,
+  "gridBpm": 146.67,
+  "gridPhase": 0.177
+ },
+ {
+  "key": "e13",
+  "title": "Break Dance (Electric Boogie)",
+  "recording": "1000016126.mp4",
+  "sourceStart": 137.2,
+  "duration": 4.666666666666667,
+  "gridBpm": 105.5,
+  "gridPhase": 0.351
+ },
+ {
+  "key": "e14",
+  "title": "Walk Like an Egyptian",
+  "recording": "1000016126.mp4",
+  "sourceStart": 150.0,
+  "duration": 6.916666666666667,
+  "gridBpm": 101.93,
+  "gridPhase": 0.0
+ },
+ {
+  "key": "e15",
+  "title": "The Chicken Dance",
+  "recording": "1000016126.mp4",
+  "sourceStart": 158.85,
+  "duration": 5.416666666666667,
+  "gridBpm": 98.58,
+  "gridPhase": 0.0
+ },
+ {
+  "key": "e16",
+  "title": "Mony Mony",
+  "recording": "1000016126.mp4",
+  "sourceStart": 166.0,
+  "duration": 7.916666666666667,
+  "gridBpm": 136.67,
+  "gridPhase": 0.359
+ },
+ {
+  "key": "e17",
+  "title": "Ice Ice Baby",
+  "recording": "1000016126.mp4",
+  "sourceStart": 181.0,
+  "duration": 7.916666666666667,
+  "gridBpm": 115.65,
+  "gridPhase": 0.017
+ },
+ {
+  "key": "e18",
+  "title": "U Can\u2019t Touch This",
+  "recording": "1000016126.mp4",
+  "sourceStart": 199.0,
+  "duration": 10.0,
+  "gridBpm": 133.64,
+  "gridPhase": 0.187
+ },
+ {
+  "key": "e19",
+  "title": "Love Shack",
+  "recording": "1000016126.mp4",
+  "sourceStart": 224.3,
+  "duration": 3.375,
+  "gridBpm": 139.85,
+  "gridPhase": 0.007
+ },
+ {
+  "key": "e20",
+  "title": "Apache (Jump On It)",
+  "recording": "1000016126.mp4",
+  "sourceStart": 230.0,
+  "duration": 9.0,
+  "gridBpm": 115.65,
+  "gridPhase": 0.32
+ },
+ {
+  "key": "e21",
+  "title": "Jump Around",
+  "recording": "1000016126.mp4",
+  "sourceStart": 246.0,
+  "duration": 6.916666666666667,
+  "gridBpm": 107.39,
+  "gridPhase": 0.382
+ },
+ {
+  "key": "e22",
+  "title": "Baby Got Back",
+  "recording": "1000016126.mp4",
+  "sourceStart": 258.0,
+  "duration": 5.291666666666667,
+  "gridBpm": 127.95,
+  "gridPhase": 0.109
+ },
+ {
+  "key": "e24",
+  "title": "What Is Love",
+  "recording": "1000016126.mp4",
+  "sourceStart": 275.0,
+  "duration": 6.0,
+  "gridBpm": 122.73,
+  "gridPhase": 0.0
+ },
+ {
+  "key": "e25",
+  "title": "Cotton Eye Joe",
+  "recording": "1000016126.mp4",
+  "sourceStart": 288.0,
+  "duration": 9.0,
+  "gridBpm": 130.73,
+  "gridPhase": 0.161
+ },
+ {
+  "key": "e26",
+  "title": "Macarena",
+  "recording": "1000016126.mp4",
+  "sourceStart": 303.2,
+  "duration": 4.791666666666667,
+  "gridBpm": 101.93,
+  "gridPhase": 0.324
+ },
+ {
+  "key": "e27",
+  "title": "Bye Bye Bye",
+  "recording": "1000016126.mp4",
+  "sourceStart": 308.5,
+  "duration": 8.375,
+  "gridBpm": 85.91,
+  "gridPhase": 0.151
+ },
+ {
+  "key": "e28",
+  "title": "Lose Yourself",
+  "recording": "1000016126.mp4",
+  "sourceStart": 331.8,
+  "duration": 3.1666666666666665,
+  "gridBpm": 84.7,
+  "gridPhase": 0.0
+ },
+ {
+  "key": "e29",
+  "title": "Hey Ya!",
+  "recording": "1000016126.mp4",
+  "sourceStart": 335.8,
+  "duration": 5.0,
+  "gridBpm": 158.25,
+  "gridPhase": 0.133
+ },
+ {
+  "key": "e30",
+  "title": "Dirt Off Your Shoulder",
+  "recording": "1000016126.mp4",
+  "sourceStart": 342.5,
+  "duration": 6.916666666666667,
+  "gridBpm": 82.38,
+  "gridPhase": 0.231
+ },
+ {
+  "key": "s6043",
+  "title": "Checkered kicks",
+  "recording": "1000016043.mp4",
+  "sourceStart": 0.2,
+  "duration": 10.5,
+  "gridBpm": 133.64,
+  "gridPhase": 0.12
+ },
+ {
+  "key": "s6045",
+  "title": "Jester",
+  "recording": "1000016045.mp4",
+  "sourceStart": 0.25,
+  "duration": 9.25,
+  "gridBpm": 109.34,
+  "gridPhase": 0.238
+ },
+ {
+  "key": "s6047",
+  "title": "Black outfit I",
+  "recording": "1000016047.mp4",
+  "sourceStart": 0.25,
+  "duration": 15.0,
+  "gridBpm": 133.64,
+  "gridPhase": 0.419
+ },
+ {
+  "key": "s6049",
+  "title": "Black outfit II",
+  "recording": "1000016049.mp4",
+  "sourceStart": 0.25,
+  "duration": 15.0,
+  "gridBpm": 136.67,
+  "gridPhase": 0.263
+ },
+ {
+  "key": "s6039",
+  "title": "Spider-Man",
+  "recording": "1000016039.mp4",
+  "sourceStart": 0.5,
+  "duration": 14.0,
+  "gridBpm": 115.65,
+  "gridPhase": 0.32
+ },
+ {
+  "key": "s6041",
+  "title": "Dancing baby",
+  "recording": "1000016041.mp4",
+  "sourceStart": 0.3,
+  "duration": 14.0,
+  "gridBpm": 117.91,
+  "gridPhase": 0.348
+ },
+ {
+  "key": "out",
+  "title": "Outdoor footwork",
+  "recording": "1000016381.mp4",
+  "sourceStart": 0.125,
+  "duration": 12.0,
+  "gridBpm": 125.28,
+  "gridPhase": 0.024
+ }
+]
