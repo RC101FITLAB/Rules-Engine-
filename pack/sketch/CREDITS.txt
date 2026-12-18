@@ -1,0 +1,5 @@
+Her sketch brain (sketch-v1.json) was trained on drawings from The Quick, Draw! Dataset by Google,
+used under the Creative Commons Attribution 4.0 International license:
+https://github.com/googlecreativelab/quickdraw-dataset  ·  https://creativecommons.org/licenses/by/4.0/
+refs-v1.json holds 4 of those drawings for each of the 345 things (simplified vectors, unchanged).
+Changes: drawings were rendered to 28x28 dots for training; the network and its weights are ours.
