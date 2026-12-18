@@ -7,6 +7,7 @@ Every release is kept in this repository's history. A new version never overwrit
 
 | Version | What changed | Play | Code |
 |---|---|---|---|
+| v5.65 | Rules Engine v5.65: the box and her opening takes | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/4f34afe211/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/4f34afe211/index.html) |
 | v5.64 | Rules Engine v5.64: no box, quieter ads, gameplay and dancers | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/3a6fb2d0a8/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/3a6fb2d0a8/index.html) |
 | v5.63 | Rules Engine v5.63: her pen in Chalk Orbit | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/afad5f3059/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/afad5f3059/index.html) |
 | v5.62 | Rules Engine v5.62: Ready. | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/0d128940dd/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/0d128940dd/index.html) |
