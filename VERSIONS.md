@@ -7,6 +7,7 @@ Every release is kept in this repository's history. A new version never overwrit
 
 | Version | What changed | Play | Code |
 |---|---|---|---|
+| v5.89 | GAMES menu where DRAW was | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/14e4c67561/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/14e4c67561/index.html) |
 | v5.88 | First-person games get the phone: Parable 18 to about 50 fps here, quicker look | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/1cc552b10d/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/1cc552b10d/index.html) |
 | v5.87 | The Parable reads like Astra's own file; status after a dance; log what starts her brain | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/f2c6a9291b/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/f2c6a9291b/index.html) |
 | v5.86 | Command line keeps its keys and shows the choices it covers | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/d3db1c836a/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/d3db1c836a/index.html) |
