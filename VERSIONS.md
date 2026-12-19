@@ -7,6 +7,7 @@ Every release is kept in this repository's history. A new version never overwrit
 
 | Version | What changed | Play | Code |
 |---|---|---|---|
+| v5.79 | Rules Engine v5.79: drawing brain on the phone, light stylus, slimmer cursor, smoother keys | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/f7b94d1899/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/f7b94d1899/index.html) |
 | v5.78 | Rules Engine v5.78: command line in the console; no grey box while she thinks | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/39f96a6dcc/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/39f96a6dcc/index.html) |
 | v5.77 | Rules Engine v5.77: one command line (cmd) | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/88a5fa496a/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/88a5fa496a/index.html) |
 | v5.76 | Rules Engine v5.76: command audit, 20Q answers no longer eaten by commands, help | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/a890966a79/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/a890966a79/index.html) |
