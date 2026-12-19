@@ -7,6 +7,7 @@ Every release is kept in this repository's history. A new version never overwrit
 
 | Version | What changed | Play | Code |
 |---|---|---|---|
+| v5.86 | Command line keeps its keys and shows the choices it covers | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/d3db1c836a/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/d3db1c836a/index.html) |
 | v5.85 | Two arms again, her questions visible, drawing names wait, Wick prefix heard | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/4824364fb3/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/4824364fb3/index.html) |
 | v5.84 | Astra's QA ported: thoughts back in Talk, drawing table until DONE, openings, games | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/5973f127dc/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/5973f127dc/index.html) |
 | v5.83 | Rules Engine v5.83: stability pass, nothing of her own interrupts you | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/ec1d625d92/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/ec1d625d92/index.html) |
