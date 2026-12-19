@@ -7,6 +7,7 @@ Every release is kept in this repository's history. A new version never overwrit
 
 | Version | What changed | Play | Code |
 |---|---|---|---|
+| v5.82 | Rules Engine v5.82: drawing brain in her big brain, answers on the console line, reply pane fix, ads only in the baseline | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/8492ad84e5/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/8492ad84e5/index.html) |
 | v5.81 | Rules Engine v5.81: The Unlisted Floor; her typing you can read | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/88a1d21060/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/88a1d21060/index.html) |
 | v5.80 | Rules Engine v5.80: drawing table back, her lit parts solid, cmd keeps to itself | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/5857837fa9/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/5857837fa9/index.html) |
 | v5.79 | Rules Engine v5.79: drawing brain on the phone, light stylus, slimmer cursor, smoother keys | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/f7b94d1899/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/f7b94d1899/index.html) |
