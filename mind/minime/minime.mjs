@@ -5424,7 +5424,7 @@ const WickBlade = (() => {
   return {intersects,hook:tetherHead,profile,carryMode,paintClass,ring,magnetic,isWord,sample,sweep,paint,block};
 })();
 
-var VERSION="1.60.0",CSS=`
+var VERSION="1.61.0",CSS=`
 .mm.micro-possessed .ascent-tools,.mm.micro-possessed .sector-controls,.mm.micro-possessed .settle-control{display:none!important}
 
   .mm{position:absolute;inset:0;z-index:4;background:#0a0d11;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;font-family:ui-monospace,Menlo,Consolas,"DejaVu Sans Mono",monospace;color:.mm [data-mm="cfe"]0ee}
@@ -9729,7 +9729,8 @@ function drawLife() {
         for (const q of c.cells) { const hx = p.x + PADX + (q.c + 0.5) * CW, hy = top - q.r * LH - LH / 2; g.fillStyle = \`rgba(224,96,122,\${0.45 * u})\`; g.fillRect(sx(hx - CW / 2), sy(hy - LH * 0.42), CW * z, 1.4); glyph(g, q.ch, hx, hy + Math.sin(c.t * 24 + q.c) * 1.6 * u + u * 3, moodCol(q.k, u)); }
       } else if (c.nodes) {
         const N = c.nodes, n = N.length;
-        for (let i = 1; i < n; i++) { g.strokeStyle = \`rgba(224,96,122,\${0.3 * (1 - i / n)})\`; g.lineWidth = (3.2 - 2.2 * i / n) * z; g.beginPath(); g.moveTo(sx(N[i - 1].x), sy(N[i - 1].y)); g.lineTo(sx(N[i].x), sy(N[i].y)); g.stroke(); }
+        if (!(typeof SCR !== 'undefined' && SCR.on)) for (let i = 1; i < n; i++) { g.strokeStyle = \`rgba(224,96,122,\${0.3 * (1 - i / n)})\`; g.lineWidth = (3.2 - 2.2 * i / n) * z; g.beginPath(); g.moveTo(sx(N[i - 1].x), sy(N[i - 1].y)); g.lineTo(sx(N[i].x), sy(N[i].y)); g.stroke(); }
+        else for (let i = 1; i < n; i++) { const a = N[i - 1], b = N[i]; if (Math.hypot(b.x - a.x, b.y - a.y) < CW * 1.3) continue; glyph(g, '·', (a.x + b.x) / 2, (a.y + b.y) / 2, c.flash > 0 ? '#ffffff' : 'rgb(224,96,122)', 0.55 * (1 - i / n) + 0.25, -Math.atan2(b.y - a.y, b.x - a.x), 1.05 - 0.55 * i / n); }   /* 1.61 (UAT 20): the tentacle is only its letters, no line */
         N.forEach((a, i) => { const nx = N[Math.min(i + 1, n - 1)], ang = -Math.atan2(nx.y - a.y, nx.x - a.x); glyph(g, a.q.ch, a.x, a.y, c.flash > 0 ? '#ffffff' : moodCol(a.q.k, 0.6 + 0.4 * i / n), 1, ang, 1.4 - 0.7 * i / n); });
       }
     } else if (c.type === 'crawler' || c.type === 'colossus') {
@@ -19329,10 +19330,10 @@ const SCR_DOT={s:[224,166,78],n:[156,199,232],k:[87,196,160]};   // 1.22 Keeper:
   const lit=.55;
   if(near){c.fillStyle='rgba(13,18,24,.28)';c.fillRect(0,0,p.w,p.h);c.font=FONT(1);c.textBaseline='middle';}
   p.rows.forEach((row,r)=>{const y=PADY+r*LH+LH/2;for(let q=0;q<row.s.length;q++){const ch=row.s[q],kd=row.k[q];if(ch===' '||kd===' ')continue;const col=SCR_DOT[kd]||[120,140,160];
-    if(near){if(fade<1){const dw=CW*.5,dh=LH*.36;c.fillStyle=`rgba(${col[0]},${col[1]},${col[2]},${((1-fade)*.45).toFixed(2)})`;c.fillRect(PADX+q*CW+CW*.5-dw/2,y-dh/2,dw,dh);}   // the letter grows out of its dot
-      if(nano<1){c.fillStyle=`rgba(${col[0]},${col[1]},${col[2]},${((.6+.4*lit)*(.35+.65*fade)*(1-nano)).toFixed(2)})`;c.fillText(ch,PADX+q*CW,y);}
+    if(near){   /* 1.61 (UAT 20: "I see little squares around"): no dot under the letter any more; the letters read the same at every distance */
+      if(nano<1){c.fillStyle=`rgba(${col[0]},${col[1]},${col[2]},${((.6+.4*lit)*(.75+.25*fade)*(1-nano)).toFixed(2)})`;c.fillText(ch,PADX+q*CW,y);}
       if(nano>0)nanoBits(c,ch,PADX+(q+.5)*CW,y,col,nano,px,r*977+q);}   /* 1.51: letters OR bits, crossfading, never both drawn over each other */   /* 1.50: the nano scale: every letter is its eight bits, packed like a chip */
-    else if(px>=9){c.fillStyle=`rgba(${col[0]},${col[1]},${col[2]},${(.45+.55*lit*(kd==='s'?1:.7)).toFixed(2)})`;if(!c.__tf){c.font=FONT(1);c.textBaseline='middle';c.__tf=1;}c.fillText(ch,PADX+q*CW,y);}   /* 1.51: token blocks show their symbols, not squares */
+    else if(px>=5){c.fillStyle=`rgba(${col[0]},${col[1]},${col[2]},${(.45+.55*lit*(kd==='s'?1:.7)).toFixed(2)})`;if(!c.__tf){c.font=FONT(1);c.textBaseline='middle';c.__tf=1;}c.fillText(ch,PADX+q*CW,y);}   /* 1.51: token blocks show their symbols, not squares */
     else{const dw=CW*.5,dh=LH*.36;c.fillStyle=`rgba(${col[0]},${col[1]},${col[2]},${(.38+.6*lit*(kd==='s'?1:.7)).toFixed(2)})`;c.fillRect(PADX+q*CW+CW*.5-dw/2,y-dh/2,dw,dh);}}});c.__tf=0;
   p.cache=cv;p.ck=key;p.dirty=false;return cv;};}
 // no green ledge line over every word (the bars still hold her; they show only close up, faint)
@@ -19620,7 +19621,7 @@ try{if(QS.get('test')==='1'||STEP)window.__fin=FIN;}catch(e){}
 //  Now: glow and firing are drawn over the pictures; at most 6 re-draws a frame; far away the whole screen is one
 //  picture; far creatures sleep. Plus the flight log (save it with the LOG button) to see it on the phone.
 // ════════════════════════════════════════════════════════════════
-const SP={dirtyP:new Set(),img:null,dirty:true,lastImg:-9,scale:.6,far:false,log:[],fr:[],last:0,slow:0,t0:0,btn:null};
+const SP={dirtyP:new Set(),img:null,dirty:true,lastImg:-9,scale:1.25,farPx:15,far:false,log:[],fr:[],last:0,slow:0,t0:0,btn:null};
 function spFarBuild(){
   const W=SCR_COLS*CW,H=(SB.on?SB.promptY:WORLD.top)+40,s=SP.scale,cv=SP.img||document.createElement('canvas');
   cv.width=Math.ceil(W*s);cv.height=Math.ceil(H*s);const c=cv.getContext('2d');c.clearRect(0,0,cv.width,cv.height);
@@ -19631,15 +19632,20 @@ function spFarBuild(){
 // 1.28: one panel at a time (a smashed word redraws only its own patch, not the whole screen)
 function spFarPanel(c,p,clear){const s=SP.scale,H=SP.H,y0=H-(p.y+p.h);
   if(clear)c.clearRect(p.x*s-1,y0*s-1,p.w*s+2,p.h*s+2);
-  p.rows.forEach((row,r)=>{const y=(y0+PADY+r*LH+LH*.3)*s;for(let q=0;q<row.s.length;q++){const ch=row.s[q],kd=row.k[q];if(ch===' '||kd===' ')continue;
-    const col=p.layer!=null?(p.layer<10?[87,196,160]:[156,199,232]):kd==='c'?[70,84,96]:(SCR_DOT[kd]||[120,140,160]);c.fillStyle=`rgb(${col[0]},${col[1]},${col[2]})`;c.globalAlpha=kd==='c'?.3:.45;
-    c.fillRect((p.x+PADX+q*CW+CW*.2)*s,y,CW*.6*s,LH*.4*s);}});c.globalAlpha=1;}
+  /* 1.61 (UAT 20: "the transition from the squares to the letters"): the far picture is made of the real letters, not squares,
+     so the text reads the same at every distance; drawn once at scale 1 and patched per panel */
+  c.setTransform(s,0,0,s,0,0);c.font=FONT(1);c.textBaseline='middle';
+  p.rows.forEach((row,r)=>{const y=y0+PADY+r*LH+LH/2;for(let q=0;q<row.s.length;q++){const ch=row.s[q],kd=row.k[q];if(ch===' '||kd===' ')continue;
+    const col=p.layer!=null?(p.layer<10?[87,196,160]:[156,199,232]):kd==='c'?[70,84,96]:(SCR_DOT[kd]||[120,140,160]);const st=col.__s||(col.__s=`rgb(${col[0]},${col[1]},${col[2]})`),al=kd==='c'?.35:.72;if(c.fillStyle!==st)c.fillStyle=st;if(c.globalAlpha!==al)c.globalAlpha=al;
+    c.fillText(ch,p.x+PADX+q*CW,y);}});c.globalAlpha=1;c.setTransform(1,0,0,1,0,0);}
 // far away (1.28: letters smaller than 10 px on the phone, was 4): the whole screen as one picture
 {const sf=drawSourceField;drawSourceField=function(c,W2,H2){if(!SCR.on)return sf.apply(this,arguments);
-  SP.far=CW*CAM.z<10;if(!SP.far)return;
+  SP.far=CW*CAM.z<SP.farPx;if(!SP.far)return;
   if(!SP.img)spFarBuild();
   else if(SP.dirtyP.size){const c=SP.img.getContext('2d');let n=0;for(const p of SP.dirtyP){spFarPanel(c,p,true);SP.dirtyP.delete(p);if(++n>=40)break;}}
-  c.drawImage(SP.img,sx(0),sy(SP.H),SCR_COLS*CW*CAM.z,SP.H*CAM.z);};}
+  {const s=SP.scale,z=CAM.z,X0=sx(0),Y0=sy(SP.H),iw=SP.img.width,ih=SP.img.height;   /* 1.61: only the part on screen */
+   const a0=Math.max(0,Math.floor(-X0/z*s)),b0=Math.max(0,Math.floor(-Y0/z*s)),a1=Math.min(iw,Math.ceil((CAM.W-X0)/z*s)+1),b1=Math.min(ih,Math.ceil((CAM.H-Y0)/z*s)+1);
+   if(a1>a0&&b1>b0)c.drawImage(SP.img,a0,b0,a1-a0,b1-b0,X0+a0/s*z,Y0+b0/s*z,(a1-a0)/s*z,(b1-b0)/s*z);}};}
 {const q=query;query=function(t){if(SCR.on&&SCR.noBars&&SP.far&&t==='p')return[];return q.apply(this,arguments);};}
 // anything that changes the text (smashed, healed, memory filling) marks the far picture old
 {const cp=cellPaint;cellPaint=function(p){const r=cp.apply(this,arguments);if(SCR.on&&p&&p.rows)SP.dirtyP.add(p);return r;};}
@@ -21180,9 +21186,17 @@ function clDraw(c){
     const pulse=.75+.25*Math.sin(NOW*5+g.ph),gr=c.createRadialGradient(x,y,0,x,y,R*2.2);
     gr.addColorStop(0,g.flash>0?'rgba(255,255,255,.95)':`rgba(150,255,215,${.85*pulse})`);gr.addColorStop(.45,`rgba(80,230,190,${.35*pulse})`);gr.addColorStop(1,'rgba(40,200,160,0)');
     c.globalAlpha=1;c.fillStyle=gr;c.beginPath();c.arc(x,y,R*2.2,0,Math.PI*2);c.fill();
-    c.fillStyle=g.flash>0?'#fff':'rgba(215,255,240,.92)';c.beginPath();c.ellipse(x,y,R*.6,R*.5*(1+.08*Math.sin(NOW*6+g.ph)),0,0,Math.PI*2);c.fill();
-    c.fillStyle='#0b3a30';const e=Math.sign((PLAYER.x-g.x))*R*.12*(g.st==='flee'?-1:1);c.beginPath();c.arc(x-R*.2+e,y-R*.08,R*.08,0,7);c.arc(x+R*.2+e,y-R*.08,R*.08,0,7);c.fill();
-    if(g.st==='tired'){c.fillStyle='#dffff3';c.font=`${Math.max(8,R*.7)|0}px monospace`;c.textAlign='center';c.fillText('z',x+R,y-R);}}
+    /* 1.61 (UAT 20: "I don't know what this little glowing circle with the Z is … what to do with him"): it is a packet of
+       growth, written as code: a bright ✦ held in braces, with eyes. Running, the braces stream behind it; worn out, the
+       braces fall open, it sags and the hint says what to do. */
+    const tired=g.st==='tired',flee=g.st==='flee',e=Math.sign((PLAYER.x-g.x))*R*.12*(flee?-1:1),sag=tired?R*.15:0,open=tired?R*.35:0,fs=Math.max(7,R*1.15);
+    c.textAlign='center';c.textBaseline='middle';c.font=`700 ${fs|0}px ui-monospace,Menlo,monospace`;c.fillStyle=g.flash>0?'#fff':'rgba(190,255,232,.95)';
+    if(flee&&!tired){c.globalAlpha=.35;c.fillText('{',x-R*.75-Math.sign(g.vx||1)*R*.5,y);c.fillText('}',x+R*.75-Math.sign(g.vx||1)*R*.5,y);c.globalAlpha=1;}
+    c.fillText('{',x-R*.75-open,y+sag);c.fillText('}',x+R*.75+open,y+sag);
+    c.font=`700 ${(fs*1.1)|0}px ui-monospace,Menlo,monospace`;c.fillStyle=g.flash>0?'#fff':`rgba(235,255,248,${(.85+.15*pulse).toFixed(2)})`;c.fillText('✦',x,y+sag+R*.08);
+    c.fillStyle='#0b3a30';c.beginPath();c.arc(x-R*.17+e,y+sag-R*.05,R*.07,0,7);c.moveTo(x+R*.24+e,y+sag-R*.05);c.arc(x+R*.17+e,y+sag-R*.05,R*.07,0,7);c.fill();
+    if(tired){const hs=Math.max(8,Math.min(12,R*.6));c.font=`${hs|0}px ui-monospace,Menlo,monospace`;c.fillStyle='#dffff3';c.globalAlpha=.7+.3*Math.sin(NOW*6);c.fillText('z',x+R*1.1,y-R*.9);
+      c.fillStyle='#8fffd8';c.fillText(CL.n.glower<2?'catch it · grow':'catch',x,y+R*1.55);c.globalAlpha=1;}}
   for(const g of CL.glowers){if(g.dead)continue;const x=sx(g.x),y=sy(g.y);if(x>-10&&x<CAM.W+10&&y>-10&&y<CAM.H+10)continue;
     const P=PLAYER;if(Math.hypot(g.x-P.x,g.y-P.y)*z>CAM.W*2.5)continue;const cx=Math.max(16,Math.min(CAM.W-16,x)),cy=Math.max(96,Math.min(CAM.H-16,y)),a=Math.atan2(y-cy,x-cx);
     c.save();c.translate(cx,cy);c.rotate(a);c.globalAlpha=.6+.3*Math.sin(NOW*4);c.fillStyle='#8fffd8';c.beginPath();c.arc(0,0,5,0,Math.PI*2);c.fill();c.beginPath();c.moveTo(12,0);c.lineTo(5,-4);c.lineTo(5,4);c.closePath();c.fill();c.restore();}
@@ -21398,7 +21412,7 @@ function v5CamStep(){const i=clStep(GROW.k);if(V5.camStep==null||i>V5.camStep||G
 {const fn=finNext;finNext=function(){fn.apply(this,arguments);const ty=FIN.typing;if(!V5.on||!ty)return;
   const q=FIN.q[FIN.qi];ty.v5={phase:'type',t0:NOW,shown:0,think:0,s0:Math.floor(Math.random()*Math.max(1,SCR_STEP.length-40)),ans:(q&&q[3]||'').replace(/\s+/g,' ').trim(),ansShown:0,step:0};ty.next=NOW+999;};}
 function v5FinTick(dt,P){const ty=FIN.typing;if(!ty||!ty.v5)return;const v=ty.v5;
-  if(v.phase==='type'){const was=Math.floor(v.shown);v.shown=Math.min(ty.ask.length,v.shown+dt*13);ty.shown=v.shown;
+  if(v.phase==='type'){const was=Math.floor(v.shown);v.shown=Math.min(ty.ask.length,v.shown+dt*17);ty.shown=v.shown;
     if(Math.floor(v.shown)>was&&ty.ask[Math.floor(v.shown)-1]!==' '){AUDIO.tone&&AUDIO.tone(1400+Math.random()*300,1500,.03,'square',.012);
       try{const l=Math.floor(v.shown)%32;nwLayer(v.s0+Math.floor(v.shown/32),l);}catch(e){}}
     if(v.shown>=ty.ask.length){v.phase='think';v.t=NOW;T('sheThinks',1,'white');}}
@@ -21425,17 +21439,17 @@ function v5DashTick(dt,P){const D=V5.dash;if(!D)return;D.t+=dt;const u=Math.min(
 // ═════════ drawing ═════════
 function v5Draw(c){const her=62*PK;c.save();c.textAlign='center';c.textBaseline='middle';
   for(const s of V5.strays){if(s.dead)continue;const x=sx(s.x),y=sy(s.y);if(x<-120||x>CAM.W+120||y<-60||y>CAM.H+60)continue;
-    const fs=Math.max(10,Math.min(16,her*CAM.z*.55));
+    const fs=Math.max(5,Math.min(48,CW*CAM.z*.95));   /* 1.61 (UAT 20: "this big word … doesn't fit in with the rest of the code"): the same size as the text it tore out of */
     if(s.fixed&&s.gone)continue;
     if(s.fixed){   // 1.51: a friend is a little function, not a floating word: ƒ with eyes, its name small beneath
       const bob=Math.sin(NOW*3+s.ph)*2;c.globalAlpha=.25;c.fillStyle='#8fffd8';c.beginPath();c.arc(x,y+bob,fs*.9,0,Math.PI*2);c.fill();
       c.globalAlpha=1;c.fillStyle='#c9fff0';c.font=`italic 700 ${(fs*1.4)|0}px ui-monospace,Menlo,monospace`;c.fillText('ƒ',x,y+bob);
-      c.fillStyle='#0b3a30';c.beginPath();c.arc(x-fs*.18,y+bob-fs*.18,fs*.07,0,7);c.arc(x+fs*.14,y+bob-fs*.2,fs*.07,0,7);c.fill();
-      c.globalAlpha=.55;c.fillStyle='#8fffd8';c.font='9px ui-monospace,Menlo,monospace';c.fillText(s.w+'()',x,y+bob+fs*1.05);continue;}
+      c.fillStyle='#0b3a30';c.beginPath();c.arc(x-fs*.18,y+bob-fs*.18,fs*.07,0,7);c.moveTo(x+fs*.21,y+bob-fs*.2);c.arc(x+fs*.14,y+bob-fs*.2,fs*.07,0,7);c.fill();
+      c.globalAlpha=.55;c.fillStyle='#8fffd8';c.font=`${Math.max(5,fs*.6).toFixed(1)}px ui-monospace,Menlo,monospace`;c.fillText(s.w+'()',x,y+bob+fs*1.05);continue;}
     // 1.60 (UAT 19: "I don't like these little circle guys"): no circles. Broken code is a torn strip of her own word, its
     // letters out of order, jittering, slices of it glitching sideways. It leans toward her when curious. Mending shows in
     // the word itself: letter by letter, from the front, each falls into its right place and locks (jade, underlined).
-    c.font=`600 ${fs.toFixed(1)}px ui-monospace,Menlo,monospace`;const n=s.cur.length,wd=fs*.62,need=1.8+s.w.length*.15,locked=Math.floor(n*Math.min(1,(s.mend||0)/need));
+    c.font=`600 ${fs.toFixed(1)}px ui-monospace,Menlo,monospace`;const n=s.cur.length,wd=CW*CAM.z,need=1.8+s.w.length*.15,locked=Math.floor(n*Math.min(1,(s.mend||0)/need));
     const near=Math.hypot(PLAYER.x-s.x,PLAYER.y-s.y)<her*6,lean=s.mood==='curious'&&near?Math.sign(PLAYER.x-s.x)*fs*.12:0,scat=s.mood==='scared'?1.8:1;
     const rest=[...s.cur].filter((ch,i)=>i>=locked||ch!==s.w[i]);let ri=0;
     const glitch=Math.floor(NOW*1.4+s.ph)%3===0?Math.sin(NOW*40)*fs*.25:0,w0=x-(n-1)/2*wd*scat;
@@ -21502,7 +21516,7 @@ function v5DrawTop(c){c.save();
   for(const b of d.querySelectorAll('button')){if(/^[A-Z'\-]+$/.test(b.textContent.trim())){b.style.animation='mmFloat 3s ease-in-out infinite';b.style.boxShadow='0 0 18px rgba(255,214,150,.45)';}}
   if(!document.getElementById('mmFloatCss')){const st=document.createElement('style');st.id='mmFloatCss';st.textContent='@keyframes mmFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}';document.head.appendChild(st);}
   setTimeout(()=>{for(const k of kids)k.style.opacity='1';},3200);
-  try{spLog(`end · kills ${V5.kills} · fixed ${V5.fixed} · calmed ${V5.tamed} · friends ${friends.join(',')}`);}catch(e){}
+  try{spLog(`end · kills ${V5.kills} · fixed ${V5.fixed} · calmed ${V5.tamed} · friends: ${friends.length?friends.map(w=>`“${w}”`).join(', '):'none'}`);}catch(e){}
 }catch(e){}};}
 // fresh each run
 {const ss=scrStart;scrStart=function(){if(NANO.base)nanoRide(null,false);NANO.trail.length=0;V5.dash=V5.dashEnd=null;V5.zap.length=0;V5.spawnT=6;V5.ripKills=0;V5.base=null;V5.baseStep=null;V5.strays.length=0;V5.friends.length=0;V5.kills=V5.mercy=V5.fixed=V5.tamed=0;V5.gateDone={};V5.held=0;V5.lastStep=-1;V5.camStep=null;V5.zf=V5.zfFrom=V5.zfTo=1;NANO.pulses.length=0;NANO.ride=null;return ss.apply(this,arguments);};}
@@ -21596,12 +21610,12 @@ function n53Draw(){
   // the letters, until the bits take over
   if(nano<1){g.textBaseline='middle';g.textAlign='center';g.font=FONT(z);
     for(const e of cells){const [R,G,B]=e.col;
-      if(fade<1){const dw=CW*.5*z,dh=LH*.36*z;g.fillStyle=`rgba(${R},${G},${B},${((1-fade)*.45).toFixed(2)})`;g.fillRect(sx(e.cx)-dw/2,sy(e.cy)-dh/2,dw,dh);}
-      g.fillStyle=`rgba(${R},${G},${B},${((.82)*(.35+.65*fade)*(1-nano)).toFixed(2)})`;g.fillText(e.ch,sx(e.cx),sy(e.cy));}
+      /* 1.61: no square under the letter (UAT 20) */
+      g.fillStyle=`rgba(${R},${G},${B},${((.82)*(.75+.25*fade)*(1-nano)).toFixed(2)})`;g.fillText(e.ch,sx(e.cx),sy(e.cy));}
     // 1.60 (UAT 19: "the tokens … each one represents a very complex thing … connections and weights"): between the near
     // size and the bits, each letter's byte surfaces around it as eight faint points (its 1s brighter), and the letters of
     // a word are joined by arcs, the way attention ties a token to its neighbours. Both deepen as she shrinks.
-    const mid=Math.max(0,Math.min(1,(px-45)/70))*(1-nano);
+    const mid=Math.max(0,Math.min(1,(px-70)/90))*(1-nano)*.5;   /* 1.61: quieter, and later */
     if(mid>.02){const dl=[],dd=[],r=Math.max(1,CW*z*.035);
       for(const e of cells){const code=e.ch.charCodeAt(0)&255;for(let k=0;k<8;k++){const [x,y]=n53Node(e.cx,e.cy,k);((code>>(7-k))&1?dl:dd).push(sx(x),sy(y));}}
       g.globalAlpha=.75*mid;g.fillStyle='#e8f6ff';g.beginPath();for(let i=0;i<dl.length;i+=2)g.rect(dl[i]-r,dl[i+1]-r,r*2,r*2);g.fill();
@@ -21619,11 +21633,11 @@ function n53Draw(){
         g.globalAlpha=.55*nano;g.strokeStyle=W;g.beginPath();g.moveTo(sx(a[0]),sy(a[1]));g.lineTo(sx(b[0]),sy(b[1]));g.stroke();}
       g.setLineDash([]);
       for(let k=0;k<8;k++){const [x,y]=n53Node(e.cx,e.cy,k);
-        if(lit(k)){const pu=.8+.2*Math.sin(T0*5+k*1.3+e.cx*.7),r=CW*.27*z*pu;g.globalAlpha=.95*nano;g.drawImage(spr,sx(x)-r,sy(y)-r,r*2,r*2);
+        if(lit(k)){const pu=.8+.2*Math.sin(T0*5+k*1.3+e.cx*.7),r=CW*.17*z*pu;g.globalAlpha=.55*nano;   /* 1.61 (UAT 20: the dots "a little less obvious when you're that close"): smaller, softer */g.drawImage(spr,sx(x)-r,sy(y)-r,r*2,r*2);
           g.globalAlpha=.18*nano;g.strokeStyle=W;g.lineWidth=1;g.beginPath();g.moveTo(sx(e.cx),sy(e.cy));g.lineTo(sx(x),sy(y));g.stroke();}
-        else{g.globalAlpha=.45*nano;g.strokeStyle=`rgba(${R},${G},${B},.7)`;g.lineWidth=1;g.beginPath();g.arc(sx(x),sy(y),Math.max(1.2,CW*.07*z),0,Math.PI*2);g.stroke();}}
+        else{g.globalAlpha=.22*nano;g.strokeStyle=`rgba(${R},${G},${B},.7)`;g.lineWidth=1;g.beginPath();g.arc(sx(x),sy(y),Math.max(1.2,CW*.07*z),0,Math.PI*2);g.stroke();}}
       // the core, as bright as its lit bits; the letter it makes sits inside it, clearer when she is in it
-      const rc=CW*(.12+.16*n/8)*z;g.globalAlpha=(.3+.5*n/8)*nano;g.drawImage(spr,sx(e.cx)-rc,sy(e.cy)-rc,rc*2,rc*2);
+      const rc=CW*(.1+.12*n/8)*z;g.globalAlpha=(.15+.3*n/8)*nano;g.drawImage(spr,sx(e.cx)-rc,sy(e.cy)-rc,rc*2,rc*2);
       g.globalCompositeOperation='source-over';g.globalAlpha=(near?.95:.42)*nano;g.fillStyle=near?'#ffffff':W;g.font=`700 ${(LH*.26*z).toFixed(1)}px ui-monospace,Menlo,monospace`;g.textAlign='center';g.textBaseline='middle';g.fillText(e.ch,sx(e.cx),sy(e.cy));
       g.globalCompositeOperation='lighter';
       // the bus: each byte hands its signal to the next
@@ -22255,6 +22269,181 @@ function ripDrawLurkers(L){const g=bg,z=CAM.z,P=PLAYER;
 // ── her pace (UAT 19: "she's moving a little too fast to follow") ── running 232 → 200 in the climb
 {const ss=scrStart;scrStart=function(){const r=ss.apply(this,arguments);try{if(!RIPZ.tuned){RIPZ.tuned=true;RIPZ.run0=TUNE.run;}TUNE.run=Math.round(RIPZ.run0*.86);if(NANO.base)NANO.base=null;}catch(e){}return r;};}
 window.__ripz=RIPZ;
+
+// ── 1.61 (UAT 20, Jason 19 Dec): camera pulled back to the distance he liked, the mid-zoom frame rate, the grey veil,
+//    rippers made of their own code, the brain's wiring ──
+const V61={zs:null,zt:null,cap:1};
+try{if(QS.get('test')==='1')window.__dbg={get P(){return PLAYER},CAM,WORLD,GROW,SB,V61,diveCell:P=>cellAt(P.x,P.y-LH*.5)||cellAt(P.x,P.y-LH*1.5)||cellAt(P.x,P.y+30*PK)};}catch(e){}
+// camera: her size on the phone (GROW.k × CAM.z) held under what he liked in UAT 20 (log 135–148 s: the cursor at v0.45,
+// zoom ~1.5 → 0.68; walking at v0.46, zoom ~2.2 → 1.0 "a little closer when fighting"). Before, a small cursor sat at 1.9.
+V61.SZ={cursor:.68,walk:.85,fight:1.0};
+{const sz=sliceZoom;sliceZoom=function(P,climbing){let z=sz.apply(this,arguments);
+  try{if(!SCR.on||!P||FIN.on||FIN.done||(INTRO&&INTRO.on)||MIC.on||MIC.busy)return z;
+    const fight=(P.combatT||0)>0||SW.lock||SW.zip||NOW<(FC.hold||0);
+    const want=P.state==='cursor'?V61.SZ.cursor:fight?V61.SZ.fight:V61.SZ.walk,k=Math.max(.05,GROW.k);
+    const r=CAM.zBase*ZB/(.4+.6*PK)*(P.combatT>0?1.12:1)*(GAME.overlay?.82:1),capZ=want/k/Math.max(1e-4,r),tgt=z>capZ?capZ/z:1;   // only ever pulls back
+    const now=performance.now()/1000,dt=Math.min(.1,Math.max(0,now-(V61.zt||now)));V61.zt=now;
+    V61.cap=Math.exp(Math.log(V61.cap)+(Math.log(tgt)-Math.log(V61.cap))*(1-Math.exp(-dt/.6)));
+    return z*V61.cap;}catch(e){return z;}};}
+// the grey veil (UAT 20 at 9:41–10:20 in the brain: "she's kind of greyed out … like there's an overlay"). Found it:
+// Rules Engine's brain picture (LayerBars + MemBank, re-brain.js) was drawn on the fx canvas, which sits ABOVE her 3D
+// canvas, and LayerBars.veil() lays a 72% dark box over the whole layer area first. Now it is drawn on the background
+// canvas, under her, with the text.
+{const rd=rbDraw;rbDraw=function(c){if(V61.rbBg)return rd.apply(this,arguments);};
+ const sf=drawSourceField;drawSourceField=function(c){const r=sf.apply(this,arguments);if(SCR.on){V61.rbBg=1;const bv=REB.B.veil,mv=REB.M.veil;REB.B.veil=REB.M.veil=function(){};try{rd(c);if(RB.a>.01)rbWiring(c);}catch(e){if(!V61.err)V61.err='wiring '+e;}finally{V61.rbBg=0;REB.B.veil=bv;REB.M.veil=mv;}}return r;};}   /* no dark veil over the brain's letters either (critic) */
+// the region name (and the music scene with it) flipped several times a second at the borders when she was big
+// (UAT 20 log 256–306 s: MEMORY → BRAIN → MEMORY in 0.1 s). A new region has to hold for 0.6 s before it counts.
+{const sr=sbRegion;sbRegion=function(P){const r=sr.apply(this,arguments);if(P!==PLAYER||!SCR.on)return r;
+  const R=V61.reg||(V61.reg={cur:r,cand:r,t:NOW});
+  if(r===R.cur){R.cand=r;return r;}if(r!==R.cand){R.cand=r;R.t=NOW;}
+  if(NOW-R.t>=.6||FIN.on){R.cur=r;}return R.cur;};}
+
+// ── the rippers, made of their own code (UAT 20, 7:55–8:40: "they still read as circles with tentacles … the tentacles
+//    could just be the characters … the centre body a mutated, veiny conglomeration of the characters that built it,
+//    so you can see how it would fit back into the code block"; 11:40: "the smaller eye … just turns into a circle, a quick pop")
+//    Body: its own stolen letters packed into a lumpy clump, tied with veins, the SAME eye the sleeping one had in the middle.
+//    Tentacles: only letters, one after another along the old paths, smaller toward the tip. Coming out: the letters fly
+//    from their slots into the clump and the sleeping eye travels with them and grows; nothing pops.
+const RIPV={hsh:n=>{n=Math.imul(n^61,0x9E3779B1);n^=n>>>15;return (n>>>0)/4294967296;}};
+function ripBodyPts(c){if(c._bp)return c._bp;const h=RIPV.hsh,NEU='◉•∘⊙•◦',ch=c.home.cells.map((q,i)=>q.ch==='|'?NEU[i%NEU.length]:q.ch).filter(x=>x&&x!==' '),src=ch.length?ch:['#','%','?'],n=Math.max(12,Math.min(20,src.length*3)),pts=[];
+  const seed=(c.home.cells[0]?.r||1)*131+(c.home.cells[0]?.c||1)*17;
+  for(let i=0;i<n;i++){const a=(i+(h(seed+i)-.5)*.35)/n*Math.PI*2,r=.35+.65*Math.sqrt(h(seed*3+i))*(.75+.25*Math.sin(a*3+seed)),s=.75+.55*h(seed*7+i);
+    pts.push({a,r,s,ch:src[i%src.length],ph:h(seed+i*5)*7,from:c.home.cells[i%Math.max(1,c.home.cells.length)]});}
+  return c._bp=pts;}
+function ripDrawAwake(c){const g=bg,z=CAM.z,P=PLAYER,S=c.sc||1,R=c.R,h=RIPV.hsh;
+  const X=sx(c.x),Y=sy(c.y),m=(R*3+90*S)*z;if(X<-m||X>CAM.W+m||Y<-m||Y>CAM.H+m)return;
+  const pts=ripBodyPts(c),em=c.st==='emerge'?clamp(c.t/.45,0,1):1,ease=1-Math.pow(1-em,3),fl=c.flash>0,hurt=1-clamp(c.hp/c.hpMax,0,1);
+  const home=c.home,hp=home.p;let hx=c.x,hy=c.y;
+  if(em<1&&home.cells.length){let ax=0,ay=0;for(const q of home.cells){const [x,y]=slotPos(hp,q.r,q.c);ax+=x;ay+=y;}hx=ax/home.cells.length;hy=ay/home.cells.length+LH*.9;}
+  const cX=hx+(c.x-hx)*ease,cY=hy+(c.y-hy)*ease;   // the centre travels from where the sleeping eye was
+  const body=[];for(const p of pts){const wob=1+.1*Math.sin(c.t*6+p.ph)+(c.st==='hunt'?.05*Math.sin(c.t*13+p.ph):0);
+    let x=cX+Math.cos(p.a+c.t*.35)*R*1.2*p.r*wob,y=cY+Math.sin(p.a+c.t*.35)*R*p.r*wob;
+    if(em<1&&p.from){const [fx,fy]=slotPos(hp,p.from.r,p.from.c);x=fx+(x-fx)*ease;y=fy+(y-fy)*ease;}
+    body.push([x,y,p]);}
+  // tentacles first (under the body): only letters, along the old bent path
+  const chars=pts.map(p=>p.ch);
+  for(const L of c.legs||[]){const lash=c.lash&&c.lash.leg===L,mx=(cX+L.x)/2+Math.sin(c.t*5+L.a)*10*S,my=(cY+L.y)/2+Math.cos(c.t*4+L.a)*10*S+12*S;
+    const len=Math.hypot(L.x-cX,L.y-cY),n=Math.max(5,Math.min(14,Math.round(len/(CW*.85*S)))),reach=em;   // grows out as it comes out
+    for(let i=1;i<=n;i++){const u=i/(n+1)*reach,x=(1-u)*(1-u)*cX+2*(1-u)*u*mx+u*u*L.x,y=(1-u)*(1-u)*cY+2*(1-u)*u*my+u*u*L.y;
+      const col=fl?'#ffffff':lash?'#ffb3c1':i%3===0?'#ff8fa6':'#e0607a';
+      let an=-Math.atan2(L.y-cY,L.x-cX);if(Math.abs(an)>Math.PI/2)an+=Math.PI;   /* screen-space rotation, kept upright */
+      glyph(g,chars[(i+(L.a*3|0))%chars.length],x,y,col,.95-u*.25,an+Math.sin(c.t*4+i)*.3,(1.08-u*.55)*S);}
+    if(L.on&&reach>=1)glyph(g,L.x>cX?'>':'<',L.x,L.y,fl?'#fff':'#ffb3c1',.9,0,.8*S);}
+  // veins tying the clump together, then a dark core so the letters read against the text behind
+  g.save();g.globalAlpha=.85*ease+.15;g.fillStyle='rgba(30,6,12,.78)';g.beginPath();
+  for(let i=0;i<body.length;i++){const [x,y]=body[i];i?g.lineTo(sx(x),sy(y)):g.moveTo(sx(x),sy(y));}g.closePath();g.fill();
+  g.strokeStyle=fl?'rgba(255,255,255,.8)':`rgba(224,70,100,${(.45+.35*hurt).toFixed(2)})`;g.lineWidth=Math.max(1,z*.22*S);g.beginPath();
+  for(let i=0;i<body.length;i++){const [x,y]=body[i],[x2,y2]=body[(i+3)%body.length];g.moveTo(sx(x),sy(y));g.quadraticCurveTo(sx(cX),sy(cY),sx(x2),sy(y2));}g.stroke();g.restore();
+  for(const [x,y,p] of body)glyph(g,p.ch,x,y,fl?'#ffffff':hurt>.5?'#ff5a7a':'#ff8fa6',1,Math.sin(c.t*2+p.ph)*.4,p.s*1.7*S);
+  // the eye it had while sleeping, now its face: grows from the sleeping size, tracks her
+  const lh=LH*z,er0=Math.max(3,Math.min(14,CW*z*.55)),er=er0*(1+1.1*ease),ex=sx(cX),ey=sy(cY),
+        lk=clamp((sx(P.x)-ex)/120,-1,1),lky=clamp((sy(P.y+30*PK)-ey)/120,-1,1),blink=(c.t%3.1)<.1?.15:1;
+  g.fillStyle='rgba(10,4,8,.9)';g.beginPath();g.ellipse(ex,ey,er*1.25,er*.75*blink+1,0,0,7);g.fill();
+  g.strokeStyle=fl?'#fff':'rgba(255,110,140,1)';g.lineWidth=1.4;g.beginPath();g.ellipse(ex,ey,er*1.25,er*.75*blink,0,0,7);g.stroke();
+  if(blink>.5){g.fillStyle='#ff3a64';g.beginPath();g.arc(ex+lk*er*.45,ey+lky*er*.2,er*.38,0,7);g.fill();g.fillStyle='#120408';g.beginPath();g.arc(ex+lk*er*.5,ey+lky*er*.22,er*.15,0,7);g.fill();}
+  if(c.hp<c.hpMax&&em>=1){const w=26*z*S;g.fillStyle='rgba(0,0,0,.5)';g.fillRect(ex-w/2,sy(c.y+R+10*S),w,3);g.fillStyle='#e0607a';g.fillRect(ex-w/2,sy(c.y+R+10*S),w*clamp(c.hp/c.hpMax,0,1),3);}
+}
+{const dr=sl2DrawRippers;sl2DrawRippers=function(){if(!SCR.on)return dr.apply(this,arguments);
+  const A=SL2.rippers.filter(c=>!c.dead&&c.st!=='lurk'&&c.home&&c.home.cells);for(const c of A)c.dead=3;
+  try{dr.apply(this,arguments);}finally{for(const c of A)c.dead=0;}
+  for(const c of A)try{ripDrawAwake(c);}catch(e){if(!V61.err)V61.err='ripper '+e;}};}
+
+// ── the brain's wiring (UAT 20, 11:00: "I still want to see some of those interconnections inside each block of the brain
+//    … how they all interconnect and interact"; "the little white dots … get them more electric"). Drawn in Rules Engine's
+//    own pixels with the bars: every layer's three strongest neurons (her real recorded strengths) are wired to the next
+//    layer's, faint when quiet; when a layer fires the wire turns into a crackling arc, and the residual stream (the spine
+//    each word rides through all 32 layers) carries a running spark.
+function rbWiring(c){const B=REB.B,g=B.geo?B.geo():null;if(!B.b||!g)return;const sc=CW/2.4*CAM.z,a=RB.a,NLr=B.b.length||32;
+  c.save();c.globalAlpha=a;c.transform(sc,0,0,LH/2.7*CAM.z,CAM.W/2-(CAM.x+CAM.sx)*CAM.z,CAM.H/2-(SCR.Rb*LH-CAM.y-CAM.sy)*CAM.z);
+  const W=V61.wc||(V61.wc={b:[],T:[],pt:new Map()}),T=W.T;   // the strongest three per layer, recomputed only when that layer's strengths change
+  for(let l=0;l<32;l++){const b=B.b[l];if(W.b[l]===b)continue;W.b[l]=b;if(!b){T[l]=null;continue;}const o=[0,1,2];for(let k=3;k<64;k++){let m=0;for(let j=1;j<3;j++)if(b[o[j]]<b[o[m]])m=j;if(b[k]>b[o[m]])o[m]=k;}T[l]=o;}
+  const PT=(l,k)=>{const key=l*64+k;let v=W.pt.get(key);if(!v){v=B.pt(l,k);W.pt.set(key,v);}return v;};
+  const fr=Math.floor(NOW*20),h=RIPV.hsh,lw=Math.max(.5,1/Math.max(.3,sc));
+  // quiet wiring
+  c.strokeStyle='rgba(137,213,192,.10)';c.lineWidth=lw;c.beginPath();   // only the layers the current word has just passed through
+  for(let l=0;l<31;l++){const A=T[l],Bn=T[l+1];if(!A||!Bn||(B.t[l]||0)<.35)continue;for(const k of A){const p=PT(l,k);for(const k2 of Bn){const q=PT(l+1,k2);c.moveTo(p.x,p.y);c.bezierCurveTo(p.x,(p.y+q.y)/2,q.x,(p.y+q.y)/2,q.x,q.y);}}}c.stroke();
+  // live arcs where a layer is firing now
+  for(let l=0;l<31;l++){const t=B.t[l]||0,f=Math.min(1,(B.fire[l]||0)*5);if(t<.25||!T[l]||!T[l+1])continue;const k=T[l][0],k2=T[l+1][fr%3],p=PT(l,k),q=PT(l+1,k2);
+    for(const [wd,al,col] of [[lw*3.5,.18,'255,214,150'],[lw*1.2,.85,'255,246,226']]){c.strokeStyle=`rgba(${col},${(al*t*(.5+.5*f)).toFixed(2)})`;c.lineWidth=wd;c.beginPath();c.moveTo(p.x,p.y);
+      const n=6;for(let i=1;i<n;i++){const u=i/n,x=p.x+(q.x-p.x)*u+(h(l*97+i+fr*7)-.5)*Math.abs(q.y-p.y)*.9,y=p.y+(q.y-p.y)*u+(h(l*53+i*3+fr)-.5)*Math.abs(q.y-p.y)*.25;c.lineTo(x,y);}c.lineTo(q.x,q.y);c.stroke();}
+    c.fillStyle=`rgba(255,246,226,${(.9*t).toFixed(2)})`;c.fillRect(q.x-1.4,q.y-1.4,2.8,2.8);}
+  // the residual stream: a spark running down the spine through the layers
+  {const u=(NOW*1.6)%1,l=Math.min(30,Math.floor(u*31)),s0=B.spine(l),s1=B.spine(l+1),v=u*31-l,x=s0.x+(s1.x-s0.x)*v,y=s0.y+(s1.y-s0.y)*v;
+   c.strokeStyle='rgba(222,238,242,.22)';c.lineWidth=lw;c.beginPath();for(let k=0;k<32;k++){const s=B.spine(k);k?c.lineTo(s.x,s.y):c.moveTo(s.x,s.y);}c.stroke();
+   c.fillStyle='rgba(255,255,255,.95)';c.fillRect(x-1.8,y-1.8,3.6,3.6);c.fillStyle='rgba(178,152,236,.35)';c.fillRect(x-4,y-4,8,8);}
+  c.restore();}
+// the same wiring where she walks among the neurons (px ≥ 5): each layer piece's neurons send axons to the next layer's
+// piece nearest it; quiet ones are faint threads with a slow pulse; when the layer fires (its real heat) they crackle.
+function w61Edges(){if(V61.edges)return V61.edges;const E=[],L=SB.pieces.filter(p=>p.layer!=null&&p.rows&&p.rows[0]),by=new Map();
+  for(const p of L){if(!by.has(p.layer))by.set(p.layer,[]);by.get(p.layer).push(p);}
+  const ns=p=>{const row=p.rows[0],y=p.y+p.h-PADY-LH/2,o=[];for(let q=0;q<row.s.length;q++)if(row.s[q]==='|')o.push([p.x+PADX+(q+.5)*CW,y]);return o;},h=RIPV.hsh;
+  for(const p of L){const nx=by.get(p.layer+1);if(!nx)continue;const A=ns(p);if(!A.length)continue;
+    // the pieces of one layer sit scattered across the field (her layers are shuffled into the screen), so each piece wires to the
+    // nearest piece of the NEXT layer, wherever it is: three axons, the real path a word takes from layer to layer
+    const b=nx.map(b=>[Math.hypot((b.y+b.h/2)-(p.y+p.h/2),(b.x+b.w/2)-(p.x+p.w/2)),b]).sort((a,b)=>a[0]-b[0])[0][1],Bn=ns(b);if(!Bn.length)continue;
+    for(let i=0;i<3;i++){const a=A[Math.floor((i+.5)/3*A.length)],c=Bn[Math.floor(h(b.layer*17+i*13+p.x)*Bn.length)];E.push({p,x0:a[0],y0:a[1],x1:c[0],y1:c[1],ph:h(i*91+p.layer*7+b.x*3)});}}
+  return V61.edges=E;}
+{const dw=drawWorld;drawWorld=function(){const r=dw.apply(this,arguments);try{if(!SCR.on||!SB.on)return r;const z=CAM.z,px=CW*z;if(px<4)return r;
+  const E=w61Edges();if(!E.length)return r;const g=bg,vw=CAM.W/z,vh=CAM.H/z,cx=CAM.x+CAM.sx,cy=CAM.y+CAM.sy,h=RIPV.hsh,fr=Math.floor(NOW*18),fade=clamp((px-4)/3,0,1);
+  g.save();g.setTransform(DPR,0,0,DPR,0,0);g.lineWidth=Math.max(.6,z*.1);g.strokeStyle=`rgba(137,213,192,${(.08*fade).toFixed(3)})`;g.beginPath();const hot=[];
+  for(const e of E){const mnx=Math.min(e.x0,e.x1),mxx=Math.max(e.x0,e.x1),mny=Math.min(e.y0,e.y1),mxy=Math.max(e.y0,e.y1);if(mxx<cx-vw/2||mnx>cx+vw/2||mxy<cy-vh/2||mny>cy+vh/2)continue;
+    const X0=sx(e.x0),Y0=sy(e.y0),X1=sx(e.x1),Y1=sy(e.y1),my=(Y0+Y1)/2;g.moveTo(X0,Y0);g.bezierCurveTo(X0,my,X1,my,X1,Y1);hot.push([e,X0,Y0,X1,Y1]);}
+  g.stroke();g.globalCompositeOperation='lighter';
+  let bolts=0,dots=0;
+  for(const [e,X0,Y0,X1,Y1] of hot){const heat=Math.min(1,e.p.heat||0);if(heat<.12&&h(e.ph*733)>.25)continue;if(++dots>60)break;const u=(NOW*(.5+heat)+e.ph)%1,my=(Y0+Y1)/2,bx=(1-u)**3*X0+3*(1-u)**2*u*X0+3*(1-u)*u*u*X1+u**3*X1,by=(1-u)**3*Y0+3*(1-u)**2*u*my+3*(1-u)*u*u*my+u**3*Y1;
+    const s=Math.max(1.2,z*(.25+.35*heat));g.fillStyle=`rgba(${heat>.3?'255,246,226':'137,213,192'},${((.25+.7*heat)*fade).toFixed(2)})`;g.fillRect(bx-s,by-s,s*2,s*2);   // a signal travelling the axon
+    if(heat>.4&&bolts<6&&h(e.ph*1e4+fr)<.08+.2*heat){bolts++;const dy=Math.abs(Y1-Y0)+8;   // the crackle
+      const n=Math.max(4,Math.min(14,Math.round(Math.hypot(X1-X0,Y1-Y0)/18)));for(const [wd,al,col] of [[3,.14,'255,214,150'],[1,.8,'255,246,226']]){g.strokeStyle=`rgba(${col},${(al*heat*fade).toFixed(2)})`;g.lineWidth=wd;g.beginPath();g.moveTo(X0,Y0);
+        for(let i=1;i<n;i++){const v=i/n,my=(Y0+Y1)/2,bx=(1-v)**3*X0+3*(1-v)**2*v*X0+3*(1-v)*v*v*X1+v**3*X1,by=(1-v)**3*Y0+3*(1-v)**2*v*my+3*(1-v)*v*v*my+v**3*Y1;g.lineTo(bx+(h(e.ph*977+i+fr*5)-.5)*9,by+(h(e.ph*331+i*3+fr)-.5)*9);}g.lineTo(X1,Y1);g.stroke();}}}
+  g.restore();}catch(e){if(!V61.err)V61.err='axons '+e;}return r;};}
+// the cursor in the brain (UAT 20, 12:00: "traveling through the upper brain as a cursor is really difficult, she just shoots
+// through"): the pieces there are short with wide gaps, so the fly speed (170→430 × size) is cut to 60% in the brain and memory.
+{const sc=Player.prototype.stCursor;Player.prototype.stCursor=function(){if(this!==PLAYER||!SCR.on||!SB.on||FIN.on)return sc.apply(this,arguments);
+  const r=sbRegion(this);if(!/BRAIN|MEMORY/.test(r))return sc.apply(this,arguments);const ps=PS;PS=ps*.6;try{return sc.apply(this,arguments);}finally{PS=ps;}};}
+// ── the finale's words swing like a bat (UAT 20, 12:20: "some of these words should be almost pivoting up from the back like a
+//    big slamming baseball bat … up and then bam!"). The words that used to drop from above now rise on their own end
+//    behind where she stands, hang at the top for a beat (the tell), and slam down flat across her spot. Step away or get hit;
+//    after the slam the word slides on like the others. Hits on a swinging word land on the box it sweeps.
+function f61Swing(w,dt,P){const S=w.swing,fs=finFont();S.t+=dt;let a;
+  if(S.ph==='raise'){const u=Math.min(1,S.t/.55);a=Math.PI*(1-.5*(1-Math.pow(1-u,2)));if(u>=1){S.ph='hold';S.t=0;}}
+  else if(S.ph==='hold'){a=Math.PI*.5+Math.sin(NOW*40)*.04;if(S.t>=.28){S.ph='slam';S.t=0;}}
+  else if(S.ph==='slam'){const u=Math.min(1,S.t/.13);a=Math.PI*.5*(1-u*u);if(u>=1){S.ph='down';S.t=0;shake(5,0,-1);FREEZE=Math.max(FREEZE,.04);
+      burst(S.pv+S.side*w.w*.8,FIN.y+fs*.2,'white',10);try{AUDIO.tone(90,50,.18,'sawtooth',.06);}catch(e){}}}
+  else{a=0;if(S.t>.35){w.swing=null;w.x=S.side>0?S.pv:S.pv-w.w;w.y=FIN.y;w.vx=(120+40*Math.random())*PS*(S.side>0?1:-1);if(w.vx<0)w.vx=Math.abs(w.vx)*.6+40;return;}}
+  // a = angle above the line on her side: π = lying flat behind the pivot, π/2 = straight up, 0 = flat across her spot
+  S.a=a;const tx=S.pv+S.side*Math.cos(a)*w.w,ty=FIN.y+Math.sin(a)*w.w;
+  w.x=Math.min(S.pv,tx);w.y=Math.min(FIN.y,ty);w.w2=Math.abs(tx-S.pv);w.h=Math.max(fs,Math.abs(ty-FIN.y));w.vx=0;w.air=false;
+  if(w.w2<fs)w.x-=fs/2;}
+{const ft=finTick;finTick=function(P,dt){const SW0=FIN.on?FIN.words.filter(w=>w.swing&&w._bw):[];for(const w of SW0)w.w=w._bw;let r;try{r=ft.apply(this,arguments);}finally{for(const w of SW0)w.w=w.W0||w.w;}try{if(!FIN.on)return r;
+  for(const w of FIN.words){if(!w._61){w._61=1;if(w.air){const side=Math.random()<.5?1:-1,pv=clamp(P.x-side*w.w*.72,FIN.x0+8,FIN.x1-8);
+      w.air=false;w.vy=0;w.y=FIN.y;w.swing={pv,side,t:0,ph:'raise',a:Math.PI};w.W0=w.w;try{AUDIO.tone(220,520,.4,'triangle',.03);}catch(e){}}}
+    if(w.swing){const ww=w.W0||w.w;w.w=ww;f61Swing(w,dt,P);if(w.swing){w._bw=Math.max(w.w2||0,finFont());}}}}catch(e){if(!V61.err)V61.err='swing '+e;}return r;};}
+// the swing's hit box is the box it sweeps (finTick and finHit read w.x / w.w / w.y / w.h)
+{const fh=finHit;finHit=function(x0,y0,x1,y1,A){const S=FIN.on?FIN.words.filter(w=>w.swing):[],keep=S.map(w=>w.w);for(const w of S)w.w=w._bw||w.w;
+  try{return fh.apply(this,arguments);}finally{S.forEach((w,i)=>{if(FIN.words.includes(w))w.w=keep[i];});}};}
+{const fd=finDraw;finDraw=function(c){const S=FIN.on?FIN.words.filter(w=>w.swing):[];if(!S.length)return fd.apply(this,arguments);
+  const keep=FIN.words;FIN.words=keep.filter(w=>!w.swing);try{fd.apply(this,arguments);}finally{FIN.words=keep;}   // the order stays (the typing gate reads the last word)
+  try{const fs=Math.max(5,finFont()*CAM.z);c.save();c.font=`700 ${fs.toFixed(1)}px ui-monospace,Menlo,monospace`;c.textBaseline='bottom';
+    for(const w of S){const s=w.swing,px=sx(s.pv),py=sy(FIN.y),flip=s.a>Math.PI/2,ang=(s.side>0?-s.a:s.a)+(flip?Math.PI:0);   /* kept upright: past vertical it is drawn from the other end */
+      if(s.ph==='hold'||s.ph==='raise'){c.globalAlpha=.25+.25*Math.sin(NOW*20);c.strokeStyle='rgba(255,214,150,.9)';c.lineWidth=1;c.setLineDash([4,4]);   // where it will land
+        c.beginPath();c.moveTo(px,py+2);c.lineTo(px+s.side*w.W0*CAM.z,py+2);c.stroke();c.setLineDash([]);c.globalAlpha=1;}
+      c.save();c.translate(px,py);c.rotate(ang);c.fillStyle=w.flash>0?'#ffffff':s.ph==='slam'?'#fff3d0':'rgba(238,220,170,.95)';
+      c.textAlign=(s.side<0)!==flip?'right':'left';c.fillText(w.s,0,fs*.15);
+      if(s.ph==='slam'){c.globalAlpha=.35;c.fillText(w.s,0,fs*.15+fs*.25);}c.restore();}
+    c.restore();}catch(e){}};}
+// ── sound: a quiet lead-up (UAT 20, 13:45: "some sound during the opening portion … a very subtle lead-up, so whenever we do
+//    hear the song it's even more intense"). The intro gets a low pad that rises with each beat (thinking → flying to the
+//    line → typing → the lift before the smash); the win gets a slow riser into the credits' music box.
+function v61Pad(f0,f1,d,v){try{AUDIO.tone(f0,f1,d,'sine',v);AUDIO.tone(f0*1.5,f1*1.5,d,'triangle',v*.35);}catch(e){}}
+{const st=scrTick;scrTick=function(dt){st.apply(this,arguments);try{const I=typeof INTRO!=='undefined'?INTRO:null;
+  if(I&&I.on&&I.ph!==V61.iph){V61.iph=I.ph;
+    if(I.ph==='think')v61Pad(55,55,2.2,.018);
+    else if(I.ph==='fly')v61Pad(55,73.4,1.6,.022);
+    else if(I.ph==='type')v61Pad(73.4,73.4,3.2,.02);
+    else if(I.ph==='walk')v61Pad(73.4,82.4,1.4,.024);
+    else if(I.ph==='lift'){v61Pad(82.4,110,1.1,.03);try{AUDIO.tone(220,880,1.1,'sine',.012);}catch(e){}}}
+  if(I&&!I.on)V61.iph=null;
+  if(FIN.done&&!V61.riser&&NOW-(FIN.wonAt||NOW)<.5){V61.riser=1;v61Pad(49,98,3.3,.02);try{AUDIO.tone(392,784,3.3,'sine',.006,.4);AUDIO.tone(1568,1568,.25,'sine',.012,3.3);}catch(e){}}}catch(e){}};}
 
 return{get P(){return PLAYER},act:c=>dirAct(c),cycles:()=>dirCycles(),perf:()=>dirPerf(),placeAt:o=>dirPlaceAt(o),flyStart:()=>flyStart(),dirCancel:w=>dirCancel(w),ascentWin,pileDone,sliceStart,startCredits,startSector,startAscent,cursorEnter,routeRoot,setExtraction,GAME,CAM,IN,HOOK,AUTO,WORLD,GROW,REAL,sx,sy,startGame,autoStart,autoStop,autoFinish,restoreCode,realWorld,realRefresh,get renderer(){return renderer},setHome(x){AUTO.homeX=x}}}var MiniMe=class{pileDone(){try{this.g&&this.g.pileDone()}catch{}}act(cmd){try{return this.g&&this.on?this.g.act(cmd):Promise.resolve({ok:!1,why:"not running"})}catch(e){return Promise.resolve({ok:!1,why:String(e)})}}cycles(){try{return this.g?this.g.cycles():[]}catch{return[]}}perf(){let z={avgMs:0,maxMs:0,frames:0};try{let p2=this.g&&this.g.perf();return p2&&p2.frames?p2:this.mm&&this.mm.lastPerf||this.lastPerf||p2||z}catch{return this.mm&&this.mm.lastPerf||this.lastPerf||z}}constructor(api){this.api=api||{},this.on=!1,this.driver=null,this.x=null,this.y=null,this.version=VERSION,this.g=null}async start(who,ms2,opts){this.starting&&await this.starting.catch(()=>{});let done;this.starting=new Promise(r=>done=r);try{return await this.start2(who,ms2,opts)}finally{this.starting=null,done()}}async start2(who,ms2,opts){try{if(this.on)return who==="you"&&this.driver!=="you"?await this.takeOver()!==!1:!0;let host=this.api.host;if(!host)return!1;if((this.api.motion&&(ML_WANT=!0),await loadAssets(this.api.base||"./")),!document.getElementById("minime-css")){let st2=document.createElement("style");st2.id="minime-css",st2.textContent=CSS,document.head.appendChild(st2)}let root=document.createElement("div");root.className="mm"+(this.api.field?" host-field":"")+(who==="wick"?" auto overlay":""),root.innerHTML=HTML,host.appendChild(root),this.root=root,this.mm={hostApi:this.api,alive:!0,offs:[],raf:0,qs:(who==="wick"?"?mute=0&world=game":"?mute=0")+(typeof location<"u"?location.search.replace(/^\?/,"&"):"")},this.g=createGame(root,this.mm);let G2=this.g;this.on=!0,this.driver=who,this.ended=!1,this.points=0,G2.HOOK.ev=(ev,d2)=>{if(ev!=="climb"){if(ev==="ending"){this.wonT||(this.wonT=setTimeout(()=>this.finish(),8e3));return}try{this.api.onEvent&&this.api.onEvent(ev,d2)}catch{}}},$x(root,"xbtn").addEventListener("click",e=>{e.stopPropagation(),this.stop(!1)}),G2.GAME.quiet=who==="wick",G2.HOOK.noKeys=who==="wick",G2.GAME.overlay=who==="wick",G2.startGame();let A2=this.api,code=A2.code;if(this.real=(who==="wick"||!!(opts&&opts.fly))&&!!(code&&typeof code.blocks=="function"&&typeof code.geo=="function"),this.real){let geo=code.geo(),E2=A2.holo&&A2.holo.E,homeX=E2?E2.x:geo.W/2;G2.HOOK.real=code,G2.realWorld({W:geo.W,H:geo.H,floor:geo.floor,blocks:code.blocks(),figureH:A2.figureH||27,homeX}),G2.P.spawn(Math.max(20,Math.min(geo.W-20,homeX)),G2.REAL.floorY),G2.P.iframes=0,this.root.classList.add("real"),this.lastBlocks=performance.now()}if(who==="you"&&opts&&opts.slice)G2.sliceStart();if(opts&&opts.fly){G2.HOOK.noKeys=!0;try{G2.flyStart()}catch(e){console.warn("[minime] fly",e)}}else if(who==="you"&&A2.field&&!(opts&&opts.campaign==="inner")){const O=this.mm.dbg&&this.mm.dbg.OPEN;if(O)O.on=!1;G2.startAscent()}if(who==="wick"){let sec=ms2?ms2/1e3:1e9;G2.autoStart(Math.max(6,sec-6),()=>this.finish());G2.AUTO.mood=opts&&opts.mood||"";if(opts&&opts.from)try{G2.placeAt(opts.from)}catch{}}return this.track(),ms2&&who!=="wick"&&(this.timer=setTimeout(()=>this.stop(!1),ms2)),!0}catch(e){return console.warn("[minime] could not start",e),this.teardown(),!1}}takeOver(){let G2=this.g;try{G2&&G2.dirCancel("the user took over")}catch{}if(G2){if(this.real){try{this.api.code.restore()}catch{}return this.teardown(),this.start2("you",0)}this.driver="you",G2.autoStop(),G2.GAME.quiet=!1,G2.HOOK.noKeys=!1,G2.GAME.overlay=!1,this.root.classList.remove("auto","overlay"),window.dispatchEvent(new Event("resize"))}}track(){if(!this.on)return;let G2=this.g,P2=G2&&G2.P;if(P2){this.x=G2.sx(P2.x),this.y=G2.sy(P2.y);let E2=this.api.holo&&this.api.holo.E;if(E2&&G2.CAM.z&&G2.setHome(G2.CAM.x+(E2.x-G2.CAM.W/2)/G2.CAM.z),this.driver==="wick"){let A2=G2.AUTO,k2=A2.phase!=="play"?A2.phase:A2.goal&&A2.goal.k;if(k2&&k2!==this.lastGoal){this.lastGoal=k2;let L2={stroll:"walk(slow)",cursor:"cursor()",look:"look()",run:"run()",climb:"climb(code)",toss:"throw(code)",fight:"fight(creature)",showoff:"kick()",pickup:"fetch(bit)",explore:"explore()",scale:"climb(top)",weapon:"rip(weapon)",combo:"combo(creature)",breakfix:"break(code)",pastime:"pastime()",flair:"flip()",trip:"trip(far)",prompt:"fight(prompt)",rewrite:"rewrite(code)",home:"goHome()",wave:"wave()",restore:"restore(code)"}[k2],H2=this.api.holo;if(L2&&H2&&typeof H2.cmd=="function")try{H2.cmd({x:this.x,y:this.y-14},"mini."+L2)}catch{}}}if(this.real&&performance.now()-this.lastBlocks>2e3){this.lastBlocks=performance.now();try{let geo=this.api.code.geo();G2.realRefresh(this.api.code.blocks(),geo.floor)}catch{}}this.points=(G2.GAME.kills||0)*5+(G2.GAME.rips||0)+Math.floor((G2.GAME.maxY||0)/400)}this.trackRaf=requestAnimationFrame(()=>this.track())}stop(now){if(!this.on||this.stopping)return;let G2=this.g;try{G2&&G2.dirCancel("stopped")}catch{}if(now||!G2){this.finish();return}if(this.stopping=!0,this.driver==="wick"){G2.autoFinish(),this.safety=setTimeout(()=>this.finish(),9e3);return}try{G2.restoreCode()}catch{}this.safety=setTimeout(()=>this.finish(),1300)}finishNow(){this.ended=!0;let pts=this.points||0;try{this.api.code&&this.api.code.restore&&this.api.code.restore()}catch{}this.teardown();try{this.api.onEvent&&this.api.onEvent("end",pts)}catch{}}finish(){if(this.ended)return;this.ended=!0;let pts=this.points||0;this.root&&this.root.classList.add("fade"),setTimeout(()=>{this.teardown();try{this.api.onEvent&&this.api.onEvent("end",pts)}catch{}},380)}teardown(){try{this.lastPerf=this.g&&this.g.perf()}catch{}clearTimeout(this.timer),clearTimeout(this.safety),clearTimeout(this.wonT),this.wonT=null,cancelAnimationFrame(this.trackRaf);let M2=this.mm;if(M2){M2.alive=!1,cancelAnimationFrame(M2.raf);for(let f of M2.offs)try{f()}catch{}M2.offs=[]}try{let r=this.g&&this.g.renderer;r&&(r.dispose(),r.forceContextLoss())}catch{}this.root&&this.root.remove(),this.root=null,this.g=null,this.mm=null,this.on=!1,this.real=!1,this.ended=!1,this.stopping=!1,this.driver=null,this.x=this.y=null}};function $x(root,id2){return root.querySelector('[data-mm="'+id2+'"]')}export{MiniMe as default};
 if (__rcPrevThree === undefined) delete globalThis.__THREE__; else globalThis.__THREE__ = __rcPrevThree;
