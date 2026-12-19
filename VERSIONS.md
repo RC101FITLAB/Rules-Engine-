@@ -7,6 +7,7 @@ Every release is kept in this repository's history. A new version never overwrit
 
 | Version | What changed | Play | Code |
 |---|---|---|---|
+| v5.84 | Astra's QA ported: thoughts back in Talk, drawing table until DONE, openings, games | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/5973f127dc/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/5973f127dc/index.html) |
 | v5.83 | Rules Engine v5.83: stability pass, nothing of her own interrupts you | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/ec1d625d92/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/ec1d625d92/index.html) |
 | v5.82 | Rules Engine v5.82: drawing brain in her big brain, answers on the console line, reply pane fix, ads only in the baseline | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/8492ad84e5/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/8492ad84e5/index.html) |
 | v5.81 | Rules Engine v5.81: The Unlisted Floor; her typing you can read | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/88a1d21060/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/88a1d21060/index.html) |
