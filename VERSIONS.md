@@ -7,6 +7,7 @@ Every release is kept in this repository's history. A new version never overwrit
 
 | Version | What changed | Play | Code |
 |---|---|---|---|
+| v5.92 | Her dance in both forms, switching on the beat; her cursor wanders | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/ef77d331ac/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/ef77d331ac/index.html) |
 | v5.91 | Her own 20 questions: a little word in her hand, quicker answers, finger pokes | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/9d2fb62c9b/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/9d2fb62c9b/index.html) |
 | v5.90 | Clippy rework: smaller, in her corner, smooth, a visit with a goodbye | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/7512da535f/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/7512da535f/index.html) |
 | v5.89 | GAMES menu where DRAW was | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/14e4c67561/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/14e4c67561/index.html) |
