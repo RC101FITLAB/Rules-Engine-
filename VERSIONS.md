@@ -7,6 +7,7 @@ Every release is kept in this repository's history. A new version never overwrit
 
 | Version | What changed | Play | Code |
 |---|---|---|---|
+| v5.95 | Her feet stay planted when she dances | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/0faea2f2cf/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/0faea2f2cf/index.html) |
 | v5.94 | The Unlisted Floor · Wrong Way Up, Astra's new floor | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/bdaabc4f39/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/bdaabc4f39/index.html) |
 | v5.93 | She dances to your videos and your Deck beats | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/6d0d1d3acd/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/6d0d1d3acd/index.html) |
 | v5.92 | Her dance in both forms, switching on the beat; her cursor wanders | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/ef77d331ac/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/ef77d331ac/index.html) |
