@@ -865,8 +865,9 @@
   0.862
  ],
  "color_gain": [
-  0.898,
-  1.019,
-  1.099
- ]
+  1.012,
+  0.949,
+  0.88
+ ],
+ "color_gain_note": "v5.98: this set's skin matched to her usual portrait takes (median skin colour of the set [151, 103, 85], of her usual takes [152.8, 98.0, 74.8])"
 }

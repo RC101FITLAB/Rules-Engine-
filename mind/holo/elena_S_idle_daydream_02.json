@@ -32,5 +32,11 @@
  },
  "cues": [],
  "sha256": "13f3ac9d7b66a6607c5e376df8709be193005819832a57d03af4c157dea077c6",
- "note": "v4.22: weight 0.5: measured motion 0.58 grey levels/frame at 8 fps, 87% of moments nearly still (Jason: long lifeless stares)"
+ "note": "v4.22: weight 0.5: measured motion 0.58 grey levels/frame at 8 fps, 87% of moments nearly still (Jason: long lifeless stares)",
+ "color_gain": [
+  1.075,
+  1.038,
+  0.946
+ ],
+ "color_gain_note": "v5.98: this set's skin matched to her usual portrait takes (median skin colour of the set [142, 94, 79], of her usual takes [152.8, 98.0, 74.8])"
 }

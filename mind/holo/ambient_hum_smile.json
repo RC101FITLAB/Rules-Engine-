@@ -22,5 +22,11 @@
   "play_once": true,
   "next_state": "idle",
   "fal_request_id": "01a27231-dce7-7ac1-9821-5c445922c933",
-  "fal_endpoint": "minimax/h3-max/image-to-video"
+  "fal_endpoint": "minimax/h3-max/image-to-video",
+  "color_gain": [
+    1.072,
+    1.053,
+    0.94
+  ],
+  "color_gain_note": "v5.98: this set's skin matched to her usual portrait takes (median skin colour of the set [143, 93, 80], of her usual takes [152.8, 98.0, 74.8])"
 }

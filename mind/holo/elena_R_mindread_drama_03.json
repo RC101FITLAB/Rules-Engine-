@@ -49,5 +49,11 @@
       ]
     }
   ],
-  "sha256": "d640750966202bba9ea06dcf33e397f631047a401b131bdb1958c2f5e43db38f"
+  "sha256": "d640750966202bba9ea06dcf33e397f631047a401b131bdb1958c2f5e43db38f",
+  "color_gain": [
+    1.058,
+    1.031,
+    0.937
+  ],
+  "color_gain_note": "v5.98: this set's skin matched to her usual portrait takes (median skin colour of the set [144, 95, 80], of her usual takes [152.8, 98.0, 74.8])"
 }

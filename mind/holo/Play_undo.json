@@ -7,5 +7,11 @@
  "title": "Undo that sneeze",
  "playback": "one-shot",
  "source": "Astra, Projection Play (finished one-shot)",
- "accent_frame": 101
+ "accent_frame": 101,
+ "color_gain": [
+  1.01,
+  0.951,
+  0.901
+ ],
+ "color_gain_note": "v5.98: this set's skin matched to her usual portrait takes (median skin colour of the set [151, 103, 83], of her usual takes [152.8, 98.0, 74.8])"
 }

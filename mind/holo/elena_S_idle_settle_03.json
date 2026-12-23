@@ -31,5 +31,11 @@
     "beats": []
   },
   "cues": [],
-  "sha256": "3fbcf9c7142cf1fe619e3a3f7a969ed7b5790417fa9f91bd57e06238ff93cca7"
+  "sha256": "3fbcf9c7142cf1fe619e3a3f7a969ed7b5790417fa9f91bd57e06238ff93cca7",
+  "color_gain": [
+    1.075,
+    1.038,
+    0.946
+  ],
+  "color_gain_note": "v5.98: this set's skin matched to her usual portrait takes (median skin colour of the set [142, 94, 79], of her usual takes [152.8, 98.0, 74.8])"
 }

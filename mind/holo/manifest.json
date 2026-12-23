@@ -4847,7 +4847,11 @@
    "ears": null,
    "body": null,
    "box": null,
-   "tint": null,
+   "tint": [
+    1.01,
+    0.951,
+    0.901
+   ],
    "fit": null,
    "prop": null,
    "title": null,
@@ -4905,7 +4909,11 @@
    "ears": null,
    "body": null,
    "box": null,
-   "tint": null,
+   "tint": [
+    1.01,
+    0.951,
+    0.901
+   ],
    "fit": null,
    "prop": null,
    "title": null,
@@ -4970,7 +4978,11 @@
    "ears": null,
    "body": null,
    "box": null,
-   "tint": null,
+   "tint": [
+    1.01,
+    0.951,
+    0.901
+   ],
    "fit": null,
    "prop": null,
    "title": null,
@@ -5028,7 +5040,11 @@
    "ears": null,
    "body": null,
    "box": null,
-   "tint": null,
+   "tint": [
+    1.01,
+    0.951,
+    0.901
+   ],
    "fit": null,
    "prop": null,
    "title": null,
@@ -5086,7 +5102,11 @@
    "ears": null,
    "body": null,
    "box": null,
-   "tint": null,
+   "tint": [
+    1.01,
+    0.951,
+    0.901
+   ],
    "fit": 1.046,
    "prop": null,
    "title": null,
@@ -5151,7 +5171,11 @@
    "ears": null,
    "body": null,
    "box": null,
-   "tint": null,
+   "tint": [
+    1.01,
+    0.951,
+    0.901
+   ],
    "fit": null,
    "prop": null,
    "title": null,
@@ -5209,7 +5233,11 @@
    "ears": null,
    "body": null,
    "box": null,
-   "tint": null,
+   "tint": [
+    1.01,
+    0.951,
+    0.901
+   ],
    "fit": null,
    "prop": null,
    "title": null,
@@ -5267,7 +5295,11 @@
    "ears": null,
    "body": null,
    "box": null,
-   "tint": null,
+   "tint": [
+    1.01,
+    0.951,
+    0.901
+   ],
    "fit": null,
    "prop": null,
    "title": null,
@@ -5622,9 +5654,9 @@
     0.856
    ],
    "tint": [
-    0.898,
-    1.019,
-    1.099
+    1.012,
+    0.949,
+    0.88
    ],
    "fit": null,
    "prop": null,
@@ -5991,9 +6023,9 @@
     0.856
    ],
    "tint": [
-    0.898,
-    1.019,
-    1.099
+    1.012,
+    0.949,
+    0.88
    ],
    "fit": null,
    "prop": null,
@@ -6360,9 +6392,9 @@
     0.856
    ],
    "tint": [
-    0.898,
-    1.019,
-    1.099
+    1.012,
+    0.949,
+    0.88
    ],
    "fit": null,
    "prop": null,
@@ -6734,9 +6766,9 @@
     0.862
    ],
    "tint": [
-    0.898,
-    1.019,
-    1.099
+    1.012,
+    0.949,
+    0.88
    ],
    "fit": null,
    "prop": null,
@@ -7108,9 +7140,9 @@
     0.862
    ],
    "tint": [
-    0.898,
-    1.019,
-    1.099
+    1.012,
+    0.949,
+    0.88
    ],
    "fit": null,
    "prop": null,
@@ -7477,9 +7509,9 @@
     0.856
    ],
    "tint": [
-    0.898,
-    1.019,
-    1.099
+    1.012,
+    0.949,
+    0.88
    ],
    "fit": null,
    "prop": null,
@@ -7851,9 +7883,9 @@
     0.856
    ],
    "tint": [
-    0.898,
-    1.019,
-    1.099
+    1.012,
+    0.949,
+    0.88
    ],
    "fit": null,
    "prop": null,
@@ -7929,11 +7961,7 @@
    "ears": null,
    "body": null,
    "box": null,
-   "tint": [
-    0.898,
-    1.019,
-    1.099
-   ],
+   "tint": null,
    "fit": null,
    "prop": null,
    "title": null,
@@ -8016,11 +8044,7 @@
    "ears": null,
    "body": null,
    "box": null,
-   "tint": [
-    0.898,
-    1.019,
-    1.099
-   ],
+   "tint": null,
    "fit": null,
    "prop": null,
    "title": null,
@@ -8103,11 +8127,7 @@
    "ears": null,
    "body": null,
    "box": null,
-   "tint": [
-    0.898,
-    1.019,
-    1.099
-   ],
+   "tint": null,
    "fit": null,
    "prop": null,
    "title": null,
@@ -8478,9 +8498,9 @@
     0.856
    ],
    "tint": [
-    0.898,
-    1.019,
-    1.099
+    1.012,
+    0.949,
+    0.88
    ],
    "fit": null,
    "prop": null,
@@ -8855,9 +8875,9 @@
     0.856
    ],
    "tint": [
-    0.898,
-    1.019,
-    1.099
+    1.012,
+    0.949,
+    0.88
    ],
    "fit": null,
    "prop": null,
@@ -9227,9 +9247,9 @@
     0.856
    ],
    "tint": [
-    0.898,
-    1.019,
-    1.099
+    1.012,
+    0.949,
+    0.88
    ],
    "fit": null,
    "prop": null,
@@ -9298,9 +9318,9 @@
     0.862
    ],
    "tint": [
-    0.898,
-    1.019,
-    1.099
+    1.012,
+    0.949,
+    0.88
    ],
    "fit": null,
    "prop": null,
@@ -9369,9 +9389,9 @@
     0.862
    ],
    "tint": [
-    0.898,
-    1.019,
-    1.099
+    1.012,
+    0.949,
+    0.88
    ],
    "fit": null,
    "prop": null,
@@ -9442,9 +9462,9 @@
     0.862
    ],
    "tint": [
-    0.898,
-    1.019,
-    1.099
+    1.012,
+    0.949,
+    0.88
    ],
    "fit": null,
    "prop": null,
@@ -9513,9 +9533,9 @@
     0.862
    ],
    "tint": [
-    0.898,
-    1.019,
-    1.099
+    1.012,
+    0.949,
+    0.88
    ],
    "fit": null,
    "prop": null,
@@ -9584,9 +9604,9 @@
     0.856
    ],
    "tint": [
-    0.898,
-    1.019,
-    1.099
+    1.012,
+    0.949,
+    0.88
    ],
    "fit": null,
    "prop": null,
@@ -9655,9 +9675,9 @@
     0.862
    ],
    "tint": [
-    0.898,
-    1.019,
-    1.099
+    1.012,
+    0.949,
+    0.88
    ],
    "fit": null,
    "prop": null,
@@ -9726,9 +9746,9 @@
     0.856
    ],
    "tint": [
-    0.898,
-    1.019,
-    1.099
+    1.012,
+    0.949,
+    0.88
    ],
    "fit": null,
    "prop": null,
@@ -9799,9 +9819,9 @@
     0.862
    ],
    "tint": [
-    0.898,
-    1.019,
-    1.099
+    1.012,
+    0.949,
+    0.88
    ],
    "fit": null,
    "prop": null,
@@ -9870,9 +9890,9 @@
     0.862
    ],
    "tint": [
-    0.898,
-    1.019,
-    1.099
+    1.012,
+    0.949,
+    0.88
    ],
    "fit": null,
    "prop": null,
@@ -9942,9 +9962,9 @@
     0.862
    ],
    "tint": [
-    0.898,
-    1.019,
-    1.099
+    1.012,
+    0.949,
+    0.88
    ],
    "fit": null,
    "prop": null,
@@ -10015,9 +10035,9 @@
     0.856
    ],
    "tint": [
-    0.898,
-    1.019,
-    1.099
+    1.012,
+    0.949,
+    0.88
    ],
    "fit": null,
    "prop": null,
@@ -10094,9 +10114,9 @@
     0.862
    ],
    "tint": [
-    0.898,
-    1.019,
-    1.099
+    1.012,
+    0.949,
+    0.88
    ],
    "fit": null,
    "prop": null,
@@ -10173,9 +10193,9 @@
     0.856
    ],
    "tint": [
-    0.898,
-    1.019,
-    1.099
+    1.012,
+    0.949,
+    0.88
    ],
    "fit": null,
    "prop": null,
@@ -10252,9 +10272,9 @@
     0.862
    ],
    "tint": [
-    0.898,
-    1.019,
-    1.099
+    1.012,
+    0.949,
+    0.88
    ],
    "fit": null,
    "prop": null,
@@ -10328,9 +10348,9 @@
     0.856
    ],
    "tint": [
-    0.898,
-    1.019,
-    1.099
+    1.012,
+    0.949,
+    0.88
    ],
    "fit": null,
    "prop": null,
@@ -10404,9 +10424,9 @@
     0.856
    ],
    "tint": [
-    0.898,
-    1.019,
-    1.099
+    1.012,
+    0.949,
+    0.88
    ],
    "fit": null,
    "prop": null,
@@ -10768,9 +10788,9 @@
     0.856
    ],
    "tint": [
-    0.898,
-    1.019,
-    1.099
+    1.012,
+    0.949,
+    0.88
    ],
    "fit": null,
    "prop": null,
@@ -11115,9 +11135,9 @@
     0.862
    ],
    "tint": [
-    0.898,
-    1.019,
-    1.099
+    1.012,
+    0.949,
+    0.88
    ],
    "fit": null,
    "prop": null,
@@ -11462,9 +11482,9 @@
     0.856
    ],
    "tint": [
-    0.898,
-    1.019,
-    1.099
+    1.012,
+    0.949,
+    0.88
    ],
    "fit": null,
    "prop": null,
@@ -12521,11 +12541,7 @@
    ],
    "body": null,
    "box": null,
-   "tint": [
-    0.898,
-    1.019,
-    1.099
-   ],
+   "tint": null,
    "fit": null,
    "prop": null,
    "title": null,
@@ -13613,11 +13629,7 @@
    ],
    "body": null,
    "box": null,
-   "tint": [
-    0.898,
-    1.019,
-    1.099
-   ],
+   "tint": null,
    "fit": null,
    "prop": null,
    "title": null,
@@ -13892,11 +13904,7 @@
    "ears": null,
    "body": null,
    "box": null,
-   "tint": [
-    0.898,
-    1.019,
-    1.099
-   ],
+   "tint": null,
    "fit": null,
    "prop": null,
    "title": null,
@@ -14151,11 +14159,7 @@
    "ears": null,
    "body": null,
    "box": null,
-   "tint": [
-    0.898,
-    1.019,
-    1.099
-   ],
+   "tint": null,
    "fit": null,
    "prop": null,
    "title": null,
@@ -14237,11 +14241,7 @@
    "ears": null,
    "body": null,
    "box": null,
-   "tint": [
-    0.898,
-    1.019,
-    1.099
-   ],
+   "tint": null,
    "fit": null,
    "prop": null,
    "title": null,
@@ -14323,11 +14323,7 @@
    "ears": null,
    "body": null,
    "box": null,
-   "tint": [
-    0.898,
-    1.019,
-    1.099
-   ],
+   "tint": null,
    "fit": null,
    "prop": null,
    "title": null,
@@ -14411,11 +14407,7 @@
    "ears": null,
    "body": null,
    "box": null,
-   "tint": [
-    0.898,
-    1.019,
-    1.099
-   ],
+   "tint": null,
    "fit": null,
    "prop": null,
    "title": null,
@@ -14498,11 +14490,7 @@
    "ears": null,
    "body": null,
    "box": null,
-   "tint": [
-    0.898,
-    1.019,
-    1.099
-   ],
+   "tint": null,
    "fit": null,
    "prop": null,
    "title": null,
@@ -14858,9 +14846,9 @@
     0.862
    ],
    "tint": [
-    0.898,
-    1.019,
-    1.099
+    1.012,
+    0.949,
+    0.88
    ],
    "fit": null,
    "prop": null,
@@ -15230,9 +15218,9 @@
     0.856
    ],
    "tint": [
-    0.898,
-    1.019,
-    1.099
+    1.012,
+    0.949,
+    0.88
    ],
    "fit": null,
    "prop": null,
@@ -15602,9 +15590,9 @@
     0.856
    ],
    "tint": [
-    0.898,
-    1.019,
-    1.099
+    1.012,
+    0.949,
+    0.88
    ],
    "fit": null,
    "prop": null,
@@ -15974,9 +15962,9 @@
     0.862
    ],
    "tint": [
-    0.898,
-    1.019,
-    1.099
+    1.012,
+    0.949,
+    0.88
    ],
    "fit": null,
    "prop": null,
@@ -16245,11 +16233,7 @@
    "ears": null,
    "body": null,
    "box": null,
-   "tint": [
-    0.898,
-    1.019,
-    1.099
-   ],
+   "tint": null,
    "fit": null,
    "prop": null,
    "title": null,
@@ -16504,11 +16488,7 @@
    "ears": null,
    "body": null,
    "box": null,
-   "tint": [
-    0.898,
-    1.019,
-    1.099
-   ],
+   "tint": null,
    "fit": null,
    "prop": null,
    "title": null,
@@ -16788,11 +16768,7 @@
    "ears": null,
    "body": null,
    "box": null,
-   "tint": [
-    0.898,
-    1.019,
-    1.099
-   ],
+   "tint": null,
    "fit": null,
    "prop": null,
    "title": null,
@@ -16866,11 +16842,7 @@
    "ears": null,
    "body": null,
    "box": null,
-   "tint": [
-    0.898,
-    1.019,
-    1.099
-   ],
+   "tint": null,
    "fit": null,
    "prop": null,
    "title": null,
@@ -16944,11 +16916,7 @@
    "ears": null,
    "body": null,
    "box": null,
-   "tint": [
-    0.898,
-    1.019,
-    1.099
-   ],
+   "tint": null,
    "fit": null,
    "prop": null,
    "title": null,
@@ -17022,11 +16990,7 @@
    "ears": null,
    "body": null,
    "box": null,
-   "tint": [
-    0.898,
-    1.019,
-    1.099
-   ],
+   "tint": null,
    "fit": null,
    "prop": null,
    "title": null,
@@ -17231,11 +17195,7 @@
    "ears": null,
    "body": null,
    "box": null,
-   "tint": [
-    0.898,
-    1.019,
-    1.099
-   ],
+   "tint": null,
    "fit": null,
    "prop": null,
    "title": null,
@@ -17440,11 +17400,7 @@
    "ears": null,
    "body": null,
    "box": null,
-   "tint": [
-    0.898,
-    1.019,
-    1.099
-   ],
+   "tint": null,
    "fit": null,
    "prop": null,
    "title": null,
@@ -17584,11 +17540,7 @@
    "ears": null,
    "body": null,
    "box": null,
-   "tint": [
-    0.898,
-    1.019,
-    1.099
-   ],
+   "tint": null,
    "fit": null,
    "prop": null,
    "title": null,
@@ -17733,11 +17685,7 @@
    "ears": null,
    "body": null,
    "box": null,
-   "tint": [
-    0.898,
-    1.019,
-    1.099
-   ],
+   "tint": null,
    "fit": null,
    "prop": null,
    "title": null,
@@ -22583,7 +22531,11 @@
    "ears": null,
    "body": false,
    "box": null,
-   "tint": null,
+   "tint": [
+    1.072,
+    1.053,
+    0.94
+   ],
    "fit": null,
    "prop": null,
    "title": null,
@@ -22648,7 +22600,11 @@
    "ears": null,
    "body": false,
    "box": null,
-   "tint": null,
+   "tint": [
+    1.072,
+    1.053,
+    0.94
+   ],
    "fit": null,
    "prop": null,
    "title": null,
@@ -22713,7 +22669,11 @@
    "ears": null,
    "body": false,
    "box": null,
-   "tint": null,
+   "tint": [
+    1.072,
+    1.053,
+    0.94
+   ],
    "fit": null,
    "prop": null,
    "title": null,
@@ -22778,7 +22738,11 @@
    "ears": null,
    "body": false,
    "box": null,
-   "tint": null,
+   "tint": [
+    1.072,
+    1.053,
+    0.94
+   ],
    "fit": null,
    "prop": null,
    "title": null,
@@ -22843,7 +22807,11 @@
    "ears": null,
    "body": false,
    "box": null,
-   "tint": null,
+   "tint": [
+    1.072,
+    1.053,
+    0.94
+   ],
    "fit": null,
    "prop": null,
    "title": null,
@@ -22908,7 +22876,11 @@
    "ears": null,
    "body": false,
    "box": null,
-   "tint": null,
+   "tint": [
+    1.072,
+    1.053,
+    0.94
+   ],
    "fit": null,
    "prop": null,
    "title": null,
@@ -22973,7 +22945,11 @@
    "ears": null,
    "body": false,
    "box": null,
-   "tint": null,
+   "tint": [
+    1.072,
+    1.053,
+    0.94
+   ],
    "fit": null,
    "prop": null,
    "title": null,
@@ -68064,7 +68040,11 @@
    "ears": null,
    "body": false,
    "box": null,
-   "tint": null,
+   "tint": [
+    1.058,
+    1.031,
+    0.937
+   ],
    "fit": null,
    "prop": null,
    "title": null,
@@ -68122,7 +68102,11 @@
    "ears": null,
    "body": false,
    "box": null,
-   "tint": null,
+   "tint": [
+    1.058,
+    1.031,
+    0.937
+   ],
    "fit": null,
    "prop": null,
    "title": null,
@@ -68180,7 +68164,11 @@
    "ears": null,
    "body": false,
    "box": null,
-   "tint": null,
+   "tint": [
+    1.058,
+    1.031,
+    0.937
+   ],
    "fit": null,
    "prop": null,
    "title": null,
@@ -68238,7 +68226,11 @@
    "ears": null,
    "body": false,
    "box": null,
-   "tint": null,
+   "tint": [
+    1.058,
+    1.031,
+    0.937
+   ],
    "fit": null,
    "prop": null,
    "title": null,
@@ -68303,7 +68295,11 @@
    "ears": null,
    "body": false,
    "box": null,
-   "tint": null,
+   "tint": [
+    1.058,
+    1.031,
+    0.937
+   ],
    "fit": null,
    "prop": null,
    "title": null,
@@ -68368,7 +68364,11 @@
    "ears": null,
    "body": false,
    "box": null,
-   "tint": null,
+   "tint": [
+    1.058,
+    1.031,
+    0.937
+   ],
    "fit": null,
    "prop": null,
    "title": null,
@@ -68941,7 +68941,11 @@
    "ears": null,
    "body": false,
    "box": null,
-   "tint": null,
+   "tint": [
+    1.058,
+    1.031,
+    0.937
+   ],
    "fit": null,
    "prop": null,
    "title": null,
@@ -69016,7 +69020,11 @@
    "ears": null,
    "body": false,
    "box": null,
-   "tint": null,
+   "tint": [
+    1.058,
+    1.031,
+    0.937
+   ],
    "fit": null,
    "prop": null,
    "title": null,
@@ -69083,7 +69091,11 @@
    "ears": null,
    "body": false,
    "box": null,
-   "tint": null,
+   "tint": [
+    1.058,
+    1.031,
+    0.937
+   ],
    "fit": null,
    "prop": null,
    "title": null,
@@ -69150,7 +69162,11 @@
    "ears": null,
    "body": false,
    "box": null,
-   "tint": null,
+   "tint": [
+    1.058,
+    1.031,
+    0.937
+   ],
    "fit": null,
    "prop": null,
    "title": null,
@@ -70709,7 +70725,11 @@
    "ears": null,
    "body": false,
    "box": null,
-   "tint": null,
+   "tint": [
+    1.075,
+    1.038,
+    0.946
+   ],
    "fit": null,
    "prop": null,
    "title": null,
@@ -70767,7 +70787,11 @@
    "ears": null,
    "body": false,
    "box": null,
-   "tint": null,
+   "tint": [
+    1.075,
+    1.038,
+    0.946
+   ],
    "fit": null,
    "prop": null,
    "title": null,
@@ -70825,7 +70849,11 @@
    "ears": null,
    "body": false,
    "box": null,
-   "tint": null,
+   "tint": [
+    1.075,
+    1.038,
+    0.946
+   ],
    "fit": null,
    "prop": null,
    "title": null,
@@ -70883,7 +70911,11 @@
    "ears": null,
    "body": false,
    "box": null,
-   "tint": null,
+   "tint": [
+    1.075,
+    1.038,
+    0.946
+   ],
    "fit": null,
    "prop": null,
    "title": null,
@@ -70941,7 +70973,11 @@
    "ears": null,
    "body": false,
    "box": null,
-   "tint": null,
+   "tint": [
+    1.075,
+    1.038,
+    0.946
+   ],
    "fit": null,
    "prop": null,
    "title": null,
@@ -70999,7 +71035,11 @@
    "ears": null,
    "body": false,
    "box": null,
-   "tint": null,
+   "tint": [
+    1.075,
+    1.038,
+    0.946
+   ],
    "fit": null,
    "prop": null,
    "title": null,
@@ -71057,7 +71097,11 @@
    "ears": null,
    "body": false,
    "box": null,
-   "tint": null,
+   "tint": [
+    1.075,
+    1.038,
+    0.946
+   ],
    "fit": null,
    "prop": null,
    "title": null,
@@ -71115,7 +71159,11 @@
    "ears": null,
    "body": false,
    "box": null,
-   "tint": null,
+   "tint": [
+    1.075,
+    1.038,
+    0.946
+   ],
    "fit": null,
    "prop": null,
    "title": null,
@@ -71173,7 +71221,11 @@
    "ears": null,
    "body": false,
    "box": null,
-   "tint": null,
+   "tint": [
+    1.075,
+    1.038,
+    0.946
+   ],
    "fit": null,
    "prop": null,
    "title": null,
@@ -71238,7 +71290,11 @@
    "ears": null,
    "body": false,
    "box": null,
-   "tint": null,
+   "tint": [
+    1.075,
+    1.038,
+    0.946
+   ],
    "fit": null,
    "prop": null,
    "title": null,
@@ -71303,7 +71359,11 @@
    "ears": null,
    "body": false,
    "box": null,
-   "tint": null,
+   "tint": [
+    1.075,
+    1.038,
+    0.946
+   ],
    "fit": null,
    "prop": null,
    "title": null,
@@ -71361,7 +71421,11 @@
    "ears": null,
    "body": false,
    "box": null,
-   "tint": null,
+   "tint": [
+    1.075,
+    1.038,
+    0.946
+   ],
    "fit": null,
    "prop": null,
    "title": null,
@@ -71465,7 +71529,11 @@
    "ears": null,
    "body": false,
    "box": null,
-   "tint": null,
+   "tint": [
+    1.075,
+    1.038,
+    0.946
+   ],
    "fit": null,
    "prop": null,
    "title": null,
@@ -71555,7 +71623,11 @@
    "ears": null,
    "body": false,
    "box": null,
-   "tint": null,
+   "tint": [
+    1.075,
+    1.038,
+    0.946
+   ],
    "fit": null,
    "prop": null,
    "title": null,
@@ -71645,7 +71717,11 @@
    "ears": null,
    "body": false,
    "box": null,
-   "tint": null,
+   "tint": [
+    1.075,
+    1.038,
+    0.946
+   ],
    "fit": null,
    "prop": null,
    "title": null,
@@ -71763,7 +71839,11 @@
    "ears": null,
    "body": false,
    "box": null,
-   "tint": null,
+   "tint": [
+    1.075,
+    1.038,
+    0.946
+   ],
    "fit": null,
    "prop": null,
    "title": null,
@@ -116784,7 +116864,11 @@
    "ears": null,
    "body": null,
    "box": null,
-   "tint": null,
+   "tint": [
+    1.029,
+    0.96,
+    0.886
+   ],
    "fit": null,
    "prop": null,
    "title": null,
@@ -117048,7 +117132,11 @@
    "ears": null,
    "body": null,
    "box": null,
-   "tint": null,
+   "tint": [
+    1.029,
+    0.96,
+    0.886
+   ],
    "fit": null,
    "prop": null,
    "title": null,
@@ -117312,7 +117400,11 @@
    "ears": null,
    "body": null,
    "box": null,
-   "tint": null,
+   "tint": [
+    1.029,
+    0.96,
+    0.886
+   ],
    "fit": null,
    "prop": null,
    "title": null,
@@ -117576,7 +117668,11 @@
    "ears": null,
    "body": null,
    "box": null,
-   "tint": null,
+   "tint": [
+    1.029,
+    0.96,
+    0.886
+   ],
    "fit": null,
    "prop": null,
    "title": null,
@@ -117840,7 +117936,11 @@
    "ears": null,
    "body": null,
    "box": null,
-   "tint": null,
+   "tint": [
+    1.029,
+    0.96,
+    0.886
+   ],
    "fit": null,
    "prop": null,
    "title": null,
@@ -118104,7 +118204,11 @@
    "ears": null,
    "body": null,
    "box": null,
-   "tint": null,
+   "tint": [
+    1.029,
+    0.96,
+    0.886
+   ],
    "fit": null,
    "prop": null,
    "title": null,
@@ -118368,7 +118472,11 @@
    "ears": null,
    "body": null,
    "box": null,
-   "tint": null,
+   "tint": [
+    1.029,
+    0.96,
+    0.886
+   ],
    "fit": null,
    "prop": null,
    "title": null,
@@ -118632,7 +118740,11 @@
    "ears": null,
    "body": null,
    "box": null,
-   "tint": null,
+   "tint": [
+    1.029,
+    0.96,
+    0.886
+   ],
    "fit": null,
    "prop": null,
    "title": null,
@@ -118896,7 +119008,11 @@
    "ears": null,
    "body": null,
    "box": null,
-   "tint": null,
+   "tint": [
+    1.029,
+    0.96,
+    0.886
+   ],
    "fit": null,
    "prop": null,
    "title": null,
@@ -119160,7 +119276,11 @@
    "ears": null,
    "body": null,
    "box": null,
-   "tint": null,
+   "tint": [
+    1.029,
+    0.96,
+    0.886
+   ],
    "fit": null,
    "prop": null,
    "title": null,
@@ -119424,7 +119544,11 @@
    "ears": null,
    "body": null,
    "box": null,
-   "tint": null,
+   "tint": [
+    1.029,
+    0.96,
+    0.886
+   ],
    "fit": null,
    "prop": null,
    "title": null,
@@ -119688,7 +119812,11 @@
    "ears": null,
    "body": null,
    "box": null,
-   "tint": null,
+   "tint": [
+    1.029,
+    0.96,
+    0.886
+   ],
    "fit": null,
    "prop": null,
    "title": null,
@@ -119952,7 +120080,11 @@
    "ears": null,
    "body": null,
    "box": null,
-   "tint": null,
+   "tint": [
+    1.029,
+    0.96,
+    0.886
+   ],
    "fit": null,
    "prop": null,
    "title": null,
@@ -120216,7 +120348,11 @@
    "ears": null,
    "body": null,
    "box": null,
-   "tint": null,
+   "tint": [
+    1.029,
+    0.96,
+    0.886
+   ],
    "fit": null,
    "prop": null,
    "title": null,
@@ -120480,7 +120616,11 @@
    "ears": null,
    "body": null,
    "box": null,
-   "tint": null,
+   "tint": [
+    1.029,
+    0.96,
+    0.886
+   ],
    "fit": null,
    "prop": null,
    "title": null,
@@ -120744,7 +120884,11 @@
    "ears": null,
    "body": null,
    "box": null,
-   "tint": null,
+   "tint": [
+    1.029,
+    0.96,
+    0.886
+   ],
    "fit": null,
    "prop": null,
    "title": null,
@@ -121011,7 +121155,11 @@
    "ears": null,
    "body": null,
    "box": null,
-   "tint": null,
+   "tint": [
+    1.029,
+    0.96,
+    0.886
+   ],
    "fit": null,
    "prop": null,
    "title": null,
@@ -121278,7 +121426,11 @@
    "ears": null,
    "body": null,
    "box": null,
-   "tint": null,
+   "tint": [
+    1.029,
+    0.96,
+    0.886
+   ],
    "fit": null,
    "prop": null,
    "title": null,
@@ -121545,7 +121697,11 @@
    "ears": null,
    "body": null,
    "box": null,
-   "tint": null,
+   "tint": [
+    1.029,
+    0.96,
+    0.886
+   ],
    "fit": null,
    "prop": null,
    "title": null,
@@ -121812,7 +121968,11 @@
    "ears": null,
    "body": null,
    "box": null,
-   "tint": null,
+   "tint": [
+    1.029,
+    0.96,
+    0.886
+   ],
    "fit": null,
    "prop": null,
    "title": null,
@@ -122080,7 +122240,11 @@
    "ears": null,
    "body": null,
    "box": null,
-   "tint": null,
+   "tint": [
+    1.029,
+    0.96,
+    0.886
+   ],
    "fit": null,
    "prop": null,
    "title": null,
@@ -122348,7 +122512,11 @@
    "ears": null,
    "body": null,
    "box": null,
-   "tint": null,
+   "tint": [
+    1.029,
+    0.96,
+    0.886
+   ],
    "fit": null,
    "prop": null,
    "title": null,
@@ -122616,7 +122784,11 @@
    "ears": null,
    "body": null,
    "box": null,
-   "tint": null,
+   "tint": [
+    1.029,
+    0.96,
+    0.886
+   ],
    "fit": null,
    "prop": null,
    "title": null,
@@ -122884,7 +123056,11 @@
    "ears": null,
    "body": null,
    "box": null,
-   "tint": null,
+   "tint": [
+    1.029,
+    0.96,
+    0.886
+   ],
    "fit": null,
    "prop": null,
    "title": null,
@@ -123148,7 +123324,11 @@
    "ears": null,
    "body": null,
    "box": null,
-   "tint": null,
+   "tint": [
+    1.029,
+    0.96,
+    0.886
+   ],
    "fit": null,
    "prop": null,
    "title": null,
@@ -123412,7 +123592,11 @@
    "ears": null,
    "body": null,
    "box": null,
-   "tint": null,
+   "tint": [
+    1.029,
+    0.96,
+    0.886
+   ],
    "fit": null,
    "prop": null,
    "title": null,
@@ -123676,7 +123860,11 @@
    "ears": null,
    "body": null,
    "box": null,
-   "tint": null,
+   "tint": [
+    1.029,
+    0.96,
+    0.886
+   ],
    "fit": null,
    "prop": null,
    "title": null,
@@ -123940,7 +124128,11 @@
    "ears": null,
    "body": null,
    "box": null,
-   "tint": null,
+   "tint": [
+    1.029,
+    0.96,
+    0.886
+   ],
    "fit": null,
    "prop": null,
    "title": null,
@@ -124204,7 +124396,11 @@
    "ears": null,
    "body": null,
    "box": null,
-   "tint": null,
+   "tint": [
+    1.029,
+    0.96,
+    0.886
+   ],
    "fit": null,
    "prop": null,
    "title": null,
@@ -124468,7 +124664,11 @@
    "ears": null,
    "body": null,
    "box": null,
-   "tint": null,
+   "tint": [
+    1.029,
+    0.96,
+    0.886
+   ],
    "fit": null,
    "prop": null,
    "title": null,
@@ -124732,7 +124932,11 @@
    "ears": null,
    "body": null,
    "box": null,
-   "tint": null,
+   "tint": [
+    1.029,
+    0.96,
+    0.886
+   ],
    "fit": null,
    "prop": null,
    "title": null,
@@ -124996,7 +125200,11 @@
    "ears": null,
    "body": null,
    "box": null,
-   "tint": null,
+   "tint": [
+    1.029,
+    0.96,
+    0.886
+   ],
    "fit": null,
    "prop": null,
    "title": null,
@@ -125260,7 +125468,11 @@
    "ears": null,
    "body": null,
    "box": null,
-   "tint": null,
+   "tint": [
+    1.029,
+    0.96,
+    0.886
+   ],
    "fit": null,
    "prop": null,
    "title": null,
@@ -125524,7 +125736,11 @@
    "ears": null,
    "body": null,
    "box": null,
-   "tint": null,
+   "tint": [
+    1.029,
+    0.96,
+    0.886
+   ],
    "fit": null,
    "prop": null,
    "title": null,
@@ -125788,7 +126004,11 @@
    "ears": null,
    "body": null,
    "box": null,
-   "tint": null,
+   "tint": [
+    1.029,
+    0.96,
+    0.886
+   ],
    "fit": null,
    "prop": null,
    "title": null,
@@ -126052,7 +126272,11 @@
    "ears": null,
    "body": null,
    "box": null,
-   "tint": null,
+   "tint": [
+    1.029,
+    0.96,
+    0.886
+   ],
    "fit": null,
    "prop": null,
    "title": null,
@@ -126316,7 +126540,11 @@
    "ears": null,
    "body": null,
    "box": null,
-   "tint": null,
+   "tint": [
+    1.029,
+    0.96,
+    0.886
+   ],
    "fit": null,
    "prop": null,
    "title": null,
@@ -126580,7 +126808,11 @@
    "ears": null,
    "body": null,
    "box": null,
-   "tint": null,
+   "tint": [
+    1.029,
+    0.96,
+    0.886
+   ],
    "fit": null,
    "prop": null,
    "title": null,
@@ -126844,7 +127076,11 @@
    "ears": null,
    "body": null,
    "box": null,
-   "tint": null,
+   "tint": [
+    1.029,
+    0.96,
+    0.886
+   ],
    "fit": null,
    "prop": null,
    "title": null,
@@ -127108,7 +127344,11 @@
    "ears": null,
    "body": null,
    "box": null,
-   "tint": null,
+   "tint": [
+    1.029,
+    0.96,
+    0.886
+   ],
    "fit": null,
    "prop": null,
    "title": null,
@@ -127372,7 +127612,11 @@
    "ears": null,
    "body": null,
    "box": null,
-   "tint": null,
+   "tint": [
+    1.029,
+    0.96,
+    0.886
+   ],
    "fit": null,
    "prop": null,
    "title": null,
@@ -127636,7 +127880,11 @@
    "ears": null,
    "body": null,
    "box": null,
-   "tint": null,
+   "tint": [
+    1.029,
+    0.96,
+    0.886
+   ],
    "fit": null,
    "prop": null,
    "title": null,
@@ -127900,7 +128148,11 @@
    "ears": null,
    "body": null,
    "box": null,
-   "tint": null,
+   "tint": [
+    1.029,
+    0.96,
+    0.886
+   ],
    "fit": null,
    "prop": null,
    "title": null,
@@ -128164,7 +128416,11 @@
    "ears": null,
    "body": null,
    "box": null,
-   "tint": null,
+   "tint": [
+    1.029,
+    0.96,
+    0.886
+   ],
    "fit": null,
    "prop": null,
    "title": null,
@@ -128692,7 +128948,11 @@
    "ears": null,
    "body": null,
    "box": null,
-   "tint": null,
+   "tint": [
+    1.029,
+    0.96,
+    0.886
+   ],
    "fit": null,
    "prop": null,
    "title": null,
@@ -128956,7 +129216,11 @@
    "ears": null,
    "body": null,
    "box": null,
-   "tint": null,
+   "tint": [
+    1.029,
+    0.96,
+    0.886
+   ],
    "fit": null,
    "prop": null,
    "title": null,
@@ -129484,7 +129748,11 @@
    "ears": null,
    "body": null,
    "box": null,
-   "tint": null,
+   "tint": [
+    1.029,
+    0.96,
+    0.886
+   ],
    "fit": null,
    "prop": null,
    "title": null,
@@ -129748,7 +130016,11 @@
    "ears": null,
    "body": null,
    "box": null,
-   "tint": null,
+   "tint": [
+    1.029,
+    0.96,
+    0.886
+   ],
    "fit": null,
    "prop": null,
    "title": null,
