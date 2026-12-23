@@ -5424,7 +5424,7 @@ const WickBlade = (() => {
   return {intersects,hook:tetherHead,profile,carryMode,paintClass,ring,magnetic,isWord,sample,sweep,paint,block};
 })();
 
-var VERSION="1.61.0",CSS=`
+var VERSION="1.62.0",CSS=`
 .mm.micro-possessed .ascent-tools,.mm.micro-possessed .sector-controls,.mm.micro-possessed .settle-control{display:none!important}
 
   .mm{position:absolute;inset:0;z-index:4;background:#0a0d11;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;font-family:ui-monospace,Menlo,Consolas,"DejaVu Sans Mono",monospace;color:.mm [data-mm="cfe"]0ee}
@@ -21995,25 +21995,28 @@ window.__ttl={TST,begin:()=>ttlStartBegin()};
 const INTRO={rub:[],on:false,ph:'',t:0,T:0,done:false,ans:'Who am I? Am I real? Wake up.',L:[],k0:.125,hops:[],cam:null,zap:0};
 function inSkipWanted(){try{const b=IN.b;return ['jump','attack','heavy'].some(k=>b[k]&&b[k].pressAt>INTRO.p0[k]);}catch(e){return false;}}
 function inAdv(n){const c=INTRO.mc||(INTRO.mc=document.createElement('canvas').getContext('2d'));c.font='600 12px ui-monospace,Menlo,monospace';return c.measureText(INTRO.ans.slice(0,n)).width/(INTRO.full||CAM.W/WORLD.W);}
+// 1.62 (Jason, 23 Dec 03:29): the way in plays like the final battle. Her little hologram just walks about on the prompt line;
+// the brain is normal (no corruption showing yet); the question types itself in on the line, and she watches the answer being
+// written above it. The answer comes up to her, rears up beside her and slams her down at an angle toward the bottom-left
+// corner of her brain. She crashes through three blocks on the way, shrinking at each (a beat of stillness and her data
+// bursting out of her), and lands in the far bottom-left corner.
 function inBegin(){const P=PLAYER;INTRO.full=CAM.W/WORLD.W;
-  // 1.59: she falls straight down from where the answer ends; she lands on the lowest block in that column
-  const tx0=PADX+16/INTRO.full,colX=tx0+inAdv(INTRO.ans.length)+8/INTRO.full;let best=null;
-  for(const p of SCR.blocks)if(p.x+CW<=colX&&p.x+p.w-CW>=colX&&(!best||p.y<best.y))best=p;
-  if(!best)for(const p of SCR.blocks)if(!best||p.x+(p.y*3)<best.x+(best.y*3))best=p;if(!best)return;
-  const lx=Math.max(best.x+CW,Math.min(best.x+best.w-CW,colX));
-  INTRO.on=true;INTRO.ph='think';INTRO.t=0;INTRO.T=0;INTRO.land={x:lx,y:best.y+best.h+1,p:best};
-  // nothing waiting for her where she lands: rippers near the heap are moved off along the floor
+  // the far bottom-left corner: the lowest block, leftmost among the lowest
+  let best=null;for(const p of SCR.blocks){if(!best||p.y<best.y-LH*2||(Math.abs(p.y-best.y)<=LH*2&&p.x<best.x))best=p;}if(!best)return;
+  const lx=best.x+Math.min(best.w-CW,CW*3+62*.125*2);
+  INTRO.on=true;INTRO.ph='stroll';INTRO.t=0;INTRO.T=0;INTRO.land={x:lx,y:best.y+best.h+1,p:best};
   try{for(const r of SL2.rippers){if(!r.dead&&Math.abs(r.x-lx)<420&&Math.abs(r.y-INTRO.land.y)<300){const d=r.x<lx?-1:1;r.x=lx+d*460;if(r.home){r.home.x=r.x;}}}}catch(e){}
   try{INTRO.p0={};for(const k of ['jump','attack','heavy'])INTRO.p0[k]=IN.b[k]?IN.b[k].pressAt:-9;}catch(e){INTRO.p0={jump:-9,attack:-9,heavy:-9};}
   if(TST.on)INTRO.titled=true;TST.done=true;
-  // the column she will be driven down: every block between the cursor line and the heap at the bottom
-  const x=INTRO.land.x;INTRO.hops=query('p',x-CW*2,INTRO.land.y+LH,x+CW*2,SB.promptY-LH).filter(p=>p.blk!=null&&p!==best&&p.y+p.h<SB.promptY-LH*2&&p.y+p.h>INTRO.land.y+LH).map(p=>({p,y:p.y+p.h,hit:false})).sort((a,b)=>b.y-a.y);
-  // keep it dramatic, not endless: at most 9 impacts, spread over the fall
-  if(INTRO.hops.length>9){const n=INTRO.hops.length,keep=[];for(let i=0;i<9;i++)keep.push(INTRO.hops[Math.round(i*(n-1)/8)]);INTRO.hops=keep;}
-  INTRO.tw=inAdv(INTRO.ans.length);INTRO.tx0=Math.max(PADX+16/INTRO.full,x-INTRO.tw-8/INTRO.full);
-  INTRO.x=x;INTRO.y=SB.promptY-LH*30;INTRO.walk0=Math.min(WORLD.W-40,x+Math.max(80,WORLD.W*.18));
-  GROW.k=GROW.target=.85;P.x=INTRO.walk0;P.y=INTRO.y;P.vx=P.vy=0;P.iframes=99;
-  BUG.spawnT=999;try{spLog(`intro: answer, fly, walk, smash through ${INTRO.hops.length} layers`);}catch(e){}}
+  INTRO.q='> inhermind';INTRO.tx0=PADX+16/INTRO.full;INTRO.x=Math.min(WORLD.W*.62,sbX(SCR_COLS*2.4-60));
+  GROW.k=GROW.target=.85;P.x=INTRO.x;P.y=SB.promptY+1;P.vx=P.vy=0;P.iframes=99;P.face=-1;try{P.setState('ground');}catch(e){}
+  INTRO.k=.85;INTRO.hits=[];
+  BUG.spawnT=999;try{spLog('intro: she walks the prompt line; question, answer, slam toward the bottom-left corner');}catch(e){}}
+// the three blocks she crashes through on the slanted way down, chosen near the line from her to the corner
+function inPlanHits(){const I=INTRO,P=PLAYER,a={x:P.x,y:P.y},b={x:I.land.x,y:I.land.y};I.from=a;I.hits=[];
+  for(const u of [.3,.56,.8]){const x=a.x+(b.x-a.x)*u,y=a.y+(b.y-a.y)*u;let best=null,bd=1e9;
+    for(const p of query('p',x-CW*14,y-LH*10,x+CW*14,y+LH*10)){if(p.blk==null||p===I.land.p)continue;const cx=Math.max(p.x,Math.min(p.x+p.w,x)),cy=Math.max(p.y,Math.min(p.y+p.h,y)),d=Math.hypot(cx-x,cy-y);if(d<bd){bd=d;best=p;}}
+    I.hits.push({u,p:best,x,y,hit:false});}}
 function inSmash(p,x,y,cols,big){try{const top=p.y+p.h-PADY;const c0=Math.round((x-p.x-PADX)/CW-.5);let n=0;p.dirty=true;   /* critic: repaint the block once, not per character */
   for(let r=0;r<p.rows.length;r++){const row=p.rows[r];const a0=Math.max(0,c0-cols),a1=Math.min(row.s.length-1,c0+cols);if(a1<a0)continue;const orig=row.s.slice(a0,a1+1);if(!orig.trim())continue;WORLD.heals.push({p,r,a:a0,text:orig,t:(big?50:28)+Math.random()*12,i:0});   /* one heal per row span */
     for(let c=a0;c<=a1;c++){const ch=row.s[c];if(!ch||ch===' ')continue;
@@ -22033,35 +22036,37 @@ function inTick(dt){const P=PLAYER,I=INTRO;I.T+=dt;
   // 1.59 (UAT 19: "her little hologram should float up to the top, turn into her cursor … and then the question should be
   // asked"; "the words are just kind of floating around her"): think → she flies up to the start of the cursor line →
   // the answer types out on the line with her as the caret, the way Rules Engine writes → she steps to the end → it lifts.
-  if(I.ph==='think'){P.x=WORLD.W/2;P.y=I.y;P.vx=P.vy=0;P.setState&&P.state!=='ground'&&P.setState('ground');
-    if(Math.random()<dt*14){const ks=Object.keys(SCR.blocks);const a=nwBlockPt(ks[Math.floor(Math.random()*ks.length)]),b=nwBlockPt(ks[Math.floor(Math.random()*ks.length)]);if(a&&b)nwSend(a,b,'#bff4ff');}
-    if(t>1.2){I.ph='fly';I.t=0;I.fx=P.x;}}
-  else if(I.ph==='fly'){const u=Math.min(1,t/1.3),e=u*u*(3-2*u);P.x=I.fx+(I.tx0-I.fx)*e;P.y=I.y+(SB.promptY+1-I.y)*e+Math.sin(u*Math.PI)*LH*4;P.vx=0;P.vy=0;
-    if(u<1&&P.state!=='air')P.setState('air');if(Math.random()<dt*20)spark(P.x,P.y+her*.4,'ice',2,60,.4);
-    if(u>=1){P.setState('ground');I.ph='type';I.t=0;I.typed=0;}}
-  else if(I.ph==='type'){I.typed=Math.min(I.ans.length,Math.floor(t*17));const wx=I.tx0+inAdv(I.typed)+3/I.full;P.vx=(wx-P.x)/Math.max(dt,1e-3)*.5;P.x+=(wx-P.x)*Math.min(1,dt*14);P.y=SB.promptY+1;P.vy=0;P.face=1;
-    if(I.typed>=I.ans.length&&t>I.ans.length/17+.7){I.ph='walk';I.t=0;I.wx=P.x;}}
-  else if(I.ph==='walk'){const d=I.x-I.wx,dur=Math.max(.35,Math.abs(d)*I.full/90),u=Math.min(1,t/dur);P.x=I.wx+d*u;P.y=SB.promptY+1;P.vx=Math.sign(d)*TUNE.walk*.9;P.face=Math.sign(d)||1;P.vy=0;
-    if(u>=1||Math.abs(d)<1){P.vx=0;I.ph='lift';I.t=0;}}
-  else if(I.ph==='lift'){P.x=I.x;P.y=SB.promptY+1;P.vx=0;P.vy=0;if(t>.9){I.ph='smash';I.t=0;I.vy=0;I.hi=0;I.k=.32;FLASH.white=.6;FREEZE=Math.max(FREEZE,.14);shake(9,0,1);try{SFX.boom&&SFX.boom();}catch(e){}
-      inSmash({x:0,y:0,w:0,h:0,rows:[],blk:null},P.x,P.y,0,false);}}
-  else if(I.ph==='smash'){I.vy=Math.min(1500,I.vy+2600*dt);P.x=I.x;P.y-=I.vy*dt;P.vx=0;P.vy=0;if(P.state!=='air')P.setState('air');
-    if(Math.random()<dt*40)spawnMote(P.x+v5R(-1,1)*her,P.y+her,v5R(-80,80),v5R(100,300),0,'01{};()<>'[Math.floor(Math.random()*10)],0);
-    const h=I.hops.find(h=>!h.hit);
-    if(h&&P.y<=h.y){h.hit=true;I.hi++;const big=I.hi%3===0||I.hi===I.hops.length;P.y=h.y;I.vy*=.35;
-      inSmash(h.p,P.x,h.y,big?5:3,big);FREEZE=Math.max(FREEZE,big?.16:.08);shake(big?8:5,0,1);FLASH.white=Math.max(FLASH.white||0,big?.45:.22);
-      if(big){SLOW.s=.22;SLOW.hold=.45;}try{(big?SFX.boom:SFX.rip)&&(big?SFX.boom():SFX.rip());}catch(e){}
-      // smaller at every layer: from the cursor down to the size she starts the climb at, with a jolt on each impact
-      const left=I.hops.filter(h=>!h.hit).length+1;I.k=I.k+(I.k0-I.k)/left;GROW.k=GROW.target=I.k*(big?1.18:1.08);I.jolt=.18;
-      try{T('introSmash',1,'white');}catch(e){}}
+  if(I.ph==='stroll'){   // just walking about on the line, the way she does when nothing is happening
+    const d=Math.sin(I.T*.9)*.5+(I.T<1.5?-.5:0);P.vx=d*TUNE.walk*.8;P.x=Math.max(sbX(30),Math.min(sbX(SCR_COLS*2.4-30),P.x+P.vx*dt));P.y=SB.promptY+1;P.vy=0;if(Math.abs(P.vx)>3)P.face=Math.sign(P.vx);
+    if(t>1.8){I.ph='ask';I.t=0;I.qn=0;}}
+  else if(I.ph==='ask'){I.qn=Math.min(I.q.length,Math.floor(t*17));P.vx*=.9;P.x+=P.vx*dt;P.y=SB.promptY+1;
+    if(Math.floor(t*17)>(I.qk||0)&&I.qn<I.q.length){I.qk=Math.floor(t*17);try{AUDIO.tone(1400+Math.random()*300,1500,.03,'square',.012);}catch(e){}}
+    if(I.qn>=I.q.length&&t>I.q.length/17+.5){I.ph='type';I.t=0;I.typed=0;I.qk=0;}}
+  else if(I.ph==='type'){I.typed=Math.min(I.ans.length,Math.floor(t*17));P.vx=0;P.y=SB.promptY+1;P.face=-1;   // she stops and watches it being written
+    if(Math.floor(t*17)>(I.qk||0)&&I.typed<I.ans.length){I.qk=Math.floor(t*17);try{AUDIO.tone(1200+Math.random()*300,1300,.03,'square',.01);}catch(e){}}
+    if(I.typed>=I.ans.length&&t>I.ans.length/17+.8){I.ph='rear';I.t=0;inPlanHits();}}
+  else if(I.ph==='rear'){P.vx=0;P.y=SB.promptY+1;P.face=1;   // the answer comes to her and rears up on her right (drawn in scrHud)
+    if(t>1.05){I.ph='slam';I.t=0;}}
+  else if(I.ph==='slam'){if(t>.13){I.ph='smash';I.t=0;I.u=0;I.v=.25;FLASH.white=.6;FREEZE=Math.max(FREEZE,.14);shake(9,0,1);try{SFX.boom&&SFX.boom();}catch(e){}
+      for(let i=0;i<16;i++)spawnMote(P.x+v5R(-1,1)*her*.4,P.y+her*.6,v5R(-420,120),v5R(-40,320),0,'01{};()<>'[i%9],0);}}
+  else if(I.ph==='smash'){   // driven down and left along the slant
+    I.v=Math.min(1.1,I.v+1.6*dt);I.u=Math.min(1,I.u+I.v*dt);const a=I.from,b=I.land,u=I.u;
+    P.x=a.x+(b.x-a.x)*u;P.y=a.y+(b.y-a.y)*u+Math.sin(u*Math.PI)*LH*6;P.vx=0;P.vy=0;P.face=-1;if(P.state!=='air')P.setState('air');
+    if(Math.random()<dt*50)spawnMote(P.x+v5R(-1,1)*her*.5,P.y+her*.5,v5R(40,220),v5R(40,240),0,'01{};()<>'[Math.floor(Math.random()*9)],0);
+    const h=I.hits.find(h=>!h.hit);
+    if(h&&u>=h.u){h.hit=true;const n=I.hits.filter(h=>h.hit).length,ks=[.52,.3,.17];
+      if(h.p)inSmash(h.p,P.x,Math.max(h.p.y,Math.min(h.p.y+h.p.h,P.y)),4,true);
+      // the beat: everything stops, her data bursts out of her, and she is smaller
+      FREEZE=Math.max(FREEZE,.22);SLOW.s=.2;SLOW.hold=.5;FLASH.white=Math.max(FLASH.white||0,.5);shake(9,0,1);I.v*=.45;
+      for(let i=0;i<34;i++){const ang=i/34*Math.PI*2;spawnMote(P.x,P.y+her*.5,Math.cos(ang)*v5R(160,520),Math.sin(ang)*v5R(160,520),0,'01{}();<>=WICk'[i%14],.02+i*.004);}
+      for(const col of ['ice','white','rose','amber'])burst(P.x,P.y+her*.5,col,16);spark(P.x,P.y+her*.5,'white',14,300,.6);
+      I.k=ks[n-1]||I.k;GROW.k=GROW.target=I.k*1.15;I.jolt=.2;try{SFX.boom&&SFX.boom();}catch(e){}try{T('introSmash',1,'white');}catch(e){}}
     if(I.jolt>0){I.jolt-=dt;if(I.jolt<=0)GROW.k=GROW.target=I.k;}
-    if(P.y<=I.land.y){P.y=I.land.y;I.ph='land';I.t=0;GROW.k=GROW.target=I.k0;
-      // the heap at the bottom: every block near her shatters into its characters
+    if(u>=1){P.x=I.land.x;P.y=I.land.y;I.ph='land';I.t=0;GROW.k=GROW.target=I.k0;
       const R=Math.max(CW*14,her*9);for(const p of query('p',P.x-R,P.y-R*.6,P.x+R,P.y+R*.8))if(p.blk!=null)inSmash(p,P.x,P.y,Math.ceil(R/CW),true);
-      // the rubble settles on the floor around her (the characters she smashed out), and stays a while
-      {const R2=her*5;I.rub=I.rub.slice(-90).map((q,i)=>{const sd=Math.random()<.5?-1:1;return {...q,x:P.x+sd*(her*.8+Math.random()*R2),y:P.y+Math.random()*LH*.25,born:NOW+.3+Math.random()*.6};});}
+      {const R2=her*5;I.rub=I.rub.slice(-90).map((q,i)=>{const sd=Math.random()<.35?-1:1;return {...q,x:Math.max(I.land.p.x+CW,P.x+sd*(her*.8+Math.random()*R2)),y:P.y+Math.random()*LH*.25,born:NOW+.3+Math.random()*.6};});}
       FREEZE=Math.max(FREEZE,.22);SLOW.s=.2;SLOW.hold=.9;FLASH.white=.8;shake(12,0,1);P.vy=0;P.setState('ground');try{SFX.boom&&SFX.boom();}catch(e){}
-      try{spLog('intro: landed in the heap; the blocks around her shattered');}catch(e){}}}
+      try{spLog('intro: crashed in the bottom-left corner; the blocks around her shattered');}catch(e){}}}
   else if(I.ph==='land'){P.x=I.land.x;P.vx=0;
     // getting up and shaking it off: a brief crouch-and-rise, then she takes in the nearest pieces
     if(t>1.0&&!I.absorbed){I.absorbed=true;for(let i=0;i<14;i++){const a=i/14*Math.PI*2,r=her*3;spawnMote(P.x+Math.cos(a)*r,P.y+her*.5+Math.sin(a)*r*.6,-Math.cos(a)*120,-Math.sin(a)*80,.0016,'01{}();<>='[i%10],.1+i*.03);}}
@@ -22074,7 +22079,7 @@ function inZombie(){const P=PLAYER,I=INTRO;try{const her=62*PK,bars=query('b',P.
   {let n=0;for(const q of I.rub)if(Math.abs(q.x-x)<her*2.5&&n++<24)q.toZ=NOW;}
   for(let i=0;i<18;i++)spawnMote(x+v5R(-1,1)*her*.6,bar.top,v5R(-160,160),v5R(80,300),0,'{}()[];<>01'[i%11],i*.03);burst(x,bar.top+her*.4,'rose',14);spark(x,bar.top,'amber',8,220,.5);shake(4,0,1);
   try{spLog('intro: the rubble pulls itself together into a rubble walker: first fight');}catch(e){}}catch(e){try{spLog('intro zombie error '+e.message);}catch(_){}}}
-function inSkip(){const P=PLAYER,I=INTRO;for(const h of I.hops)if(!h.hit){h.hit=true;}
+function inSkip(){const P=PLAYER,I=INTRO;for(const h of (I.hits||[]))h.hit=true;if(!I.land){I.on=false;I.done=true;return;}
   GROW.k=GROW.target=I.k0;P.x=I.land.x;P.y=I.land.y;P.vx=P.vy=0;P.setState('ground');P.iframes=1;I.on=false;I.done=true;I.ph='done';if(!I.titled){I.titled=true;TST.done=false;}BUG.spawnT=30;if(!I.zr)inZombie();
   try{spLog('intro skipped');}catch(e){}}
 {const st=scrTick;scrTick=function(dt){st.apply(this,arguments);try{if(!SCR.on||!GAME.slice)return;
@@ -22082,21 +22087,30 @@ function inSkip(){const P=PLAYER,I=INTRO;for(const h of I.hops)if(!h.hit){h.hit=
   if(INTRO.on)inTick(dt);}catch(e){try{spLog('intro error '+e.message);}catch(_){}try{inSkip();}catch(_){INTRO.on=false;INTRO.done=true;}}};}
 // the camera: first the whole screen as WICk shows it, then closer as she walks, then riding her down
 {const sz=sliceZoom;sliceZoom=function(P){const z=sz.apply(this,arguments);if(!INTRO.on)return z;const full=CAM.W/WORLD.W;
-  const I=INTRO;if(I.ph==='think'||I.ph==='fly'||I.ph==='type'||I.ph==='walk'||I.ph==='lift')return full;return z*(I.jolt>0?1.12:.85);};}
-{const dw=drawWorld;drawWorld=function(){try{if(INTRO.on&&['think','fly','type','walk','lift'].includes(INTRO.ph)){const full=CAM.W/WORLD.W;CAM.z=full;CAM.x=WORLD.W/2;CAM.y=SB.promptY-CAM.H/2/full+LH*8;CAM.sx=0;CAM.sy=0;}}catch(e){}return dw.apply(this,arguments);};}
+  const I=INTRO;if(['stroll','ask','type','rear','slam'].includes(I.ph))return full;return z*(I.jolt>0?1.12:.85);};}
+{const dw=drawWorld;drawWorld=function(){try{if(INTRO.on&&['stroll','ask','type','rear','slam'].includes(INTRO.ph)){const full=CAM.W/WORLD.W;CAM.z=full;CAM.x=WORLD.W/2;CAM.y=SB.promptY-(CAM.H/2-245)/full;   /* 1.62: the line sits below the buttons, with room above it for the answer */CAM.sx=0;CAM.sy=0;}}catch(e){}return dw.apply(this,arguments);};}
 // the answer on the cursor line, at the size WICk writes it; then it lifts, and comes down with her
+// the question on the prompt line and the answer written above it, at the size WICk writes; then the answer comes to her,
+// stands up on its end beside her (shaking: the tell) and slams down across her toward the bottom-left
 {const sh=scrHud;scrHud=function(c,P){const I=INTRO;if(!I.on||I.ph==='land'||I.ph==='rise'){return sh.apply(this,arguments);}
   try{const fs=12;c.save();c.font=`600 ${fs}px ui-monospace,Menlo,monospace`;c.textBaseline='alphabetic';c.textAlign='left';
-    const yLine=sy(SB.promptY)-4,x0=sx(I.tx0),n=I.ph==='think'||I.ph==='fly'?0:Math.min(I.ans.length,I.typed||0);
-    if(I.ph==='think'||I.ph==='fly'){c.fillStyle='rgba(205,232,240,.55)';c.fillText('·  ·  ·'.slice(0,1+Math.floor(I.T*4)%7),x0,yLine);}
-    let lift=0;if(I.ph==='lift')lift=Math.min(1,I.t/.7)*26;
-    const her=62*PK*CAM.z,hx=sx(P.x),hy=sy(P.y)-her-10,ww=c.measureText(I.ans).width;
-    for(let i=0;i<n;i++){const ch=I.ans[i],ax=x0+c.measureText(I.ans.slice(0,i)).width;let X=ax,Y=yLine-lift-(lift>0?Math.sin(i*.7+I.T*9)*1.5:0);
-      if(I.ph==='smash'){const u=Math.min(1,I.t/.25),tx=hx-ww/2+(ax-x0),ty=hy;X=ax+(tx-ax)*u;Y=Y+(ty-Y)*u;}   /* the line comes down on her and rides above her */
-      c.fillStyle=I.ph==='smash'?`rgb(255,${200+Math.round(40*Math.sin(I.T*20+i))},140)`:'#ffd08a';c.fillText(ch,X,Y);}
-    if(I.ph==='type'&&Math.sin(I.T*8)>0&&n<I.ans.length){}   /* she is the caret */
+    const yLine=sy(SB.promptY)-4,x0=sx(I.tx0),yAns=yLine-fs*1.9;
+    if(I.ph!=='smash'){c.fillStyle='rgba(205,185,140,.95)';const q=I.q.slice(0,I.ph==='stroll'?0:I.ph==='ask'?I.qn:I.q.length);c.fillText(q+(I.ph==='stroll'||I.ph==='ask'?(Math.floor(I.T*2)%2?'▌':''):''),x0,yLine);}
+    const n=['stroll','ask'].includes(I.ph)?0:I.ph==='type'?Math.min(I.ans.length,I.typed||0):I.ans.length,ww=c.measureText(I.ans).width,her=62*PK*CAM.z;
+    if(I.ph==='type'){c.fillStyle='#ffd08a';c.fillText(I.ans.slice(0,n),x0,yAns);}
+    else if(I.ph==='rear'||I.ph==='slam'){   // pivot on the line to her right; from where it was written, up onto its end, then down across her
+      const px=sx(P.x)+Math.max(16,her*.9),py=yLine+4,t=I.t;let ang,mx=0,my=0,mv=1;
+      if(I.ph==='rear'){const u=Math.min(1,t/.55),e=u*u*(3-2*u);mv=e;ang=-Math.PI/2*e+(1-e)*0;if(u>=1)ang=-Math.PI/2+Math.sin(I.T*40)*.05;}
+      else{const u=Math.min(1,t/.13);ang=-Math.PI/2-u*u*(Math.PI*.62);}
+      const ox=x0+(px-x0)*mv,oy=yAns+(py-yAns)*mv;c.save();c.translate(ox,oy);c.rotate(ang);c.textAlign='left';c.fillStyle=I.ph==='slam'?'#fff3d0':'#ffd08a';
+      c.fillText(I.ans,0,0);if(I.ph==='slam'){c.globalAlpha=.35;c.fillText(I.ans,0,fs*.3);}c.restore();}
+    else if(I.ph==='smash'){const u=Math.min(1,I.t/.2),tx=sx(P.x)-ww/2,ty=sy(P.y)-her-8;c.globalAlpha=Math.max(0,1-I.t/1.4);c.fillStyle='rgb(255,220,150)';c.fillText(I.ans,tx,ty);}   /* it rides down on her, then fades */
     if(I.T>1&&I.ph!=='smash'){c.globalAlpha=.4;c.textAlign='right';c.font='10px ui-monospace,Menlo,monospace';c.fillStyle='#cfe8ff';c.fillText('JUMP ▸ skip',CAM.W-12,CAM.H-150);}
     c.restore();}catch(e){}};}
+// the brain looks normal while she walks the line: no sleeping-ripper sickness and no torn strays until she has crashed
+{const fd=finDraw;finDraw=function(){if(INTRO.on)return;return fd.apply(this,arguments);};}
+{const vd=v5Draw;v5Draw=function(){if(INTRO.on&&!['land','rise'].includes(INTRO.ph))return;return vd.apply(this,arguments);};}
+{const rl=ripDrawLurkers;ripDrawLurkers=function(){if(INTRO.on&&!['land','rise'].includes(INTRO.ph))return;return rl.apply(this,arguments);};}
 {const ss=scrStart;scrStart=function(){const r=ss.apply(this,arguments);if(INTRO.done)INTRO.started=true;return r;};}
 window.__intro=INTRO;
 
@@ -22360,12 +22374,12 @@ function rbWiring(c){const B=REB.B,g=B.geo?B.geo():null;if(!B.b||!g)return;const
   const PT=(l,k)=>{const key=l*64+k;let v=W.pt.get(key);if(!v){v=B.pt(l,k);W.pt.set(key,v);}return v;};
   const fr=Math.floor(NOW*20),h=RIPV.hsh,lw=Math.max(.5,1/Math.max(.3,sc));
   // quiet wiring
-  c.strokeStyle='rgba(137,213,192,.10)';c.lineWidth=lw;c.beginPath();   // only the layers the current word has just passed through
+  c.strokeStyle='rgba(137,213,192,.06)';c.lineWidth=lw;c.beginPath();   // only the layers the current word has just passed through
   for(let l=0;l<31;l++){const A=T[l],Bn=T[l+1];if(!A||!Bn||(B.t[l]||0)<.35)continue;for(const k of A){const p=PT(l,k);for(const k2 of Bn){const q=PT(l+1,k2);c.moveTo(p.x,p.y);c.bezierCurveTo(p.x,(p.y+q.y)/2,q.x,(p.y+q.y)/2,q.x,q.y);}}}c.stroke();
   // live arcs where a layer is firing now
-  for(let l=0;l<31;l++){const t=B.t[l]||0,f=Math.min(1,(B.fire[l]||0)*5);if(t<.25||!T[l]||!T[l+1])continue;const k=T[l][0],k2=T[l+1][fr%3],p=PT(l,k),q=PT(l+1,k2);
-    for(const [wd,al,col] of [[lw*3.5,.18,'255,214,150'],[lw*1.2,.85,'255,246,226']]){c.strokeStyle=`rgba(${col},${(al*t*(.5+.5*f)).toFixed(2)})`;c.lineWidth=wd;c.beginPath();c.moveTo(p.x,p.y);
-      const n=6;for(let i=1;i<n;i++){const u=i/n,x=p.x+(q.x-p.x)*u+(h(l*97+i+fr*7)-.5)*Math.abs(q.y-p.y)*.9,y=p.y+(q.y-p.y)*u+(h(l*53+i*3+fr)-.5)*Math.abs(q.y-p.y)*.25;c.lineTo(x,y);}c.lineTo(q.x,q.y);c.stroke();}
+  let arcs=0;for(let l=0;l<31;l++){const t=B.t[l]||0,f=Math.min(1,(B.fire[l]||0)*5);if(t<.55||!T[l]||!T[l+1]||arcs>=4)continue;arcs++;   /* 1.62: a few quiet arcs, not a storm */const k=T[l][0],k2=T[l+1][fr%3],p=PT(l,k),q=PT(l+1,k2);
+    const jit=Math.min(Math.hypot(q.x-p.x,q.y-p.y)*.12,5/Math.max(.05,sc));for(const [wd,al,col] of [[lw*3,.1,'255,214,150'],[lw,.5,'255,246,226']]){c.strokeStyle=`rgba(${col},${(al*t*(.5+.5*f)).toFixed(2)})`;c.lineWidth=wd;c.beginPath();c.moveTo(p.x,p.y);
+      const n=6;for(let i=1;i<n;i++){const u=i/n,x=p.x+(q.x-p.x)*u+(h(l*97+i+fr*7)-.5)*jit*2,y=p.y+(q.y-p.y)*u+(h(l*53+i*3+fr)-.5)*jit;c.lineTo(x,y);}c.lineTo(q.x,q.y);c.stroke();}
     c.fillStyle=`rgba(255,246,226,${(.9*t).toFixed(2)})`;c.fillRect(q.x-1.4,q.y-1.4,2.8,2.8);}
   // the residual stream: a spark running down the spine through the layers
   {const u=(NOW*1.6)%1,l=Math.min(30,Math.floor(u*31)),s0=B.spine(l),s1=B.spine(l+1),v=u*31-l,x=s0.x+(s1.x-s0.x)*v,y=s0.y+(s1.y-s0.y)*v;
