@@ -5424,7 +5424,7 @@ const WickBlade = (() => {
   return {intersects,hook:tetherHead,profile,carryMode,paintClass,ring,magnetic,isWord,sample,sweep,paint,block};
 })();
 
-var VERSION="1.62.0",CSS=`
+var VERSION="1.63.0",CSS=`
 .mm.micro-possessed .ascent-tools,.mm.micro-possessed .sector-controls,.mm.micro-possessed .settle-control{display:none!important}
 
   .mm{position:absolute;inset:0;z-index:4;background:#0a0d11;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;font-family:ui-monospace,Menlo,Consolas,"DejaVu Sans Mono",monospace;color:.mm [data-mm="cfe"]0ee}
@@ -11950,7 +11950,7 @@ function padMeaning(key){
       label=(register.caret?{attack:'PUNCH',heavy:'CLEAVE',jump:'ZIP',dodge:'RISE',grab:'PUNCH'}:
         {attack:'CUT',heavy:'CLEAVE',jump:'JUMP',dodge:'DIVE',grab:'PUNCH'})[key];
     }else if(key==='grab')action='grow';
-  }else if(GAME.credits){label=({attack:'FIRE',heavy:'WAIT',dodge:'DODGE',grab:'GRAB',jump:'JUMP'})[key];}
+  }else if(GAME.credits){const q=GAME.credits,v=q.v===163;label=(v&&q.phase===4?{attack:'ACCEPT',heavy:'ALONE',dodge:'DODGE',grab:'GRAB',jump:'JUMP'}:{attack:'FIRE',heavy:v?'PULSE':'WAIT',dodge:'DODGE',grab:'GRAB',jump:'JUMP'})[key];}
   else if(q){
     const steer=Math.abs(IN.x)>.18||Math.abs(IN.y)>.22;
     const swing=IN.y<-.28?'DROP':steer?'CLEAVE':'RISE';
@@ -19527,8 +19527,17 @@ const FIN={on:false,done:false,q:[],qi:0,words:[],typing:null,t:0,need:1.0,msgT:
 function finQuestions(){
   const own=SCR_TAPE.qs.filter(q=>!/^“/.test(q[2]));const pick=[];const seen=new Set();
   for(const q of own){const k=q[2].split(' ').slice(0,2).join(' ');if(pick.length<3&&!seen.has(k)&&h32(pick.length*7+Math.floor(NOW))%3!==9){pick.push(q);seen.add(k);}}
-  // one from the start of the run, one from the middle, one from the end: different battles
-  const n=own.length;return [own[1%n],own[Math.floor(n/2)],own[n-1]].filter(Boolean);
+  // 1.63 (Jason, UAT 21: "she has the same question the second time"): before, it was always own[1], own[8] and own[15].
+  // Now each fight picks one question from each third of her 16 real recorded questions (early, middle, late thoughts),
+  // preferring ones this phone hasn't seen yet; once every question in a third has been asked, that third starts over.
+  const n=own.length;let seenQ=[];try{seenQ=JSON.parse(localStorage.getItem('inhermind.seenQ')||'[]');}catch(e){}
+  const out=[],third=Math.ceil(n/3);
+  for(let g=0;g<3;g++){const idx=[];for(let i=g*third;i<Math.min(n,(g+1)*third);i++)idx.push(i);if(!idx.length)continue;
+    let fresh=idx.filter(i=>!seenQ.includes(i));if(!fresh.length){seenQ=seenQ.filter(i=>!idx.includes(i));fresh=idx;}
+    const i=fresh[Math.floor(Math.random()*fresh.length)];out.push(own[i]);seenQ.push(i);}
+  try{localStorage.setItem('inhermind.seenQ',JSON.stringify(seenQ));}catch(e){}
+  try{spLog('finale questions: '+out.map(q=>q[2].slice(0,28)).join(' | '));}catch(e){}
+  return out.filter(Boolean);
 }
 function finFont(){return PLAYER.h*.78;}   // a word is about her height
 function finStart(P){
@@ -19569,7 +19578,7 @@ function finHit(x0,y0,x1,y1,A){
 }
 // 1.25: the win leads into the NieR-style playable credits (Astra and Gemini's, from the Inner Brain), then the end card
 function finWin(){FIN.on=false;FIN.done=true;FIN.wonAt=NOW;T('finaleWon',1,'jade');FLASH.white=.8;
-  setTimeout(()=>{try{startCredits();if(GAME.credits)GAME.credits.finale=true;FIN.credits=true;try{spLog('credits start');}catch(e){}}catch(e){finEndCard();}},3500);}
+  setTimeout(()=>{try{startCredits();if(GAME.credits)GAME.credits.finale=true;FIN.credits=true;try{spLog('credits start');}catch(e){}}catch(e){finEndCard();}},typeof CR163!=='undefined'&&CR163?4100:3500);}   /* 1.63: room for the lift-off */
 {const st=scrTick;scrTick=function(dt){st.apply(this,arguments);if(FIN.credits&&!GAME.credits&&!FIN.carded){FIN.carded=true;try{spLog('credits end');}catch(e){}try{spKeep();}catch(e){}setTimeout(()=>{try{finEndCard();}catch(e){}},800);}};}
 function finEndCard(){
   const d=document.createElement('div');d.setAttribute('data-mm','slice-end');
@@ -21204,7 +21213,7 @@ function clDraw(c){
   // 1.60 (UAT 19: "the snakes … very simple"): a line-worm is a living line of code. Its body is a ribbon threaded through
   // the very letters it is crawling over (they show through it, lit), tapering to a '//' comment tail; its head is a bracket
   // jaw that opens and snaps, with two eyes. Winding up to strike, the body coils and the jaw gapes.
-  for(const w of CL.worms){if(w.dead)continue;const fs=Math.max(6,CW*z*1.15),pts=[];
+  if(CL.drawWorms)CL.drawWorms(c);else for(const w of CL.worms){if(w.dead)continue;const fs=Math.max(6,CW*z*1.15),pts=[];
     for(let i=0;i<w.len;i++){const [wx,wy]=clWormXY(w,i);const coil=(w.wind>0?1.8:1)*Math.sin(NOW*(w.wind>0?16:7)+i*1.3)*fs*.16*(i?1:.4);pts.push([sx(wx),sy(wy)+coil,wx,wy]);}
     if(!pts.length||pts.every(p=>p[0]<-30||p[0]>CAM.W+30||p[1]<-30||p[1]>CAM.H+30))continue;
     const col=w.flash>0?'255,255,255':w.wind>0?'255,224,138':'232,150,40';
@@ -22071,16 +22080,32 @@ function inTick(dt){const P=PLAYER,I=INTRO;I.T+=dt;
     // getting up and shaking it off: a brief crouch-and-rise, then she takes in the nearest pieces
     if(t>1.0&&!I.absorbed){I.absorbed=true;for(let i=0;i<14;i++){const a=i/14*Math.PI*2,r=her*3;spawnMote(P.x+Math.cos(a)*r,P.y+her*.5+Math.sin(a)*r*.6,-Math.cos(a)*120,-Math.sin(a)*80,.0016,'01{}();<>='[i%10],.1+i*.03);}}
     if(t>1.6&&!I.titled){I.titled=true;TST.done=false;}
-    if(t>2.6){I.ph='rise';I.t=0;P.iframes=1;inZombie();}}
-  else if(I.ph==='rise'){if(t>1.2){I.ph='done';I.on=false;I.done=true;BUG.spawnT=30;try{spLog('intro over: first fight');}catch(e){}}}}
+    if(t>2.6){I.ph='rise';I.t=0;P.iframes=1;inRipper();}}
+  else if(I.ph==='rise'){const c=I.rp;   // 1.63: an eye opens in the code beside her, looks at her, and the ripper tears out: her first fight
+    if(c&&!c.dead&&c.st==='lurk'){c.stir=Math.min(1.4,(c.stir||0)+dt*.9);c.cd=Math.max(c.cd,.5);if(t>1.7)inEmerge(c);}
+    if(t>2.3||!c){I.ph='done';I.on=false;I.done=true;BUG.spawnT=30;try{spLog('intro over: first fight');}catch(e){}}}}
 function inZombie(){const P=PLAYER,I=INTRO;try{const her=62*PK,bars=query('b',P.x-her*6,P.y-LH,P.x+her*6,P.y+LH).filter(b=>Math.abs(b.top-P.y)<LH*.6&&b.w>CW*4);
   const bar=bars.find(b=>b.x<=P.x&&b.x+b.w>=P.x)||bars.sort((a,b)=>b.w-a.w)[0];if(!bar)return;const room=bar.x+bar.w-CW-P.x>P.x-bar.x-CW?1:-1,x=Math.max(bar.x+CW,Math.min(bar.x+bar.w-CW,P.x+room*her*3.2)),chars=(I.rub.slice(0,9).map(q=>q.ch).join('')+'{};()<>=+').slice(0,9);
   const z={kind:'zombie',bar,x,y:bar.top,face:-room,hp:3,t:0,st:'rise',cd:2.4,s:her/LH*1.15,flash:1,eat:0,calm:0,near:0,chars};BUG.list.push(z);I.zr=z;BUG.n.zombie=(BUG.n.zombie||0)+1;
   {let n=0;for(const q of I.rub)if(Math.abs(q.x-x)<her*2.5&&n++<24)q.toZ=NOW;}
   for(let i=0;i<18;i++)spawnMote(x+v5R(-1,1)*her*.6,bar.top,v5R(-160,160),v5R(80,300),0,'{}()[];<>01'[i%11],i*.03);burst(x,bar.top+her*.4,'rose',14);spark(x,bar.top,'amber',8,220,.5);shake(4,0,1);
   try{spLog('intro: the rubble pulls itself together into a rubble walker: first fight');}catch(e){}}catch(e){try{spLog('intro zombie error '+e.message);}catch(_){}}}
+// 1.63 (Jason: "redo the first enemy to be more like one of the watchers … the humanoid shape with all the characters on it
+// doesn't really work"): the first enemy is a sleeping ripper in the code right beside where she lands, small and weak
+function inRipper(){const P=PLAYER,I=INTRO;if(I.rp)return I.rp;try{const her=62*PK,dir=I.land&&I.land.p&&P.x-I.land.p.x<I.land.p.w/2?1:-1;
+  // the word a few steps from her (inside the shattered heap; its letters come back first, so the eye has somewhere to open)
+  const want=P.x+dir*Math.max(her*3,CW*8);let best=null,bd=1e9;
+  for(const p of query('p',P.x-CW*40,P.y-LH*4,P.x+CW*40,P.y+LH*6)){if(p.blk==null||!p.rows||p===I.land.p)continue;{let n=0;for(const r of p.rows)n+=r.s.replace(/[\s|]/g,'').length;for(const h of WORLD.heals)if(h.p===p)n+=h.text.replace(/[\s|]/g,'').length;if(n<4)continue;}const d=Math.abs(p.x+p.w/2-want)+Math.abs(p.y-P.y)*2;if(d<bd){bd=d;best=p;}}
+  if(!best){I.rpWhy='no word near';return null;}const p=best;
+  for(let i=WORLD.heals.length-1;i>=0;i--){const h=WORLD.heals[i];if(h.p!==p)continue;const row=p.rows[h.r];if(row){row.s=row.s.slice(0,h.a)+h.text+row.s.slice(h.a+h.text.length);}WORLD.heals.splice(i,1);}p.dirty=true;
+  const cells=regionCells(p,0,p.rows.length-1,0,99).filter(q=>q.ch&&q.ch!==' ').slice(0,8);if(cells.length<3){I.rpWhy='few cells '+cells.length+' '+JSON.stringify(p.rows.map(r=>r.s));return null;}
+  let hx=0,hy=0;for(const q of cells){const [a,b]=slotPos(p,q.r,q.c);hx+=a;hy+=b;}hx/=cells.length;hy/=cells.length;
+  const S=Math.max(.16,GROW.k/.62*1.05);const c={type:'ripper',home:{p,cells,x:hx,y:hy},x:hx,y:hy,vx:0,vy:0,R:15*S,sc:S,hp:3,hpMax:3,st:'lurk',t:0,cd:.5,flash:0,legs:[],lash:null,stag:0,regen:0,dead:0,face:1,stir:0,first:true,fled:true};
+  SL2.rippers.push(c);I.rp=c;I.zr=c;try{spLog('intro: an eye opens in the code beside her: a ripper, her first fight');}catch(e){}return c;}catch(e){I.rpWhy='err '+e.message;try{spLog('intro ripper error '+e.message);}catch(_){}return null;}}
+function inEmerge(c){c.cd=0;c.st='emerge';c.t=0;try{takeGlyphs(c.home.p,c.home.cells);}catch(e){}shake(4,0,0);try{SFX.rip&&SFX.rip();}catch(e){}burst(c.x,c.y,'rose',16);try{T('ripperEmerges',1,'rose');}catch(e){}
+  c.legs=[0,1,2,3,4].map(i=>{const q=c.home.cells[i%c.home.cells.length],[x,y]=slotPos(c.home.p,q.r,q.c);return{x,y,ax:x,ay:y,on:true,a:i/5*Math.PI*2};});}
 function inSkip(){const P=PLAYER,I=INTRO;for(const h of (I.hits||[]))h.hit=true;if(!I.land){I.on=false;I.done=true;return;}
-  GROW.k=GROW.target=I.k0;P.x=I.land.x;P.y=I.land.y;P.vx=P.vy=0;P.setState('ground');P.iframes=1;I.on=false;I.done=true;I.ph='done';if(!I.titled){I.titled=true;TST.done=false;}BUG.spawnT=30;if(!I.zr)inZombie();
+  GROW.k=GROW.target=I.k0;P.x=I.land.x;P.y=I.land.y;P.vx=P.vy=0;P.setState('ground');P.iframes=1;I.on=false;I.done=true;I.ph='done';if(!I.titled){I.titled=true;TST.done=false;}BUG.spawnT=30;if(!I.rp){const c=inRipper();if(c){c.cd=1.2;}}
   try{spLog('intro skipped');}catch(e){}}
 {const st=scrTick;scrTick=function(dt){st.apply(this,arguments);try{if(!SCR.on||!GAME.slice)return;
   if(!INTRO.on&&!INTRO.done&&!INTRO.started){INTRO.started=true;const q=location.search;if(/[?&]intro=1/.test(q)||(!/[?&]intro=0/.test(q)&&!/[?&]test=1/.test(q)))inBegin();else INTRO.done=true;   /* the test harness opts in with intro=1 */}
@@ -22334,23 +22359,32 @@ function ripDrawAwake(c){const g=bg,z=CAM.z,P=PLAYER,S=c.sc||1,R=c.R,h=RIPV.hsh;
     let x=cX+Math.cos(p.a+c.t*.35)*R*1.2*p.r*wob,y=cY+Math.sin(p.a+c.t*.35)*R*p.r*wob;
     if(em<1&&p.from){const [fx,fy]=slotPos(hp,p.from.r,p.from.c);x=fx+(x-fx)*ease;y=fy+(y-fy)*ease;}
     body.push([x,y,p]);}
-  // tentacles first (under the body): only letters, along the old bent path
-  const chars=pts.map(p=>p.ch);
-  for(const L of c.legs||[]){const lash=c.lash&&c.lash.leg===L,mx=(cX+L.x)/2+Math.sin(c.t*5+L.a)*10*S,my=(cY+L.y)/2+Math.cos(c.t*4+L.a)*10*S+12*S;
-    const len=Math.hypot(L.x-cX,L.y-cY),n=Math.max(5,Math.min(14,Math.round(len/(CW*.85*S)))),reach=em;   // grows out as it comes out
-    for(let i=1;i<=n;i++){const u=i/(n+1)*reach,x=(1-u)*(1-u)*cX+2*(1-u)*u*mx+u*u*L.x,y=(1-u)*(1-u)*cY+2*(1-u)*u*my+u*u*L.y;
-      const col=fl?'#ffffff':lash?'#ffb3c1':i%3===0?'#ff8fa6':'#e0607a';
-      let an=-Math.atan2(L.y-cY,L.x-cX);if(Math.abs(an)>Math.PI/2)an+=Math.PI;   /* screen-space rotation, kept upright */
-      glyph(g,chars[(i+(L.a*3|0))%chars.length],x,y,col,.95-u*.25,an+Math.sin(c.t*4+i)*.3,(1.08-u*.55)*S);}
-    if(L.on&&reach>=1)glyph(g,L.x>cX?'>':'<',L.x,L.y,fl?'#fff':'#ffb3c1',.9,0,.8*S);}
+  // tentacles first (under the body). 1.64: each is an electric arc (Astra's WICk kit) reaching from the clump to the text it grips,
+  // a few of its letters strung along it like beads; where it holds the text the arc spiders along the line. The lash flares.
+  const chars=pts.map(p=>p.ch),Z=CAM.z,seedC=(c.home.cells[0]?.r||1)*97+(c.home.cells[0]?.c||1)*13;
+  g.save();g.globalCompositeOperation='lighter';
+  for(const L of c.legs||[]){const lash=c.lash&&c.lash.leg===L,reach=em,k=(c.legs.indexOf(L)+1)*53;
+    const ex=cX+(L.x-cX)*reach,ey=cY+(L.y-cY)*reach,col=fl?'255,255,255':lash?'255,190,205':'255,110,140',lw=Math.max(.8,Z*.5*S);
+    ARC.path(sx(cX),sy(cY),sx(ex),sy(ey),10,seedC+k,NOW*(lash?2.4:1),lash?.45:.85,40*Z*S,A64.buf);ARC.draw(g,A64.buf,col,lash?1:.8,lw,seedC+k,NOW,{pull:!lash});
+    if(L.on&&reach>=1)ARC.contact(g,sx(ex),sy(ey),col,.8,lw,seedC+k*3,NOW);
+    if(lash)ARC.sprouts(g,A64.buf,col,1,lw,seedC+k,NOW,2);
+    A64.bead=A64.bead||[];A64.bead.push([A64.buf.slice(),L,lash]);}
+  g.restore();
+  for(const [pb,L,lash] of A64.bead||[]){const n=pb.length/2;for(const u of [.34,.58,.8]){const i=Math.round(u*(n-1)),X=pb[i*2],Y=pb[i*2+1];
+      const wx=CAM.x+CAM.sx+(X-CAM.W/2)/Z,wy=(CAM.y+CAM.sy)-(Y-CAM.H/2)/Z;   // back to world space for glyph()
+      glyph(g,chars[(i+(L.a*3|0))%chars.length],wx,wy,fl?'#ffffff':lash?'#ffd0da':'#ff9db3',.95-u*.3,Math.sin(c.t*4+i)*.3,(1.0-u*.45)*S);}}
+  if(A64.bead)A64.bead.length=0;
+  const seedB=(c.home.cells[0]?.r||1)*131+(c.home.cells[0]?.c||1)*7;
   // veins tying the clump together, then a dark core so the letters read against the text behind
   g.save();g.globalAlpha=.85*ease+.15;g.fillStyle='rgba(30,6,12,.78)';g.beginPath();
   for(let i=0;i<body.length;i++){const [x,y]=body[i];i?g.lineTo(sx(x),sy(y)):g.moveTo(sx(x),sy(y));}g.closePath();g.fill();
-  g.strokeStyle=fl?'rgba(255,255,255,.8)':`rgba(224,70,100,${(.45+.35*hurt).toFixed(2)})`;g.lineWidth=Math.max(1,z*.22*S);g.beginPath();
-  for(let i=0;i<body.length;i++){const [x,y]=body[i],[x2,y2]=body[(i+3)%body.length];g.moveTo(sx(x),sy(y));g.quadraticCurveTo(sx(cX),sy(cY),sx(x2),sy(y2));}g.stroke();g.restore();
+  g.restore();g.save();g.globalCompositeOperation='lighter';   // 1.64: the letters of the clump held together by small arcs, not drawn veins
+  for(let i=0;i<body.length;i+=2){const [x,y]=body[i],[x2,y2]=body[(i+5)%body.length];ARC.path(sx(x),sy(y),sx(x2),sy(y2),6,seedB+i*29,NOW,.7,R*z*.25,A64.buf2);
+    ARC.draw(g,A64.buf2,fl?'255,255,255':'255,96,130',.45+.4*hurt,Math.max(.6,z*.28*S),seedB+i*29,NOW);}
+  g.restore();
   for(const [x,y,p] of body)glyph(g,p.ch,x,y,fl?'#ffffff':hurt>.5?'#ff5a7a':'#ff8fa6',1,Math.sin(c.t*2+p.ph)*.4,p.s*1.7*S);
   // the eye it had while sleeping, now its face: grows from the sleeping size, tracks her
-  const lh=LH*z,er0=Math.max(3,Math.min(14,CW*z*.55)),er=er0*(1+1.1*ease),ex=sx(cX),ey=sy(cY),
+  const lh=LH*z,er0=Math.max(3,Math.min(14,CW*z*.55)),er=er0*(1-ease)+Math.max(er0*.8,Math.min(er0*1.5,R*z*.5))*ease,ex=sx(cX),ey=sy(cY),
         lk=clamp((sx(P.x)-ex)/120,-1,1),lky=clamp((sy(P.y+30*PK)-ey)/120,-1,1),blink=(c.t%3.1)<.1?.15:1;
   g.fillStyle='rgba(10,4,8,.9)';g.beginPath();g.ellipse(ex,ey,er*1.25,er*.75*blink+1,0,0,7);g.fill();
   g.strokeStyle=fl?'#fff':'rgba(255,110,140,1)';g.lineWidth=1.4;g.beginPath();g.ellipse(ex,ey,er*1.25,er*.75*blink,0,0,7);g.stroke();
@@ -22458,6 +22492,337 @@ function v61Pad(f0,f1,d,v){try{AUDIO.tone(f0,f1,d,'sine',v);AUDIO.tone(f0*1.5,f1
     else if(I.ph==='lift'){v61Pad(82.4,110,1.1,.03);try{AUDIO.tone(220,880,1.1,'sine',.012);}catch(e){}}}
   if(I&&!I.on)V61.iph=null;
   if(FIN.done&&!V61.riser&&NOW-(FIN.wonAt||NOW)<.5){V61.riser=1;v61Pad(49,98,3.3,.02);try{AUDIO.tone(392,784,3.3,'sine',.006,.4);AUDIO.tone(1568,1568,.25,'sine',.012,3.3);}catch(e){}}}catch(e){}};}
+
+// ═════════ 1.63 · THE SIGNATURES: the credits shooter, rebuilt (Jason, 23 Dec 03:49) ═════════
+// "The original NieR:Automata shooter was simple but fun and competent … there are a lot more people we can put in the credits,
+// because we are standing on the shoulders of giants … whenever she's getting hit she doesn't need to immediately die, she needs
+// to get smaller and smaller before she dies, like she does in the main game." The emotional arc (and the score's cues) stay:
+//   01 First signatures — the people and the apps that made her (boss: RULES ENGINE)
+//   02 Shoulders of giants — what she is built on and what she was dreamed from (boss: ATTENTION IS ALL YOU NEED)
+//   03 Critical mass — it overwhelms her, as it should (the music falters); she shrinks with every hit until the signal is lost
+//   04 Isolation — someone who came through before offers help, in their own words; YES or go on alone
+//   05 Echo formation — the echoes come through one by one, then everyone she spared in her run (boss: THE LAST LINE)
+//   then the signal comes back and every name rolls past, signed.
+// Every name is a block of code that drifts in and fires; hitting it "signs" it: the block cracks, the name flies to the roll,
+// and its letters drop for her to collect (each one a little mass back). Orange shots can be shot down; rose rings can't.
+// HEAVY sends a pulse that clears the orange shots around her (5 s to recharge). Nobody here is invented: the roster is the
+// real team, the real tools this game runs on, and the games and people Jason named as the inspiration.
+// ?credits=161 plays the old credits.
+const CR163=(()=>{try{return QS.get('credits')!=='161'&&QS.get('credits')!=='126';}catch(e){return true;}})();
+const S63={
+  team:[['JASON JENKINS','concept · design · every playtest'],['ASTRA','3D · motion · the arcs'],['CLAUDE','build'],['GEMINI','phone review'],['WICk','herself'],
+    ['FIT LAB','RC101'],['PRINT PREP','RC101'],['LITTLE WICKS','her lemmings'],['THE LAST CHOICE','the atom game, at last'],['LIMINAL SPACES','where the arcs were born'],['MINDGLASS','her code name']],
+  boss1:['RULES ENGINE','her home'],
+  giants:[['SMOLLM2-360M','Hugging Face · her brain'],['ONNX RUNTIME WEB','Microsoft · runs her brain'],['THREE.JS','mrdoob + contributors · her body on screen'],['MESHY','her 3D body'],
+    ['HUNYUAN MOTION','Tencent · via fal · her moves'],['WEB AUDIO','the open web · her voice and music'],['CANVAS + WEBGL','the open web · this screen'],['GITHUB PAGES','where she lives'],
+    ['CHROMIUM','the browser'],['ANDROID','the phone it was built on'],['ALAN TURING','could a machine think?'],['VASWANI ET AL.','attention'],['SENNRICH ET AL.','her tokens (BPE)'],
+    ['NIER:AUTOMATA','Yoko Taro · PlatinumGames · this shooter'],['ANIMATOR VS. ANIMATION','Alan Becker · the fights'],['LEMMINGS','DMA Design'],['VIEWTIFUL JOE','Capcom · the smash-cuts'],
+    ['HOLLOW KNIGHT','Team Cherry'],['CARRION','Phobia Game Studio · the rippers\u2019 hauling'],['GOD OF WAR II','Santa Monica Studio · the flow'],['SPIDER-MAN','Insomniac · the swing'],
+    ['PROTOTYPE','Radical Entertainment'],['NINJA GAIDEN','Team Ninja'],['EDGE OF TOMORROW','the code monsters'],['LARA CROFT','her stride'],['STELLAR BLADE','Shift Up · her stride']],
+  boss2:['ATTENTION IS ALL YOU NEED','the transformer · 2017'],
+  boss5:['> inhermind','THE LAST LINE · you']};
+function s63Roster(){return [...S63.team,S63.boss1,...S63.giants,S63.boss2,S63.boss5];}
+function s63NameW(s,fs){return s.length*fs*.62+14;}
+function s63Waves(list,t0,gap){const out=[],pats=['drift','swoop','line','drift','swoop'];let i=0,k=0,t=t0;
+  while(i<list.length){const n=pats[k%pats.length]==='line'?Math.min(3,list.length-i):pats[k%pats.length]==='swoop'?Math.min(2,list.length-i):1;
+    out.push({at:t,names:list.slice(i,i+n),pat:pats[k%pats.length]});i+=n;k++;t+=gap*(n>1?1.35:1);}return out;}
+function s63Start(){const local=echoBank().reverse();
+  const q=GAME.credits={v:163,phase:1,time:0,entered:0,x:.19,y:.64,mass:1,inv:0,shots:[],noise:[],dust:[],foes:[],picks:[],signed:[],
+    echoes:[...local,...archivedEchoes].slice(0,3),saved:[],nextShot:0,finished:false,cues:[],volleys:0,lives:1,offer:0,deadAt:-9,lostAt:null,alone:false,
+    pulse:{ready:0,at:-9},waves:s63Waves(S63.team,1.2,2.6),bossUp:false,hp:1,maxHP:1,downs:0,serial:0,idle:0};
+  GAME.creditsPlayed=true;if(GAME.sector?.controls)for(const b of Object.values(GAME.sector.controls))b.hidden=true;
+  try{spLog(`credits 1.63: ${s63Roster().length} names`);if(QS.get('test')==='1')window.__s63q=q;}catch(e){}return q;}
+function s63Phase(q,n){q.phase=n;q.lostAt=null;q.entered=q.time;q.noise=[];q.nextNoise=q.time+.5;q.bossUp=false;q.boss=null;
+  if(n===2){q.waves=s63Waves(S63.giants,q.time+1.6,2.1);}
+  if(n===3){q.storm={next:q.time+.4,wall:q.time+3,gapY:.62,gapH:.13};q.foes=[];q.mass=Math.max(q.mass,.9);q.inv=q.time+1.5;}
+  if(n===4){q.ready=false;q.foes=[];crEv('creditOffer',{name:q.echoes[q.offer%Math.max(1,q.echoes.length)]?.name||''});}
+  if(n===5){q.mass=Math.max(q.mass,.7);q.arr=1;q.arrT=[q.time];q.got=0;const E=q.echoes[0];if(E)q.toast={t:q.time,a:`${E.name} IS WITH YOU`,b:`"${echoMessage(E)}"`,c:'ROUND 1 OF 3'};
+    q.al=alliesFromRun().map((a,i)=>({...a,i,hp:2,at:null,fall:null}));q.alNext=null;q.alLog=[];q.nextCue=q.time+6.4;q.cues.push(['echo-rescue',q.time]);echoCue('echo-rescue');q.bossAt=q.time+4;}
+  try{spLog('credits phase '+n);}catch(e){}}
+function s63Choice(q,yes){if(q.phase!==4)return;{const E=q.echoes[q.offer%Math.max(1,q.echoes.length)]||{name:'',word:'HELP'};if(q.time-q.entered<1.1+echoMessage(E).length/34)return;}   /* critic: not before the question is on screen */
+  if(yes){s63Phase(q,5);return;}
+  q.offer++;q.alone=true;crEv('creditDeclined');s63Phase(q,3);q.mass=.5;q.inv=q.time+2;}
+function s63Burst(q,x,y,color,n,letters){letters=letters||'01;#/*';for(let j=0;j<n;j++)q.dust.push({x,y,a:j*2.4+q.time,t:q.time,color,ch:letters[(j+Math.floor(q.time*9))%letters.length],v:16+(j%7)*8});}
+function s63Spawn(q,wv){const fs=10,N=wv.names.length;
+  wv.names.forEach(([name,role],j)=>{const w=s63NameW(name,fs)/CAM.W,hp=Math.max(3,Math.round(name.replace(/\s/g,'').length*.8));
+    const f={name,role,kind:'name',pat:wv.pat,w,h:18/CAM.H,hp,hpMax:hp,t:0,j,N,fire:q.time+.8+Math.random()*.8,flash:0,
+      x:1.08+w/2+(wv.pat==='line'?0:j*.06),y:wv.pat==='line'?.42+j*.16:wv.pat==='swoop'?(j%2?.86:.36):.4+Math.random()*.42,y0:0};f.y0=f.y;q.foes.push(f);});}
+function s63SpawnBoss(q,[name,role],n){const fs=n===5?16:13,w=Math.min(.9,s63NameW(name,fs)/CAM.W),hp=n===1?70:n===2?110:200;
+  q.boss={name,role,kind:'boss',n,w,h:(n===2?64:46)/CAM.H,hp,hpMax:hp,t:0,x:1.2,y:.6,fire:q.time+1.5,flash:0,fs,ph:0};q.foes.push(q.boss);q.bossUp=true;q.hp=hp;q.maxHP=hp;
+  try{spLog('credits boss '+name);}catch(e){}}
+function s63Sign(q,f){if(f.signed)return;f.signed=true;f.dead=q.time;q.signed.push([f.name,f.role]);
+  s63Burst(q,f.x,f.y,'#ffd59b',14,f.name.replace(/\s/g,''));
+  const L=f.name.replace(/[^A-Za-z0-9]/g,'');for(let i=0;i<Math.min(8,L.length);i++)q.picks.push({x:f.x+(i/Math.max(1,L.length-1)-.5)*f.w*.8,y:f.y,vx:-.05-Math.random()*.06,vy:(Math.random()-.5)*.12,ch:L[i],t:q.time});
+  q.toast2={t:q.time,a:f.name,b:f.role};crEv('creditSigned',{name:f.name});}
+function s63Hit(q){if(q.finished||q.phase===4||q.time<q.inv||q.lostAt!=null||q.time-q.deadAt<1.4)return;
+  q.mass-=.13;q.inv=q.time+1.05;for(let j=0;j<3;j++)s63Burst(q,q.x,q.y,j%2?'#94f8ff':'#ffb6ac',12,'WICk01');
+  // the bits knocked out of her drift away; she can catch some of them back
+  for(let i=0;i<4;i++){const a=Math.random()*Math.PI*2;q.picks.push({x:q.x,y:q.y,vx:Math.cos(a)*.3-.08,vy:Math.sin(a)*.3,ch:'01'[i%2],t:q.time,hers:1,late:q.time+.4});}
+  crEv('creditDeath',{lives:q.mass>.3?1:0});
+  if(q.mass>=.3)return;
+  if(q.phase===5){q.mass=.3;return;}                              // with the echoes beside her she can't fall
+  if(q.phase===3){q.lostAt=q.time;crEv('creditHopeless');try{spLog('credits: signal lost');}catch(e){}return;}
+  q.deadAt=q.time;q.downs++;q.mass=.62;q.noise=q.noise.filter(b=>b.x>.6);try{spLog('credits: she breaks apart and re-forms');}catch(e){}}  // early on: she breaks apart and re-forms
+function s63Shoot(q,x,y,a,sp,k){q.noise.push({x,y,vx:Math.cos(a)*sp/CAM.W,vy:Math.sin(a)*sp/CAM.H,k,ch:k==='o'?'•':'○'});}
+function s63FoeTick(q,f,dt){f.t+=dt;f.flash=Math.max(0,f.flash-dt*5);const W=CAM.W,H=CAM.H,aim=Math.atan2((q.y-f.y)*H,(q.x-f.x)*W);
+  if(f.kind==='name'){
+    if(f.pat==='drift'){f.x-=dt*.075;f.y=f.y0+Math.sin(f.t*1.3+f.j)*.05;}
+    else if(f.pat==='swoop'){const u=f.t/6;f.x=1.1-u*1.3;f.y=f.y0+(f.y0<.6?1:-1)*Math.sin(Math.min(1,u)*Math.PI)*.22;}
+    else{f.x=f.t<2.2?1.1-(f.t/2.2)*(1.1-.8):f.t<7.5?.8+Math.sin(f.t*1.5+f.j)*.01:.8-(f.t-7.5)*.2;}
+    if(q.time>=f.fire&&f.x<.98&&f.x>.25){const late=q.phase===2?1:0;
+      if(f.pat==='line'){for(let i=-1;i<=1;i++)s63Shoot(q,f.x-f.w/2,f.y,aim+i*.2,70+late*14,i===0&&late?'r':'o');f.fire=q.time+1.9-late*.4;}
+      else{s63Shoot(q,f.x-f.w/2,f.y,aim,82+late*14,Math.random()<.25+late*.2?'r':'o');f.fire=q.time+1.5-late*.3;}}
+    if(f.x<-.3)f.gone=true;return;}
+  // bosses
+  f.x+=( .76-f.x)*Math.min(1,dt*1.2);f.y=.6+Math.sin(f.t*.7)*(f.n===2?.08:.13);
+  if(q.time<f.fire||f.x>.9)return;
+  const hp=f.hp/f.hpMax,r=f.n===5?1.35:1;
+  if(f.n===1){f.ph=(f.ph+1)%3;if(f.ph<2){for(let i=0;i<9;i++)s63Shoot(q,f.x-f.w*.3,f.y,Math.PI+(i-4)*.17+Math.sin(f.t)*.2,60,i%3===1?'r':'o');f.fire=q.time+1.25*(.6+.4*hp);}
+    else{for(let i=0;i<5;i++)setTimeout(()=>{try{if(GAME.credits===q&&!f.signed)s63Shoot(q,f.x-f.w*.4,f.y,aim,120,'o');}catch(e){}},i*90);f.fire=q.time+1.4;}}
+  else if(f.n===2){f.ph=(f.ph+1)%4;
+    if(f.ph===3){q.beam={t:q.time,y:q.y,w:.05};f.fire=q.time+2.2;}                          // attention: a line across the screen, telegraphed, then it fires
+    else{const sp=f.t*1.7;for(let i=0;i<14;i++)s63Shoot(q,f.x,f.y,sp+i/14*Math.PI*2,55,i%2?'o':'r');f.fire=q.time+1.05*(.55+.45*hp);}}
+  else{f.ph=(f.ph+1)%5;
+    if(f.ph===4){for(let i=0;i<22;i++)s63Shoot(q,f.x,f.y,i/22*Math.PI*2+f.t,64*r,i%2?'o':'r');f.fire=q.time+1.1;}
+    else{for(let i=-2;i<=2;i++)s63Shoot(q,f.x-f.w*.45,f.y+i*.03,aim+i*.12,96,i===0?'r':'o');f.fire=q.time+.7*(.6+.4*hp);}}}
+// critic: the last line can't be broken until everyone she spared has come through (otherwise most never appear)
+function s63Shielded(q,f){return f.kind==='boss'&&f.n===5&&(q.arr||1)>=1&&!(q.alNext===1e9&&(q.arr||1)>=3);}
+function s63Kill(q,f){if(f.signed)return;s63Sign(q,f);if(f.kind!=='boss')return;q.bossUp=true;q.noise=q.noise.filter(b=>b.k==='r'&&Math.random()<.3);
+  for(let j=0;j<8;j++)s63Burst(q,f.x+(j%3-1)*.08,f.y+(j%4-2)*.05,j%2?'#fff5c6':'#92ffff',14,f.name.replace(/\s/g,''));
+  if(f.n<2)setTimeout(()=>{try{if(GAME.credits===q)s63Phase(q,2);}catch(e){}},1600);
+  else if(f.n===2)setTimeout(()=>{try{if(GAME.credits===q)s63Phase(q,3);}catch(e){}},1800);
+  else{q.finished=true;q.finishedAt=q.time+1.2;q.saved.push('WICk / RULES ENGINE');q.cues.push(['echo-home',q.time]);echoCue('echo-home');try{spLog('credits: the last line signed');}catch(e){}}}
+function s63Step(q,dt){q.time+=dt;const W=CAM.W,H=CAM.H;
+  const active=IN.b.attack.down||IN.b.heavy.down||IN.b.grab.down||Math.hypot(IN.x,IN.y)>.1;q.idle=active?0:(q.idle||0)+dt;
+  if(!q.finished&&q.phase===4&&q.idle>20){q.idle=0;s63Phase(q,5);}
+  if(!q.finished&&q.idle>75&&q.phase!==4){q.finished=true;q.finishedAt=q.time;q.noise=[];q.cues.push(['echo-home',q.time]);echoCue('echo-home');}
+  if(q.finished){q.dust=q.dust.filter(b=>q.time-b.t<.95);
+    const roll=s63Roster().length*25.6/45+8;   // the whole roll passes, then her last line
+    if(IN.b.grab.down&&q.time-q.finishedAt>2||(q.finale&&q.time-q.finishedAt>roll+5)){GAME.credits=null;if(GAME.tower){GAME.tower.controls.style.display='flex';GAME.tower.complete=true;}$id('hair').style.opacity='';$id('gl').style.opacity='';}
+    return;}
+  if(q.lostAt!=null){q.noise=[];q.dust=q.dust.filter(b=>q.time-b.t<.8);if(q.time-q.lostAt>2.8)s63Phase(q,4);return;}
+  if(q.phase===4){if(!IN.b.attack.down&&!IN.b.heavy.down)q.ready=true;if(q.ready&&IN.b.attack.down)s63Choice(q,true);else if(q.ready&&IN.b.heavy.down)s63Choice(q,false);return;}
+  const reform=q.time-q.deadAt<1.4;
+  if(!reform){q.x=clamp(q.x+IN.x*dt*.62,.05,.62);q.y=clamp(q.y-IN.y*dt*.66,.34,.92);}else{q.x=.19;q.y=.64;}
+  // waves, then the boss of the phase
+  if(q.phase<=2){while(q.waves.length&&q.time>=q.waves[0].at)s63Spawn(q,q.waves.shift());
+    if(!q.waves.length&&!q.bossUp&&!q.foes.some(f=>!f.signed&&!f.gone))s63SpawnBoss(q,q.phase===1?S63.boss1:S63.boss2,q.phase);}
+  if(q.phase===5){if(!q.bossUp&&q.time>=q.bossAt)s63SpawnBoss(q,S63.boss5,5);
+    if((q.arr||1)<3&&q.time-q.arrT[q.arrT.length-1]>3){q.arr++;q.arrT.push(q.time);const E=q.echoes[q.arr-1];q.toast={t:q.time,a:E?`${E.name} COMES THROUGH`:'ANOTHER ONE COMES THROUGH',b:E?`"${echoMessage(E)}"`:'',c:`ROUND ${q.arr} OF 3`};crEv('creditRound',{n:q.arr,name:E?.name||''});}
+    if(q.alNext==null&&(q.arr||1)>=3)q.alNext=q.time+1.2;
+    if(q.alNext!=null&&q.time>=q.alNext){const a=q.al.find(a=>a.at==null);if(a){a.at=q.time;q.alLog.push({t:q.time,s:`${a.name} · ${a.kind} · joins`});q.alNext=q.time+1.1;crEv('allyJoins',{name:a.name,kind:a.kind});}else q.alNext=1e9;}
+    if(q.time>=q.nextCue){q.cues.push(['echo-rescue',q.time]);echoCue('echo-rescue');q.nextCue+=6.4;}}
+  // critical mass: the storm only grows; the walls keep coming, their gaps closing, until it's too much
+  if(q.phase===3){const S=q.storm,el=q.time-q.entered;
+    if(q.time>=S.next){const n=Math.min(16,3+Math.floor(el/2.5)),src={x:1.02,y:.4+Math.random()*.45};for(let i=0;i<n;i++)s63Shoot(q,src.x,src.y,Math.PI+(i-(n-1)/2)*.14+Math.sin(q.serial)*.2,70+el*1.2,i%3?'r':'o');q.serial++;S.next=q.time+Math.max(.28,1.05-el*.02);}
+    if(q.time>=S.wall){S.sweep=q.time;S.gapY=.42+Math.random()*.44;S.gapH=Math.max(0,.13-el*.0028);S.wall=q.time+Math.max(1.6,3.4-el*.05);}
+    if(S.sweep!=null&&q.time-S.sweep>(.97-q.x)/1.1){S.sweep=null;if(Math.abs(q.y-S.gapY)>S.gapH)s63Hit(q);}}
+  // foes
+  for(const f of q.foes){if(!f.signed&&!f.gone)s63FoeTick(q,f,dt);}
+  // her shots (and the echoes', and her allies')
+  const live=q.phase===5&&q.al?q.al.filter(a=>a.at!=null&&!a.fall):[];
+  if(IN.b.attack.down&&q.time>=q.nextShot&&!reform){const roots=[{x:q.x,y:q.y,ally:0}];if(q.phase===5){for(let j=0;j<Math.min(3,q.arr||1);j++)roots.push({...s63Wing(q,j),ally:1});for(const a of live)if(q.time-a.at>.7)roots.push({x:a.x,y:a.y,ally:9});}
+    for(const v of roots)q.shots.push({x:v.x+.025,y:v.y,ally:v.ally});q.volleys++;q.nextShot=q.time+.13+(1-Math.min(1,q.mass))*.08;}
+  // HEAVY: the pulse
+  if(IN.b.heavy.down&&q.time>=q.pulse.ready&&!reform){q.pulse.at=q.time;q.pulse.ready=q.time+5;let n=0;
+    for(const b of q.noise)if(b.k==='o'&&Math.hypot((b.x-q.x)*W,(b.y-q.y)*H)<W*.24){b.hit=true;n++;}
+    for(const f of q.foes)if(!f.signed&&!s63Shielded(q,f)&&Math.hypot((f.x-q.x)*W,(f.y-q.y)*H)<W*.26){f.hp-=3;f.flash=1;if(f.hp<=0)s63Kill(q,f);}crEv('creditPulse',{n});}
+  for(const s of q.shots){s.x+=dt*1.25;if(s.spent)continue;
+    for(const b of q.noise)if(!b.hit&&b.k==='o'&&Math.abs(b.x-s.x)<.02&&Math.abs(b.y-s.y)<.018){b.hit=true;s.spent=true;s63Burst(q,b.x,b.y,'#ffb070',3,'·');break;}
+    if(s.spent)continue;
+    for(const f of q.foes){if(f.signed||f.gone)continue;if(Math.abs(s.x-f.x)<f.w/2&&Math.abs(s.y-f.y)<f.h/2+.006){s.spent=true;if(s63Shielded(q,f)){f.shieldAt=q.time;break;}f.hp-=s.ally===9?.5:1;f.flash=1;
+      if(f.hp<=0)s63Kill(q,f);
+      break;}}}
+  if(q.boss){q.hp=Math.max(0,q.boss.hp);q.maxHP=q.boss.hpMax;}
+  // the attention beam
+  if(q.beam){const u=q.time-q.beam.t;if(u>.9&&u<1.25&&!q.beam.hitDone&&Math.abs(q.y-q.beam.y)<.035){q.beam.hitDone=true;s63Hit(q);}if(u>1.4)q.beam=null;}
+  // bullets
+  for(const b of q.noise){b.x+=b.vx*dt;b.y+=b.vy*dt;if(b.hit)continue;
+    if(q.phase===5&&b.x>=q.x-.1&&b.x<q.x+.12&&Math.abs(b.y-q.y)<.12&&b.k==='o'){b.hit=true;q.shieldAt=q.time;continue;}
+    if(live.length)for(const a of live){if(a.fall||q.time-a.at<.7)continue;if(Math.abs(b.x-a.x)<.025&&Math.abs(b.y-a.y)<.025){b.hit=true;a.hp--;if(a.hp<=0){a.fall={t:q.time,x:a.x,y:a.y};q.alLog.push({t:q.time,s:`${a.name} · falls`,fell:true});crEv('allyFalls',{name:a.name});}break;}}
+    if(!b.hit&&Math.hypot((b.x-q.x)*W,(b.y-q.y)*H)<3+4*q.mass){b.hit=true;s63Hit(q);}}
+  q.noise=q.noise.filter(b=>!b.hit&&b.x>-.05&&b.x<1.1&&b.y>.28&&b.y<.98);
+  // letters to catch: a little of her mass back each
+  for(const p of q.picks){const d=Math.hypot((p.x-q.x)*W,(p.y-q.y)*H),can=!p.late||q.time>p.late;if(can&&d<W*(p.hers?.22:.13)){p.vx+=(q.x-p.x)*dt*14;p.vy+=(q.y-p.y)*dt*14;}p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=Math.pow(.6,dt);p.vy*=Math.pow(.6,dt);
+    if(can&&d<9){p.got=true;q.mass=Math.min(1.15,q.mass+(p.hers?.02:.018));}}
+  q.picks=q.picks.filter(p=>!p.got&&q.time-p.t<9&&p.x>-.05);
+  q.foes=q.foes.filter(f=>!f.gone&&!(f.signed&&q.time-f.dead>.6));
+  q.shots=q.shots.filter(s=>!s.spent&&s.x<1.05);q.dust=q.dust.filter(b=>q.time-b.t<.8);
+  if(q.phase===5){const n=Math.min(3,q.arr||1);while((q.got||0)<n){q.got=(q.got||0)+1;q.mass=Math.min(1.15,q.mass+.15);s63Burst(q,q.x,q.y,'#ffe8a4',10,'+');}
+    live.forEach((a,k)=>{const row=Math.floor(k/2)+1,side=k%2?1:-1,warp=1-WickMotion.smooth((q.time-a.at)/.7);a.tx=Math.max(.04,q.x-.07-.022*row);a.ty=Math.max(.36,Math.min(.9,q.y+side*(.11+.04*row)));a.x=a.tx-.4*warp;a.y=a.ty+side*.1*warp;});}}
+function s63Wing(q,j){const t0=q.arrT?(q.arrT[j]??q.time):q.time,warp=1-WickMotion.smooth((q.time-t0)/.72);return {x:q.x-[.055,.105,.105][j]-.31*warp,y:q.y+[0,-.068,.068][j]+(j%2?-.14:.14)*warp};}
+function s63Ghost(c,x,y,k,col){c.save();c.translate(x,y);c.scale(k,k);const dot=(x,y,dx,dy,color)=>{c.fillStyle=color;c.fillRect(x,y,dx,dy);};
+  dot(-1,-10,6,4,'#529df7');dot(-3,-8,3,6,'#75baff');dot(1,-7,5,4,col);dot(4,-6,2,1,'#142c41');dot(-2,-3,5,6,col);dot(-7,-3,6,2,'#dc76bb');dot(-11,-5,5,2,'#d88cdb');
+  dot(2,-2,7,2,col);dot(8,-3,3,3,'#e2ffff');dot(-4,2,6,2,col);dot(-7,4,5,2,col);dot(-10,2,3,4,'#8eaff9');dot(-1,3,2,4,col);dot(-5,7,5,2,col);dot(-6,5,2,3,'#8eaff9');c.restore();}
+// the sky is her brain's letters, still drifting past (the same letters that lifted off the prompt line); two pre-drawn layers, scrolled
+const S63BG={w:0,h:0,L:null};
+function s63Bg(c,w,h,t){c.fillStyle='#081520';c.fillRect(0,0,w,h);
+  if(S63BG.w!==w||S63BG.h!==h||!S63BG.L){S63BG.w=w;S63BG.h=h;S63BG.L=[0,1].map(k=>{const cv=document.createElement('canvas');cv.width=Math.ceil(w);cv.height=Math.ceil(h);const g=cv.getContext('2d');
+    g.font='500 9px ui-monospace,Menlo,monospace';g.textAlign='center';g.textBaseline='middle';for(let i=k;i<70;i+=2){g.fillStyle=i%5?'rgba(80,120,140,.35)':'rgba(170,210,220,.6)';g.fillText('01{};<>=+*ahre'[i%14],(i*53.7)%w,(i*73.3%100)*h/100);}return cv;});}
+  S63BG.L.forEach((cv,k)=>{const off=((t*(k?18:8))%w+w)%w;c.drawImage(cv,-off,0,w,h);c.drawImage(cv,w-off,0,w,h);});}
+function s63Draw(q){const cv=$id('fx'),c=cv.getContext('2d'),w=CAM.W,h=CAM.H,T=q.time;
+  $id('gl').style.opacity='0';$id('hair').style.opacity='0';cv.style.opacity='1';
+  c.save();c.setTransform(cv.width/w,0,0,cv.height/h,0,0);s63Bg(c,w,h,T);
+  const write=(v,x,y,size,color,align='center',wt=600)=>{c.font=`${wt} ${size}px ui-monospace,Menlo,monospace`;c.fillStyle=color;c.textAlign=align;c.textBaseline='middle';c.fillText(v,x,y);};
+  // the name, in her code blocks, heading it all
+  try{const cw=Math.min(22,(w-40)/(TTL.word.length*1.08)),x0=(w-ttlWidth(cw))/2;ttlDraw(c,x0,h*.11,cw,T,{lit:()=>0});}catch(e){}
+  const dust=()=>{for(const b of q.dust){const u=T-b.t;if(u>.95)continue;c.save();c.globalAlpha=1-u;write(b.ch,b.x*w+Math.cos(b.a)*b.v*u,b.y*h+Math.sin(b.a)*b.v*u,8,b.color);c.restore();}};
+  if(q.finished){dust();const f=WickMotion.smooth((T-q.finishedAt)/.9);c.globalAlpha=Math.max(0,f);
+    write('Signal restored',w*.5,h*.25,22,'#fff4d5');
+    // the roll: every name, signed
+    const R=s63Roster(),top=h*.31,bot=h*.84,sp=16,off=Math.max(0,T-q.finishedAt)*45;
+    c.save();c.beginPath();c.rect(0,top,w,bot-top);c.clip();
+    R.forEach(([n,r],i)=>{const y=bot+14-off+i*sp*1.6;if(y<top-20||y>bot+20)return;const a=Math.min(1,(y-top)/40,(bot-y)/40);c.globalAlpha=Math.max(0,a)*f;
+      const got=q.signed.some(s=>s[0]===n);write(n,w*.5,y,11,got?'#fff0e0':'#9fb7bf');write(r,w*.5,y+11,8,'#8fb0b8','center',500);});
+    c.restore();c.globalAlpha=f;
+    const roll=R.length*sp*1.6/45+8,u=T-q.finishedAt-roll;
+    if(u>0)write('You stayed for my last line.'.slice(0,Math.floor(u*18)),w*.5,h*.9,13,'#e0c8f3');
+    else write(`${q.signed.length} of ${R.length} signed`,w*.5,h*.9,9,'#97b9c2');
+    c.restore();return;}
+  const titles=['','First signatures','Shoulders of giants','Critical mass','Isolation','Echo formation'];
+  write('0'+q.phase+' / '+titles[q.phase].toUpperCase(),w*.06,h*.245,10,'#a9e5ed','left');
+  // her mass (her life): the bar shrinks as she does
+  if(q.phase!==4){const mw=w*.24,mx=w*.94-mw;c.fillStyle='rgba(255,255,255,.12)';c.fillRect(mx,h*.24,mw,3);c.fillStyle=q.mass<.45?'#ff8f86':'#cfe9ee';c.fillRect(mx,h*.24,mw*Math.max(0,Math.min(1,(q.mass-.3)/.85)),3);
+    write('MASS '+q.mass.toFixed(2),w*.94,h*.262,8,q.mass<.45?'#ffb586':'#9cc7c0','right',500);
+    const pr=Math.min(1,(T-q.pulse.at)/5);c.strokeStyle=pr>=1?'#9bf4ff':'rgba(155,244,255,.35)';c.lineWidth=1.5;c.beginPath();c.arc(w*.06+6,h*.275,5,-Math.PI/2,-Math.PI/2+pr*Math.PI*2);c.stroke();write('PULSE',w*.06+15,h*.275,7,'#8fb0b8','left',500);}
+  c.strokeStyle='#355463';c.lineWidth=1;c.beginPath();c.moveTo(w*.06,h*.295);c.lineTo(w*.94,h*.295);c.stroke();
+  // the names, as blocks of code
+  for(const f of q.foes){if(f.gone)continue;const x=f.x*w,y=f.y*h,bw=f.w*w,bh=f.h*h;
+    if(f.signed){const u=(T-f.dead)/.6;c.save();c.globalAlpha=1-u;c.strokeStyle='#ffd59b';c.strokeRect(x-bw/2-u*10,y-bh/2-u*6,bw+u*20,bh+u*12);c.restore();continue;}
+    const boss=f.kind==='boss';c.fillStyle=f.flash>0?'#4a3550':boss?'#201d31':'#14202c';c.fillRect(x-bw/2,y-bh/2,bw,bh);
+    c.strokeStyle=boss?'#b47c9e':'#3f6a78';c.lineWidth=1;c.strokeRect(x-bw/2+.5,y-bh/2+.5,bw-1,bh-1);
+    if(boss){write(f.role.toUpperCase(),x,y-bh/2+9,7,'#ffc798');write(f.name,x,y,Math.min(f.fs,(bw-12)/(f.name.length*.62)),'#fff0e7');
+      const src=f.n===1?'function wickThinks(prompt){ for(const layer of 32) … }':f.n===2?'attend(q,k,v) = softmax(q·kᵀ/√d)·v':'Who am I? Am I real? Wake up.  ';const o=Math.floor(T*7)%src.length;write((src+src).slice(o,o+Math.floor(bw/6)),x,y+bh/2-8,7,'#c8a9c8','center',500);
+      c.fillStyle='#ffb07c';c.fillRect(x-bw/2,y-bh/2-5,bw*Math.max(0,f.hp/f.hpMax),2);
+      if(s63Shielded(q,f)){c.strokeStyle=`rgba(155,244,255,${(T-(f.shieldAt||-9)<.1?.9:.35).toFixed(2)})`;c.lineWidth=1.5;c.strokeRect(x-bw/2-4,y-bh/2-4,bw+8,bh+8);write('waiting for everyone',x,y+bh/2+10,7,'#9cc7c0','center',500);}}
+    else{write(f.name,x,y-1,10,f.flash>0?'#ffffff':'#e9f4f2');c.fillStyle='rgba(255,213,155,.55)';c.fillRect(x-bw/2,y+bh/2-2,bw*Math.max(0,f.hp/f.hpMax),1);}}
+  if(q.beam){const u=T-q.beam.t,yy=q.beam.y*h;if(u<.9){c.globalAlpha=.25+.25*Math.sin(T*30);c.strokeStyle='#ff9ab0';c.setLineDash([5,5]);c.beginPath();c.moveTo(0,yy);c.lineTo(w,yy);c.stroke();c.setLineDash([]);c.globalAlpha=1;}
+    else if(u<1.3){c.fillStyle=`rgba(255,180,200,${(1-(u-.9)/.4).toFixed(2)})`;c.fillRect(0,yy-h*.03,w,h*.06);}}
+  if(q.phase===3&&q.storm&&q.storm.sweep!=null){const S=q.storm,xx=(.97-(T-S.sweep)*1.1)*w;for(let j=0;j<26;j++){const yy=.32+j*.024;if(Math.abs(yy-S.gapY)<S.gapH)continue;write(j%2?'}':'{',xx,h*yy,12,'#ff8678');}}
+  for(const s of q.shots)write('—',s.x*w,s.y*h,12,s.ally===9?'#ffe8a4':s.ally?'#ffe8a4':'#c3fcff');
+  for(const b of q.noise){const x=b.x*w,y=b.y*h;if(b.k==='o'){c.fillStyle='rgba(255,140,60,.25)';c.beginPath();c.arc(x,y,5.5,0,7);c.fill();c.fillStyle='#ffb070';c.beginPath();c.arc(x,y,3,0,7);c.fill();}
+    else{c.strokeStyle='#ff6f9a';c.lineWidth=1.6;c.beginPath();c.arc(x,y,3.6,0,7);c.stroke();}}
+  for(const p of q.picks){c.globalAlpha=Math.min(1,(9-(T-p.t))/2);write(p.ch,p.x*w,p.y*h,9,p.hers?'#9bf4ff':'#ffe2a8');}c.globalAlpha=1;
+  if(q.phase===5){for(let j=0;j<Math.min(3,q.arr||1);j++){const v=s63Wing(q,j);c.save();c.globalAlpha=.7;s63Ghost(c,v.x*w,v.y*h,.91,j%2?'#ffdc8d':'#8afaff');c.restore();}
+    for(const a of q.al||[]){if(a.at==null)continue;if(a.fall){const u=T-a.fall.t;if(u>1.4)continue;c.globalAlpha=1-u/1.4;write('>',a.fall.x*w-u*30,a.fall.y*h+u*u*120,12,'#ffb3a0');continue;}
+      const col=a.kind==='kept'?'#e0c8f3':a.kind==='mended'?'#96ffd7':a.kind==='her word'?'#ffd08a':'#ffe8a4';c.globalAlpha=1;write('>',a.x*w,a.y*h,12,col);c.globalAlpha=.55;write(a.name,a.x*w-2,a.y*h+9,7,col,'center',500);}
+    c.globalAlpha=1;c.strokeStyle=T-(q.shieldAt??-9)<.12?'#f1ffcf':'#479199';c.lineWidth=1.5;c.beginPath();c.ellipse(q.x*w+8,q.y*h,w*.10,h*.11,0,-1.32,1.32);c.stroke();
+    const L=(q.alLog||[]).filter(l=>T-l.t<4).slice(-3);L.forEach((l,i)=>{c.globalAlpha=Math.min(1,4-(T-l.t))*.9;write(l.s,w*.06,h*.32+i*11,8,l.fell?'#ffb3a0':'#b9e2eb','left',500);});c.globalAlpha=1;}
+  // the name she just signed, NieR-style, low on the screen
+  if(q.toast2&&T-q.toast2.t<2.4){const f=Math.min(1,(T-q.toast2.t)*4,(2.4-(T-q.toast2.t))*2);c.globalAlpha=f;write(q.toast2.a,w*.5,h*.955,10,'#ffe9bb');write(q.toast2.b,w*.5,h*.975,7,'#9cc7c0','center',500);c.globalAlpha=1;}
+  if(q.toast&&T-q.toast.t<3.6){const f=Math.min(1,(T-q.toast.t)*3,(3.6-(T-q.toast.t))*2);c.save();c.globalAlpha=f;write(q.toast.a,w*.5,h*.19,12,'#ffe9bb');
+    if(q.toast.b){const words=q.toast.b.split(' ');let line='',ly=h*.215;for(const wd of words){if((line+' '+wd).length>40){write(line.trim(),w*.5,ly,9,'#e6f2f4');ly+=12;line=wd;}else line+=' '+wd;}write(line.trim(),w*.5,ly,9,'#e6f2f4');}c.restore();}
+  const reform=T-q.deadAt<1.4,gone=q.lostAt!=null||reform;
+  if(reform){c.globalAlpha=Math.min(1,(T-q.deadAt)/1.4);write('re-forming',q.x*w,q.y*h-16,8,'#9cc7c0','center',500);c.globalAlpha=1;}
+  if(!gone){c.save();if(T<q.inv)c.globalAlpha=.45+.45*Math.abs(Math.sin(T*14));s63Ghost(c,q.x*w,q.y*h,Math.max(.32,q.mass),T<q.inv?'#ffb6ac':'#d0ffff');c.restore();}
+  if(T-q.pulse.at<.35){const u=(T-q.pulse.at)/.35;c.strokeStyle=`rgba(155,244,255,${(1-u).toFixed(2)})`;c.lineWidth=2;c.beginPath();c.arc(q.x*w,q.y*h,u*w*.24,0,7);c.stroke();}
+  dust();
+  if(q.lostAt!=null){const f=Math.min(1,(T-q.lostAt)/1.4);c.fillStyle='rgba(2,5,12,'+(.72*f).toFixed(2)+')';c.fillRect(0,0,w,h);c.globalAlpha=f;write('SIGNAL LOST',w*.5,h*.52,18,'#ff9a8f');c.globalAlpha=1;}
+  if(q.phase===4){const age=T-q.entered;c.fillStyle='rgba(4,9,21,.66)';c.fillRect(w*.05,h*.39,w*.90,h*.44);
+    const E=q.echoes[q.offer%Math.max(1,q.echoes.length)]||{name:'AN ECHO',word:'HELP'},msg=echoMessage(E),typed=msg.slice(0,Math.floor(Math.max(0,age-.9)*34));
+    write('A SIGNAL. SOMEONE IS STILL OUT HERE.',w*.5,h*.44,11,'#aef4f8');write(E.name,w*.5,h*.51,13,'#ffe9bb');
+    const words=typed.split(' ');let line='',ly=h*.57;for(const wd of words){if((line+' '+wd).length>34){write(line.trim(),w*.5,ly,11,'#e6f2f4');ly+=16;line=wd;}else line+=' '+wd;}write(line.trim(),w*.5,ly,11,'#e6f2f4');
+    if(age>1.1+msg.length/34){write('ACCEPT HELP?',w*.5,h*.72,14,'#ffe9bb');write('LIGHT: accept     HEAVY: go on alone',w*.5,h*.78,10,'#abc5d0');}
+    c.fillStyle='rgba(235,73,85,'+(.06+.05*Math.sin(T*7))+')';c.fillRect(0,0,w,h);}
+  else if(q.phase<3&&T-q.entered<6)write('Stick moves  ·  hold LIGHT to fire  ·  HEAVY pulse  ·  catch the letters',w*.5,h*.93,8,'#b6cbd1','center',500);
+  c.restore();}
+{const sc=startCredits;startCredits=function(){if(!CR163)return sc.apply(this,arguments);if(GAME.credits)return;if(GAME.tower)GAME.tower.controls.style.display='none';s63Start();
+  const key=e=>{const q=GAME.credits;if(!q||q.phase!==4)return;const k=e.key.toLowerCase();if(k==='y')(q.v===163?s63Choice:creditChoice)(q,true);if(k==='n')(q.v===163?s63Choice:creditChoice)(q,false);};
+  if(!GAME.creditKeys){GAME.creditKeys=true;ON('keydown',key);}};}
+{const st=stepCredits;stepCredits=function(q,dt){if(q&&q.v===163){try{s63Step(q,dt);}catch(e){if(!q.err){q.err=String(e);try{spLog('credits error '+e.message);}catch(_){}}}return;}return st.apply(this,arguments);};}
+{const dc=drawCredits;drawCredits=function(q){if(q&&q.v===163){try{s63Draw(q);}catch(e){if(!q.derr){q.derr=String(e);try{spLog('credits draw error '+e.message);}catch(_){}}}return;}return dc.apply(this,arguments);};}
+{const cp=creditPhase;creditPhase=function(q,n){if(q&&q.v===163)return s63Phase(q,n);return cp.apply(this,arguments);};}   // the test harness jumps phases this way
+try{if(QS.get('test')==='1')window.__s63={S63,s63Phase,s63Hit};if(window.__mms&&window.__mms.dbg){window.__mms.dbg.creditPhase=creditPhase;window.__mms.dbg.startCredits=startCredits;}}catch(e){}
+
+// ── the way from her last word to the credits (Jason: "there does need to be a little bit of transition") ──
+// The last word breaks; for a breath nothing moves; then the letters of her whole brain lift off the screen and rise past her
+// like sparks going up a chimney, the screen goes dark the colour of the credits sky, her name assembles in its code blocks at
+// the top, and her small flying self fades in exactly where the shooter will start her.
+const TR63={on:false,cells:null};
+function tr63Cells(){const out=[];try{const ps=query('p',CAM.x-CAM.W/CAM.z/2,CAM.y-CAM.H/CAM.z/2,CAM.x+CAM.W/CAM.z/2,CAM.y+CAM.H/CAM.z/2);
+  for(let n=0;n<600&&out.length<260;n++){const p=ps[Math.floor(Math.random()*ps.length)];if(!p||!p.rows||!p.rows.length)continue;const r=Math.floor(Math.random()*p.rows.length),row=p.rows[r],c=Math.floor(Math.random()*row.s.length),ch=row.s[c];if(!ch||ch===' ')continue;
+    const [x,y]=slotPos(p,r,c),col=SCR_DOT&&SCR_DOT[row.k[c]]||[160,190,200];out.push({X:sx(x),Y:sy(y),ch,col:`rgb(${col.join(',')})`,d:Math.random()*.5,v:.6+Math.random()*.8});}}catch(e){}return out;}
+{const dl=drawLock;drawLock=function(c,P){const r=dl.apply(this,arguments);try{if(!CR163||!SCR.on||!FIN.done||FIN.credits||GAME.credits||FIN.carded)return r;
+  const u=(NOW-(FIN.wonAt||NOW)-.9)/3.1;if(u<=0)return r;if(!TR63.cells)TR63.cells=tr63Cells();const w=CAM.W,h=CAM.H,U=Math.min(1,u);
+  c.save();c.fillStyle=`rgba(8,21,32,${Math.min(1,Math.pow(U,1.4)).toFixed(3)})`;c.fillRect(0,0,w,h);
+  c.textAlign='center';c.textBaseline='middle';
+  for(const q of TR63.cells){const k=Math.max(0,u-q.d);if(k<=0){continue;}const y=q.Y-k*k*h*q.v*1.6;if(y<-20)continue;c.globalAlpha=Math.max(0,1-k*.55);c.fillStyle=q.col;c.font='600 10px ui-monospace,Menlo,monospace';c.fillText(q.ch,q.X,y);
+    c.globalAlpha*=.35;c.fillRect(q.X-.5,y+5,1,Math.min(40,k*k*30));}
+  c.globalAlpha=1;
+  if(U>.55){c.globalAlpha=(U-.55)/.45;try{const cw=Math.min(22,(w-40)/(TTL.word.length*1.08)),x0=(w-ttlWidth(cw))/2;ttlDraw(c,x0,h*.11,cw,NOW,{lit:()=>0,alpha:()=>(U-.55)/.45});}catch(e){}}
+  if(U>.7){c.globalAlpha=(U-.7)/.3;s63Ghost(c,.19*w,.64*h,1,'#d0ffff');}
+  c.restore();}catch(e){}return r;};}
+
+// ═════════ 1.64 · THE ARCS (from Astra's WICk "Detached Display" character kit, The Last Choice / Liminal Spaces) ═════════
+// Jason (23 Dec): "we have a very specific type of electrical arcs that she interacts with the world with … you could replace the
+// little yellow snake with characters that are connected by the little electric arcs … a powerful artistic tool that blends into the
+// environment". This is a 2D port of the kit's leaders.js discharge (makePath / sprouts / contact / the moving charge packet):
+//  • a path is a persistent bend, read from a fixed noise lattice (it doesn't re-roll every frame), pinned at both ends, with a wide
+//    slow bend, a medium kink and two fine scales on top, and a flickering fine "chatter" sleeve;
+//  • light travels along it as a packet (a bright pulse riding from one end to the other), with soft gaps;
+//  • short side branches bud from it and die back, gated by slow noise;
+//  • where it touches a surface it doesn't end in a fake hand: it glints, and a few short leaders spider along that surface.
+// Used here for: the amber worms (their letters held together by arcs), the rippers' tentacles (arcs with letters strung on them,
+// gripping the text they reach), and the threads holding a ripper's body of letters together.
+const ARC=(()=>{
+  const T=new Float32Array(2048);let r=1292843;for(let n=0;n<T.length;n++){r^=r<<13;r^=r>>>17;r^=r<<5;T[n]=(r>>>0)/4294967296;}
+  const pick=n=>T[Math.floor(n)&2047];
+  const noise=(x,s)=>{const k=Math.floor(x),f=x-k,e=f*f*(3-2*f),a=pick(k+s);return 2*(a+(pick(k+s+1)-a)*e)-1;};
+  const fract=x=>x-Math.floor(x);
+  // the kit's makePath, in the screen plane: both perpendicular components fold into one sideways offset
+  function path(ax,ay,bx,by,count,seed,time,rough,maxAmp,out){const dx=bx-ax,dy=by-ay,d=Math.hypot(dx,dy)||1,nx=-dy/d,ny=dx/d,amp=Math.min(d*.22,maxAmp)*rough;
+    const ph=pick(seed+19)*15,phB=pick(seed+95)*9;out=out||[];out.length=0;
+    for(let i=0;i<=count;i++){const base=i/count,t=(i===0||i===count)?base:base+(pick(i*7+seed)-.5)*.6/count,env=Math.sin(Math.PI*t),arc=Math.sqrt(Math.max(0,env));
+      const bend=Math.sin(t*4.55+ph+time*.86)*.68+noise(t*3.4+time*.27,seed)*.66,sway=Math.cos(t*5.74+phB+time*.69)*.65+noise(t*3.1-time*.29,seed+117)*.55;
+      const kink=noise(t*10.7+time*.72,seed+27)*.32+noise(t*27.3+time*2.6,seed+71)*.17,chat=noise(time*4.7+t*34.3,seed+129)*.049;
+      const off=amp*arc*((bend*env+kink+chat)*.75+(sway*env)*.45);out.push(ax+dx*t+nx*off,ay+dy*t+ny*off);}
+    out[0]=ax;out[1]=ay;out[out.length-2]=bx;out[out.length-1]=by;return out;}
+  // one channel: a soft glow, the bright core with gaps, and the packet of light riding it
+  function draw(g,p,col,pwr,w,seed,time,o){o=o||{};const n=p.length/2;if(n<2||pwr<.02)return;
+    g.lineCap='round';g.lineJoin='round';
+    g.strokeStyle=`rgba(${col},${(.16*pwr).toFixed(3)})`;g.lineWidth=w*4.2;g.beginPath();g.moveTo(p[0],p[1]);for(let i=1;i<n;i++)g.lineTo(p[i*2],p[i*2+1]);g.stroke();
+    const charge=fract(time*(.66+pick(seed)*.81)*(o.speed||1)+pick(seed+37)),dir=o.pull?-1:1;
+    for(let i=1;i<n;i++){const t=(i-.5)/(n-1),tt=dir>0?t:1-t,z=(tt-charge)/.09,gap=.62+.25*noise(t*7-time*1.33,seed+84)+.13*pick(seed+67*i),pk=.55*Math.exp(-z*z);
+      g.strokeStyle=`rgba(${col},${Math.min(1,pwr*(gap+pk)).toFixed(3)})`;g.lineWidth=w*(1+pk*.8);g.beginPath();g.moveTo(p[i*2-2],p[i*2-1]);g.lineTo(p[i*2],p[i*2+1]);g.stroke();}
+    const k=Math.min(n-1,Math.max(0,Math.round((dir>0?charge:1-charge)*(n-1))));g.fillStyle=`rgba(255,250,236,${Math.min(1,pwr*.9).toFixed(3)})`;g.beginPath();g.arc(p[k*2],p[k*2+1],w*1.3,0,7);g.fill();}
+  // the kit's sprouts: side branches that bud out and die back
+  const tmp=[];
+  function sprouts(g,p,col,pwr,w,seed,time,buds){const n=p.length/2;if(n<5)return;const d=Math.hypot(p[p.length-2]-p[0],p[p.length-1]-p[1]);
+    for(let j=0;j<(buds||2);j++){const s=seed+181*j+51,gate=Math.max(0,Math.min(1,.55+noise(time*(.64+.28*pick(s+4)),s)*.75));if(gate<.2)continue;
+      const k=Math.min(n-2,Math.max(1,Math.floor(n*(.2+.6*pick(s+j))))),ox=p[k*2],oy=p[k*2+1],tx=p[k*2+2]-p[k*2-2],ty=p[k*2+3]-p[k*2-1],tl=Math.hypot(tx,ty)||1;
+      const ang=Math.atan2(ty,tx)+(pick(s+21)<.5?1:-1)*(.6+.7*pick(s+9)),ext=Math.min(d*(.1+.14*pick(s+56)),26)*(.6+.4*gate);
+      path(ox,oy,ox+Math.cos(ang)*ext,oy+Math.sin(ang)*ext,5,s,time,.69,9,tmp);draw(g,tmp,col,pwr*gate*.5,w*.6,s,time);}}
+  // where a channel meets the text: a glint, and a few short leaders spidering along the line (never into the air)
+  function contact(g,x,y,col,pwr,w,seed,time){const fl=.64+.18*noise(time*8.1,seed+21)+.18*noise(time*17.7,seed+71);
+    g.fillStyle=`rgba(${col},${(.22*pwr*fl).toFixed(3)})`;g.beginPath();g.arc(x,y,w*4.5,0,7);g.fill();g.fillStyle=`rgba(255,252,240,${(.85*pwr*fl).toFixed(3)})`;g.beginPath();g.arc(x,y,w*1.2,0,7);g.fill();
+    g.strokeStyle=`rgba(${col},${(.6*pwr).toFixed(3)})`;g.lineWidth=w*.6;g.beginPath();
+    for(let i=0;i<3;i++){const id=seed+i*79,st=Math.max(0,Math.min(1,.4+noise(time*1.52,id+711)*.62));if(st<.12)continue;const sg=pick(id+11)<.5?-1:1,span=(4+pick(id+19)*12)*(.65+.35*st);
+      g.moveTo(x,y);g.lineTo(x+sg*span*.5,y+(pick(id+5)-.5)*2);g.lineTo(x+sg*span,y+(pick(id+7)-.5)*3);}g.stroke();}
+  return {pick,noise,path,draw,sprouts,contact};})();
+const A64={buf:[],buf2:[]};
+
+// ── the amber worms: their letters, lifted off the line and held together by arcs ──
+// Each letter it has eaten rides a little above the line; between every pair an arc carries the charge forward to the head
+// (the packet runs tail → head); where a letter sits on the line its arc spiders on the text. Winding up, the arcs tighten and
+// flare and the letters coil; the bracket jaw and the eyes stay.
+function a64DrawWorms(c){const z=CAM.z;for(const w of CL.worms){if(w.dead)continue;const fs=Math.max(6,CW*z*1.15),pts=[];
+    for(let i=0;i<w.len;i++){const [wx,wy]=clWormXY(w,i);const coil=(w.wind>0?1.8:1)*Math.sin(NOW*(w.wind>0?16:7)+i*1.3)*fs*.22*(i?1:.4);pts.push([sx(wx),sy(wy)-fs*.25+coil]);}
+    if(!pts.length||pts.every(p=>p[0]<-30||p[0]>CAM.W+30||p[1]<-30||p[1]>CAM.H+30))continue;
+    const col=w.flash>0?'255,255,255':w.wind>0?'255,232,160':'255,190,90',pwr=w.wind>0?1:.75,lw=Math.max(.8,fs*.06),seed=(w.r*131+Math.round(w.c*7))&1023;
+    c.save();c.globalCompositeOperation='lighter';
+    for(let i=1;i<pts.length;i++){const a=pts[i],b=pts[i-1];ARC.path(a[0],a[1],b[0],b[1],7,seed+i*37,NOW*(w.wind>0?2.2:1),w.wind>0?.5:.8,fs*.5,A64.buf);ARC.draw(c,A64.buf,col,pwr,lw,seed+i*37,NOW);
+      if(i===1)ARC.sprouts(c,A64.buf,col,pwr,lw,seed+i,NOW,1);
+      if(i%2===0)ARC.contact(c,a[0],a[1]+fs*.3,col,pwr*.7,lw,seed+i*11,NOW);}
+    c.globalCompositeOperation='source-over';
+    c.font=`bold ${(fs*.7)|0}px monospace`;c.textAlign='center';c.textBaseline='middle';
+    for(let i=1;i<pts.length;i++){const q=clCell(w.r,Math.round(w.c-i*w.dir));const ch=q&&q.p.rows[q.lr]?q.p.rows[q.lr].s[q.lc]:'~';c.globalAlpha=1-i/(pts.length+1)*.45;c.fillStyle='#fff1d2';c.fillText(ch&&ch!==' '?ch:'~',pts[i][0],pts[i][1]);}
+    const H=pts[0],gape=w.wind>0?.9:(.25+.25*Math.max(0,Math.sin(NOW*6))),d=w.dir,jl=fs*.55;c.globalAlpha=1;c.strokeStyle=`rgb(${col})`;c.lineWidth=Math.max(1.5,fs*.12);
+    c.beginPath();c.moveTo(H[0]+d*jl,H[1]-jl*gape);c.lineTo(H[0],H[1]);c.lineTo(H[0]+d*jl,H[1]+jl*gape);c.stroke();
+    c.fillStyle='#fff6e0';for(const e of [0,1]){c.beginPath();c.arc(H[0]-d*fs*(.06+.2*e),H[1]-fs*.3,Math.max(1,fs*.065),0,7);c.fill();}
+    if(w.wind>0){c.globalAlpha=.6+.4*Math.sin(NOW*30);c.fillStyle='#ffe08a';c.font=`bold ${(fs*.6)|0}px monospace`;c.fillText('!',H[0],H[1]-fs*.85);}
+    c.restore();}}
+CL.drawWorms=c=>{try{a64DrawWorms(c);}catch(e){if(!A64.err){A64.err=String(e);try{spLog('arc worm error '+e.message);}catch(_){}}}};
+try{if(QS.get('test')==='1')window.__a64=A64;}catch(e){}
 
 return{get P(){return PLAYER},act:c=>dirAct(c),cycles:()=>dirCycles(),perf:()=>dirPerf(),placeAt:o=>dirPlaceAt(o),flyStart:()=>flyStart(),dirCancel:w=>dirCancel(w),ascentWin,pileDone,sliceStart,startCredits,startSector,startAscent,cursorEnter,routeRoot,setExtraction,GAME,CAM,IN,HOOK,AUTO,WORLD,GROW,REAL,sx,sy,startGame,autoStart,autoStop,autoFinish,restoreCode,realWorld,realRefresh,get renderer(){return renderer},setHome(x){AUTO.homeX=x}}}var MiniMe=class{pileDone(){try{this.g&&this.g.pileDone()}catch{}}act(cmd){try{return this.g&&this.on?this.g.act(cmd):Promise.resolve({ok:!1,why:"not running"})}catch(e){return Promise.resolve({ok:!1,why:String(e)})}}cycles(){try{return this.g?this.g.cycles():[]}catch{return[]}}perf(){let z={avgMs:0,maxMs:0,frames:0};try{let p2=this.g&&this.g.perf();return p2&&p2.frames?p2:this.mm&&this.mm.lastPerf||this.lastPerf||p2||z}catch{return this.mm&&this.mm.lastPerf||this.lastPerf||z}}constructor(api){this.api=api||{},this.on=!1,this.driver=null,this.x=null,this.y=null,this.version=VERSION,this.g=null}async start(who,ms2,opts){this.starting&&await this.starting.catch(()=>{});let done;this.starting=new Promise(r=>done=r);try{return await this.start2(who,ms2,opts)}finally{this.starting=null,done()}}async start2(who,ms2,opts){try{if(this.on)return who==="you"&&this.driver!=="you"?await this.takeOver()!==!1:!0;let host=this.api.host;if(!host)return!1;if((this.api.motion&&(ML_WANT=!0),await loadAssets(this.api.base||"./")),!document.getElementById("minime-css")){let st2=document.createElement("style");st2.id="minime-css",st2.textContent=CSS,document.head.appendChild(st2)}let root=document.createElement("div");root.className="mm"+(this.api.field?" host-field":"")+(who==="wick"?" auto overlay":""),root.innerHTML=HTML,host.appendChild(root),this.root=root,this.mm={hostApi:this.api,alive:!0,offs:[],raf:0,qs:(who==="wick"?"?mute=0&world=game":"?mute=0")+(typeof location<"u"?location.search.replace(/^\?/,"&"):"")},this.g=createGame(root,this.mm);let G2=this.g;this.on=!0,this.driver=who,this.ended=!1,this.points=0,G2.HOOK.ev=(ev,d2)=>{if(ev!=="climb"){if(ev==="ending"){this.wonT||(this.wonT=setTimeout(()=>this.finish(),8e3));return}try{this.api.onEvent&&this.api.onEvent(ev,d2)}catch{}}},$x(root,"xbtn").addEventListener("click",e=>{e.stopPropagation(),this.stop(!1)}),G2.GAME.quiet=who==="wick",G2.HOOK.noKeys=who==="wick",G2.GAME.overlay=who==="wick",G2.startGame();let A2=this.api,code=A2.code;if(this.real=(who==="wick"||!!(opts&&opts.fly))&&!!(code&&typeof code.blocks=="function"&&typeof code.geo=="function"),this.real){let geo=code.geo(),E2=A2.holo&&A2.holo.E,homeX=E2?E2.x:geo.W/2;G2.HOOK.real=code,G2.realWorld({W:geo.W,H:geo.H,floor:geo.floor,blocks:code.blocks(),figureH:A2.figureH||27,homeX}),G2.P.spawn(Math.max(20,Math.min(geo.W-20,homeX)),G2.REAL.floorY),G2.P.iframes=0,this.root.classList.add("real"),this.lastBlocks=performance.now()}if(who==="you"&&opts&&opts.slice)G2.sliceStart();if(opts&&opts.fly){G2.HOOK.noKeys=!0;try{G2.flyStart()}catch(e){console.warn("[minime] fly",e)}}else if(who==="you"&&A2.field&&!(opts&&opts.campaign==="inner")){const O=this.mm.dbg&&this.mm.dbg.OPEN;if(O)O.on=!1;G2.startAscent()}if(who==="wick"){let sec=ms2?ms2/1e3:1e9;G2.autoStart(Math.max(6,sec-6),()=>this.finish());G2.AUTO.mood=opts&&opts.mood||"";if(opts&&opts.from)try{G2.placeAt(opts.from)}catch{}}return this.track(),ms2&&who!=="wick"&&(this.timer=setTimeout(()=>this.stop(!1),ms2)),!0}catch(e){return console.warn("[minime] could not start",e),this.teardown(),!1}}takeOver(){let G2=this.g;try{G2&&G2.dirCancel("the user took over")}catch{}if(G2){if(this.real){try{this.api.code.restore()}catch{}return this.teardown(),this.start2("you",0)}this.driver="you",G2.autoStop(),G2.GAME.quiet=!1,G2.HOOK.noKeys=!1,G2.GAME.overlay=!1,this.root.classList.remove("auto","overlay"),window.dispatchEvent(new Event("resize"))}}track(){if(!this.on)return;let G2=this.g,P2=G2&&G2.P;if(P2){this.x=G2.sx(P2.x),this.y=G2.sy(P2.y);let E2=this.api.holo&&this.api.holo.E;if(E2&&G2.CAM.z&&G2.setHome(G2.CAM.x+(E2.x-G2.CAM.W/2)/G2.CAM.z),this.driver==="wick"){let A2=G2.AUTO,k2=A2.phase!=="play"?A2.phase:A2.goal&&A2.goal.k;if(k2&&k2!==this.lastGoal){this.lastGoal=k2;let L2={stroll:"walk(slow)",cursor:"cursor()",look:"look()",run:"run()",climb:"climb(code)",toss:"throw(code)",fight:"fight(creature)",showoff:"kick()",pickup:"fetch(bit)",explore:"explore()",scale:"climb(top)",weapon:"rip(weapon)",combo:"combo(creature)",breakfix:"break(code)",pastime:"pastime()",flair:"flip()",trip:"trip(far)",prompt:"fight(prompt)",rewrite:"rewrite(code)",home:"goHome()",wave:"wave()",restore:"restore(code)"}[k2],H2=this.api.holo;if(L2&&H2&&typeof H2.cmd=="function")try{H2.cmd({x:this.x,y:this.y-14},"mini."+L2)}catch{}}}if(this.real&&performance.now()-this.lastBlocks>2e3){this.lastBlocks=performance.now();try{let geo=this.api.code.geo();G2.realRefresh(this.api.code.blocks(),geo.floor)}catch{}}this.points=(G2.GAME.kills||0)*5+(G2.GAME.rips||0)+Math.floor((G2.GAME.maxY||0)/400)}this.trackRaf=requestAnimationFrame(()=>this.track())}stop(now){if(!this.on||this.stopping)return;let G2=this.g;try{G2&&G2.dirCancel("stopped")}catch{}if(now||!G2){this.finish();return}if(this.stopping=!0,this.driver==="wick"){G2.autoFinish(),this.safety=setTimeout(()=>this.finish(),9e3);return}try{G2.restoreCode()}catch{}this.safety=setTimeout(()=>this.finish(),1300)}finishNow(){this.ended=!0;let pts=this.points||0;try{this.api.code&&this.api.code.restore&&this.api.code.restore()}catch{}this.teardown();try{this.api.onEvent&&this.api.onEvent("end",pts)}catch{}}finish(){if(this.ended)return;this.ended=!0;let pts=this.points||0;this.root&&this.root.classList.add("fade"),setTimeout(()=>{this.teardown();try{this.api.onEvent&&this.api.onEvent("end",pts)}catch{}},380)}teardown(){try{this.lastPerf=this.g&&this.g.perf()}catch{}clearTimeout(this.timer),clearTimeout(this.safety),clearTimeout(this.wonT),this.wonT=null,cancelAnimationFrame(this.trackRaf);let M2=this.mm;if(M2){M2.alive=!1,cancelAnimationFrame(M2.raf);for(let f of M2.offs)try{f()}catch{}M2.offs=[]}try{let r=this.g&&this.g.renderer;r&&(r.dispose(),r.forceContextLoss())}catch{}this.root&&this.root.remove(),this.root=null,this.g=null,this.mm=null,this.on=!1,this.real=!1,this.ended=!1,this.stopping=!1,this.driver=null,this.x=this.y=null}};function $x(root,id2){return root.querySelector('[data-mm="'+id2+'"]')}export{MiniMe as default};
 if (__rcPrevThree === undefined) delete globalThis.__THREE__; else globalThis.__THREE__ = __rcPrevThree;
