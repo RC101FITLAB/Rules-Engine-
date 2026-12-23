@@ -7,6 +7,7 @@ Every release is kept in this repository's history. A new version never overwrit
 
 | Version | What changed | Play | Code |
 |---|---|---|---|
+| v5.97 | Minor Alterations Edition 24 and the new The Last Choice | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/4c6b86715f/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/4c6b86715f/index.html) |
 | v5.96 | Minor Alterations 21 and The Last Choice from the pack, with the whole box to play in; one trophy shelf | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/f5eecd0c53/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/f5eecd0c53/index.html) |
 | v5.95 | Her feet stay planted when she dances | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/0faea2f2cf/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/0faea2f2cf/index.html) |
 | v5.94 | The Unlisted Floor · Wrong Way Up, Astra's new floor | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/bdaabc4f39/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/bdaabc4f39/index.html) |
