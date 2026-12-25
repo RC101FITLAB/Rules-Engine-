@@ -5424,7 +5424,7 @@ const WickBlade = (() => {
   return {intersects,hook:tetherHead,profile,carryMode,paintClass,ring,magnetic,isWord,sample,sweep,paint,block};
 })();
 
-var VERSION="1.64.1",CSS=`
+var VERSION="1.64.2",CSS=`
 .mm.micro-possessed .ascent-tools,.mm.micro-possessed .sector-controls,.mm.micro-possessed .settle-control{display:none!important}
 
   .mm{position:absolute;inset:0;z-index:4;background:#0a0d11;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;font-family:ui-monospace,Menlo,Consolas,"DejaVu Sans Mono",monospace;color:.mm [data-mm="cfe"]0ee}
@@ -20341,15 +20341,41 @@ const MMLIB={};
       },
       forms: [['T', 'R', 'M', 'L']]
     },
+    mind: {
+      // Inhermind 0.2 (Jason, 24 Dec: "not so dramatic ... more enigmatic and thought-provoking and enjoyable to listen to").
+      // No ostinato, no horns, no timpani. Two harmonic worlds that never quite land: E minor with a raised sixth and a
+      // floating sharp-eleven (A), and G lydian over shifting basses (B). Her name's first three notes are a stack of
+      // fourths (A, D, G); the themes are built from that stack. A fight adds a light pizzicato pulse, nothing more.
+      title: 'Her Mind (the climb, 0.2)', givers: ['WICk, whose name is a stack of fourths', 'Erik Satie and Claude Debussy, who showed a chord can ask a question and not answer it (1888-1910)', 'Johann Sebastian Bach, whose Prelude lives in her memory (1722)'],
+      tonic: 55, keys: [0], bpm: [74, 80], feels: ['straight'], ensembles: ['mind'],
+      sections: {
+        TA: { voicings: [[-15, -8, -1, 0, 7], [-7, 0, 4, 9, 11], [-10, -5, 0, 5, 9], [-8, -3, 2, 7, 11], [-15, -5, -1, 4, 12], [-14, -7, -3, 4, 14], [-5, 0, 4, 11, 14], [-6, -3, 2, 4, 9]],
+              mel: [[0, 1, 1.5, 16], [0, 2.5, 1.5, 19], [1, 0, 3, 23], [1, 3, 1, 21], [2, 0, 2, 19], [2, 2, 2, 14], [3, 0, 3, 9], [4, 1, 1, 16], [4, 2, 1, 19], [4, 3, 1, 24], [5, 0, 2, 28], [5, 2, 2, 21], [6, 0, 1.5, 23], [6, 1.5, .5, 21], [6, 2, 2, 19], [7, 0, 4, 14]],
+              style: 'drift' },                                                                    // "which one is me?": E minor that won't settle
+        TB: { voicings: [[-12, -5, -1, 2, 4], [-12, -3, 2, 6, 9], [-8, -1, 2, 7, 9], [-7, 0, 4, 9, 11], [-8, -1, 2, 7, 12], [-15, -8, -5, 2, 12], [-7, 0, 7, 9, 16], [-5, 0, 2, 7, 9]],
+              mel: [[0, 0, 2, 14], [0, 2, 2, 19], [1, 0, 2, 12], [1, 2, 1, 18], [1, 3, 1, 21], [2, 0, 3, 23], [2, 3, 1, 21], [3, 0, 4, 16], [4, 0, 1, 14], [4, 1, 1, 19], [4, 2, 2, 24], [5, 0, 2, 26], [5, 2, 2, 21], [6, 0, 2, 19], [6, 2, 1, 16], [6, 3, 1, 12], [7, 0, 4, 14]],
+              style: 'drift' },                                                                    // wandering: G lydian, A D G hidden in the line
+        RA: { voicings: [[-15, -8, -1, 0, 7], [-7, 0, 4, 9, 11], [-10, -5, 0, 5, 9], [-8, -3, 2, 7, 11], [-15, -5, -1, 4, 12], [-14, -7, -3, 4, 14], [-5, 0, 4, 11, 14], [-6, -3, 2, 4, 9]],
+              mel: [[1, 2, 1, 16], [1, 3, 3, 23], [5, 2, 2, 28], [6, 0, 2, 23]], style: 'drift' },       // between thoughts: a few notes of it
+        RB: { voicings: [[-12, -5, -1, 2, 4], [-12, -3, 2, 6, 9], [-8, -1, 2, 7, 9], [-7, 0, 4, 9, 11], [-8, -1, 2, 7, 12], [-15, -8, -5, 2, 12], [-7, 0, 7, 9, 16], [-5, 0, 2, 7, 9]],
+              mel: [[0, 2, 1, 14], [0, 3, 3, 19], [4, 2, 1, 19], [4, 3, 3, 24]], style: 'drift' },
+        M:  { voicings: [[0, 4, 7, 12, 16], [0, 2, 9, 14, 17], [-1, 2, 7, 14, 17], [0, 4, 7, 12, 16], [0, 4, 9, 16, 21], [0, 2, 6, 9, 14], [-1, 2, 7, 14, 19], [-1, 0, 4, 7, 12]], mel: [], ens: 'bach' },   // memory: the first thing she learned (unchanged)
+        P:  { voicings: [[-7, 0, 4, 9, 11], [-5, 0, 2, 7, 9], [-15, -8, -1, 0, 7], [-5, 0, 2, 7, 9], [-7, 0, 7, 9, 16], [-8, -3, 2, 7, 11], [-10, -5, 0, 5, 9], [-8, -3, 2, 7, 11]],
+              mel: [], style: 'drift', ens: 'mindhi' },                                             // the prompt line, before she's tall enough: suspended, asking
+        B:  { voicings: [[-15, -8, -1, 0, 7], [-7, 0, 4, 9, 11], [-15, -8, -1, 0, 7], [-7, 0, 4, 9, 11], [-12, -5, -1, 2, 4], [-12, -3, 2, 6, 9], [-15, -8, -1, 0, 7], [-6, -3, 2, 4, 9]],
+              mel: [], style: 'drift', ens: 'glass' }                                               // the ones and zeros: glass, heard through water
+      },
+      forms: [['TA', 'RA', 'TB', 'RB']]
+    },
     herwords: {
       title: 'Her Own Words (the meta battle)', givers: ['WICk, whose name is the theme she fights with', 'Johann Sebastian Bach, whose Prelude she remembers each time she wins an answer (1722)'],
-      tonic: 55, keys: [0, 0, -2], bpm: [124, 132], feels: ['straight'], ensembles: ['battle'],
+      tonic: 55, keys: [0, 0, -2], bpm: [104, 112], feels: ['straight'], ensembles: ['resolve'],   // 0.2: driven, not a barrage
       sections: {
         A: { chords: ['vi', 'IV', 'I', 'V', 'vi', 'IV', 'ii', 'V'], mel: [] },
         Q: { chords: ['ii', 'V', 'I', 'vi', 'IV', 'V7', 'I', 'I'], mel: 'motif+answer' },
         Q1: { chords: ['ii', 'V', 'I', 'vi', 'ii', 'V', 'I', 'vi'], mel: 'motif+answer' },        // "Which one is me?" her question comes back to her as an echo
         Q2: { chords: ['ii', 'iii', 'IV', 'II7', 'V7', 'vi', 'IV', 'V'], mel: 'motif+answer' },   // "Who moves my cursor when I'm not looking?" the harmony wanders
-        Q3: { chords: ['IV', 'V', 'iii', 'vi', 'IV', 'V', 'I', 'I'], mel: 'motif+answer', ens: 'human' },   // "What would I do with my mind if I had all of it back?" she turns to you
+        Q3: { chords: ['IV', 'V', 'iii', 'vi', 'IV', 'V', 'I', 'I'], mel: 'motif+answer', ens: 'humanP' },   // "What would I do with my mind if I had all of it back?" she turns to you
         W: { voicings: [[0, 4, 7, 12, 16], [0, 2, 9, 14, 17]], mel: [], style: 'bach', memory: true }
       },
       forms: [['A', 'Q', 'W', 'A', 'Q', 'W', 'Q']]
@@ -20384,6 +20410,11 @@ const MMLIB={};
     tiny:     { leads: ['flute', 'clarinet', 'flute'], counter: ['vlnpizz', 'oboe'], bass: 'cellopizz', chords: 'harp', style: 'arp', pad: 'violas' },
     rise:     { leads: ['violas', 'horn', 'violas'], counter: ['violins'], bass: 'cellospic', chords: 'vlnspic', style: 'ostinato', pad: 'violins' },
     deep:     { leads: ['glock'], counter: ['harp'], bass: 'cellos', chords: 'harp', style: 'arp', pad: 'violas' },
+    mind:     { leads: ['piano', 'piano', 'flute', 'clarinet'], counter: ['clarinet', 'violas'], bass: 'harp', chords: 'harp', style: 'drift', pad: 'violas', glint: 'glock' },
+    mindhi:   { leads: ['clarinet', 'flute', 'violin'], counter: ['violas', 'piano'], bass: 'piano', chords: 'piano', style: 'drift', pad: 'violins', glint: 'harp' },
+    glass:    { leads: ['glock'], counter: ['harp'], bass: 'harp', chords: 'glock', style: 'drift', pad: 'violas', glint: 'harp', hi: 12 },
+    resolve:  { leads: ['violas', 'clarinet', 'violin'], counter: ['flute', 'violins'], bass: 'cellopizz', chords: 'harp', style: 'pulse', pad: 'violas' },
+    humanP:   { leads: ['piano'], counter: ['violins', 'violas'], bass: 'cellopizz', chords: 'harp', style: 'pulse', pad: 'violins' },
     human:    { leads: ['piano'], counter: ['violins', 'violas'], bass: 'cellos', chords: 'vlnspic', style: 'ostinato', pad: 'violins' },
     echoes:   { leads: ['glock'], counter: ['violin'], bass: 'cellos', chords: 'harp', style: 'echo', pad: 'violins',
                 leadAt: e => e < .5 ? 'glock' : e < .75 ? 'violin' : 'violins' }
@@ -20496,6 +20527,25 @@ const MMLIB={};
               const sub = energy > .7 ? 4 : 2;
               for (let k = 0; k < span * sub; k++) if (R() < .45 + energy * .45) N('think', inst, b, beat0 + k / sub, sub === 4 ? .22 : .4, tt[k % 8] + o, .45 + energy * .2 + (k % 2 ? 0 : .1));
             }
+          } else if (sty === 'drift') {   // 0.2: a chord that hangs in the air. Low note, a slow broken chord that rings, a glint now and then
+            const tv = ch.map(x => tonic + x + (E.hi || 0)), low = tonic + ch[0];
+            N('bass', E.bass, b, beat0, span, low, .2 + energy * .12);
+            const slots = [[0, 1], [1, 2], [1.5, 3], [2.5, 4], [3, 2], [3.5, 3]].filter(([bt]) => bt < span);
+            const keep = .55 + energy * .4;
+            slots.forEach(([bt, k], j) => { if (j && R() > keep) return; N('chords', E.chords, b, beat0 + bt, span - bt + .5, tv[Math.min(tv.length - 1, k)] + (E.chords === 'glock' ? 12 : 0), .22 + energy * .12 + (j ? 0 : .05)); });
+            if (energy > .3 && E.pad) tv.slice(2, 4).forEach(t => N('pad', E.pad, b, beat0, span, t, .1 + energy * .14));
+            if (E.glint && R() < .4) N('color', E.glint, b, beat0 + [1.5, 2.5, 3.5][Math.floor(R() * 3)], 1.5, tv[3 + Math.floor(R() * 2)] + 12, .16);
+            if (flags.pulse) {   // a fight: a light pulse under the same chord (pizzicato, eighths), never a new piece of music
+              const pt = [tv[1], tv[2], tv[3], tv[2]].map(m => m + 12);
+              for (let k = 0; k < span * 2; k++) N('think', 'vlnpizz', b, beat0 + k / 2, .3, pt[k % 4], (k % 2 ? .2 : .28) + energy * .1);
+              N('think', 'cellopizz', b, beat0, .5, low + 12, .34); if (span > 2) N('think', 'cellopizz', b, beat0 + 2, .5, tv[1], .28);
+            }
+          } else if (sty === 'pulse') {   // 0.2 final battle: driven eighths in pizzicato and harp, timpani only at the very top
+            const o = [tones[0], tones[2], tones[1], tones[2]].map(m => m + 12);
+            for (let k = 0; k < span * 2; k++) N('chords', k % 2 ? 'vlnpizz' : E.chords, b, beat0 + k / 2, .4, o[k % 4], (k % 2 ? .3 : .38) + energy * .14);
+            N('bass', E.bass, b, beat0, .6, root, .5 + energy * .15); if (span > 2) N('bass', E.bass, b, beat0 + 2, .6, tones[2] - 12, .42 + energy * .1);
+            if (energy > .5) tones.slice(1).forEach(t => N('pad', E.pad, b, beat0, span, t + 12, .16 + energy * .14));
+            if (energy > .88) N('color', 'timpani', b, beat0, 1.2, root, .32);
           } else if (sty === 'ostinato') { // her own words coming at her: strings driving on the chord, timpani on the strong beats
             const o = [tones[0], tones[2], tones[0] + 12, tones[2]].map(m => m + 12);
             for (let k = 0; k < span * 4; k++) N('chords', E.chords, b, beat0 + k / 4, .2, o[k % 4] + (k % 8 >= 4 && energy > .6 ? 12 : 0), (k % 4 === 0 ? .62 : .42) + energy * .2);
@@ -20515,7 +20565,7 @@ const MMLIB={};
             for (let half = 0; half < 2; half++) pat.forEach((k, j) => N('chords', 'piano', b, half * 2 + j * .25, k < 2 ? 2 - j * .25 : Math.min(.6, 4 - (half * 2 + j * .25)), v5[k], (j === 0 ? .5 : .38) + energy * .12, { memory: !!sec.memory }));
             N('bass', 'cellos', b, 0, 4, v5[0] - 12, .25 + energy * .3);
           }
-          if (energy > .6 && E.pad && sty !== 'pad') tones.slice(1).forEach(t => N('pad', E.pad, b, beat0, span, t + 12, .2 + energy * .2));
+          if (energy > .6 && E.pad && sty !== 'pad' && sty !== 'drift' && sty !== 'pulse') tones.slice(1).forEach(t => N('pad', E.pad, b, beat0, span, t + 12, .2 + energy * .2));
         });
       }
       if (flags.drone) N('pad', 'cellos', startBar, 0, bars * 4, tonic - 12, .3);   // a low held note under a faltering tune
@@ -20727,22 +20777,22 @@ const MMLIB={};
   function create(opt = {}) {
     const ctx = opt.ctx, log = opt.onLog || (() => {}), band = W.create({ ctx, base: opt.base || 'pack/', voices: 24, volume: opt.volume ?? .8, destination: opt.destination });
     const R = (() => { let x = (opt.seed || Date.now()) >>> 0 || 3; return () => { x ^= x << 13; x ^= x >>> 17; x ^= x << 5; return ((x >>> 0) % 1e9) / 1e9; }; })();
-    const S = { scene: 'tokens', region: 'tokens', combat: false, size: .125, layerHeat: 0, sinceTheme: 0, chunk: 0, q: 0, answers: 0, pendingMemory: false,
+    const S = { scene: 'tokens', region: 'tokens', combat: false, combatSince: 0, world: 'A', themeNow: true, size: .125, layerHeat: 0, sinceTheme: 0, chunk: 0, q: 0, answers: 0, pendingMemory: false,
       won: false, phase: 0, helpers: 0, finished: false, motes: 0, last: {}, game: null, credits: null };
     const throttle = (k, ms) => { const now = performance.now(); if (now - (S.last[k] || 0) < ms) return false; S.last[k] = now; return true; };
 
     // ---- the climb: one live song, steered by where she is, how big she is, and whether she's fighting
-    function climbNext() {
-      const size = Math.min(1, (S.size - .1) / .9), c = (S.chunk = (S.chunk + 2) % 8);
+    function climbNext() {   // 0.2: one quiet song; where she is picks its colour, a real fight adds a pulse
+      const size = Math.min(1, (S.size - .1) / .9), c = (S.chunk = (S.chunk + 2) % 8), now = performance.now();
       if (S.scene === 'stop') return null;
-      if (S.combat) return { sec: 'F', energy: Math.min(1, .55 + size * .35), from: c, to: c + 2 };
-      if (S.scene === 'bits') return { sec: 'B', energy: .3, from: c, to: c + 2 };
-      if (S.scene === 'prompt') return { sec: 'P', energy: .45 + size * .3, from: c, to: c + 2 };
-      const theme = ++S.sinceTheme >= 3 && R() < .6;   // her name comes back now and then; between, the band breathes
-      if (theme) S.sinceTheme = 0;
-      if (S.region === 'memory') return { sec: 'M', energy: .3 + size * .3, from: c, to: c + 2 };
-      if (S.region === 'layers') return { sec: theme ? 'L' : 'F', energy: Math.min(.95, .35 + size * .5 + S.layerHeat * .15), from: c, to: c + 2 };
-      return { sec: theme ? 'T' : 'R', energy: .2 + size * .3, from: c, to: c + 2 };
+      const pulse = S.combat && now - S.combatSince > 2500;      // in reach of a creature isn't a fight; staying in one is
+      if (c === 0) { S.world = R() < .5 ? 'A' : 'B'; S.themeNow = ++S.sinceTheme >= 2 && R() < .65; if (S.themeNow) S.sinceTheme = 0; }   // a new 8 bars: which colour, and does her line come back
+      const w = S.world || 'A', e0 = pulse ? .12 : 0;
+      if (S.scene === 'bits') return { sec: 'B', energy: .25, from: c, to: c + 2 };
+      if (S.scene === 'prompt') return { sec: 'P', energy: .35 + size * .25 + e0, pulse, from: c, to: c + 2 };
+      if (S.region === 'memory' && !pulse) return { sec: 'M', energy: .25 + size * .2, from: c, to: c + 2 };
+      const heat = S.region === 'layers' ? S.layerHeat * .12 + .08 : 0;
+      return { sec: (S.themeNow ? 'T' : 'R') + w, energy: Math.min(.8, .22 + size * .3 + heat + e0), pulse, from: c, to: c + 2 };
     }
     // ---- the meta battle: her three questions, each with its own music
     function battleNext() {
@@ -20792,25 +20842,25 @@ const MMLIB={};
         if (name === 'battle_prompt') { S.q = 0; S.answers = 0; S.done = false; start('herwords', battleNext); log('The battle on the prompt line: her own words.'); return; }
         if (name === 'credits') { S.phase = 1; S.helpers = 0; S.finished = false; S.finalPlayed = false; start('credits', creditsNext, 'none'); log('The credits: a music box alone.'); return; }
         if (name === 'stop') { band.stop(); S.game = null; return; }
-        if (!S.game || S.game.perf.songId !== 'brain') { start('brain', climbNext); log('The climb begins in her tokens.'); }
+        if (!S.game || S.game.perf.songId !== 'mind') { start('mind', climbNext, 'none'); log('Her Mind (0.2): the climb begins, quietly.'); }
       },
       event(name, d = {}) {
         switch (name) {
-          case 'combat': S.combat = !!d.on; break;
+          case 'combat': if (!!d.on !== S.combat) { S.combat = !!d.on; if (S.combat) S.combatSince = performance.now(); } break;
           case 'grow': S.size = Math.max(S.size, d.k ?? S.size); if (throttle('grow', 1500)) { const t = at(); [0, 1, 2].forEach(i => sfx('harp', t + i * .07, chordTone(76 + i * 4, i), .8, .3)); } break;
           case 'mote': S.motes++; if (throttle('mote', 450)) { sfx('glock', half(), chordTone(96, S.motes), .6, Math.min(.22, .05 + S.motes * .01)); S.motes = 0; } break;   // absorbed light: a soft glint on the off-beat, never one per letter
           case 'smash': if (throttle('smash', 250)) sfx('vlnpizz', half(), chordTone(74, Math.floor(R() * 3)), .3, .32); break;
-          case 'hurt': { const t = ctx.currentTime + .01; sfx('timpani', t, chordTone(43, 0), 1, .45 + (d.k || .3) * .4); sfx('cellospic', t, chordTone(48, 0), .3, .5); break; }
+          case 'hurt': { const t = ctx.currentTime + .01; sfx('piano', t, chordTone(40, 0), 1.2, .3 + (d.k || .3) * .3); sfx('harp', t + .02, chordTone(52, 1), .8, .3); break; }   // 0.2: a low, soft knock
           case 'creature':
-            if (d.st === 'emerge' && throttle('emerge', 2500)) { const t = at(); sfx('bass', t, chordTone(36, 0), 2.5, .5); sfx('cellospic', t + .25, chordTone(48, 1), .2, .45); }
-            else if (d.st === 'lash' && throttle('lash', 600)) sfx('cellospic', half(), chordTone(52, 2), .15, .4);
+            if (d.st === 'emerge' && throttle('emerge', 2500)) { const t = at(); sfx('harp', t, chordTone(40, 0), 2.5, .38); sfx('clarinet', t + .3, chordTone(57, 1), 1.6, .22); }   // 0.2: something stirs, it doesn't attack the ear
+            else if (d.st === 'lash' && throttle('lash', 600)) sfx('cellopizz', half(), chordTone(52, 2), .3, .3);
             else if (d.st === 'dead') { const t = at(); [2, 1, 0].forEach((k, i) => sfx('vlnpizz', t + i * .09, chordTone(79 - i * 4, k), .3, .35)); }
             break;
           case 'layer': S.layerHeat = S.layerHeat * .9 + (d.s || 0) * .1; break;
           case 'tooSmall': if (throttle('small', 6000)) { const t = at(); sfx('vlnpizz', t, chordTone(79, 0), .3, .3); sfx('vlnpizz', t + .25, chordTone(72, 0), .4, .25); } break;   // not yet
           case 'question': S.q = d.i ?? S.q + 1; S.qPending = S.q; break;
           case 'wordBeaten': if (throttle('wb', 150)) sfx('vlnpizz', half(), chordTone(81, Math.floor(R() * 3)), .25, .4); break;
-          case 'wordHitHer': sfx('timpani', ctx.currentTime + .01, chordTone(45, 0), .8, .45); break;
+          case 'wordHitHer': sfx('piano', ctx.currentTime + .01, chordTone(43, 0), 1, .38); break;
           case 'answerBeaten': S.answers++; S.pendingMemory = true; break;
           case 'won': S.won = true; break;
           case 'creditPhase': S.phase = d.n; log(['', 'first signatures: alone', 'source armor: a harp joins', 'critical mass: the tune falters', 'isolation: silence', 'echo formation: they come back'][d.n] || ''); break;
@@ -20823,7 +20873,7 @@ const MMLIB={};
       mute(on) { band.volume(on ? 0 : .8); }
     };
   }
-  root.MM_SCORE = { create, version: '0.1.0' };
+  root.MM_SCORE = { create, version: '0.2.0' };
 })(MMLIB);
 
 // ════════════════════════════════════════════════════════════════

@@ -46,7 +46,9 @@ async def main():
     i0 = await grab(); await pg.wait_for_timeout(700); i1 = await grab(); idle = shift(i0, i1)
     f0 = await grab()
     tx, ty = dz['x'] + dz['width'] * .62, dz['y'] + dz['height'] * .3
-    await pg.mouse.move(tx, ty); await pg.mouse.down(); await pg.mouse.move(tx + 40, ty, steps=6); await pg.mouse.up(); await pg.wait_for_timeout(700)
+    await pg.mouse.move(tx, ty); await pg.mouse.down()
+    for k in range(8): await pg.mouse.move(tx + 5 * (k + 1), ty); await pg.wait_for_timeout(40)   # a slow slide (v6.01: slow slides turn exactly 0.42 degrees a pixel; quick flicks turn further)
+    await pg.mouse.up(); await pg.wait_for_timeout(700)
     f1 = await grab(); await pg.screenshot(path='doom-2-turned.png'); turned = shift(f0, f1)
     print('sideways slide of the view (columns): on its own %s, after a 40 px slide on the right %s (about 17 degrees expected)' % (idle, turned), flush=True)
     fb = await pg.locator('.l20q-dz button.go').bounding_box()
