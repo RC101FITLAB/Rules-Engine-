@@ -31,20 +31,30 @@ async def main():
       print('DOOM FRAME (brightness, while walking):', w, 'x', h)
       for y in range(h): print('|' + ''.join(ramp[min(9, int((rgb[(y*w+x)*3]*.3 + rgb[(y*w+x)*3+1]*.59 + rgb[(y*w+x)*3+2]*.11) / 25.6))] for x in range(w)) + '|')
     await pg.mouse.up(); await pg.wait_for_timeout(300)
-    grab = lambda: pg.evaluate('()=>window.__fr && window.__fr.rgb')
-    def diff(a, b): return sum(abs(x - y) for x, y in zip(a, b)) / max(1, len(a)) if a and b else 0
-    i0 = await grab(); await pg.wait_for_timeout(600); i1 = await grab(); idle = diff(i0, i1)   # how much the picture changes on its own
+    grab = lambda: pg.evaluate('()=>window.__fr && {w:window.__fr.w,h:window.__fr.h,rgb:window.__fr.rgb}')
+    def shift(A, B):   # how far the 3D view slid sideways between two frames (columns; positive = the scene moved left, as when turning right)
+      if not A or not B or A['w'] != B['w']: return None
+      w, h = A['w'], int(A['h'] * .78); L = lambda F, x, y: F['rgb'][(y*w+x)*3]*.3 + F['rgb'][(y*w+x)*3+1]*.59 + F['rgb'][(y*w+x)*3+2]*.11
+      best = (1e9, 0)
+      for sft in range(-40, 41):
+        tot = n = 0
+        for y in range(0, h, 2):
+          for x in range(max(0, -sft), min(w, w - sft), 2): tot += abs(L(A, x + sft, y) - L(B, x, y)); n += 1
+        if n > w * h // 8: best = min(best, (tot / n, sft))
+      return best[1]
+    await pg.wait_for_timeout(2500)   # let the walk's momentum die down
+    i0 = await grab(); await pg.wait_for_timeout(700); i1 = await grab(); idle = shift(i0, i1)
     f0 = await grab()
     tx, ty = dz['x'] + dz['width'] * .62, dz['y'] + dz['height'] * .3
-    await pg.mouse.move(tx, ty); await pg.mouse.down(); await pg.mouse.move(tx + 120, ty, steps=8); await pg.mouse.up(); await pg.wait_for_timeout(600)
-    f1 = await grab(); await pg.screenshot(path='doom-2-turned.png'); turned = diff(f0, f1)
-    print('picture change: on its own %.2f, after a slide on the right %.2f' % (idle, turned), flush=True)
+    await pg.mouse.move(tx, ty); await pg.mouse.down(); await pg.mouse.move(tx + 40, ty, steps=6); await pg.mouse.up(); await pg.wait_for_timeout(700)
+    f1 = await grab(); await pg.screenshot(path='doom-2-turned.png'); turned = shift(f0, f1)
+    print('sideways slide of the view (columns): on its own %s, after a 40 px slide on the right %s (about 17 degrees expected)' % (idle, turned), flush=True)
     fb = await pg.locator('.l20q-dz button.go').bounding_box()
     await pg.mouse.move(fb['x'] + fb['width'] / 2, fb['y'] + fb['height'] / 2); await pg.mouse.down(); await pg.wait_for_timeout(900); await pg.mouse.up()
     await pg.screenshot(path='doom-3-fire.png'); print('after walking, turning and firing:', await st(), flush=True)
     ready = await pg.evaluate('()=>window.__ready') or {}
     fails = [n for n, c in (('the page can turn by an exact amount (look)', ready.get('look')), ('the page can pick the next weapon', ready.get('weapon')),
-                            ('a slide on the right turns the view', turned > max(2 * idle, 1.5)), ('no page errors', not errs)) if not c]
+                            ('a slide on the right turns the view to the right', turned is not None and idle is not None and turned >= 6 and abs(idle) <= 2), ('no page errors', not errs)) if not c]
     print(json.dumps({'errors': errs[:10], 'failed': fails})); await b.close()
     if fails: sys.exit(1)   # v6.00 critics: this check used to print and never fail
 asyncio.run(main())
