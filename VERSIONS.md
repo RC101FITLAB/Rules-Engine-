@@ -7,6 +7,7 @@ Every release is kept in this repository's history. A new version never overwrit
 
 | Version | What changed | Play | Code |
 |---|---|---|---|
+| v6.07 | the Easter egg audit | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/6f77e37d92/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/6f77e37d92/index.html) |
 | v6.06 | her drawing table | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/bc1b18d347/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/bc1b18d347/index.html) |
 | v6.05 | Twice the memory, faster attention, her hands | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/dd0a3ad514/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/dd0a3ad514/index.html) |
 | v6.04 | Her own words, not yours: no copying, answers to her questions reach her | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/7715216902/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/7715216902/index.html) |
