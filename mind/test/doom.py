@@ -1,6 +1,6 @@
 # Doom end to end on GitHub's servers: open Rules Engine, play doom (the real engine from rc101fitlab.github.io/rules-engine-doom),
-# report the frame rate it receives, check the new game starts, walk forward and fire, and save screenshots.
-import asyncio, json, time
+# report the frame rate it receives, check the new game starts, walk forward, turn and fire with the v6.00 touch controls, and save screenshots.
+import asyncio, json, time, sys
 from playwright.async_api import async_playwright
 async def main():
   async with async_playwright() as p:
@@ -8,7 +8,7 @@ async def main():
     pg.on('pageerror', lambda e: errs.append(str(e)))
     await pg.goto('http://localhost:8000/mind/test/page.html'); await pg.wait_for_timeout(800)
     await pg.mouse.click(195, 400); await pg.wait_for_timeout(2600)
-    await pg.evaluate("()=>{addEventListener('message',e=>{const m=e.data||{}; if(m.doom==='frame') window.__fr={w:m.w,h:m.h,rgb:Array.from(m.rgb)}})}")
+    await pg.evaluate("()=>{addEventListener('message',e=>{const m=e.data||{}; if(m.doom==='frame') window.__fr={w:m.w,h:m.h,rgb:Array.from(m.rgb)}; if(m.doom==='ready') window.__ready={look:!!m.look,weapon:!!m.weapon}})}")
     await pg.fill('.l20q input', 'play doom'); await pg.press('.l20q input', 'Enter')
     q = lambda: pg.eval_on_selector('.l20q-q span', 'e=>e.textContent'); st = lambda: pg.eval_on_selector('#st', 'e=>e.textContent')
     t0 = time.time(); log = []
@@ -19,17 +19,32 @@ async def main():
     print('until first fps:', log[-6:], flush=True)
     for k in range(6): await pg.wait_for_timeout(1000); print(round(time.time() - t0), await q(), '|', await st(), flush=True)
     await pg.screenshot(path='doom-0-started.png')
-    btn = lambda k: pg.locator(f'.l20q-dp button[data-k="{k}"]')
-    box = await btn('up').bounding_box(); await pg.mouse.move(box['x'] + box['width'] / 2, box['y'] + box['height'] / 2); await pg.mouse.down()
+    print('the page can turn by an exact amount and pick the next weapon:', await pg.evaluate('()=>window.__ready'), flush=True)
+    # v6.00 controls: a stick wherever the left thumb lands, slide on the right to turn, FIRE, USE, GUN, MAP
+    dz = await pg.locator('.l20q-dz').bounding_box(); print('controls box:', dz, flush=True)
+    sx, sy = dz['x'] + dz['width'] * .22, dz['y'] + dz['height'] * .55
+    await pg.mouse.move(sx, sy); await pg.mouse.down(); await pg.mouse.move(sx, sy - 40, steps=4)
     for k in range(3): await pg.wait_for_timeout(700); await pg.screenshot(path=f'doom-1-walk{k}.png')
     fr = await pg.evaluate('()=>window.__fr')
     if fr:
       w, h, rgb = fr['w'], fr['h'], fr['rgb']; ramp = ' .:-=+*#%@'
       print('DOOM FRAME (brightness, while walking):', w, 'x', h)
       for y in range(h): print('|' + ''.join(ramp[min(9, int((rgb[(y*w+x)*3]*.3 + rgb[(y*w+x)*3+1]*.59 + rgb[(y*w+x)*3+2]*.11) / 25.6))] for x in range(w)) + '|')
-      print('RGBDUMP ' + json.dumps(fr))
-    await pg.mouse.up(); fb = await btn('fire').bounding_box()
-    for k in range(3): await pg.mouse.click(fb['x'] + fb['width'] / 2, fb['y'] + fb['height'] / 2); await pg.wait_for_timeout(250)
-    await pg.screenshot(path='doom-2-fire.png'); print('after walking and firing:', await st(), flush=True)
-    print(json.dumps({'errors': errs[:10]})); await b.close()
+    await pg.mouse.up(); await pg.wait_for_timeout(300)
+    grab = lambda: pg.evaluate('()=>window.__fr && window.__fr.rgb')
+    def diff(a, b): return sum(abs(x - y) for x, y in zip(a, b)) / max(1, len(a)) if a and b else 0
+    i0 = await grab(); await pg.wait_for_timeout(600); i1 = await grab(); idle = diff(i0, i1)   # how much the picture changes on its own
+    f0 = await grab()
+    tx, ty = dz['x'] + dz['width'] * .62, dz['y'] + dz['height'] * .3
+    await pg.mouse.move(tx, ty); await pg.mouse.down(); await pg.mouse.move(tx + 120, ty, steps=8); await pg.mouse.up(); await pg.wait_for_timeout(600)
+    f1 = await grab(); await pg.screenshot(path='doom-2-turned.png'); turned = diff(f0, f1)
+    print('picture change: on its own %.2f, after a slide on the right %.2f' % (idle, turned), flush=True)
+    fb = await pg.locator('.l20q-dz button.go').bounding_box()
+    await pg.mouse.move(fb['x'] + fb['width'] / 2, fb['y'] + fb['height'] / 2); await pg.mouse.down(); await pg.wait_for_timeout(900); await pg.mouse.up()
+    await pg.screenshot(path='doom-3-fire.png'); print('after walking, turning and firing:', await st(), flush=True)
+    ready = await pg.evaluate('()=>window.__ready') or {}
+    fails = [n for n, c in (('the page can turn by an exact amount (look)', ready.get('look')), ('the page can pick the next weapon', ready.get('weapon')),
+                            ('a slide on the right turns the view', turned > max(2 * idle, 1.5)), ('no page errors', not errs)) if not c]
+    print(json.dumps({'errors': errs[:10], 'failed': fails})); await b.close()
+    if fails: sys.exit(1)   # v6.00 critics: this check used to print and never fail
 asyncio.run(main())
