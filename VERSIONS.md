@@ -7,6 +7,7 @@ Every release is kept in this repository's history. A new version never overwrit
 
 | Version | What changed | Play | Code |
 |---|---|---|---|
+| v6.05 | Twice the memory, faster attention, her hands | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/dd0a3ad514/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/dd0a3ad514/index.html) |
 | v6.04 | Her own words, not yours: no copying, answers to her questions reach her | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/7715216902/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/7715216902/index.html) |
 | v6.03 | School, guided; The Last Choice 6 | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/92f4b81eef/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/92f4b81eef/index.html) |
 | v6.02 | First School (Jason's lessons, Astra's kit), she gives you the floor | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/2cc3dd1669/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/2cc3dd1669/index.html) |
