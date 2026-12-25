@@ -7,6 +7,7 @@ Every release is kept in this repository's history. A new version never overwrit
 
 | Version | What changed | Play | Code |
 |---|---|---|---|
+| v6.00 | her real forms, Doom with her arc hands and new touch controls, an even video picture, Minor Alterations Edition 25 and WICk's Parable The Right Choice | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/2090cb7b98/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/2090cb7b98/index.html) |
 | v5.99 | her Detached display and her charge, transformations both ways, and her going into Minor Alterations and The Last Choice as one continuity | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/dec2c487c2/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/dec2c487c2/index.html) |
 | v5.98 | her idle dances without a random song, Plasma Court you can score in, her word-picking kept in a safe band, her own questions answered, steady facing, matched skin tone, a hop you can follow | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/bb39ca1c34/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/bb39ca1c34/index.html) |
 | v5.97 | Minor Alterations Edition 24 and the new The Last Choice | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/4c6b86715f/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/4c6b86715f/index.html) |
