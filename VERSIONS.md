@@ -7,6 +7,7 @@ Every release is kept in this repository's history. A new version never overwrit
 
 | Version | What changed | Play | Code |
 |---|---|---|---|
+| v6.10 | she thinks of something to build, builds it, and looks at it | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/efeb07df0c/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/efeb07df0c/index.html) |
 | v6.09 | her deep questions get real answers, fewer still-there questions, more variety | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/5938293b69/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/5938293b69/index.html) |
 | v6.08 | her dream walk in Minor Alterations, Little Wicks on the shelf, Clippy, no more loops | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/02f689fa5e/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/02f689fa5e/index.html) |
 | v6.07 | the Easter egg audit | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/6f77e37d92/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/6f77e37d92/index.html) |
