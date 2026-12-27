@@ -212,3 +212,10 @@ When she plays, each goal also shows as her command through `holo.cmd` (v4.41+):
 - **Leaving the text:** pushing down at the bottom of a block drops her out downward.
 - **Idle director:** she stands around for 9–16 s, then does one random routine at a random moment, then stands again. Routines: her phone, tai chi, kata, skeleton dance, backflip, sitting, petting.
 - **New phone routine:** she types little texts to herself (fragments of her recorded replies) and sends emoji.
+
+**1.64.3, out on the prompt line** (changed in Rules Engine's own chat for v6.13, 2026-12-27; the whole change is one script, `minime_patch.py`, in the RC101 hub under `shared/rules-engine-register/v613/`):
+- `placeAt` on real code uses the page, not a camera that hasn't moved yet: she appears where she was asked to.
+- `act({do:'climb', y})` takes her up her code to host height `y`; `act({do:'drop'})` brings her down to the floor.
+- `code.geo().ledge` (`{x, y, w}`) gives her one solid line above the code to walk on.
+- As an overlay: one ripper at a time and half as wide, no red flash over the whole screen, and she can't leave the sides.
+- A run no longer stays in memory after it ends (it kept wrapping the page's canvas `arc()` and left names and listeners on the window).
