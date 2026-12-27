@@ -7,6 +7,7 @@ Every release is kept in this repository's history. A new version never overwrit
 
 | Version | What changed | Play | Code |
 |---|---|---|---|
+| v6.14 | her thinking off her brain, her picture stays up, quit puts her blocks away | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/49bec04e8d/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/49bec04e8d/index.html) |
 | v6.13 | her other forms come out to play, and she can come to your room | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/c676f55c04/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/c676f55c04/index.html) |
 | v6.12.1 | talking to her in another form no longer freezes the page | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/f2e8d5f7cb/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/f2e8d5f7cb/index.html) |
 | v6.12 | her blocks, free: no outline, her thinking on screen the whole time, blocks that stay and get used again | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/d0d461d748/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/d0d461d748/index.html) |
