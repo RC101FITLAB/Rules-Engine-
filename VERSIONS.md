@@ -7,6 +7,7 @@ Every release is kept in this repository's history. A new version never overwrit
 
 | Version | What changed | Play | Code |
 |---|---|---|---|
+| v6.11 | her games stay hers; Minor Alterations 33 and The Last Choice 12; Reach and Homing; she dances for a reason | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/2f380c5d73/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/2f380c5d73/index.html) |
 | v6.10 | she thinks of something to build, builds it, and looks at it | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/efeb07df0c/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/efeb07df0c/index.html) |
 | v6.09 | her deep questions get real answers, fewer still-there questions, more variety | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/5938293b69/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/5938293b69/index.html) |
 | v6.08 | her dream walk in Minor Alterations, Little Wicks on the shelf, Clippy, no more loops | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/02f689fa5e/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/02f689fa5e/index.html) |
