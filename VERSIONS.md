@@ -7,6 +7,7 @@ Every release is kept in this repository's history. A new version never overwrit
 
 | Version | What changed | Play | Code |
 |---|---|---|---|
+| v6.12.1 | talking to her in another form no longer freezes the page | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/f2e8d5f7cb/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/f2e8d5f7cb/index.html) |
 | v6.12 | her blocks, free: no outline, her thinking on screen the whole time, blocks that stay and get used again | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/d0d461d748/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/d0d461d748/index.html) |
 | v6.11 | her games stay hers; Minor Alterations 33 and The Last Choice 12; Reach and Homing; she dances for a reason | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/2f380c5d73/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/2f380c5d73/index.html) |
 | v6.10 | she thinks of something to build, builds it, and looks at it | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/efeb07df0c/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/efeb07df0c/index.html) |
