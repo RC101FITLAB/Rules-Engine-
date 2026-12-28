@@ -1,6 +1,6 @@
 {
   "api": 1,
-  "version": "1.64.3",
-  "module": "minime.mjs",
+  "version": "1.64.3-home.5",
+  "module": "minime-home.mjs",
   "overlay": true
 }
