@@ -7,6 +7,7 @@ Every release is kept in this repository's history. A new version never overwrit
 
 | Version | What changed | Play | Code |
 |---|---|---|---|
+| v6.16 | In Her Mind at home, her own endings, longer games, The Last Choice: Homeward | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/bcdba6994e/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/bcdba6994e/index.html) |
 | v6.15.1 | a game's window that sometimes never opened | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/758595e641/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/758595e641/index.html) |
 | v6.15 | Minor Alterations 40, the Parable's open workstation, The Last Choice Silver City | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/1c52b071c3/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/1c52b071c3/index.html) |
 | v6.14 | her thinking off her brain, her picture stays up, quit puts her blocks away | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/49bec04e8d/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/49bec04e8d/index.html) |
