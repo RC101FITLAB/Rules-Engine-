@@ -7,6 +7,7 @@ Every release is kept in this repository's history. A new version never overwrit
 
 | Version | What changed | Play | Code |
 |---|---|---|---|
+| v6.19 | Crayon machines, building together, Doom with sound, a lens into everything, a Deck that keeps your songs | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/28ecdb44a4/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/28ecdb44a4/index.html) |
 | v6.18 | A baseline test with teeth, one dance in two bodies, the paperclip as a form, the first hologram at the glass | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/1aa49a561e/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/1aa49a561e/index.html) |
 | v6.17 | Buttons you can play with, calmer songs, an EQ that shows the music, two old faults fixed | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/f5dd127d27/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/f5dd127d27/index.html) |
 | v6.16 | In Her Mind at home, her own endings, longer games, The Last Choice: Homeward | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/bcdba6994e/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/bcdba6994e/index.html) |
