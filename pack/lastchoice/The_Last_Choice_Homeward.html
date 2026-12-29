@@ -32082,7 +32082,33 @@ class Soundscape {
     if(at<this.nextWitness||loudness<.025)return;
     this.nextWitness=at+1.8+this.random()*.65;
     this.duckSilverScore?.();
-    if(this.playStreetCry?.(at,pan,loudness,seed))return;
+    // Tiny people have tiny voices (2026-12-28): a few of them at once, high and quick, like wind-up toys. "Eep!", "meep-meep", "wawawa" as they run, a small "ooh?".
+    // Every syllable is short and bouncy with a clean stop; nothing is drawn out and nothing is breathy. All made here, in the game's own voice bus.
+    {
+      const people=2+(seed>>>3)%3,level=this.contactVolume*loudness*.085;
+      for(let p=0;p<people;p++){
+        const r=(seed>>>(p*4+1))&15,kind=(r+p)%5,t0=at+p*(.055+.05*this.random()),f0=(880+38*((seed>>>(p*3))%13))*(p===1?1.26:p===2?.84:p===3?1.5:1);
+        // each syllable: start after, length, from, to (as a ratio of the voice's own pitch)
+        const say=[
+          [[0,.085,.80,1.36]],                                                    // eep!
+          [[0,.060,1.0,1.22],[.105,.075,1.05,1.36]],                              // meep-meep
+          [[0,.048,1.28,1.02],[.078,.048,1.22,.97],[.156,.048,1.16,.92],[.234,.048,1.10,.87],[.312,.055,1.05,.80]], // wa-wa-wa-wa-wa, running
+          [[0,.055,.96,1.02],[.085,.095,1.02,1.42]],                              // oh-oop!
+          [[0,.050,1.18,1.36],[.070,.050,1.36,1.18],[.140,.070,1.24,1.52]]        // eek-a-eek
+        ][kind];
+        const o=c.createOscillator(),o2=c.createOscillator(),mix=c.createGain(),two=c.createGain(),mouth=c.createBiquadFilter(),gate=c.createGain();
+        o.type='triangle';o2.type='sine';two.gain.value=.34;mouth.type='peaking';mouth.frequency.value=f0*2.1;mouth.gain.value=7;mouth.Q.value=1.1;gate.gain.setValueAtTime(0,t0);
+        let end=t0;
+        for(const [after,len,from,to] of say){
+          const t=t0+after,v=.75+.25*this.random();
+          for(const [x,k] of [[o,1],[o2,2]]){x.frequency.setValueAtTime(f0*from*k,t);x.frequency.exponentialRampToValueAtTime(f0*to*k,t+len*.8);}
+          gate.gain.setValueAtTime(0,t);gate.gain.linearRampToValueAtTime(v,t+.007);gate.gain.setValueAtTime(v,t+len*.62);gate.gain.linearRampToValueAtTime(0,t+len);end=t+len;
+        }
+        o.connect(mix);o2.connect(two);two.connect(mix);mix.connect(mouth);mouth.connect(gate);o2.start(t0);o2.stop(end+.05);
+        this.voice(o,gate,t0,level*(p?.72:1),.003,end-t0+.03,Math.max(-1,Math.min(1,pan+(p-1)*.16)),.10,false,end-t0+.01);
+      }
+      return;
+    }
     const gain=this.contactVolume*loudness*.19;
     // A pitched open vowel changes shape on the exhale. This voice is
     // available while a recorded call is decoding or when decode fails.
