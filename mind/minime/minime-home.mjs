@@ -11698,6 +11698,12 @@ function mindDrive(P) {
   if (!FIN.on && !cur && local) option('dive',.55+Math.random()*.30,0,0,'dodge');
   if (cur) option('follow code',.54+Math.random()*.30,scanDirection,Math.random()<.55?1:0,null);
   if (P.state==='ground'||cur) option('jump',.42+Math.random()*.38,scanDirection,.35,'jump');
+  // home.6 (Rules Engine v6.22; Jason's 12-30 02:28 run: 43 s hanging under a ceiling). Hanging, nothing above let go:
+  // first up and over (a bar vaults, a ceiling swings her off), then, if she is still there, straight down.
+  if ((P.state==='hang'||P.state==='ledge') && (P.st||0)>1.5) {
+    const long=(P.st||0)>4;
+    option(long?'let go':'pull up',(P.st||0)>2.5?1.3:.62+Math.random()*.3,long?0:scanDirection*.2,long?-1:1,long?'dodge':'jump');
+  }
   const board=typeof mindRegisterTarget==='function'?mindRegisterTarget():null;
   if (board && !FIN.on) {
     if (NOW>=targetTime) {
@@ -21927,6 +21933,8 @@ function mmsInit(){
       dec(buf).catch(()=>{MMS.decFail++;return new Promise(r=>setTimeout(r,300)).then(()=>dec(copy));}).then(res,rej).finally(()=>{run--;pump();});}};
     ctx.decodeAudioData=function(buf,ok,bad){const p=new Promise((res,rej)=>{Q.push([buf,res,rej]);pump();});if(ok)p.then(ok,bad);return p;};}
   try{MMS.mm=MMLIB.MM_SCORE.create({ctx:AUDIO.ctx,base,onLog:t=>mmsLog('· '+t)});}catch(e){MMS.state='failed';MMS.err=e.message;mmsLog('failed '+e.message);return;}
+  /* home.6: taken down, the game stops its score too (it played the credits on over Rules Engine) */
+  {const mm=MMS.mm;MM.offs.push(()=>{MMS.state='closed';try{mm.scene('stop');}catch(e){}try{mm.mute(true);}catch(e){}});}
   const t0=performance.now();
   MMS.mm.load().then(()=>{MMS.state='ready';mmsLog(`ready in ${((performance.now()-t0)/1000).toFixed(1)} s`+(MMS.decFail?` · ${MMS.decFail} decode(s) needed a second try`:''));
     if(MUSIC.gain&&AUDIO.ctx)MUSIC.gain.gain.setTargetAtTime(0,AUDIO.ctx.currentTime,.2);
@@ -22557,18 +22565,23 @@ function v5DrawTop(c){c.save();
   // the final battle, written on the prompt line like a real conversation: her question typed where she stands, her
   // answer typed under it, its words tearing off the line and coming at her (UAT 16: "it needs to be typing out up here")
   const ty=FIN.on&&FIN.typing,v=ty&&ty.v5;
+  /* home.6: on a phone the round buttons along the top stand over her question and answer; they go faint for the battle */
+  {const dim=!!FIN.on;if(FIN.dimmed!==dim){FIN.dimmed=dim;try{for(const k of['flight-log','music','xbtn','qbtn']){const e=ROOT&&ROOT.querySelector('[data-mm="'+k+'"]');if(e)e.style.opacity=dim?'.16':'';}}catch(e){}}}
   if(v){const x0=Math.max(8,sx(FIN.x0)),x1=Math.min(CAM.W-8,sx(FIN.x1)),W=x1-x0,ly=sy(SB.promptY);
     const wrap=(txt,w)=>{const out=[];let line='';for(const word of txt.split(' ')){const t=line?line+' '+word:word;if(c.measureText(t).width>w&&line){out.push(line);line=word;}else line=t;}if(line)out.push(line);return out;};
     c.textAlign='left';c.textBaseline='bottom';c.font='600 12px ui-monospace,Menlo,monospace';
     const ql=wrap('> '+ty.ask.replace(/^> /,'').slice(0,Math.max(0,Math.floor(v.shown)-2)),W);
     c.font='11px ui-monospace,Menlo,monospace';const al=(v.phase==='answer'||v.phase==='fight')?wrap(v.ans,W):[];
-    const H=ql.length*15+(v.phase==='think'?14:0)+al.length*14;let y=ly-22-H;   // top-down from above the line, nothing overlaps
+    /* home.6: only the lines that fit between the top of the screen and the line; the ones being typed or fought */
+    const top0=6,room=Math.max(44,ly-22-top0),maxA=Math.max(2,Math.floor((room-ql.length*15-(v.phase==='think'?14:0))/14));let a0=0;
+    if(al.length>maxA){let c2=0,w2=0,cur=0;const sh=Math.floor(v.ansShown),ln=ty.wi||0;for(let i=0;i<al.length;i++){const c0=c2,w0=w2;for(const w of al[i].split(' ')){c2+=w.length+1;w2++;}if(v.phase==='answer'?c0<=sh:w0<=ln)cur=i;}a0=Math.max(0,Math.min(al.length-maxA,v.phase==='answer'?cur-maxA+1:cur-(maxA>2?1:0)));}
+    const nA=Math.min(al.length,maxA),H=ql.length*15+(v.phase==='think'?14:0)+nA*14;let y=ly-22-H;   // top-down from above the line, nothing overlaps
     c.font='600 12px ui-monospace,Menlo,monospace';
     ql.forEach((l,i)=>{c.globalAlpha=1;c.fillStyle='#e8fff8';c.shadowColor='#bff4ff';c.shadowBlur=v.phase==='type'?6:0;c.fillText(l+(i===ql.length-1&&v.phase==='type'&&Math.floor(NOW*3)%2?'▌':''),x0,y+15);y+=15;});c.shadowBlur=0;
     if(v.phase==='think'){c.font='11px ui-monospace,Menlo,monospace';c.globalAlpha=.55+.45*Math.sin(NOW*9);c.fillStyle='#bff4ff';c.fillText('·'.repeat(1+Math.floor(NOW*4)%3),x0,y+14);y+=14;c.globalAlpha=1;}
     if(al.length){FIN.struckUsed=new Map();c.font='11px ui-monospace,Menlo,monospace';const shown=Math.floor(v.ansShown),launched=ty.wi||0;let ci=0,wi=0;
-      for(const l of al){let x=x0;y+=14;for(const word of l.split(' ')){const vis=Math.max(0,Math.min(word.length,shown-ci));if(vis>0){const struck=FIN.struck&&FIN.struck.get(word.toLowerCase())>0&&(FIN.struckUsed=FIN.struckUsed||new Map(),(FIN.struckUsed.get(word.toLowerCase())||0)<FIN.struck.get(word.toLowerCase()));if(struck)FIN.struckUsed.set(word.toLowerCase(),(FIN.struckUsed.get(word.toLowerCase())||0)+1);
-          c.fillStyle=struck?'rgba(255,255,255,.28)':wi<launched?'rgba(255,170,120,.75)':'#ffd08a';c.fillText(word.slice(0,vis),x,y);if(struck){const ww=c.measureText(word.slice(0,vis)).width;c.fillStyle='rgba(255,120,140,.9)';c.fillRect(x-1,y-6,ww+2,1.5);}}   /* 1.54: her answer is the boss's life: each word she breaks is struck out on the line */x+=c.measureText(word+' ').width;ci+=word.length+1;wi++;}}}}
+      let li=-1;for(const l of al){li++;const on=li>=a0&&li<a0+nA;let x=x0;if(on)y+=14;for(const word of l.split(' ')){const vis=Math.max(0,Math.min(word.length,shown-ci));if(vis>0){const struck=FIN.struck&&FIN.struck.get(word.toLowerCase())>0&&(FIN.struckUsed=FIN.struckUsed||new Map(),(FIN.struckUsed.get(word.toLowerCase())||0)<FIN.struck.get(word.toLowerCase()));if(struck)FIN.struckUsed.set(word.toLowerCase(),(FIN.struckUsed.get(word.toLowerCase())||0)+1);
+          if(on){c.fillStyle=struck?'rgba(255,255,255,.28)':wi<launched?'rgba(255,170,120,.75)':'#ffd08a';c.fillText(word.slice(0,vis),x,y);if(struck){const ww=c.measureText(word.slice(0,vis)).width;c.fillStyle='rgba(255,120,140,.9)';c.fillRect(x-1,y-6,ww+2,1.5);}}}   /* 1.54: her answer is the boss's life: each word she breaks is struck out on the line */x+=c.measureText(word+' ').width;ci+=word.length+1;wi++;}if(on&&((li===a0&&a0>0)||(li===a0+nA-1&&a0+nA<al.length))){c.fillStyle='rgba(255,208,138,.6)';c.fillText(li===a0&&a0>0?'\u25B4':'\u25BE',x1-7,y);}}}}
   // dash afterimages
   const D=V5.dash||V5.dashEnd;if(D&&D.trail.length&&NOW-D.trail[D.trail.length-1][1]<.3){const P=PLAYER;
     for(const [x,t] of D.trail){const a=1-(NOW-t)/.3;if(a<=0)continue;c.globalAlpha=a*.6;c.fillStyle='#e8fff8';c.fillRect(sx(x)-2,sy(P.y+P.h),4,P.h*CAM.z);}}
