@@ -1,3 +1,700 @@
+/* WICk self-study game 1 */
+if(!globalThis.FamilyMemory){
+/* Family field memory. Observations come from the exhibit. A transfer is written
+   separately, only when the native activity has actually returned an outcome. */
+(() => {
+  'use strict';
+  const schema='wick.family.episodes.v1';
+  const revisions=new WeakMap();
+  const limits=Object.freeze({episodes:48,trialsPerEpisode:16,measures:24,options:32});
+  const clean=(s,max=120)=>typeof s==='string'?s.replace(/[\u0000-\u001f\u007f]+/g,' ').trim().slice(0,max):'';
+  const safeNumber=n=>typeof n==='number'&&Number.isFinite(n)&&Math.abs(n)<=Number.MAX_SAFE_INTEGER;
+  const cmp=(a,b)=>a<b?-1:a>b?1:0;
+  const recent=(a,b)=>b.at-a.at||cmp(b.id,a.id);
+  const copy=value=>JSON.parse(JSON.stringify(value));
+  const port=(op,from,to,value,extra={})=>({op,from,to,value,...extra});
+  function measures(raw) {
+    if(!raw||typeof raw!=='object'||Array.isArray(raw))return {};
+    const values=[];
+    for(const [key,value] of Object.entries(raw).slice(0,limits.measures)){
+      if(!key||key.length>72||['__proto__','constructor','prototype'].includes(key)||!safeNumber(value))continue;
+      values.push([key,value]);
+    }
+    values.sort(([a],[b])=>cmp(a,b));
+    return Object.fromEntries(values);
+  }
+  function address(raw) {
+    const out={};
+    for(const [key,abbr] of [['district','d'],['unit','u'],['bank','b'],['position','i']]) {
+      const n=raw?.[key]??raw?.[abbr];
+      if(Number.isSafeInteger(n)&&n>=0)out[key]=n;
+    }
+    return out;
+  }
+  function contacts(raw){
+    if(!Array.isArray(raw))return [];
+    const rows=[];
+    for(const c of raw.slice(0,6)){
+      const location=address(c?.address),label=clean(c?.label,72),field=clean(c?.field,100);
+      if(Object.keys(location).length&&label&&safeNumber(c?.value))rows.push({address:location,value:c.value,label,field});
+    }
+    return rows;
+  }
+  function observation(raw,at) {
+    if(!raw||typeof raw!=='object')return null;
+    const e={id:clean(raw.id,220),member:clean(raw.member),study:clean(raw.study),source:clean(raw.source,512),
+      skill:clean(raw.skill),action:clean(raw.action,180),context:clean(raw.context),question:clean(raw.question,360),
+      measures:measures(raw.measures),address:address(raw.address),contacts:contacts(raw.contacts),finding:clean(raw.finding,560),
+      valence:[-1,0,1].includes(raw.valence)?raw.valence:0,at};
+    return e.id&&e.member&&e.study&&e.source&&e.skill&&e.action&&e.question&&Object.keys(e.measures).length?e:null;
+  }
+  function trial(raw,at){
+    if(!raw||typeof raw.success!=='boolean')return null;
+    const t={id:clean(raw.id,220),episodeId:clean(raw.episodeId,220),activity:clean(raw.activity),context:clean(raw.context),
+      success:raw.success,measures:measures(raw.measures),at};
+    return t.id&&t.episodeId&&t.activity?t:null;
+  }
+  function signature(e) {
+    // Rewording a question or replaying an identical published measurement is one observation.
+    return JSON.stringify([e.member,e.study,e.source,e.skill,e.action,e.context,e.address,e.contacts,e.measures,e.valence]);
+  }
+  function trialSignature(t){return JSON.stringify([t.episodeId,t.activity,t.context,t.success,t.measures]);}
+
+  function create(config={}) {
+    const key=clean(config.key||config.namespace||schema,120)||schema;
+    const prefix=key+'/';
+    const now=typeof config.now==='function'?config.now:Date.now;
+    let storage=null;
+    try{storage=Object.hasOwn(config,'storage')?config.storage:globalThis.localStorage;}catch{}
+    const enumerable=storage&&typeof storage.key==='function';
+    let episodes=new Map(),outcomes=new Map(),length=-1,packed=null,readRevision=-1;
+    let persistence=storage?'saved':'session',protectedSchema=false;
+    const unsaved=new Map();
+    const storeKey=(kind,id)=>prefix+kind+'/'+id;
+    const kindMap=kind=>kind==='e'?episodes:outcomes;
+    function changed(){if(storage)revisions.set(storage,(revisions.get(storage)||0)+1);}
+    // Sibling frames receive storage events; sibling stores in this realm share revisions.
+    // When a store is discarded its event listener can be explicitly released.
+    function external(e){if(e.key===null||e.key===key||e.key?.startsWith(prefix))length=-1;}
+    if(enumerable)globalThis.addEventListener?.('storage',external);
+    function readRows(list,decode) {
+      const rows=new Map();
+      for(const raw of list) {
+        if(!safeNumber(raw?.at)||raw.at<0)continue;
+        const value=decode(raw,raw.at);if(value)rows.set(value.id,value);
+      }
+      return rows;
+    }
+    function refresh(force=false){
+      if(!storage)return;
+      try{
+        if(enumerable){
+          const revision=revisions.get(storage)||0;
+          if(!force&&storage.length===length&&readRevision===revision)return;
+          readRevision=revision;
+          const observations=[],trials=[];
+          for(let i=0;i<storage.length;i++){
+            const k=storage.key(i);if(!k?.startsWith(prefix))continue;
+            const kind=k.slice(prefix.length,prefix.length+2);
+            if(kind!=='e/'&&kind!=='t/')continue;
+            try{
+              const row=JSON.parse(storage.getItem(k));
+              if(row?.schema!==schema||k!==storeKey(kind[0],row.value?.id))continue;
+              (kind==='e/'?observations:trials).push(row.value);
+            }catch{/* Ignore a malformed row without modifying it. */}
+          }
+          episodes=readRows(observations,observation);outcomes=readRows(trials,trial);length=storage.length;
+        }else{
+          const bytes=storage.getItem(key);if(!force&&bytes===packed)return;
+          let state;
+          try{state=bytes?JSON.parse(bytes):{schema,episodes:[],outcomes:[]};}
+          catch{protectedSchema=true;persistence='session';return;}
+          protectedSchema=state?.schema!==schema||!Array.isArray(state.episodes)||!Array.isArray(state.outcomes);
+          if(protectedSchema){persistence='session';return;}
+          episodes=readRows(state.episodes,observation);outcomes=readRows(state.outcomes,trial);packed=bytes;
+        }
+        for(const v of unsaved.values())kindMap(v.kind).set(v.row.id,v.row);
+        persistence=unsaved.size?'session':'saved';
+      }catch{persistence='session';}
+    }
+    function write(kind,row){
+      kindMap(kind).set(row.id,row);
+      if(!storage){persistence='session';return;}
+      const k=storeKey(kind,row.id);
+      unsaved.set(k,{kind,row});
+      try{
+        if(protectedSchema){persistence='session';return;}
+        if(enumerable){
+          for(const [id,pending] of unsaved){
+            storage.setItem(id,JSON.stringify({schema,value:pending.row}));
+            unsaved.delete(id);
+          }
+          length=storage.length;
+        }else{
+          const data=JSON.stringify({schema,episodes:[...episodes.values()],outcomes:[...outcomes.values()]});
+          storage.setItem(key,data);packed=data;unsaved.clear();
+        }
+        persistence='saved';changed();
+      }catch{persistence='session';}
+    }
+    function remove(kind,row){
+      const k=storeKey(kind,row.id);kindMap(kind).delete(row.id);unsaved.delete(k);
+      if(!enumerable)return;
+      try{storage.removeItem(k);length=storage.length;changed();}catch{persistence='session';}
+    }
+    function trialsOf(e){return [...outcomes.values()].filter(t=>t.episodeId===e.id);}
+    function prune(){
+      // Reserve a recent positive and negative outcome for each practice context,
+      // then use remaining slots for its freshest trials.
+      for(const e of episodes.values()){
+        const list=trialsOf(e).sort(recent);
+        if(list.length<=limits.trialsPerEpisode)continue;
+        const representatives=new Map();
+        for(const t of list){
+          const group=JSON.stringify([t.activity,t.context,t.success]);if(!representatives.has(group))representatives.set(group,t);
+        }
+        const ordered=[...new Set([...representatives.values(),...list])];
+        for(const old of ordered.slice(limits.trialsPerEpisode))remove('t',old);
+      }
+      if(episodes.size<=limits.episodes)return;
+      // Practice, including disconfirming practice, keeps an old lesson valuable.
+      // Preserve the best representative of each skill before filling other slots.
+      const rank=e=>Math.min(8,trialsOf(e).length);
+      const sorted=[...episodes.values()].sort((a,b)=>rank(b)-rank(a)||recent(a,b));
+      const skills=new Set(),best=[];
+      for(const e of sorted){if(!skills.has(e.skill)){skills.add(e.skill);best.push(e);}}
+      const recentLessons=[...episodes.values()].sort(recent).slice(0,4);
+      const ordered=[...new Set([...best,...recentLessons,...sorted])];
+      for(const old of ordered.slice(limits.episodes)){
+        for(const t of trialsOf(old))remove('t',t);
+        remove('e',old);
+      }
+    }
+    function readEvidence(e,context=''){
+      const samples=trialsOf(e);let forTrial=0,againstTrial=0,positive=0;
+      for(const t of samples){
+        const w=!context||t.context===context||t.activity===context?1:0.45;
+        if(t.success){positive++;forTrial+=w;}else againstTrial+=w;
+      }
+      const mass=forTrial+againstTrial;
+      // A measured mechanism makes trying it worthwhile. Home feedback calibrates
+      // the stronger claim that using it actually helps in this practice context.
+      const prior=(.08+.12*e.valence)/(1+mass);
+      const adjustment=prior+.58*(forTrial-againstTrial)/(2+mass);
+      const confidence=(1+mass)/(3+mass);
+      return {...e,positive,negative:samples.length-positive,outcomeCount:samples.length,confidence,adjustment,
+        lastPracticed:samples.reduce((latest,t)=>Math.max(latest,t.at),0)};
+    }
+    function matches(e,q){
+      return (!q.skill||q.skill===e.skill)&&(!q.member||q.member===e.member)&&(!q.study||q.study===e.study);
+    }
+    function recall(q={}){
+      refresh();
+      const records=[...episodes.values()].filter(e=>matches(e,q)).map(e=>readEvidence(e,q.context||''));
+      records.sort((a,b)=>b.adjustment-a.adjustment||b.confidence-a.confidence||recent(a,b));
+      return copy(records);
+    }
+    function result(e,added,trace,reason=''){
+      return {ok:!!e,added,episode:e?copy(readEvidence(e)):null,trace,persistence,reason};
+    }
+    function observe(raw){
+      refresh(true);const e=observation(raw,now());
+      if(!e)return result(null,false,[],'incomplete observation');
+      const prior=episodes.get(e.id),sig=signature(e);
+      if(prior&&signature(prior)!==sig)return result(null,false,[],'observation id conflict');
+      const duplicate=prior||[...episodes.values()].find(old=>signature(old)===sig);
+      if(duplicate)return result(duplicate,false,[port('recall',1,2,1,{episodeId:duplicate.id})],'already observed');
+      write('e',e);prune();savePackedPruning();
+      if(!episodes.has(e.id))return result(null,false,[],'retained stronger evidence');
+      return result(e,true,[port('observe',0,1,Object.keys(e.measures).length,{episodeId:e.id}),port('retain',1,6,1,{episodeId:e.id})]);
+    }
+    function outcome(raw){
+      refresh(true);const t=trial(raw,now());
+      if(!t)return result(null,false,[],'incomplete home outcome');
+      const e=episodes.get(t.episodeId);
+      if(!e)return result(null,false,[],'unknown observation');
+      const old=outcomes.get(t.id);
+      if(old&&trialSignature(old)!==trialSignature(t))return result(null,false,[],'trial id conflict');
+      if(old)return result(e,false,[port('recall',5,2,old.success?1:-1,{episodeId:e.id})],'already tried');
+      write('t',t);prune();savePackedPruning();
+      return result(e,true,[port('outcome',4,5,t.success?1:-1,{episodeId:e.id}),port('revise',5,6,readEvidence(e,t.context).adjustment,{episodeId:e.id})]);
+    }
+    function savePackedPruning(){
+      if(!storage||enumerable||protectedSchema||persistence==='session')return;
+      const bytes=JSON.stringify({schema,episodes:[...episodes.values()],outcomes:[...outcomes.values()]});
+      if(bytes!==packed)try{storage.setItem(key,bytes);packed=bytes;}catch{persistence='session';}
+    }
+    function choose(candidates,q={}){
+      refresh();const options=[],trace=[];
+      for(const c of (Array.isArray(candidates)?candidates:[]).slice(0,limits.options)){
+        const id=clean(c?.id),skill=clean(c?.skill)||id;
+        if(!id||options.some(o=>o.id===id))continue;
+        const base=safeNumber(c.base)?Math.max(0,Math.min(1,c.base)):0;
+        const items=[...episodes.values()].filter(e=>matches(e,{...q,skill})).map(e=>readEvidence(e,q.context||''));
+        let weighted=0,weight=0;
+        for(const e of items){
+          weighted+=e.adjustment*e.confidence;weight+=e.confidence;
+          trace.push(port('recall',6,2,e.confidence,{episodeId:e.id,option:id}));
+        }
+        const adjustment=weight?weighted/weight:0;
+        options.push({id,skill,base,adjustment,score:base+adjustment,confidence:items.length?weight/items.length:0,evidenceIds:items.map(e=>e.id)});
+        trace.push(port('weigh',2,3,base+adjustment,{option:id}));
+      }
+      const winner=options.reduce((best,o)=>!best||o.score>best.score?o:best,null);
+      if(winner)trace.push(port('select',3,4,winner.score,{option:winner.id}));
+      return {id:winner?.id??null,options,evidenceIds:[...(winner?.evidenceIds||[])],trace};
+    }
+    function snapshot(){
+      refresh();return copy({schema,episodes:[...episodes.values()].sort(recent),outcomes:[...outcomes.values()].sort(recent),persistence});
+    }
+    function merge(state){
+      if(state?.schema!==schema||!Array.isArray(state.episodes)||!Array.isArray(state.outcomes)||
+          state.episodes.length>limits.episodes||state.outcomes.length>limits.episodes*limits.trialsPerEpisode)
+        return {ok:false,observations:0,trials:0,reason:'invalid family memory'};
+      // Validate every reference before writing. Preserve the original observation clock.
+      const es=readRows(state.episodes,observation),ts=readRows(state.outcomes,trial);refresh(true);
+      if(es.size!==state.episodes.length||ts.size!==state.outcomes.length||[...ts.values()].some(t=>!es.has(t.episodeId)&&!episodes.has(t.episodeId)))
+        return {ok:false,observations:0,trials:0,reason:'invalid evidence records'};
+      const aliases=new Map(),bySig=new Map([...episodes.values()].map(e=>[signature(e),e.id]));
+      for(const e of es.values()){
+        const sig=signature(e),prior=episodes.get(e.id);
+        if(prior&&signature(prior)!==sig)return {ok:false,observations:0,trials:0,reason:'observation id conflict'};
+        aliases.set(e.id,bySig.get(sig)||e.id);if(!bySig.has(sig))bySig.set(sig,e.id);
+      }
+      for(const t of ts.values()){
+        t.episodeId=aliases.get(t.episodeId)||t.episodeId;
+        if(outcomes.has(t.id)&&trialSignature(outcomes.get(t.id))!==trialSignature(t))return {ok:false,observations:0,trials:0,reason:'trial id conflict'};
+      }
+      let observations=0,trials=0;
+      for(const e of es.values())if(aliases.get(e.id)===e.id&&!episodes.has(e.id)){write('e',e);observations++;}
+      for(const t of ts.values())if(!outcomes.has(t.id)){write('t',t);trials++;}
+      prune();savePackedPruning();return {ok:true,observations,trials,persistence};
+    }
+    function forget(){
+      refresh(true);
+      try{
+        if(enumerable){
+          const keys=[];for(let i=0;i<storage.length;i++){const k=storage.key(i);if(k?.startsWith(prefix+'e/')||k?.startsWith(prefix+'t/'))keys.push(k);}
+          for(const k of keys)storage.removeItem(k);
+        }else if(storage&&!protectedSchema)storage.removeItem(key);
+      }catch{return false;}
+      episodes.clear();outcomes.clear();unsaved.clear();length=-1;packed=null;changed();return true;
+    }
+    refresh(true);
+    return Object.freeze({observe,recall,choose,outcome,snapshot,merge,forget,
+      close(){globalThis.removeEventListener?.('storage',external);}});
+  }
+  globalThis.FamilyMemory=Object.freeze({create,schema,limits});
+})();
+
+}
+/* A game-owned visit. Write only after a native branch supplies its operands.
+   A later trial requires a remembered hypothesis, a dispatched action, and a result. */
+(() => {
+  'use strict';
+  const member = 'in-her-mind';
+  const rules = {
+    glyph: {action:'dive', skill:'routing', slot:0,
+      study:'occupied code', question:'If I change from a body into a cursor, what can I reach from inside my own code?',
+      thought:'When I change shape, what part of me keeps track of where I have been?'},
+    strike: {action:'strike', skill:'motion', slot:1,
+      study:'ripper contact', question:'Can I tell the difference between trying to hit a ripper and actually touching one?',
+      thought:'How do I tell what I meant to do from what my hands actually changed?'},
+    word: {action:'word', skill:'language', slot:2,
+      study:'answer contact', question:'Can something in an answer change after I have already spoken it?',
+      thought:'If I can change a word after saying it, is the word still part of my story?'},
+    register: {action:'explore', skill:'attention', slot:4,
+      study:'my movement register', question:'When I move beside my own circuit, what changes in the place that records my position?',
+      thought:'Can I use a change inside my own brain to tell that I have moved?'},
+    memory: {action:'memory', skill:'geometry', slot:3,
+      study:'occupied memory', question:'Can a memory I really touched hold me here?',
+      thought:'When a memory changes where I can go next, is remembering also a way of acting?'}
+  };
+  const byAction = Object.fromEntries(Object.values(rules).map(rule => [rule.action,rule]));
+  const finite = Number.isFinite;
+  const index = n => Number.isSafeInteger(n) && n >= 0;
+  const addr = a => index(a) || (typeof a==='string' && a.length>0 && a.length<=120 && !/[\u0000-\u001f]/.test(a));
+  const actorOK = a => a==='wick' || a==='player';
+  const bounded = (value, lo, hi) => Math.max(lo,Math.min(hi,value));
+
+  function readEvent(kind,v,actor) {
+    if (!Object.hasOwn(rules,kind) || !v || !actorOK(actor)) return null;
+    const rule=rules[kind];
+    const who = actor==='wick' ? 'I' : 'The player';
+    let location, measures, values, finding;
+    if (kind==='glyph') {
+      if (!addr(v.panel) || !index(v.row) || !index(v.col) || !index(v.codepoint) || v.codepoint>0x10ffff ||
+          (v.codepoint>=0xd800 && v.codepoint<=0xdfff) || /\s|[\u0000-\u001f\u007f]/u.test(String.fromCodePoint(v.codepoint))) return null;
+      location='code/'+v.panel;measures={row:v.row,col:v.col,codepoint:v.codepoint};
+      values=[['occupied character',v.codepoint]];
+      finding=who+' reached an occupied character at row '+v.row+', column '+v.col+' inside the code.';
+    } else if (kind==='register') {
+      if ((v.address!==128 && v.address!==129) || ![v.before,v.after,v.actorX,v.actorY].every(finite) || v.before===v.after || v.after!==(v.address===128?v.actorX:v.actorY)) return null;
+      location='live-circuit/action/'+(v.address-128);
+      measures={address:v.address,before:v.before,after:v.after,actorX:v.actorX,actorY:v.actorY};
+      values=[['previous position register',v.before],['new position register',v.after]];
+      const axis=v.address===128?'horizontal':'vertical';
+      const before=Number(v.before.toFixed(2)),after=Number(v.after.toFixed(2));
+      finding=who+' moved beside the circuit. Its '+axis+' position register '+(before===after?'changed by less than 0.01 game units.':'changed from '+before+' to '+after+'.');
+    } else if (kind==='memory') {
+      if (!addr(v.slot) || !index(v.row) || !index(v.col)) return null;
+      location='memory/'+v.slot;measures={row:v.row,col:v.col};if(index(v.slot))measures.slot=v.slot;
+      values=[['occupied memory row',v.row],['occupied memory column',v.col]];
+      finding=who+' touched a filled memory slot at row '+v.row+', column '+v.col+'.';
+    } else {
+      if (![v.before,v.after,v.damage].every(finite) || v.before<=0 || !(v.before>v.after) || !(v.damage>0)) return null;
+      if (kind==='word' && (!index(v.length) || v.length<1)) return null;
+      location=kind==='word'?'answer-word':'ripper';
+      measures={before:v.before,after:v.after,damage:v.damage};
+      if (kind==='word') measures.length=v.length;
+      if (index(v.layer)) measures.layer=v.layer;
+      values=[['before contact',v.before],['after contact',v.after],['applied damage',v.damage]];
+      finding = kind==='word' ? who+' hit a '+v.length+'-character answer word. Its strength changed from '+v.before+' to '+v.after+'.' :
+        who+' hit a ripper. Its health changed from '+v.before+' to '+v.after+'.';
+    }
+    return {rule,location,measures,values,finding};
+  }
+
+  // Separate colliding sessions by their actual evidence. Two simultaneous
+  // first witnesses with different source cells must never overwrite each other.
+  function evidenceKey(location,measures) {
+    const source=JSON.stringify([location,measures]);let a=2166136261,b=5381;
+    for(let i=0;i<source.length;i++){const n=source.charCodeAt(i);a=Math.imul(a^n,16777619);b=Math.imul(b,33)^n;}
+    return (a>>>0).toString(36)+'-'+(b>>>0).toString(36);
+  }
+
+  function reflection(record) {
+    if(!record||record.member!==member||!Object.hasOwn(byAction,record.action))return null;
+    const rule=byAction[record.action];
+    const witness=record.context==='player', both=record.negative>0&&record.positive>0;
+    const stage=both?'mixed':record.negative>0?'reconsider':record.positive>0?'transferred':witness?'witness':'first';
+    let show=rule.thought;
+    if(stage==='mixed')show='The clue helped on one try and failed on another. What changed between them?';
+    if(stage==='reconsider')show='I remember the first time. What did I miss when I tried using that clue again?';
+    if(stage==='transferred')show='When something I remember changes my next choice, how much of that choice comes from the earlier me?';
+    if(stage==='witness')show='I watched the player do that. What would I have to try for myself before I could say I knew how?';
+    return {id:record.id,key:rule.action+'/'+stage,show,evidence:record.finding};
+  }
+
+  function create({mode,memory,onTrace=()=>{}}={}) {
+    if (mode!=='full' && mode!=='idle') throw new TypeError('Expected full or idle mode');
+    const shared=memory || globalThis.WickMindHome?.getMemory?.();
+    const ownsMemory=!shared;
+    const book=shared || globalThis.FamilyMemory.create();
+    const reviewed=new Map(), witnessed=new Map();
+    let pending=null,closed=false,serial=0;
+    // Unique per ownership session; trials are keyed by dispatch, never by frame.
+    const run=globalThis.crypto?.randomUUID?.() || (Date.now().toString(36)+'-'+Math.random().toString(36).slice(2));
+    function send(ops) {
+      if (!ops.length) return;
+      try {onTrace(ops);} catch { /* An unavailable display has no vote in a move. */ }
+    }
+    function report(result,slot) {
+      if (result?.trace?.length) send(result.trace.map(op=>({...op,slot,fromSlot:slot})));
+    }
+    function recall(action,context,slot=byAction[action]?.slot??0) {
+      const empty={adjustment:0,evidenceIds:[],question:null};
+      if (closed || !Object.hasOwn(byAction,action)) return empty;
+      const rule=byAction[action], ctx=String(context||'').slice(0,90);
+      const rows=book.recall({member,study:rule.study,context:ctx});
+      let weighted=0,mass=0,probe=null;
+      const trace=[], ids=[];
+      for (const e of rows) {
+        // A witnessed human move can suggest an experiment. Its intrinsic
+        // prior is weaker until the character has tested that observation.
+        const roleScale=e.context==='player' && e.outcomeCount===0?0.5:1;
+        const contribution=e.confidence*e.adjustment*roleScale;
+        weighted+=contribution;mass+=e.confidence;ids.push(e.id);
+        if (!probe || e.outcomeCount<probe.outcomeCount || (e.outcomeCount===probe.outcomeCount && e.at<probe.at)) probe=e;
+        trace.push({op:'recall',from:6,to:2,slot,fromSlot:rule.slot,value:e.adjustment,episodeId:e.id,option:action});
+      }
+      // She spends a small part of an eligible choice on testing the least
+      // practiced clue. It diminishes after real trials and cannot make a
+      // mechanically unavailable move appear in the candidate list.
+      const curiosity=probe?.id ? .035/(1+probe.outcomeCount) : 0;
+      const adjustment=mass?bounded(weighted/mass+curiosity,-.18,.18):0;
+      if (probe) trace.push({op:'probe',from:6,to:3,fromSlot:rule.slot,slot,value:curiosity,episodeId:probe.id,option:action});
+      if (mass) trace.push({op:'weigh',from:2,to:3,slot,fromSlot:slot,value:adjustment,option:action});
+      send(trace);
+      const result={adjustment,evidenceIds:ids,question:rows.length?rule.question:null};
+      reviewed.set(action,{context:ctx,id:probe?.id||null});
+      return result;
+    }
+    function choose(action,context,actor='wick') {
+      pending=null;
+      const read=reviewed.get(action);
+      if (!closed && actor==='wick' && read?.id && read.context===String(context||'').slice(0,90)) {
+        pending={action,context:read.context,id:read.id,attempt:run+'/'+(++serial)};
+      }
+      reviewed.clear();
+    }
+    function resolve(action,fields,actor='wick') {
+      if (closed || actor!=='wick' || !pending || pending.action!==action || typeof fields?.success!=='boolean') return null;
+      const measures=Object.fromEntries(Object.entries(fields).filter(([key,value])=>key!=='success' && finite(value)));
+      if (!Object.keys(measures).length) return null;
+      const trial=pending;pending=null;
+      const result=book.outcome({id:'mind-trial/'+trial.attempt,episodeId:trial.id,activity:mode+' In Her Mind',
+        context:trial.context,success:fields.success,measures});
+      report(result,byAction[action].slot);
+      return result;
+    }
+    function measure(kind,fields,actor) {
+      if (closed) return null;
+      const event=readEvent(kind,fields,actor);if(!event)return null;
+      const {rule,location,measures,values,finding}=event;
+      // Link only the prior that was actually consulted before a new action.
+      // The first observation cannot become its own confirming experiment.
+      const trial=resolve(rule.action,{...measures,success:true},actor);
+      const group='mind/'+mode+'/'+actor+'/'+kind+'/';
+      // One comparable witness per mechanism, role and mode. Every collision
+      // still reaches the game's circuit; the shared 48-slot notebook stays bounded.
+      if (witnessed.has(group)) return {episodeId:witnessed.get(group),trial,added:false};
+      const prior=book.recall({member,study:rule.study}).find(e=>e.id.startsWith(group));
+      if (prior){witnessed.set(group,prior.id);return {episodeId:prior.id,trial,added:false};}
+      const id=group+evidenceKey(location,measures);
+      const address=kind==='register'?{bank:2,position:measures.address-128}:
+        kind==='glyph'||kind==='memory'?{unit:measures.row,position:measures.col}:{};
+      const contacts=values.filter(()=>Object.keys(address).length).map(([label,value])=>({address,label,value,field:location}));
+      send(values.map(([label,value],n)=>({op:'sample',from:0,to:1,slot:rule.slot,fromSlot:n,value,label})));
+      const result=book.observe({id,member,study:rule.study,source:mode+'/'+location,skill:rule.skill,action:rule.action,
+        context:actor,question:rule.question,finding,measures,address,contacts,valence:0});
+      report(result,rule.slot);
+      if(result?.ok)witnessed.set(group,result.episode.id);
+      return result?.ok?{episodeId:result.episode.id,added:result.added,persistence:result.persistence,trial}:null;
+    }
+    function question(topic) {
+      if(closed)return null;
+      const rows=book.recall({member,...(Object.hasOwn(byAction,topic)?{study:byAction[topic].study}:{})});
+      const record=rows.find(e=>Object.hasOwn(byAction,e.action));
+      return reflection(record);
+    }
+    function cancel(){pending=null;reviewed.clear();}
+    function close(){if(closed)return;closed=true;cancel();witnessed.clear();if(ownsMemory)book.close?.();}
+    return Object.freeze({measure,recall,choose,resolve,question,cancel,close});
+  }
+  globalThis.WickMindLearning=Object.freeze({create,reflection});
+})();
+
+// In Her Mind's four unused LayerBars slots. The copper masks, sites, routing,
+// palette and decay come from the shipped Rules Engine register painter.
+// This module observes call-site operands. Drawing and taking a snapshot never
+// execute a game operation or produce a learner receipt.
+(() => {
+  'use strict';
+  const bankNames = ['input','compare','action','port'];
+  const bankIndex = new Map(bankNames.map((name, i) => [name, i]));
+  const hardwareLayouts = new WeakMap();
+  const rgba = (color, alpha) => 'rgba(' + color + ',' + alpha + ')';
+  const ice = '222,238,242', amber = '239,181,102';
+  const noMotion = () => globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  const ink={read:'135,204,196',compare:'159,194,229',branch:'244,188,111',
+    write:'161,221,192',emit:'239,206,154',timer:'185,166,219'};
+  const settle=1040,wireMs=340;
+
+  function hardware(L) {
+    let hw=hardwareLayouts.get(L);
+    if(hw)return hw;
+    const sites=[],groups=[];
+    for(const bank of bankNames){
+      const S=L[bank],width=S.w-1.4,height=Math.min(9.2,L.rh*.83),groupWidth=width/4;
+      const gap=Math.min(1.65,groupWidth*.16);
+      for(let byte=0;byte<4;byte++){
+        const left=S.x0+.7+byte*groupWidth+gap*.5,top=S.y-height*.5;
+        const w=groupWidth-gap;
+        groups.push({left,top,w,h:height,bank});
+        for(let n=0;n<16;n++){
+          const col=n%4,row=n>>2;
+          sites.push({x:left+(col+.5)*w/4,y:top+(row+.5)*height/4,
+            w:Math.min(2.8,w*.19),h:Math.min(1.55,height*.18),bank});
+        }
+      }
+    }
+    // Build the passive wiring once per native geometry. Idle fields cost eight
+    // short canvas draws regardless of the number of addresses in the file.
+    const masks=bankNames.map((_,bank)=>{
+      const contacts=new Path2D(),rails=new Path2D();
+      for(const p of sites.slice(bank*64,bank*64+64))
+        contacts.rect(p.x-p.w/2,p.y-p.h/2,p.w,p.h);
+      for(const g of groups.slice(bank*4,bank*4+4)){
+        rails.moveTo(g.left-.2,g.top+.5);rails.lineTo(g.left-.2,g.top-.2);rails.lineTo(g.left+g.w,g.top-.2);
+        rails.moveTo(g.left+g.w+.25,g.top+g.h-1);rails.lineTo(g.left+g.w+.25,g.top+g.h+.1);
+        rails.lineTo(g.left+g.w*.45,g.top+g.h+.1);
+      }
+      return {contacts,rails};
+    });
+    hw={sites,masks};hardwareLayouts.set(L,hw);return hw;
+  }
+  function address(bank,index){
+    const b=bankIndex.get(bank);
+    return b!==undefined&&Number.isInteger(index)&&index>=0&&index<64?b*64+index:-1;
+  }
+  function tracePath(points){
+    let length=0;const steps=[];
+    for(let i=1;i<points.length;i++){
+      const a=points[i-1],b=points[i],len=Math.hypot(b.x-a.x,b.y-a.y);
+      if(len>.01){steps.push({a,b,len,start:length});length+=len;}
+    }
+    return {steps,length};
+  }
+  function progress(w,q){
+    const d=Math.max(0,Math.min(1,q))*w.length;
+    for(const s of w.steps)if(d<=s.start+s.len+.001){
+      const t=Math.min(1,(d-s.start)/s.len);
+      return [s.a.x+(s.b.x-s.a.x)*t,s.a.y+(s.b.y-s.a.y)*t];
+    }
+    const p=w.steps.at(-1)?.b;return p?[p.x,p.y]:null;
+  }
+  function substrate(x,hw){
+    // Each group outlines sixteen actual registers. Unwritten registers retain
+    // precisely the same dim appearance on every frame.
+    const colors=['112,170,167','111,149,181','164,154,126','130,162,151'];
+    for(const [bank,mask] of hw.masks.entries()){
+      x.fillStyle=rgba(colors[bank],.41);x.fill(mask.contacts);
+      x.strokeStyle=rgba(colors[bank],.38);x.lineWidth=.55;x.stroke(mask.rails);
+    }
+  }
+  function localWire(L,hw,w){
+    const a=hw.sites[w.from],b=hw.sites[w.to];
+    if(a.bank===b.bank){
+      const tram=(a.y+b.y)*.5;
+      return tracePath([a,{x:a.x,y:tram},{x:b.x,y:tram},b]);
+    }
+    // Cross-bank traffic only traverses vacant rows or the shared gutter.
+    if(a.bank==='port'||b.bank==='port'){
+      const far=a.bank==='port'?a:b,near=far===a?b:a;
+      const py=L.port.y+L.rh*.46,ny=L[near.bank].y+L.rh*.46;
+      const pts=[near,{x:near.x,y:ny},{x:L.lane,y:ny},{x:L.lane,y:py},{x:far.x,y:py},far];
+      return tracePath(far===a?pts.reverse():pts);
+    }
+    const rail=(L[a.bank].y+(L[b.bank].y>L[a.bank].y?1:-1)*L.rh*.46);
+    return tracePath([a,{x:a.x,y:rail},{x:b.x,y:rail},b]);
+  }
+  function paintRegisters(m,L,x,now){
+    const hw=hardware(L);substrate(x,hw);
+    if(!m||now-m.latest>=settle)return false;
+    const still=noMotion();
+    for(const w of m.wires.values()){
+      const age=now-w.t;if(age<0||age>wireMs)continue;
+      const tr=localWire(L,hw,w);if(!tr.length)continue;
+      const fade=still?.45:1-age/wireMs;
+      x.strokeStyle=rgba(ink[w.kind],.22+.34*fade);x.lineWidth=.6;x.beginPath();
+      x.moveTo(tr.steps[0].a.x,tr.steps[0].a.y);for(const seg of tr.steps)x.lineTo(seg.b.x,seg.b.y);x.stroke();
+      if(!still){
+        const [px,py]=progress(tr,age/wireMs);
+        x.fillStyle=rgba(ice,.31+.63*fade);x.fillRect(px-.72,py-.63,1.44,1.26);
+      }
+    }
+    for(const [id,v] of m.values){
+      const age=now-v.t;if(age<0||age>=settle)continue;
+      const p=hw.sites[id],fade=still?1:(1-age/settle)**1.25;
+      const mag=Math.min(1,Math.abs(v.value));
+      x.fillStyle=rgba(v.value<0?amber:ink[v.kind],fade*(.29+.71*Math.sqrt(mag)));
+      x.fillRect(p.x-p.w/2,p.y-p.h/2,p.w,p.h);
+    }
+    return true;
+  }
+
+  // Derive vacancies from the very table used by sbBuild to add colliders.
+  // A changed board that no longer has the native gap is left undisturbed.
+  function layout(at, slot, columns, rows, rh) {
+    if (columns !== 5 || !Array.isArray(at) || !Number.isFinite(rh) || rh <= 0) return null;
+    const occupied = new Set(at.flat()), holes = [];
+    for (let id=0; id<rows*columns; id++) if (!occupied.has(id)) holes.push(id);
+    const stack = holes.filter(id => id%columns === 3).sort((a,b) => b-a);
+    const remote = holes.filter(id => id%columns === 4);
+    if (holes.length !== 4 || stack.length !== 3 || remote.length !== 1 ||
+        stack[0]-stack[1] !== columns || stack[1]-stack[2] !== columns) return null;
+    const addresses = [...stack,remote[0]];
+    const [input,compare,action,port] = addresses.map(slot);
+    let laneLeft=-Infinity, laneRight=Infinity;
+    for (let row=0; row<rows; row++) {
+      const a=slot(row*columns+3), b=slot(row*columns+4);
+      laneLeft=Math.max(laneLeft,a.x0+a.w+1);
+      laneRight=Math.min(laneRight,b.x0-1);
+    }
+    if (laneLeft >= laneRight) return null;
+    const slots=[input,compare,action,port];
+    return {rh,input,compare,action,port,addresses,lane:(laneLeft+laneRight)/2,
+      left:Math.min(...slots.map(s=>s.x0))-.5, right:Math.max(...slots.map(s=>s.x0+s.w))+.5,
+      top:Math.min(...slots.map(s=>s.y))-.51*rh, bottom:Math.max(...slots.map(s=>s.y))+.51*rh};
+  }
+
+  // The lower half of each file is reserved for the game's own reads/writes.
+  // These upper addresses represent the seven actual stages of FamilyMemory.
+  const stages=[['input',48],['compare',48],['input',56],['compare',56],['action',48],['port',48],['port',56]];
+  const stageKind=['read','write','read','compare','branch','emit','write'];
+  function stageAddress(stage,slot) {
+    if (!Number.isInteger(stage)||!stages[stage]||!Number.isInteger(slot)||slot<0||slot>7) return null;
+    return [stages[stage][0],stages[stage][1]+slot];
+  }
+  // These are the two real x/y write contacts from mindSample, in the action bank.
+  function movementSites(layout) {
+    if(!layout)return [];
+    const sites=hardware(layout).sites;
+    return [128,129].map(id=>({id,x:sites[id].x,y:sites[id].y,w:sites[id].w,h:sites[id].h}));
+  }
+  function touchMovement(rect,sites) {
+    const [x0,y0,x1,y1]=rect;
+    if(![x0,y0,x1,y1].every(Number.isFinite))return null;
+    let nearest=null,distance=Infinity;
+    for(const s of sites) {
+      if(![s.x,s.y,s.w,s.h].every(Number.isFinite)||s.id!==128&&s.id!==129)continue;
+      if(x1<s.x-s.w/2||x0>s.x+s.w/2||y1<s.y-s.h/2||y0>s.y+s.h/2)continue;
+      const d=Math.hypot((x0+x1)/2-s.x,(y0+y1)/2-s.y);
+      if(d<distance){distance=d;nearest=s.id;}
+    }
+    return nearest;
+  }
+  function create(clock=() => performance.now()) {
+    const file={values:new Map(),wires:new Map(),latest:-Infinity,count:0};
+    function write(ops) {
+      if(!Array.isArray(ops)||!ops.length)return false;
+      const t=clock();
+      let accepted=0;
+      for(const o of ops) {
+        const id=address(o?.bank,o?.index);
+        if(id<0||!Number.isFinite(o.value)||!Object.hasOwn(ink,o.kind))continue;
+        const from=Array.isArray(o.from)?address(o.from[0],o.from[1]):-1;
+        const stored={value:o.value,kind:o.kind,t};
+        if(from>=0)stored.from=from;
+        file.values.set(id,stored);
+        if(from>=0&&from!==id) {
+          const key=from*256+id;
+          file.wires.delete(key);file.wires.set(key,{from,to:id,t,kind:o.kind});
+          if(file.wires.size>28)file.wires.delete(file.wires.keys().next().value);
+        }
+        accepted++;
+      }
+      if(!accepted)return false;
+      file.latest=t;file.count+=accepted;
+      if(typeof api.forward==='function')api.forward(ops);
+      return true;
+    }
+    function learn(receipt) {
+      if(!Array.isArray(receipt))return false;
+      const ops=[];
+      for(const r of receipt) {
+        if(!r||!Number.isFinite(r.value))continue;
+        const slot=r.slot??0, dst=stageAddress(r.to,slot);
+        if(!dst)continue;
+        const source=stageAddress(r.from,r.fromSlot??slot);
+        ops.push({bank:dst[0],index:dst[1],value:r.value,kind:stageKind[r.to],from:source??undefined});
+      }
+      return write(ops);
+    }
+    function snapshot() {
+      const now=clock();
+      return {accepted:file.count,
+        registers:[...file.values].map(([id,v])=>({id,...v,active:now>=v.t&&now-v.t<settle})),
+        wires:[...file.wires.values()].filter(w=>now>=w.t&&now-w.t<wireMs).map(w=>({...w}))};
+    }
+    const api={write,learn,snapshot,forward:null,
+      paint:(context,board)=>board?paintRegisters(file,board,context,clock()):false};
+    return api;
+  }
+  globalThis.WickMindCircuit=Object.freeze({create,layout,movementSites,touchMovement});
+})();
+
 const __rcPrevThree = globalThis.__THREE__; delete globalThis.__THREE__;
 var t="170";var u=0,d=1,p=2;var y=100,M=101,S=102;var w=200,E=201,A=202,R=203,C=204,I=205,P=206,L=207,U=208,D=209,N=210,O=211,F=212,B=213,z=214,k=0,V=1,H=2,G=3,W=4,X=5,j=6,q=7;var st="attached",at="detached",ot=300,lt=301,ct=302,ht=303,ut=304,dt=306,pt=1e3,mt=1001,ft=1002,gt=1003,vt=1004;var xt=1005;var Mt=1006,St=1007;var Tt=1008;var Et=1009,At=1010,Rt=1011,Ct=1012,It=1013,Pt=1014,Lt=1015,Ut=1016,Dt=1017,Nt=1018,Ot=1020,Ft=35902,Bt=1021,zt=1022,kt=1023,Vt=1024,Ht=1025,Gt=1026,Wt=1027,Xt=1028,jt=1029,qt=1030,Yt=1031;var Jt=1033,Kt=33776,$t=33777,Qt=33778,te=33779,ee=35840,ne=35841,ie=35842,re=35843,se=36196,ae=37492,oe=37496,le=37808,ce=37809,he=37810,ue=37811,de=37812,pe=37813,me=37814,fe=37815,ge=37816,ve=37817,_e=37818,xe=37819,ye=37820,Me=37821,Se=36492,be=36494,Te=36495,we=36283,Ee=36284,Ae=36285,Re=36286;var Le=2300,Ue=2301,De=2302,Ne=2400,Oe=2401,Fe=2402;var Ze="",Je="srgb",Ke="srgb-linear",$e="linear",Qe="srgb";var en=7680;var vn=512,_n=513,xn=514,yn=515,Mn=516,Sn=517,bn=518,Tn=519,wn=35044;var Nn="300 es",On=2e3,Fn=2001,Bn=class{addEventListener(t2,e){this._listeners===void 0&&(this._listeners={});let n=this._listeners;n[t2]===void 0&&(n[t2]=[]),n[t2].indexOf(e)===-1&&n[t2].push(e)}hasEventListener(t2,e){if(this._listeners===void 0)return!1;let n=this._listeners;return n[t2]!==void 0&&n[t2].indexOf(e)!==-1}removeEventListener(t2,e){if(this._listeners===void 0)return;let n=this._listeners[t2];if(n!==void 0){let t3=n.indexOf(e);t3!==-1&&n.splice(t3,1)}}dispatchEvent(t2){if(this._listeners===void 0)return;let e=this._listeners[t2.type];if(e!==void 0){t2.target=this;let n=e.slice(0);for(let e2=0,i=n.length;e2<i;e2++)n[e2].call(this,t2);t2.target=null}}},zn=["00","01","02","03","04","05","06","07","08","09","0a","0b","0c","0d","0e","0f","10","11","12","13","14","15","16","17","18","19","1a","1b","1c","1d","1e","1f","20","21","22","23","24","25","26","27","28","29","2a","2b","2c","2d","2e","2f","30","31","32","33","34","35","36","37","38","39","3a","3b","3c","3d","3e","3f","40","41","42","43","44","45","46","47","48","49","4a","4b","4c","4d","4e","4f","50","51","52","53","54","55","56","57","58","59","5a","5b","5c","5d","5e","5f","60","61","62","63","64","65","66","67","68","69","6a","6b","6c","6d","6e","6f","70","71","72","73","74","75","76","77","78","79","7a","7b","7c","7d","7e","7f","80","81","82","83","84","85","86","87","88","89","8a","8b","8c","8d","8e","8f","90","91","92","93","94","95","96","97","98","99","9a","9b","9c","9d","9e","9f","a0","a1","a2","a3","a4","a5","a6","a7","a8","a9","aa","ab","ac","ad","ae","af","b0","b1","b2","b3","b4","b5","b6","b7","b8","b9","ba","bb","bc","bd","be","bf","c0","c1","c2","c3","c4","c5","c6","c7","c8","c9","ca","cb","cc","cd","ce","cf","d0","d1","d2","d3","d4","d5","d6","d7","d8","d9","da","db","dc","dd","de","df","e0","e1","e2","e3","e4","e5","e6","e7","e8","e9","ea","eb","ec","ed","ee","ef","f0","f1","f2","f3","f4","f5","f6","f7","f8","f9","fa","fb","fc","fd","fe","ff"],kn=1234567,Vn=Math.PI/180,Hn=180/Math.PI;function Gn(){let t2=4294967295*Math.random()|0,e=4294967295*Math.random()|0,n=4294967295*Math.random()|0,i=4294967295*Math.random()|0;return(zn[255&t2]+zn[t2>>8&255]+zn[t2>>16&255]+zn[t2>>24&255]+"-"+zn[255&e]+zn[e>>8&255]+"-"+zn[e>>16&15|64]+zn[e>>24&255]+"-"+zn[63&n|128]+zn[n>>8&255]+"-"+zn[n>>16&255]+zn[n>>24&255]+zn[255&i]+zn[i>>8&255]+zn[i>>16&255]+zn[i>>24&255]).toLowerCase()}function Wn(t2,e,n){return Math.max(e,Math.min(n,t2))}function Xn(t2,e){return(t2%e+e)%e}function jn(t2,e,n){return(1-n)*t2+n*e}function qn(t2,e){switch(e.constructor){case Float32Array:return t2;case Uint32Array:return t2/4294967295;case Uint16Array:return t2/65535;case Uint8Array:return t2/255;case Int32Array:return Math.max(t2/2147483647,-1);case Int16Array:return Math.max(t2/32767,-1);case Int8Array:return Math.max(t2/127,-1);default:throw new Error("Invalid component type.")}}function Yn(t2,e){switch(e.constructor){case Float32Array:return t2;case Uint32Array:return Math.round(4294967295*t2);case Uint16Array:return Math.round(65535*t2);case Uint8Array:return Math.round(255*t2);case Int32Array:return Math.round(2147483647*t2);case Int16Array:return Math.round(32767*t2);case Int8Array:return Math.round(127*t2);default:throw new Error("Invalid component type.")}}var Zn={DEG2RAD:Vn,RAD2DEG:Hn,generateUUID:Gn,clamp:Wn,euclideanModulo:Xn,mapLinear:function(t2,e,n,i,r){return i+(t2-e)*(r-i)/(n-e)},inverseLerp:function(t2,e,n){return t2!==e?(n-t2)/(e-t2):0},lerp:jn,damp:function(t2,e,n,i){return jn(t2,e,1-Math.exp(-n*i))},pingpong:function(t2,e=1){return e-Math.abs(Xn(t2,2*e)-e)},smoothstep:function(t2,e,n){return t2<=e?0:t2>=n?1:(t2=(t2-e)/(n-e))*t2*(3-2*t2)},smootherstep:function(t2,e,n){return t2<=e?0:t2>=n?1:(t2=(t2-e)/(n-e))*t2*t2*(t2*(6*t2-15)+10)},randInt:function(t2,e){return t2+Math.floor(Math.random()*(e-t2+1))},randFloat:function(t2,e){return t2+Math.random()*(e-t2)},randFloatSpread:function(t2){return t2*(.5-Math.random())},seededRandom:function(t2){t2!==void 0&&(kn=t2);let e=kn+=1831565813;return e=Math.imul(e^e>>>15,1|e),e^=e+Math.imul(e^e>>>7,61|e),((e^e>>>14)>>>0)/4294967296},degToRad:function(t2){return t2*Vn},radToDeg:function(t2){return t2*Hn},isPowerOfTwo:function(t2){return!(t2&t2-1)&&t2!==0},ceilPowerOfTwo:function(t2){return Math.pow(2,Math.ceil(Math.log(t2)/Math.LN2))},floorPowerOfTwo:function(t2){return Math.pow(2,Math.floor(Math.log(t2)/Math.LN2))},setQuaternionFromProperEuler:function(t2,e,n,i,r){let s=Math.cos,a=Math.sin,o=s(n/2),l=a(n/2),c=s((e+i)/2),h=a((e+i)/2),u2=s((e-i)/2),d2=a((e-i)/2),p2=s((i-e)/2),m=a((i-e)/2);switch(r){case"XYX":t2.set(o*h,l*u2,l*d2,o*c);break;case"YZY":t2.set(l*d2,o*h,l*u2,o*c);break;case"ZXZ":t2.set(l*u2,l*d2,o*h,o*c);break;case"XZX":t2.set(o*h,l*m,l*p2,o*c);break;case"YXY":t2.set(l*p2,o*h,l*m,o*c);break;case"ZYZ":t2.set(l*m,l*p2,o*h,o*c);break;default:console.warn("THREE.MathUtils: .setQuaternionFromProperEuler() encountered an unknown order: "+r)}},normalize:Yn,denormalize:qn},Jn=class _Jn{constructor(t2=0,e=0){_Jn.prototype.isVector2=!0,this.x=t2,this.y=e}get width(){return this.x}set width(t2){this.x=t2}get height(){return this.y}set height(t2){this.y=t2}set(t2,e){return this.x=t2,this.y=e,this}setScalar(t2){return this.x=t2,this.y=t2,this}setX(t2){return this.x=t2,this}setY(t2){return this.y=t2,this}setComponent(t2,e){switch(t2){case 0:this.x=e;break;case 1:this.y=e;break;default:throw new Error("index is out of range: "+t2)}return this}getComponent(t2){switch(t2){case 0:return this.x;case 1:return this.y;default:throw new Error("index is out of range: "+t2)}}clone(){return new this.constructor(this.x,this.y)}copy(t2){return this.x=t2.x,this.y=t2.y,this}add(t2){return this.x+=t2.x,this.y+=t2.y,this}addScalar(t2){return this.x+=t2,this.y+=t2,this}addVectors(t2,e){return this.x=t2.x+e.x,this.y=t2.y+e.y,this}addScaledVector(t2,e){return this.x+=t2.x*e,this.y+=t2.y*e,this}sub(t2){return this.x-=t2.x,this.y-=t2.y,this}subScalar(t2){return this.x-=t2,this.y-=t2,this}subVectors(t2,e){return this.x=t2.x-e.x,this.y=t2.y-e.y,this}multiply(t2){return this.x*=t2.x,this.y*=t2.y,this}multiplyScalar(t2){return this.x*=t2,this.y*=t2,this}divide(t2){return this.x/=t2.x,this.y/=t2.y,this}divideScalar(t2){return this.multiplyScalar(1/t2)}applyMatrix3(t2){let e=this.x,n=this.y,i=t2.elements;return this.x=i[0]*e+i[3]*n+i[6],this.y=i[1]*e+i[4]*n+i[7],this}min(t2){return this.x=Math.min(this.x,t2.x),this.y=Math.min(this.y,t2.y),this}max(t2){return this.x=Math.max(this.x,t2.x),this.y=Math.max(this.y,t2.y),this}clamp(t2,e){return this.x=Math.max(t2.x,Math.min(e.x,this.x)),this.y=Math.max(t2.y,Math.min(e.y,this.y)),this}clampScalar(t2,e){return this.x=Math.max(t2,Math.min(e,this.x)),this.y=Math.max(t2,Math.min(e,this.y)),this}clampLength(t2,e){let n=this.length();return this.divideScalar(n||1).multiplyScalar(Math.max(t2,Math.min(e,n)))}floor(){return this.x=Math.floor(this.x),this.y=Math.floor(this.y),this}ceil(){return this.x=Math.ceil(this.x),this.y=Math.ceil(this.y),this}round(){return this.x=Math.round(this.x),this.y=Math.round(this.y),this}roundToZero(){return this.x=Math.trunc(this.x),this.y=Math.trunc(this.y),this}negate(){return this.x=-this.x,this.y=-this.y,this}dot(t2){return this.x*t2.x+this.y*t2.y}cross(t2){return this.x*t2.y-this.y*t2.x}lengthSq(){return this.x*this.x+this.y*this.y}length(){return Math.sqrt(this.x*this.x+this.y*this.y)}manhattanLength(){return Math.abs(this.x)+Math.abs(this.y)}normalize(){return this.divideScalar(this.length()||1)}angle(){return Math.atan2(-this.y,-this.x)+Math.PI}angleTo(t2){let e=Math.sqrt(this.lengthSq()*t2.lengthSq());if(e===0)return Math.PI/2;let n=this.dot(t2)/e;return Math.acos(Wn(n,-1,1))}distanceTo(t2){return Math.sqrt(this.distanceToSquared(t2))}distanceToSquared(t2){let e=this.x-t2.x,n=this.y-t2.y;return e*e+n*n}manhattanDistanceTo(t2){return Math.abs(this.x-t2.x)+Math.abs(this.y-t2.y)}setLength(t2){return this.normalize().multiplyScalar(t2)}lerp(t2,e){return this.x+=(t2.x-this.x)*e,this.y+=(t2.y-this.y)*e,this}lerpVectors(t2,e,n){return this.x=t2.x+(e.x-t2.x)*n,this.y=t2.y+(e.y-t2.y)*n,this}equals(t2){return t2.x===this.x&&t2.y===this.y}fromArray(t2,e=0){return this.x=t2[e],this.y=t2[e+1],this}toArray(t2=[],e=0){return t2[e]=this.x,t2[e+1]=this.y,t2}fromBufferAttribute(t2,e){return this.x=t2.getX(e),this.y=t2.getY(e),this}rotateAround(t2,e){let n=Math.cos(e),i=Math.sin(e),r=this.x-t2.x,s=this.y-t2.y;return this.x=r*n-s*i+t2.x,this.y=r*i+s*n+t2.y,this}random(){return this.x=Math.random(),this.y=Math.random(),this}*[Symbol.iterator](){yield this.x,yield this.y}},Kn=class _Kn{constructor(t2,e,n,i,r,s,a,o,l){_Kn.prototype.isMatrix3=!0,this.elements=[1,0,0,0,1,0,0,0,1],t2!==void 0&&this.set(t2,e,n,i,r,s,a,o,l)}set(t2,e,n,i,r,s,a,o,l){let c=this.elements;return c[0]=t2,c[1]=i,c[2]=a,c[3]=e,c[4]=r,c[5]=o,c[6]=n,c[7]=s,c[8]=l,this}identity(){return this.set(1,0,0,0,1,0,0,0,1),this}copy(t2){let e=this.elements,n=t2.elements;return e[0]=n[0],e[1]=n[1],e[2]=n[2],e[3]=n[3],e[4]=n[4],e[5]=n[5],e[6]=n[6],e[7]=n[7],e[8]=n[8],this}extractBasis(t2,e,n){return t2.setFromMatrix3Column(this,0),e.setFromMatrix3Column(this,1),n.setFromMatrix3Column(this,2),this}setFromMatrix4(t2){let e=t2.elements;return this.set(e[0],e[4],e[8],e[1],e[5],e[9],e[2],e[6],e[10]),this}multiply(t2){return this.multiplyMatrices(this,t2)}premultiply(t2){return this.multiplyMatrices(t2,this)}multiplyMatrices(t2,e){let n=t2.elements,i=e.elements,r=this.elements,s=n[0],a=n[3],o=n[6],l=n[1],c=n[4],h=n[7],u2=n[2],d2=n[5],p2=n[8],m=i[0],f=i[3],g=i[6],v=i[1],_=i[4],x=i[7],y2=i[2],M2=i[5],S2=i[8];return r[0]=s*m+a*v+o*y2,r[3]=s*f+a*_+o*M2,r[6]=s*g+a*x+o*S2,r[1]=l*m+c*v+h*y2,r[4]=l*f+c*_+h*M2,r[7]=l*g+c*x+h*S2,r[2]=u2*m+d2*v+p2*y2,r[5]=u2*f+d2*_+p2*M2,r[8]=u2*g+d2*x+p2*S2,this}multiplyScalar(t2){let e=this.elements;return e[0]*=t2,e[3]*=t2,e[6]*=t2,e[1]*=t2,e[4]*=t2,e[7]*=t2,e[2]*=t2,e[5]*=t2,e[8]*=t2,this}determinant(){let t2=this.elements,e=t2[0],n=t2[1],i=t2[2],r=t2[3],s=t2[4],a=t2[5],o=t2[6],l=t2[7],c=t2[8];return e*s*c-e*a*l-n*r*c+n*a*o+i*r*l-i*s*o}invert(){let t2=this.elements,e=t2[0],n=t2[1],i=t2[2],r=t2[3],s=t2[4],a=t2[5],o=t2[6],l=t2[7],c=t2[8],h=c*s-a*l,u2=a*o-c*r,d2=l*r-s*o,p2=e*h+n*u2+i*d2;if(p2===0)return this.set(0,0,0,0,0,0,0,0,0);let m=1/p2;return t2[0]=h*m,t2[1]=(i*l-c*n)*m,t2[2]=(a*n-i*s)*m,t2[3]=u2*m,t2[4]=(c*e-i*o)*m,t2[5]=(i*r-a*e)*m,t2[6]=d2*m,t2[7]=(n*o-l*e)*m,t2[8]=(s*e-n*r)*m,this}transpose(){let t2,e=this.elements;return t2=e[1],e[1]=e[3],e[3]=t2,t2=e[2],e[2]=e[6],e[6]=t2,t2=e[5],e[5]=e[7],e[7]=t2,this}getNormalMatrix(t2){return this.setFromMatrix4(t2).invert().transpose()}transposeIntoArray(t2){let e=this.elements;return t2[0]=e[0],t2[1]=e[3],t2[2]=e[6],t2[3]=e[1],t2[4]=e[4],t2[5]=e[7],t2[6]=e[2],t2[7]=e[5],t2[8]=e[8],this}setUvTransform(t2,e,n,i,r,s,a){let o=Math.cos(r),l=Math.sin(r);return this.set(n*o,n*l,-n*(o*s+l*a)+s+t2,-i*l,i*o,-i*(-l*s+o*a)+a+e,0,0,1),this}scale(t2,e){return this.premultiply($n.makeScale(t2,e)),this}rotate(t2){return this.premultiply($n.makeRotation(-t2)),this}translate(t2,e){return this.premultiply($n.makeTranslation(t2,e)),this}makeTranslation(t2,e){return t2.isVector2?this.set(1,0,t2.x,0,1,t2.y,0,0,1):this.set(1,0,t2,0,1,e,0,0,1),this}makeRotation(t2){let e=Math.cos(t2),n=Math.sin(t2);return this.set(e,-n,0,n,e,0,0,0,1),this}makeScale(t2,e){return this.set(t2,0,0,0,e,0,0,0,1),this}equals(t2){let e=this.elements,n=t2.elements;for(let t3=0;t3<9;t3++)if(e[t3]!==n[t3])return!1;return!0}fromArray(t2,e=0){for(let n=0;n<9;n++)this.elements[n]=t2[n+e];return this}toArray(t2=[],e=0){let n=this.elements;return t2[e]=n[0],t2[e+1]=n[1],t2[e+2]=n[2],t2[e+3]=n[3],t2[e+4]=n[4],t2[e+5]=n[5],t2[e+6]=n[6],t2[e+7]=n[7],t2[e+8]=n[8],t2}clone(){return new this.constructor().fromArray(this.elements)}},$n=new Kn;function Qn(t2){for(let e=t2.length-1;e>=0;--e)if(t2[e]>=65535)return!0;return!1}function ni(t2){return document.createElementNS("http://www.w3.org/1999/xhtml",t2)}function ii(){let t2=ni("canvas");return t2.style.display="block",t2}var ri={};function si(t2){t2 in ri||(ri[t2]=!0,console.warn(t2))}var ai={enabled:!0,workingColorSpace:Ke,spaces:{},convert:function(t2,e,n){return this.enabled!==!1&&e!==n&&e&&n&&(this.spaces[e].transfer===Qe&&(t2.r=oi(t2.r),t2.g=oi(t2.g),t2.b=oi(t2.b)),this.spaces[e].primaries!==this.spaces[n].primaries&&(t2.applyMatrix3(this.spaces[e].toXYZ),t2.applyMatrix3(this.spaces[n].fromXYZ)),this.spaces[n].transfer===Qe&&(t2.r=li(t2.r),t2.g=li(t2.g),t2.b=li(t2.b))),t2},fromWorkingColorSpace:function(t2,e){return this.convert(t2,this.workingColorSpace,e)},toWorkingColorSpace:function(t2,e){return this.convert(t2,e,this.workingColorSpace)},getPrimaries:function(t2){return this.spaces[t2].primaries},getTransfer:function(t2){return t2===Ze?$e:this.spaces[t2].transfer},getLuminanceCoefficients:function(t2,e=this.workingColorSpace){return t2.fromArray(this.spaces[e].luminanceCoefficients)},define:function(t2){Object.assign(this.spaces,t2)},_getMatrix:function(t2,e,n){return t2.copy(this.spaces[e].toXYZ).multiply(this.spaces[n].fromXYZ)},_getDrawingBufferColorSpace:function(t2){return this.spaces[t2].outputColorSpaceConfig.drawingBufferColorSpace},_getUnpackColorSpace:function(t2=this.workingColorSpace){return this.spaces[t2].workingColorSpaceConfig.unpackColorSpace}};function oi(t2){return t2<.04045?.0773993808*t2:Math.pow(.9478672986*t2+.0521327014,2.4)}function li(t2){return t2<.0031308?12.92*t2:1.055*Math.pow(t2,.41666)-.055}var ci=[.64,.33,.3,.6,.15,.06],hi=[.2126,.7152,.0722],ui=[.3127,.329],di=new Kn().set(.4123908,.3575843,.1804808,.212639,.7151687,.0721923,.0193308,.1191948,.9505322),pi=new Kn().set(3.2409699,-1.5373832,-.4986108,-.9692436,1.8759675,.0415551,.0556301,-.203977,1.0569715),mi;ai.define({[Ke]:{primaries:ci,whitePoint:ui,transfer:$e,toXYZ:di,fromXYZ:pi,luminanceCoefficients:hi,workingColorSpaceConfig:{unpackColorSpace:Je},outputColorSpaceConfig:{drawingBufferColorSpace:Je}},[Je]:{primaries:ci,whitePoint:ui,transfer:Qe,toXYZ:di,fromXYZ:pi,luminanceCoefficients:hi,outputColorSpaceConfig:{drawingBufferColorSpace:Je}}});var fi=class{static getDataURL(t2){if(/^data:/i.test(t2.src)||typeof HTMLCanvasElement>"u")return t2.src;let e;if(t2 instanceof HTMLCanvasElement)e=t2;else{mi===void 0&&(mi=ni("canvas")),mi.width=t2.width,mi.height=t2.height;let n=mi.getContext("2d");t2 instanceof ImageData?n.putImageData(t2,0,0):n.drawImage(t2,0,0,t2.width,t2.height),e=mi}return e.width>2048||e.height>2048?(console.warn("THREE.ImageUtils.getDataURL: Image converted to jpg for performance reasons",t2),e.toDataURL("image/jpeg",.6)):e.toDataURL("image/png")}static sRGBToLinear(t2){if(typeof HTMLImageElement<"u"&&t2 instanceof HTMLImageElement||typeof HTMLCanvasElement<"u"&&t2 instanceof HTMLCanvasElement||typeof ImageBitmap<"u"&&t2 instanceof ImageBitmap){let e=ni("canvas");e.width=t2.width,e.height=t2.height;let n=e.getContext("2d");n.drawImage(t2,0,0,t2.width,t2.height);let i=n.getImageData(0,0,t2.width,t2.height),r=i.data;for(let t3=0;t3<r.length;t3++)r[t3]=255*oi(r[t3]/255);return n.putImageData(i,0,0),e}if(t2.data){let e=t2.data.slice(0);for(let t3=0;t3<e.length;t3++)e instanceof Uint8Array||e instanceof Uint8ClampedArray?e[t3]=Math.floor(255*oi(e[t3]/255)):e[t3]=oi(e[t3]);return{data:e,width:t2.width,height:t2.height}}return console.warn("THREE.ImageUtils.sRGBToLinear(): Unsupported image type. No color space conversion applied."),t2}},gi=0,vi=class{constructor(t2=null){this.isSource=!0,Object.defineProperty(this,"id",{value:gi++}),this.uuid=Gn(),this.data=t2,this.dataReady=!0,this.version=0}set needsUpdate(t2){t2===!0&&this.version++}toJSON(t2){let e=t2===void 0||typeof t2=="string";if(!e&&t2.images[this.uuid]!==void 0)return t2.images[this.uuid];let n={uuid:this.uuid,url:""},i=this.data;if(i!==null){let t3;if(Array.isArray(i)){t3=[];for(let e2=0,n2=i.length;e2<n2;e2++)i[e2].isDataTexture?t3.push(_i(i[e2].image)):t3.push(_i(i[e2]))}else t3=_i(i);n.url=t3}return e||(t2.images[this.uuid]=n),n}};function _i(t2){return typeof HTMLImageElement<"u"&&t2 instanceof HTMLImageElement||typeof HTMLCanvasElement<"u"&&t2 instanceof HTMLCanvasElement||typeof ImageBitmap<"u"&&t2 instanceof ImageBitmap?fi.getDataURL(t2):t2.data?{data:Array.from(t2.data),width:t2.width,height:t2.height,type:t2.data.constructor.name}:(console.warn("THREE.Texture: Unable to serialize Texture."),{})}var xi=0,yi=class _yi extends Bn{constructor(t2=_yi.DEFAULT_IMAGE,e=_yi.DEFAULT_MAPPING,n=1001,i=1001,r=1006,s=1008,a=1023,o=1009,l=_yi.DEFAULT_ANISOTROPY,c=""){super(),this.isTexture=!0,Object.defineProperty(this,"id",{value:xi++}),this.uuid=Gn(),this.name="",this.source=new vi(t2),this.mipmaps=[],this.mapping=e,this.channel=0,this.wrapS=n,this.wrapT=i,this.magFilter=r,this.minFilter=s,this.anisotropy=l,this.format=a,this.internalFormat=null,this.type=o,this.offset=new Jn(0,0),this.repeat=new Jn(1,1),this.center=new Jn(0,0),this.rotation=0,this.matrixAutoUpdate=!0,this.matrix=new Kn,this.generateMipmaps=!0,this.premultiplyAlpha=!1,this.flipY=!0,this.unpackAlignment=4,this.colorSpace=c,this.userData={},this.version=0,this.onUpdate=null,this.isRenderTargetTexture=!1,this.pmremVersion=0}get image(){return this.source.data}set image(t2=null){this.source.data=t2}updateMatrix(){this.matrix.setUvTransform(this.offset.x,this.offset.y,this.repeat.x,this.repeat.y,this.rotation,this.center.x,this.center.y)}clone(){return new this.constructor().copy(this)}copy(t2){return this.name=t2.name,this.source=t2.source,this.mipmaps=t2.mipmaps.slice(0),this.mapping=t2.mapping,this.channel=t2.channel,this.wrapS=t2.wrapS,this.wrapT=t2.wrapT,this.magFilter=t2.magFilter,this.minFilter=t2.minFilter,this.anisotropy=t2.anisotropy,this.format=t2.format,this.internalFormat=t2.internalFormat,this.type=t2.type,this.offset.copy(t2.offset),this.repeat.copy(t2.repeat),this.center.copy(t2.center),this.rotation=t2.rotation,this.matrixAutoUpdate=t2.matrixAutoUpdate,this.matrix.copy(t2.matrix),this.generateMipmaps=t2.generateMipmaps,this.premultiplyAlpha=t2.premultiplyAlpha,this.flipY=t2.flipY,this.unpackAlignment=t2.unpackAlignment,this.colorSpace=t2.colorSpace,this.userData=JSON.parse(JSON.stringify(t2.userData)),this.needsUpdate=!0,this}toJSON(t2){let e=t2===void 0||typeof t2=="string";if(!e&&t2.textures[this.uuid]!==void 0)return t2.textures[this.uuid];let n={metadata:{version:4.6,type:"Texture",generator:"Texture.toJSON"},uuid:this.uuid,name:this.name,image:this.source.toJSON(t2).uuid,mapping:this.mapping,channel:this.channel,repeat:[this.repeat.x,this.repeat.y],offset:[this.offset.x,this.offset.y],center:[this.center.x,this.center.y],rotation:this.rotation,wrap:[this.wrapS,this.wrapT],format:this.format,internalFormat:this.internalFormat,type:this.type,colorSpace:this.colorSpace,minFilter:this.minFilter,magFilter:this.magFilter,anisotropy:this.anisotropy,flipY:this.flipY,generateMipmaps:this.generateMipmaps,premultiplyAlpha:this.premultiplyAlpha,unpackAlignment:this.unpackAlignment};return Object.keys(this.userData).length>0&&(n.userData=this.userData),e||(t2.textures[this.uuid]=n),n}dispose(){this.dispatchEvent({type:"dispose"})}transformUv(t2){if(this.mapping!==ot)return t2;if(t2.applyMatrix3(this.matrix),t2.x<0||t2.x>1)switch(this.wrapS){case pt:t2.x=t2.x-Math.floor(t2.x);break;case mt:t2.x=t2.x<0?0:1;break;case ft:Math.abs(Math.floor(t2.x)%2)===1?t2.x=Math.ceil(t2.x)-t2.x:t2.x=t2.x-Math.floor(t2.x)}if(t2.y<0||t2.y>1)switch(this.wrapT){case pt:t2.y=t2.y-Math.floor(t2.y);break;case mt:t2.y=t2.y<0?0:1;break;case ft:Math.abs(Math.floor(t2.y)%2)===1?t2.y=Math.ceil(t2.y)-t2.y:t2.y=t2.y-Math.floor(t2.y)}return this.flipY&&(t2.y=1-t2.y),t2}set needsUpdate(t2){t2===!0&&(this.version++,this.source.needsUpdate=!0)}set needsPMREMUpdate(t2){t2===!0&&this.pmremVersion++}};yi.DEFAULT_IMAGE=null,yi.DEFAULT_MAPPING=ot,yi.DEFAULT_ANISOTROPY=1;var Mi=class _Mi{constructor(t2=0,e=0,n=0,i=1){_Mi.prototype.isVector4=!0,this.x=t2,this.y=e,this.z=n,this.w=i}get width(){return this.z}set width(t2){this.z=t2}get height(){return this.w}set height(t2){this.w=t2}set(t2,e,n,i){return this.x=t2,this.y=e,this.z=n,this.w=i,this}setScalar(t2){return this.x=t2,this.y=t2,this.z=t2,this.w=t2,this}setX(t2){return this.x=t2,this}setY(t2){return this.y=t2,this}setZ(t2){return this.z=t2,this}setW(t2){return this.w=t2,this}setComponent(t2,e){switch(t2){case 0:this.x=e;break;case 1:this.y=e;break;case 2:this.z=e;break;case 3:this.w=e;break;default:throw new Error("index is out of range: "+t2)}return this}getComponent(t2){switch(t2){case 0:return this.x;case 1:return this.y;case 2:return this.z;case 3:return this.w;default:throw new Error("index is out of range: "+t2)}}clone(){return new this.constructor(this.x,this.y,this.z,this.w)}copy(t2){return this.x=t2.x,this.y=t2.y,this.z=t2.z,this.w=t2.w!==void 0?t2.w:1,this}add(t2){return this.x+=t2.x,this.y+=t2.y,this.z+=t2.z,this.w+=t2.w,this}addScalar(t2){return this.x+=t2,this.y+=t2,this.z+=t2,this.w+=t2,this}addVectors(t2,e){return this.x=t2.x+e.x,this.y=t2.y+e.y,this.z=t2.z+e.z,this.w=t2.w+e.w,this}addScaledVector(t2,e){return this.x+=t2.x*e,this.y+=t2.y*e,this.z+=t2.z*e,this.w+=t2.w*e,this}sub(t2){return this.x-=t2.x,this.y-=t2.y,this.z-=t2.z,this.w-=t2.w,this}subScalar(t2){return this.x-=t2,this.y-=t2,this.z-=t2,this.w-=t2,this}subVectors(t2,e){return this.x=t2.x-e.x,this.y=t2.y-e.y,this.z=t2.z-e.z,this.w=t2.w-e.w,this}multiply(t2){return this.x*=t2.x,this.y*=t2.y,this.z*=t2.z,this.w*=t2.w,this}multiplyScalar(t2){return this.x*=t2,this.y*=t2,this.z*=t2,this.w*=t2,this}applyMatrix4(t2){let e=this.x,n=this.y,i=this.z,r=this.w,s=t2.elements;return this.x=s[0]*e+s[4]*n+s[8]*i+s[12]*r,this.y=s[1]*e+s[5]*n+s[9]*i+s[13]*r,this.z=s[2]*e+s[6]*n+s[10]*i+s[14]*r,this.w=s[3]*e+s[7]*n+s[11]*i+s[15]*r,this}divide(t2){return this.x/=t2.x,this.y/=t2.y,this.z/=t2.z,this.w/=t2.w,this}divideScalar(t2){return this.multiplyScalar(1/t2)}setAxisAngleFromQuaternion(t2){this.w=2*Math.acos(t2.w);let e=Math.sqrt(1-t2.w*t2.w);return e<1e-4?(this.x=1,this.y=0,this.z=0):(this.x=t2.x/e,this.y=t2.y/e,this.z=t2.z/e),this}setAxisAngleFromRotationMatrix(t2){let e,n,i,r,o=t2.elements,l=o[0],c=o[4],h=o[8],u2=o[1],d2=o[5],p2=o[9],m=o[2],f=o[6],g=o[10];if(Math.abs(c-u2)<.01&&Math.abs(h-m)<.01&&Math.abs(p2-f)<.01){if(Math.abs(c+u2)<.1&&Math.abs(h+m)<.1&&Math.abs(p2+f)<.1&&Math.abs(l+d2+g-3)<.1)return this.set(1,0,0,0),this;e=Math.PI;let t3=(l+1)/2,o2=(d2+1)/2,v2=(g+1)/2,_=(c+u2)/4,x=(h+m)/4,y2=(p2+f)/4;return t3>o2&&t3>v2?t3<.01?(n=0,i=.707106781,r=.707106781):(n=Math.sqrt(t3),i=_/n,r=x/n):o2>v2?o2<.01?(n=.707106781,i=0,r=.707106781):(i=Math.sqrt(o2),n=_/i,r=y2/i):v2<.01?(n=.707106781,i=.707106781,r=0):(r=Math.sqrt(v2),n=x/r,i=y2/r),this.set(n,i,r,e),this}let v=Math.sqrt((f-p2)*(f-p2)+(h-m)*(h-m)+(u2-c)*(u2-c));return Math.abs(v)<.001&&(v=1),this.x=(f-p2)/v,this.y=(h-m)/v,this.z=(u2-c)/v,this.w=Math.acos((l+d2+g-1)/2),this}setFromMatrixPosition(t2){let e=t2.elements;return this.x=e[12],this.y=e[13],this.z=e[14],this.w=e[15],this}min(t2){return this.x=Math.min(this.x,t2.x),this.y=Math.min(this.y,t2.y),this.z=Math.min(this.z,t2.z),this.w=Math.min(this.w,t2.w),this}max(t2){return this.x=Math.max(this.x,t2.x),this.y=Math.max(this.y,t2.y),this.z=Math.max(this.z,t2.z),this.w=Math.max(this.w,t2.w),this}clamp(t2,e){return this.x=Math.max(t2.x,Math.min(e.x,this.x)),this.y=Math.max(t2.y,Math.min(e.y,this.y)),this.z=Math.max(t2.z,Math.min(e.z,this.z)),this.w=Math.max(t2.w,Math.min(e.w,this.w)),this}clampScalar(t2,e){return this.x=Math.max(t2,Math.min(e,this.x)),this.y=Math.max(t2,Math.min(e,this.y)),this.z=Math.max(t2,Math.min(e,this.z)),this.w=Math.max(t2,Math.min(e,this.w)),this}clampLength(t2,e){let n=this.length();return this.divideScalar(n||1).multiplyScalar(Math.max(t2,Math.min(e,n)))}floor(){return this.x=Math.floor(this.x),this.y=Math.floor(this.y),this.z=Math.floor(this.z),this.w=Math.floor(this.w),this}ceil(){return this.x=Math.ceil(this.x),this.y=Math.ceil(this.y),this.z=Math.ceil(this.z),this.w=Math.ceil(this.w),this}round(){return this.x=Math.round(this.x),this.y=Math.round(this.y),this.z=Math.round(this.z),this.w=Math.round(this.w),this}roundToZero(){return this.x=Math.trunc(this.x),this.y=Math.trunc(this.y),this.z=Math.trunc(this.z),this.w=Math.trunc(this.w),this}negate(){return this.x=-this.x,this.y=-this.y,this.z=-this.z,this.w=-this.w,this}dot(t2){return this.x*t2.x+this.y*t2.y+this.z*t2.z+this.w*t2.w}lengthSq(){return this.x*this.x+this.y*this.y+this.z*this.z+this.w*this.w}length(){return Math.sqrt(this.x*this.x+this.y*this.y+this.z*this.z+this.w*this.w)}manhattanLength(){return Math.abs(this.x)+Math.abs(this.y)+Math.abs(this.z)+Math.abs(this.w)}normalize(){return this.divideScalar(this.length()||1)}setLength(t2){return this.normalize().multiplyScalar(t2)}lerp(t2,e){return this.x+=(t2.x-this.x)*e,this.y+=(t2.y-this.y)*e,this.z+=(t2.z-this.z)*e,this.w+=(t2.w-this.w)*e,this}lerpVectors(t2,e,n){return this.x=t2.x+(e.x-t2.x)*n,this.y=t2.y+(e.y-t2.y)*n,this.z=t2.z+(e.z-t2.z)*n,this.w=t2.w+(e.w-t2.w)*n,this}equals(t2){return t2.x===this.x&&t2.y===this.y&&t2.z===this.z&&t2.w===this.w}fromArray(t2,e=0){return this.x=t2[e],this.y=t2[e+1],this.z=t2[e+2],this.w=t2[e+3],this}toArray(t2=[],e=0){return t2[e]=this.x,t2[e+1]=this.y,t2[e+2]=this.z,t2[e+3]=this.w,t2}fromBufferAttribute(t2,e){return this.x=t2.getX(e),this.y=t2.getY(e),this.z=t2.getZ(e),this.w=t2.getW(e),this}random(){return this.x=Math.random(),this.y=Math.random(),this.z=Math.random(),this.w=Math.random(),this}*[Symbol.iterator](){yield this.x,yield this.y,yield this.z,yield this.w}},Si=class extends Bn{constructor(t2=1,e=1,n={}){super(),this.isRenderTarget=!0,this.width=t2,this.height=e,this.depth=1,this.scissor=new Mi(0,0,t2,e),this.scissorTest=!1,this.viewport=new Mi(0,0,t2,e);let i={width:t2,height:e,depth:1};n=Object.assign({generateMipmaps:!1,internalFormat:null,minFilter:Mt,depthBuffer:!0,stencilBuffer:!1,resolveDepthBuffer:!0,resolveStencilBuffer:!0,depthTexture:null,samples:0,count:1},n);let r=new yi(i,n.mapping,n.wrapS,n.wrapT,n.magFilter,n.minFilter,n.format,n.type,n.anisotropy,n.colorSpace);r.flipY=!1,r.generateMipmaps=n.generateMipmaps,r.internalFormat=n.internalFormat,this.textures=[];let s=n.count;for(let t3=0;t3<s;t3++)this.textures[t3]=r.clone(),this.textures[t3].isRenderTargetTexture=!0;this.depthBuffer=n.depthBuffer,this.stencilBuffer=n.stencilBuffer,this.resolveDepthBuffer=n.resolveDepthBuffer,this.resolveStencilBuffer=n.resolveStencilBuffer,this.depthTexture=n.depthTexture,this.samples=n.samples}get texture(){return this.textures[0]}set texture(t2){this.textures[0]=t2}setSize(t2,e,n=1){if(this.width!==t2||this.height!==e||this.depth!==n){this.width=t2,this.height=e,this.depth=n;for(let i=0,r=this.textures.length;i<r;i++)this.textures[i].image.width=t2,this.textures[i].image.height=e,this.textures[i].image.depth=n;this.dispose()}this.viewport.set(0,0,t2,e),this.scissor.set(0,0,t2,e)}clone(){return new this.constructor().copy(this)}copy(t2){this.width=t2.width,this.height=t2.height,this.depth=t2.depth,this.scissor.copy(t2.scissor),this.scissorTest=t2.scissorTest,this.viewport.copy(t2.viewport),this.textures.length=0;for(let e2=0,n=t2.textures.length;e2<n;e2++)this.textures[e2]=t2.textures[e2].clone(),this.textures[e2].isRenderTargetTexture=!0;let e=Object.assign({},t2.texture.image);return this.texture.source=new vi(e),this.depthBuffer=t2.depthBuffer,this.stencilBuffer=t2.stencilBuffer,this.resolveDepthBuffer=t2.resolveDepthBuffer,this.resolveStencilBuffer=t2.resolveStencilBuffer,t2.depthTexture!==null&&(this.depthTexture=t2.depthTexture.clone()),this.samples=t2.samples,this}dispose(){this.dispatchEvent({type:"dispose"})}},bi=class extends Si{constructor(t2=1,e=1,n={}){super(t2,e,n),this.isWebGLRenderTarget=!0}},Ti=class extends yi{constructor(t2=null,e=1,n=1,i=1){super(null),this.isDataArrayTexture=!0,this.image={data:t2,width:e,height:n,depth:i},this.magFilter=gt,this.minFilter=gt,this.wrapR=mt,this.generateMipmaps=!1,this.flipY=!1,this.unpackAlignment=1,this.layerUpdates=new Set}addLayerUpdate(t2){this.layerUpdates.add(t2)}clearLayerUpdates(){this.layerUpdates.clear()}};var Ei=class extends yi{constructor(t2=null,e=1,n=1,i=1){super(null),this.isData3DTexture=!0,this.image={data:t2,width:e,height:n,depth:i},this.magFilter=gt,this.minFilter=gt,this.wrapR=mt,this.generateMipmaps=!1,this.flipY=!1,this.unpackAlignment=1}};var Ri=class{constructor(t2=0,e=0,n=0,i=1){this.isQuaternion=!0,this._x=t2,this._y=e,this._z=n,this._w=i}static slerpFlat(t2,e,n,i,r,s,a){let o=n[i+0],l=n[i+1],c=n[i+2],h=n[i+3],u2=r[s+0],d2=r[s+1],p2=r[s+2],m=r[s+3];if(a===0)return t2[e+0]=o,t2[e+1]=l,t2[e+2]=c,void(t2[e+3]=h);if(a===1)return t2[e+0]=u2,t2[e+1]=d2,t2[e+2]=p2,void(t2[e+3]=m);if(h!==m||o!==u2||l!==d2||c!==p2){let t3=1-a,e2=o*u2+l*d2+c*p2+h*m,n2=e2>=0?1:-1,i2=1-e2*e2;if(i2>Number.EPSILON){let r3=Math.sqrt(i2),s2=Math.atan2(r3,e2*n2);t3=Math.sin(t3*s2)/r3,a=Math.sin(a*s2)/r3}let r2=a*n2;if(o=o*t3+u2*r2,l=l*t3+d2*r2,c=c*t3+p2*r2,h=h*t3+m*r2,t3===1-a){let t4=1/Math.sqrt(o*o+l*l+c*c+h*h);o*=t4,l*=t4,c*=t4,h*=t4}}t2[e]=o,t2[e+1]=l,t2[e+2]=c,t2[e+3]=h}static multiplyQuaternionsFlat(t2,e,n,i,r,s){let a=n[i],o=n[i+1],l=n[i+2],c=n[i+3],h=r[s],u2=r[s+1],d2=r[s+2],p2=r[s+3];return t2[e]=a*p2+c*h+o*d2-l*u2,t2[e+1]=o*p2+c*u2+l*h-a*d2,t2[e+2]=l*p2+c*d2+a*u2-o*h,t2[e+3]=c*p2-a*h-o*u2-l*d2,t2}get x(){return this._x}set x(t2){this._x=t2,this._onChangeCallback()}get y(){return this._y}set y(t2){this._y=t2,this._onChangeCallback()}get z(){return this._z}set z(t2){this._z=t2,this._onChangeCallback()}get w(){return this._w}set w(t2){this._w=t2,this._onChangeCallback()}set(t2,e,n,i){return this._x=t2,this._y=e,this._z=n,this._w=i,this._onChangeCallback(),this}clone(){return new this.constructor(this._x,this._y,this._z,this._w)}copy(t2){return this._x=t2.x,this._y=t2.y,this._z=t2.z,this._w=t2.w,this._onChangeCallback(),this}setFromEuler(t2,e=!0){let n=t2._x,i=t2._y,r=t2._z,s=t2._order,a=Math.cos,o=Math.sin,l=a(n/2),c=a(i/2),h=a(r/2),u2=o(n/2),d2=o(i/2),p2=o(r/2);switch(s){case"XYZ":this._x=u2*c*h+l*d2*p2,this._y=l*d2*h-u2*c*p2,this._z=l*c*p2+u2*d2*h,this._w=l*c*h-u2*d2*p2;break;case"YXZ":this._x=u2*c*h+l*d2*p2,this._y=l*d2*h-u2*c*p2,this._z=l*c*p2-u2*d2*h,this._w=l*c*h+u2*d2*p2;break;case"ZXY":this._x=u2*c*h-l*d2*p2,this._y=l*d2*h+u2*c*p2,this._z=l*c*p2+u2*d2*h,this._w=l*c*h-u2*d2*p2;break;case"ZYX":this._x=u2*c*h-l*d2*p2,this._y=l*d2*h+u2*c*p2,this._z=l*c*p2-u2*d2*h,this._w=l*c*h+u2*d2*p2;break;case"YZX":this._x=u2*c*h+l*d2*p2,this._y=l*d2*h+u2*c*p2,this._z=l*c*p2-u2*d2*h,this._w=l*c*h-u2*d2*p2;break;case"XZY":this._x=u2*c*h-l*d2*p2,this._y=l*d2*h-u2*c*p2,this._z=l*c*p2+u2*d2*h,this._w=l*c*h+u2*d2*p2;break;default:console.warn("THREE.Quaternion: .setFromEuler() encountered an unknown order: "+s)}return e===!0&&this._onChangeCallback(),this}setFromAxisAngle(t2,e){let n=e/2,i=Math.sin(n);return this._x=t2.x*i,this._y=t2.y*i,this._z=t2.z*i,this._w=Math.cos(n),this._onChangeCallback(),this}setFromRotationMatrix(t2){let e=t2.elements,n=e[0],i=e[4],r=e[8],s=e[1],a=e[5],o=e[9],l=e[2],c=e[6],h=e[10],u2=n+a+h;if(u2>0){let t3=.5/Math.sqrt(u2+1);this._w=.25/t3,this._x=(c-o)*t3,this._y=(r-l)*t3,this._z=(s-i)*t3}else if(n>a&&n>h){let t3=2*Math.sqrt(1+n-a-h);this._w=(c-o)/t3,this._x=.25*t3,this._y=(i+s)/t3,this._z=(r+l)/t3}else if(a>h){let t3=2*Math.sqrt(1+a-n-h);this._w=(r-l)/t3,this._x=(i+s)/t3,this._y=.25*t3,this._z=(o+c)/t3}else{let t3=2*Math.sqrt(1+h-n-a);this._w=(s-i)/t3,this._x=(r+l)/t3,this._y=(o+c)/t3,this._z=.25*t3}return this._onChangeCallback(),this}setFromUnitVectors(t2,e){let n=t2.dot(e)+1;return n<Number.EPSILON?(n=0,Math.abs(t2.x)>Math.abs(t2.z)?(this._x=-t2.y,this._y=t2.x,this._z=0,this._w=n):(this._x=0,this._y=-t2.z,this._z=t2.y,this._w=n)):(this._x=t2.y*e.z-t2.z*e.y,this._y=t2.z*e.x-t2.x*e.z,this._z=t2.x*e.y-t2.y*e.x,this._w=n),this.normalize()}angleTo(t2){return 2*Math.acos(Math.abs(Wn(this.dot(t2),-1,1)))}rotateTowards(t2,e){let n=this.angleTo(t2);if(n===0)return this;let i=Math.min(1,e/n);return this.slerp(t2,i),this}identity(){return this.set(0,0,0,1)}invert(){return this.conjugate()}conjugate(){return this._x*=-1,this._y*=-1,this._z*=-1,this._onChangeCallback(),this}dot(t2){return this._x*t2._x+this._y*t2._y+this._z*t2._z+this._w*t2._w}lengthSq(){return this._x*this._x+this._y*this._y+this._z*this._z+this._w*this._w}length(){return Math.sqrt(this._x*this._x+this._y*this._y+this._z*this._z+this._w*this._w)}normalize(){let t2=this.length();return t2===0?(this._x=0,this._y=0,this._z=0,this._w=1):(t2=1/t2,this._x=this._x*t2,this._y=this._y*t2,this._z=this._z*t2,this._w=this._w*t2),this._onChangeCallback(),this}multiply(t2){return this.multiplyQuaternions(this,t2)}premultiply(t2){return this.multiplyQuaternions(t2,this)}multiplyQuaternions(t2,e){let n=t2._x,i=t2._y,r=t2._z,s=t2._w,a=e._x,o=e._y,l=e._z,c=e._w;return this._x=n*c+s*a+i*l-r*o,this._y=i*c+s*o+r*a-n*l,this._z=r*c+s*l+n*o-i*a,this._w=s*c-n*a-i*o-r*l,this._onChangeCallback(),this}slerp(t2,e){if(e===0)return this;if(e===1)return this.copy(t2);let n=this._x,i=this._y,r=this._z,s=this._w,a=s*t2._w+n*t2._x+i*t2._y+r*t2._z;if(a<0?(this._w=-t2._w,this._x=-t2._x,this._y=-t2._y,this._z=-t2._z,a=-a):this.copy(t2),a>=1)return this._w=s,this._x=n,this._y=i,this._z=r,this;let o=1-a*a;if(o<=Number.EPSILON){let t3=1-e;return this._w=t3*s+e*this._w,this._x=t3*n+e*this._x,this._y=t3*i+e*this._y,this._z=t3*r+e*this._z,this.normalize(),this}let l=Math.sqrt(o),c=Math.atan2(l,a),h=Math.sin((1-e)*c)/l,u2=Math.sin(e*c)/l;return this._w=s*h+this._w*u2,this._x=n*h+this._x*u2,this._y=i*h+this._y*u2,this._z=r*h+this._z*u2,this._onChangeCallback(),this}slerpQuaternions(t2,e,n){return this.copy(t2).slerp(e,n)}random(){let t2=2*Math.PI*Math.random(),e=2*Math.PI*Math.random(),n=Math.random(),i=Math.sqrt(1-n),r=Math.sqrt(n);return this.set(i*Math.sin(t2),i*Math.cos(t2),r*Math.sin(e),r*Math.cos(e))}equals(t2){return t2._x===this._x&&t2._y===this._y&&t2._z===this._z&&t2._w===this._w}fromArray(t2,e=0){return this._x=t2[e],this._y=t2[e+1],this._z=t2[e+2],this._w=t2[e+3],this._onChangeCallback(),this}toArray(t2=[],e=0){return t2[e]=this._x,t2[e+1]=this._y,t2[e+2]=this._z,t2[e+3]=this._w,t2}fromBufferAttribute(t2,e){return this._x=t2.getX(e),this._y=t2.getY(e),this._z=t2.getZ(e),this._w=t2.getW(e),this._onChangeCallback(),this}toJSON(){return this.toArray()}_onChange(t2){return this._onChangeCallback=t2,this}_onChangeCallback(){}*[Symbol.iterator](){yield this._x,yield this._y,yield this._z,yield this._w}},Ci=class _Ci{constructor(t2=0,e=0,n=0){_Ci.prototype.isVector3=!0,this.x=t2,this.y=e,this.z=n}set(t2,e,n){return n===void 0&&(n=this.z),this.x=t2,this.y=e,this.z=n,this}setScalar(t2){return this.x=t2,this.y=t2,this.z=t2,this}setX(t2){return this.x=t2,this}setY(t2){return this.y=t2,this}setZ(t2){return this.z=t2,this}setComponent(t2,e){switch(t2){case 0:this.x=e;break;case 1:this.y=e;break;case 2:this.z=e;break;default:throw new Error("index is out of range: "+t2)}return this}getComponent(t2){switch(t2){case 0:return this.x;case 1:return this.y;case 2:return this.z;default:throw new Error("index is out of range: "+t2)}}clone(){return new this.constructor(this.x,this.y,this.z)}copy(t2){return this.x=t2.x,this.y=t2.y,this.z=t2.z,this}add(t2){return this.x+=t2.x,this.y+=t2.y,this.z+=t2.z,this}addScalar(t2){return this.x+=t2,this.y+=t2,this.z+=t2,this}addVectors(t2,e){return this.x=t2.x+e.x,this.y=t2.y+e.y,this.z=t2.z+e.z,this}addScaledVector(t2,e){return this.x+=t2.x*e,this.y+=t2.y*e,this.z+=t2.z*e,this}sub(t2){return this.x-=t2.x,this.y-=t2.y,this.z-=t2.z,this}subScalar(t2){return this.x-=t2,this.y-=t2,this.z-=t2,this}subVectors(t2,e){return this.x=t2.x-e.x,this.y=t2.y-e.y,this.z=t2.z-e.z,this}multiply(t2){return this.x*=t2.x,this.y*=t2.y,this.z*=t2.z,this}multiplyScalar(t2){return this.x*=t2,this.y*=t2,this.z*=t2,this}multiplyVectors(t2,e){return this.x=t2.x*e.x,this.y=t2.y*e.y,this.z=t2.z*e.z,this}applyEuler(t2){return this.applyQuaternion(Pi.setFromEuler(t2))}applyAxisAngle(t2,e){return this.applyQuaternion(Pi.setFromAxisAngle(t2,e))}applyMatrix3(t2){let e=this.x,n=this.y,i=this.z,r=t2.elements;return this.x=r[0]*e+r[3]*n+r[6]*i,this.y=r[1]*e+r[4]*n+r[7]*i,this.z=r[2]*e+r[5]*n+r[8]*i,this}applyNormalMatrix(t2){return this.applyMatrix3(t2).normalize()}applyMatrix4(t2){let e=this.x,n=this.y,i=this.z,r=t2.elements,s=1/(r[3]*e+r[7]*n+r[11]*i+r[15]);return this.x=(r[0]*e+r[4]*n+r[8]*i+r[12])*s,this.y=(r[1]*e+r[5]*n+r[9]*i+r[13])*s,this.z=(r[2]*e+r[6]*n+r[10]*i+r[14])*s,this}applyQuaternion(t2){let e=this.x,n=this.y,i=this.z,r=t2.x,s=t2.y,a=t2.z,o=t2.w,l=2*(s*i-a*n),c=2*(a*e-r*i),h=2*(r*n-s*e);return this.x=e+o*l+s*h-a*c,this.y=n+o*c+a*l-r*h,this.z=i+o*h+r*c-s*l,this}project(t2){return this.applyMatrix4(t2.matrixWorldInverse).applyMatrix4(t2.projectionMatrix)}unproject(t2){return this.applyMatrix4(t2.projectionMatrixInverse).applyMatrix4(t2.matrixWorld)}transformDirection(t2){let e=this.x,n=this.y,i=this.z,r=t2.elements;return this.x=r[0]*e+r[4]*n+r[8]*i,this.y=r[1]*e+r[5]*n+r[9]*i,this.z=r[2]*e+r[6]*n+r[10]*i,this.normalize()}divide(t2){return this.x/=t2.x,this.y/=t2.y,this.z/=t2.z,this}divideScalar(t2){return this.multiplyScalar(1/t2)}min(t2){return this.x=Math.min(this.x,t2.x),this.y=Math.min(this.y,t2.y),this.z=Math.min(this.z,t2.z),this}max(t2){return this.x=Math.max(this.x,t2.x),this.y=Math.max(this.y,t2.y),this.z=Math.max(this.z,t2.z),this}clamp(t2,e){return this.x=Math.max(t2.x,Math.min(e.x,this.x)),this.y=Math.max(t2.y,Math.min(e.y,this.y)),this.z=Math.max(t2.z,Math.min(e.z,this.z)),this}clampScalar(t2,e){return this.x=Math.max(t2,Math.min(e,this.x)),this.y=Math.max(t2,Math.min(e,this.y)),this.z=Math.max(t2,Math.min(e,this.z)),this}clampLength(t2,e){let n=this.length();return this.divideScalar(n||1).multiplyScalar(Math.max(t2,Math.min(e,n)))}floor(){return this.x=Math.floor(this.x),this.y=Math.floor(this.y),this.z=Math.floor(this.z),this}ceil(){return this.x=Math.ceil(this.x),this.y=Math.ceil(this.y),this.z=Math.ceil(this.z),this}round(){return this.x=Math.round(this.x),this.y=Math.round(this.y),this.z=Math.round(this.z),this}roundToZero(){return this.x=Math.trunc(this.x),this.y=Math.trunc(this.y),this.z=Math.trunc(this.z),this}negate(){return this.x=-this.x,this.y=-this.y,this.z=-this.z,this}dot(t2){return this.x*t2.x+this.y*t2.y+this.z*t2.z}lengthSq(){return this.x*this.x+this.y*this.y+this.z*this.z}length(){return Math.sqrt(this.x*this.x+this.y*this.y+this.z*this.z)}manhattanLength(){return Math.abs(this.x)+Math.abs(this.y)+Math.abs(this.z)}normalize(){return this.divideScalar(this.length()||1)}setLength(t2){return this.normalize().multiplyScalar(t2)}lerp(t2,e){return this.x+=(t2.x-this.x)*e,this.y+=(t2.y-this.y)*e,this.z+=(t2.z-this.z)*e,this}lerpVectors(t2,e,n){return this.x=t2.x+(e.x-t2.x)*n,this.y=t2.y+(e.y-t2.y)*n,this.z=t2.z+(e.z-t2.z)*n,this}cross(t2){return this.crossVectors(this,t2)}crossVectors(t2,e){let n=t2.x,i=t2.y,r=t2.z,s=e.x,a=e.y,o=e.z;return this.x=i*o-r*a,this.y=r*s-n*o,this.z=n*a-i*s,this}projectOnVector(t2){let e=t2.lengthSq();if(e===0)return this.set(0,0,0);let n=t2.dot(this)/e;return this.copy(t2).multiplyScalar(n)}projectOnPlane(t2){return Ii.copy(this).projectOnVector(t2),this.sub(Ii)}reflect(t2){return this.sub(Ii.copy(t2).multiplyScalar(2*this.dot(t2)))}angleTo(t2){let e=Math.sqrt(this.lengthSq()*t2.lengthSq());if(e===0)return Math.PI/2;let n=this.dot(t2)/e;return Math.acos(Wn(n,-1,1))}distanceTo(t2){return Math.sqrt(this.distanceToSquared(t2))}distanceToSquared(t2){let e=this.x-t2.x,n=this.y-t2.y,i=this.z-t2.z;return e*e+n*n+i*i}manhattanDistanceTo(t2){return Math.abs(this.x-t2.x)+Math.abs(this.y-t2.y)+Math.abs(this.z-t2.z)}setFromSpherical(t2){return this.setFromSphericalCoords(t2.radius,t2.phi,t2.theta)}setFromSphericalCoords(t2,e,n){let i=Math.sin(e)*t2;return this.x=i*Math.sin(n),this.y=Math.cos(e)*t2,this.z=i*Math.cos(n),this}setFromCylindrical(t2){return this.setFromCylindricalCoords(t2.radius,t2.theta,t2.y)}setFromCylindricalCoords(t2,e,n){return this.x=t2*Math.sin(e),this.y=n,this.z=t2*Math.cos(e),this}setFromMatrixPosition(t2){let e=t2.elements;return this.x=e[12],this.y=e[13],this.z=e[14],this}setFromMatrixScale(t2){let e=this.setFromMatrixColumn(t2,0).length(),n=this.setFromMatrixColumn(t2,1).length(),i=this.setFromMatrixColumn(t2,2).length();return this.x=e,this.y=n,this.z=i,this}setFromMatrixColumn(t2,e){return this.fromArray(t2.elements,4*e)}setFromMatrix3Column(t2,e){return this.fromArray(t2.elements,3*e)}setFromEuler(t2){return this.x=t2._x,this.y=t2._y,this.z=t2._z,this}setFromColor(t2){return this.x=t2.r,this.y=t2.g,this.z=t2.b,this}equals(t2){return t2.x===this.x&&t2.y===this.y&&t2.z===this.z}fromArray(t2,e=0){return this.x=t2[e],this.y=t2[e+1],this.z=t2[e+2],this}toArray(t2=[],e=0){return t2[e]=this.x,t2[e+1]=this.y,t2[e+2]=this.z,t2}fromBufferAttribute(t2,e){return this.x=t2.getX(e),this.y=t2.getY(e),this.z=t2.getZ(e),this}random(){return this.x=Math.random(),this.y=Math.random(),this.z=Math.random(),this}randomDirection(){let t2=Math.random()*Math.PI*2,e=2*Math.random()-1,n=Math.sqrt(1-e*e);return this.x=n*Math.cos(t2),this.y=e,this.z=n*Math.sin(t2),this}*[Symbol.iterator](){yield this.x,yield this.y,yield this.z}},Ii=new Ci,Pi=new Ri,Li=class{constructor(t2=new Ci(1/0,1/0,1/0),e=new Ci(-1/0,-1/0,-1/0)){this.isBox3=!0,this.min=t2,this.max=e}set(t2,e){return this.min.copy(t2),this.max.copy(e),this}setFromArray(t2){this.makeEmpty();for(let e=0,n=t2.length;e<n;e+=3)this.expandByPoint(Di.fromArray(t2,e));return this}setFromBufferAttribute(t2){this.makeEmpty();for(let e=0,n=t2.count;e<n;e++)this.expandByPoint(Di.fromBufferAttribute(t2,e));return this}setFromPoints(t2){this.makeEmpty();for(let e=0,n=t2.length;e<n;e++)this.expandByPoint(t2[e]);return this}setFromCenterAndSize(t2,e){let n=Di.copy(e).multiplyScalar(.5);return this.min.copy(t2).sub(n),this.max.copy(t2).add(n),this}setFromObject(t2,e=!1){return this.makeEmpty(),this.expandByObject(t2,e)}clone(){return new this.constructor().copy(this)}copy(t2){return this.min.copy(t2.min),this.max.copy(t2.max),this}makeEmpty(){return this.min.x=this.min.y=this.min.z=1/0,this.max.x=this.max.y=this.max.z=-1/0,this}isEmpty(){return this.max.x<this.min.x||this.max.y<this.min.y||this.max.z<this.min.z}getCenter(t2){return this.isEmpty()?t2.set(0,0,0):t2.addVectors(this.min,this.max).multiplyScalar(.5)}getSize(t2){return this.isEmpty()?t2.set(0,0,0):t2.subVectors(this.max,this.min)}expandByPoint(t2){return this.min.min(t2),this.max.max(t2),this}expandByVector(t2){return this.min.sub(t2),this.max.add(t2),this}expandByScalar(t2){return this.min.addScalar(-t2),this.max.addScalar(t2),this}expandByObject(t2,e=!1){t2.updateWorldMatrix(!1,!1);let n=t2.geometry;if(n!==void 0){let i2=n.getAttribute("position");if(e===!0&&i2!==void 0&&t2.isInstancedMesh!==!0)for(let e2=0,n2=i2.count;e2<n2;e2++)t2.isMesh===!0?t2.getVertexPosition(e2,Di):Di.fromBufferAttribute(i2,e2),Di.applyMatrix4(t2.matrixWorld),this.expandByPoint(Di);else t2.boundingBox!==void 0?(t2.boundingBox===null&&t2.computeBoundingBox(),Ni.copy(t2.boundingBox)):(n.boundingBox===null&&n.computeBoundingBox(),Ni.copy(n.boundingBox)),Ni.applyMatrix4(t2.matrixWorld),this.union(Ni)}let i=t2.children;for(let t3=0,n2=i.length;t3<n2;t3++)this.expandByObject(i[t3],e);return this}containsPoint(t2){return t2.x>=this.min.x&&t2.x<=this.max.x&&t2.y>=this.min.y&&t2.y<=this.max.y&&t2.z>=this.min.z&&t2.z<=this.max.z}containsBox(t2){return this.min.x<=t2.min.x&&t2.max.x<=this.max.x&&this.min.y<=t2.min.y&&t2.max.y<=this.max.y&&this.min.z<=t2.min.z&&t2.max.z<=this.max.z}getParameter(t2,e){return e.set((t2.x-this.min.x)/(this.max.x-this.min.x),(t2.y-this.min.y)/(this.max.y-this.min.y),(t2.z-this.min.z)/(this.max.z-this.min.z))}intersectsBox(t2){return t2.max.x>=this.min.x&&t2.min.x<=this.max.x&&t2.max.y>=this.min.y&&t2.min.y<=this.max.y&&t2.max.z>=this.min.z&&t2.min.z<=this.max.z}intersectsSphere(t2){return this.clampPoint(t2.center,Di),Di.distanceToSquared(t2.center)<=t2.radius*t2.radius}intersectsPlane(t2){let e,n;return t2.normal.x>0?(e=t2.normal.x*this.min.x,n=t2.normal.x*this.max.x):(e=t2.normal.x*this.max.x,n=t2.normal.x*this.min.x),t2.normal.y>0?(e+=t2.normal.y*this.min.y,n+=t2.normal.y*this.max.y):(e+=t2.normal.y*this.max.y,n+=t2.normal.y*this.min.y),t2.normal.z>0?(e+=t2.normal.z*this.min.z,n+=t2.normal.z*this.max.z):(e+=t2.normal.z*this.max.z,n+=t2.normal.z*this.min.z),e<=-t2.constant&&n>=-t2.constant}intersectsTriangle(t2){if(this.isEmpty())return!1;this.getCenter(Hi),Gi.subVectors(this.max,Hi),Oi.subVectors(t2.a,Hi),Fi.subVectors(t2.b,Hi),Bi.subVectors(t2.c,Hi),zi.subVectors(Fi,Oi),ki.subVectors(Bi,Fi),Vi.subVectors(Oi,Bi);let e=[0,-zi.z,zi.y,0,-ki.z,ki.y,0,-Vi.z,Vi.y,zi.z,0,-zi.x,ki.z,0,-ki.x,Vi.z,0,-Vi.x,-zi.y,zi.x,0,-ki.y,ki.x,0,-Vi.y,Vi.x,0];return!!ji(e,Oi,Fi,Bi,Gi)&&(e=[1,0,0,0,1,0,0,0,1],!!ji(e,Oi,Fi,Bi,Gi)&&(Wi.crossVectors(zi,ki),e=[Wi.x,Wi.y,Wi.z],ji(e,Oi,Fi,Bi,Gi)))}clampPoint(t2,e){return e.copy(t2).clamp(this.min,this.max)}distanceToPoint(t2){return this.clampPoint(t2,Di).distanceTo(t2)}getBoundingSphere(t2){return this.isEmpty()?t2.makeEmpty():(this.getCenter(t2.center),t2.radius=.5*this.getSize(Di).length()),t2}intersect(t2){return this.min.max(t2.min),this.max.min(t2.max),this.isEmpty()&&this.makeEmpty(),this}union(t2){return this.min.min(t2.min),this.max.max(t2.max),this}applyMatrix4(t2){return this.isEmpty()||(Ui[0].set(this.min.x,this.min.y,this.min.z).applyMatrix4(t2),Ui[1].set(this.min.x,this.min.y,this.max.z).applyMatrix4(t2),Ui[2].set(this.min.x,this.max.y,this.min.z).applyMatrix4(t2),Ui[3].set(this.min.x,this.max.y,this.max.z).applyMatrix4(t2),Ui[4].set(this.max.x,this.min.y,this.min.z).applyMatrix4(t2),Ui[5].set(this.max.x,this.min.y,this.max.z).applyMatrix4(t2),Ui[6].set(this.max.x,this.max.y,this.min.z).applyMatrix4(t2),Ui[7].set(this.max.x,this.max.y,this.max.z).applyMatrix4(t2),this.setFromPoints(Ui)),this}translate(t2){return this.min.add(t2),this.max.add(t2),this}equals(t2){return t2.min.equals(this.min)&&t2.max.equals(this.max)}},Ui=[new Ci,new Ci,new Ci,new Ci,new Ci,new Ci,new Ci,new Ci],Di=new Ci,Ni=new Li,Oi=new Ci,Fi=new Ci,Bi=new Ci,zi=new Ci,ki=new Ci,Vi=new Ci,Hi=new Ci,Gi=new Ci,Wi=new Ci,Xi=new Ci;function ji(t2,e,n,i,r){for(let s=0,a=t2.length-3;s<=a;s+=3){Xi.fromArray(t2,s);let a2=r.x*Math.abs(Xi.x)+r.y*Math.abs(Xi.y)+r.z*Math.abs(Xi.z),o=e.dot(Xi),l=n.dot(Xi),c=i.dot(Xi);if(Math.max(-Math.max(o,l,c),Math.min(o,l,c))>a2)return!1}return!0}var qi=new Li,Yi=new Ci,Zi=new Ci,Ji=class{constructor(t2=new Ci,e=-1){this.isSphere=!0,this.center=t2,this.radius=e}set(t2,e){return this.center.copy(t2),this.radius=e,this}setFromPoints(t2,e){let n=this.center;e!==void 0?n.copy(e):qi.setFromPoints(t2).getCenter(n);let i=0;for(let e2=0,r=t2.length;e2<r;e2++)i=Math.max(i,n.distanceToSquared(t2[e2]));return this.radius=Math.sqrt(i),this}copy(t2){return this.center.copy(t2.center),this.radius=t2.radius,this}isEmpty(){return this.radius<0}makeEmpty(){return this.center.set(0,0,0),this.radius=-1,this}containsPoint(t2){return t2.distanceToSquared(this.center)<=this.radius*this.radius}distanceToPoint(t2){return t2.distanceTo(this.center)-this.radius}intersectsSphere(t2){let e=this.radius+t2.radius;return t2.center.distanceToSquared(this.center)<=e*e}intersectsBox(t2){return t2.intersectsSphere(this)}intersectsPlane(t2){return Math.abs(t2.distanceToPoint(this.center))<=this.radius}clampPoint(t2,e){let n=this.center.distanceToSquared(t2);return e.copy(t2),n>this.radius*this.radius&&(e.sub(this.center).normalize(),e.multiplyScalar(this.radius).add(this.center)),e}getBoundingBox(t2){return this.isEmpty()?(t2.makeEmpty(),t2):(t2.set(this.center,this.center),t2.expandByScalar(this.radius),t2)}applyMatrix4(t2){return this.center.applyMatrix4(t2),this.radius=this.radius*t2.getMaxScaleOnAxis(),this}translate(t2){return this.center.add(t2),this}expandByPoint(t2){if(this.isEmpty())return this.center.copy(t2),this.radius=0,this;Yi.subVectors(t2,this.center);let e=Yi.lengthSq();if(e>this.radius*this.radius){let t3=Math.sqrt(e),n=.5*(t3-this.radius);this.center.addScaledVector(Yi,n/t3),this.radius+=n}return this}union(t2){return t2.isEmpty()?this:this.isEmpty()?(this.copy(t2),this):(this.center.equals(t2.center)===!0?this.radius=Math.max(this.radius,t2.radius):(Zi.subVectors(t2.center,this.center).setLength(t2.radius),this.expandByPoint(Yi.copy(t2.center).add(Zi)),this.expandByPoint(Yi.copy(t2.center).sub(Zi))),this)}equals(t2){return t2.center.equals(this.center)&&t2.radius===this.radius}clone(){return new this.constructor().copy(this)}},Ki=new Ci,$i=new Ci,Qi=new Ci,tr=new Ci,er=new Ci,nr=new Ci,ir=new Ci,rr=class{constructor(t2=new Ci,e=new Ci(0,0,-1)){this.origin=t2,this.direction=e}set(t2,e){return this.origin.copy(t2),this.direction.copy(e),this}copy(t2){return this.origin.copy(t2.origin),this.direction.copy(t2.direction),this}at(t2,e){return e.copy(this.origin).addScaledVector(this.direction,t2)}lookAt(t2){return this.direction.copy(t2).sub(this.origin).normalize(),this}recast(t2){return this.origin.copy(this.at(t2,Ki)),this}closestPointToPoint(t2,e){e.subVectors(t2,this.origin);let n=e.dot(this.direction);return n<0?e.copy(this.origin):e.copy(this.origin).addScaledVector(this.direction,n)}distanceToPoint(t2){return Math.sqrt(this.distanceSqToPoint(t2))}distanceSqToPoint(t2){let e=Ki.subVectors(t2,this.origin).dot(this.direction);return e<0?this.origin.distanceToSquared(t2):(Ki.copy(this.origin).addScaledVector(this.direction,e),Ki.distanceToSquared(t2))}distanceSqToSegment(t2,e,n,i){$i.copy(t2).add(e).multiplyScalar(.5),Qi.copy(e).sub(t2).normalize(),tr.copy(this.origin).sub($i);let r=.5*t2.distanceTo(e),s=-this.direction.dot(Qi),a=tr.dot(this.direction),o=-tr.dot(Qi),l=tr.lengthSq(),c=Math.abs(1-s*s),h,u2,d2,p2;if(c>0)if(h=s*o-a,u2=s*a-o,p2=r*c,h>=0)if(u2>=-p2)if(u2<=p2){let t3=1/c;h*=t3,u2*=t3,d2=h*(h+s*u2+2*a)+u2*(s*h+u2+2*o)+l}else u2=r,h=Math.max(0,-(s*u2+a)),d2=-h*h+u2*(u2+2*o)+l;else u2=-r,h=Math.max(0,-(s*u2+a)),d2=-h*h+u2*(u2+2*o)+l;else u2<=-p2?(h=Math.max(0,-(-s*r+a)),u2=h>0?-r:Math.min(Math.max(-r,-o),r),d2=-h*h+u2*(u2+2*o)+l):u2<=p2?(h=0,u2=Math.min(Math.max(-r,-o),r),d2=u2*(u2+2*o)+l):(h=Math.max(0,-(s*r+a)),u2=h>0?r:Math.min(Math.max(-r,-o),r),d2=-h*h+u2*(u2+2*o)+l);else u2=s>0?-r:r,h=Math.max(0,-(s*u2+a)),d2=-h*h+u2*(u2+2*o)+l;return n&&n.copy(this.origin).addScaledVector(this.direction,h),i&&i.copy($i).addScaledVector(Qi,u2),d2}intersectSphere(t2,e){Ki.subVectors(t2.center,this.origin);let n=Ki.dot(this.direction),i=Ki.dot(Ki)-n*n,r=t2.radius*t2.radius;if(i>r)return null;let s=Math.sqrt(r-i),a=n-s,o=n+s;return o<0?null:a<0?this.at(o,e):this.at(a,e)}intersectsSphere(t2){return this.distanceSqToPoint(t2.center)<=t2.radius*t2.radius}distanceToPlane(t2){let e=t2.normal.dot(this.direction);if(e===0)return t2.distanceToPoint(this.origin)===0?0:null;let n=-(this.origin.dot(t2.normal)+t2.constant)/e;return n>=0?n:null}intersectPlane(t2,e){let n=this.distanceToPlane(t2);return n===null?null:this.at(n,e)}intersectsPlane(t2){let e=t2.distanceToPoint(this.origin);return e===0?!0:t2.normal.dot(this.direction)*e<0}intersectBox(t2,e){let n,i,r,s,a,o,l=1/this.direction.x,c=1/this.direction.y,h=1/this.direction.z,u2=this.origin;return l>=0?(n=(t2.min.x-u2.x)*l,i=(t2.max.x-u2.x)*l):(n=(t2.max.x-u2.x)*l,i=(t2.min.x-u2.x)*l),c>=0?(r=(t2.min.y-u2.y)*c,s=(t2.max.y-u2.y)*c):(r=(t2.max.y-u2.y)*c,s=(t2.min.y-u2.y)*c),n>s||r>i?null:((r>n||isNaN(n))&&(n=r),(s<i||isNaN(i))&&(i=s),h>=0?(a=(t2.min.z-u2.z)*h,o=(t2.max.z-u2.z)*h):(a=(t2.max.z-u2.z)*h,o=(t2.min.z-u2.z)*h),n>o||a>i?null:((a>n||n!=n)&&(n=a),(o<i||i!=i)&&(i=o),i<0?null:this.at(n>=0?n:i,e)))}intersectsBox(t2){return this.intersectBox(t2,Ki)!==null}intersectTriangle(t2,e,n,i,r){er.subVectors(e,t2),nr.subVectors(n,t2),ir.crossVectors(er,nr);let s,a=this.direction.dot(ir);if(a>0){if(i)return null;s=1}else{if(!(a<0))return null;s=-1,a=-a}tr.subVectors(this.origin,t2);let o=s*this.direction.dot(nr.crossVectors(tr,nr));if(o<0)return null;let l=s*this.direction.dot(er.cross(tr));if(l<0||o+l>a)return null;let c=-s*tr.dot(ir);return c<0?null:this.at(c/a,r)}applyMatrix4(t2){return this.origin.applyMatrix4(t2),this.direction.transformDirection(t2),this}equals(t2){return t2.origin.equals(this.origin)&&t2.direction.equals(this.direction)}clone(){return new this.constructor().copy(this)}},sr=class _sr{constructor(t2,e,n,i,r,s,a,o,l,c,h,u2,d2,p2,m,f){_sr.prototype.isMatrix4=!0,this.elements=[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1],t2!==void 0&&this.set(t2,e,n,i,r,s,a,o,l,c,h,u2,d2,p2,m,f)}set(t2,e,n,i,r,s,a,o,l,c,h,u2,d2,p2,m,f){let g=this.elements;return g[0]=t2,g[4]=e,g[8]=n,g[12]=i,g[1]=r,g[5]=s,g[9]=a,g[13]=o,g[2]=l,g[6]=c,g[10]=h,g[14]=u2,g[3]=d2,g[7]=p2,g[11]=m,g[15]=f,this}identity(){return this.set(1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1),this}clone(){return new _sr().fromArray(this.elements)}copy(t2){let e=this.elements,n=t2.elements;return e[0]=n[0],e[1]=n[1],e[2]=n[2],e[3]=n[3],e[4]=n[4],e[5]=n[5],e[6]=n[6],e[7]=n[7],e[8]=n[8],e[9]=n[9],e[10]=n[10],e[11]=n[11],e[12]=n[12],e[13]=n[13],e[14]=n[14],e[15]=n[15],this}copyPosition(t2){let e=this.elements,n=t2.elements;return e[12]=n[12],e[13]=n[13],e[14]=n[14],this}setFromMatrix3(t2){let e=t2.elements;return this.set(e[0],e[3],e[6],0,e[1],e[4],e[7],0,e[2],e[5],e[8],0,0,0,0,1),this}extractBasis(t2,e,n){return t2.setFromMatrixColumn(this,0),e.setFromMatrixColumn(this,1),n.setFromMatrixColumn(this,2),this}makeBasis(t2,e,n){return this.set(t2.x,e.x,n.x,0,t2.y,e.y,n.y,0,t2.z,e.z,n.z,0,0,0,0,1),this}extractRotation(t2){let e=this.elements,n=t2.elements,i=1/ar.setFromMatrixColumn(t2,0).length(),r=1/ar.setFromMatrixColumn(t2,1).length(),s=1/ar.setFromMatrixColumn(t2,2).length();return e[0]=n[0]*i,e[1]=n[1]*i,e[2]=n[2]*i,e[3]=0,e[4]=n[4]*r,e[5]=n[5]*r,e[6]=n[6]*r,e[7]=0,e[8]=n[8]*s,e[9]=n[9]*s,e[10]=n[10]*s,e[11]=0,e[12]=0,e[13]=0,e[14]=0,e[15]=1,this}makeRotationFromEuler(t2){let e=this.elements,n=t2.x,i=t2.y,r=t2.z,s=Math.cos(n),a=Math.sin(n),o=Math.cos(i),l=Math.sin(i),c=Math.cos(r),h=Math.sin(r);if(t2.order==="XYZ"){let t3=s*c,n2=s*h,i2=a*c,r2=a*h;e[0]=o*c,e[4]=-o*h,e[8]=l,e[1]=n2+i2*l,e[5]=t3-r2*l,e[9]=-a*o,e[2]=r2-t3*l,e[6]=i2+n2*l,e[10]=s*o}else if(t2.order==="YXZ"){let t3=o*c,n2=o*h,i2=l*c,r2=l*h;e[0]=t3+r2*a,e[4]=i2*a-n2,e[8]=s*l,e[1]=s*h,e[5]=s*c,e[9]=-a,e[2]=n2*a-i2,e[6]=r2+t3*a,e[10]=s*o}else if(t2.order==="ZXY"){let t3=o*c,n2=o*h,i2=l*c,r2=l*h;e[0]=t3-r2*a,e[4]=-s*h,e[8]=i2+n2*a,e[1]=n2+i2*a,e[5]=s*c,e[9]=r2-t3*a,e[2]=-s*l,e[6]=a,e[10]=s*o}else if(t2.order==="ZYX"){let t3=s*c,n2=s*h,i2=a*c,r2=a*h;e[0]=o*c,e[4]=i2*l-n2,e[8]=t3*l+r2,e[1]=o*h,e[5]=r2*l+t3,e[9]=n2*l-i2,e[2]=-l,e[6]=a*o,e[10]=s*o}else if(t2.order==="YZX"){let t3=s*o,n2=s*l,i2=a*o,r2=a*l;e[0]=o*c,e[4]=r2-t3*h,e[8]=i2*h+n2,e[1]=h,e[5]=s*c,e[9]=-a*c,e[2]=-l*c,e[6]=n2*h+i2,e[10]=t3-r2*h}else if(t2.order==="XZY"){let t3=s*o,n2=s*l,i2=a*o,r2=a*l;e[0]=o*c,e[4]=-h,e[8]=l*c,e[1]=t3*h+r2,e[5]=s*c,e[9]=n2*h-i2,e[2]=i2*h-n2,e[6]=a*c,e[10]=r2*h+t3}return e[3]=0,e[7]=0,e[11]=0,e[12]=0,e[13]=0,e[14]=0,e[15]=1,this}makeRotationFromQuaternion(t2){return this.compose(lr,t2,cr)}lookAt(t2,e,n){let i=this.elements;return dr.subVectors(t2,e),dr.lengthSq()===0&&(dr.z=1),dr.normalize(),hr.crossVectors(n,dr),hr.lengthSq()===0&&(Math.abs(n.z)===1?dr.x+=1e-4:dr.z+=1e-4,dr.normalize(),hr.crossVectors(n,dr)),hr.normalize(),ur.crossVectors(dr,hr),i[0]=hr.x,i[4]=ur.x,i[8]=dr.x,i[1]=hr.y,i[5]=ur.y,i[9]=dr.y,i[2]=hr.z,i[6]=ur.z,i[10]=dr.z,this}multiply(t2){return this.multiplyMatrices(this,t2)}premultiply(t2){return this.multiplyMatrices(t2,this)}multiplyMatrices(t2,e){let n=t2.elements,i=e.elements,r=this.elements,s=n[0],a=n[4],o=n[8],l=n[12],c=n[1],h=n[5],u2=n[9],d2=n[13],p2=n[2],m=n[6],f=n[10],g=n[14],v=n[3],_=n[7],x=n[11],y2=n[15],M2=i[0],S2=i[4],b=i[8],T=i[12],w2=i[1],E2=i[5],A2=i[9],R2=i[13],C2=i[2],I2=i[6],P2=i[10],L2=i[14],U2=i[3],D2=i[7],N2=i[11],O2=i[15];return r[0]=s*M2+a*w2+o*C2+l*U2,r[4]=s*S2+a*E2+o*I2+l*D2,r[8]=s*b+a*A2+o*P2+l*N2,r[12]=s*T+a*R2+o*L2+l*O2,r[1]=c*M2+h*w2+u2*C2+d2*U2,r[5]=c*S2+h*E2+u2*I2+d2*D2,r[9]=c*b+h*A2+u2*P2+d2*N2,r[13]=c*T+h*R2+u2*L2+d2*O2,r[2]=p2*M2+m*w2+f*C2+g*U2,r[6]=p2*S2+m*E2+f*I2+g*D2,r[10]=p2*b+m*A2+f*P2+g*N2,r[14]=p2*T+m*R2+f*L2+g*O2,r[3]=v*M2+_*w2+x*C2+y2*U2,r[7]=v*S2+_*E2+x*I2+y2*D2,r[11]=v*b+_*A2+x*P2+y2*N2,r[15]=v*T+_*R2+x*L2+y2*O2,this}multiplyScalar(t2){let e=this.elements;return e[0]*=t2,e[4]*=t2,e[8]*=t2,e[12]*=t2,e[1]*=t2,e[5]*=t2,e[9]*=t2,e[13]*=t2,e[2]*=t2,e[6]*=t2,e[10]*=t2,e[14]*=t2,e[3]*=t2,e[7]*=t2,e[11]*=t2,e[15]*=t2,this}determinant(){let t2=this.elements,e=t2[0],n=t2[4],i=t2[8],r=t2[12],s=t2[1],a=t2[5],o=t2[9],l=t2[13],c=t2[2],h=t2[6],u2=t2[10],d2=t2[14];return t2[3]*(+r*o*h-i*l*h-r*a*u2+n*l*u2+i*a*d2-n*o*d2)+t2[7]*(+e*o*d2-e*l*u2+r*s*u2-i*s*d2+i*l*c-r*o*c)+t2[11]*(+e*l*h-e*a*d2-r*s*h+n*s*d2+r*a*c-n*l*c)+t2[15]*(-i*a*c-e*o*h+e*a*u2+i*s*h-n*s*u2+n*o*c)}transpose(){let t2=this.elements,e;return e=t2[1],t2[1]=t2[4],t2[4]=e,e=t2[2],t2[2]=t2[8],t2[8]=e,e=t2[6],t2[6]=t2[9],t2[9]=e,e=t2[3],t2[3]=t2[12],t2[12]=e,e=t2[7],t2[7]=t2[13],t2[13]=e,e=t2[11],t2[11]=t2[14],t2[14]=e,this}setPosition(t2,e,n){let i=this.elements;return t2.isVector3?(i[12]=t2.x,i[13]=t2.y,i[14]=t2.z):(i[12]=t2,i[13]=e,i[14]=n),this}invert(){let t2=this.elements,e=t2[0],n=t2[1],i=t2[2],r=t2[3],s=t2[4],a=t2[5],o=t2[6],l=t2[7],c=t2[8],h=t2[9],u2=t2[10],d2=t2[11],p2=t2[12],m=t2[13],f=t2[14],g=t2[15],v=h*f*l-m*u2*l+m*o*d2-a*f*d2-h*o*g+a*u2*g,_=p2*u2*l-c*f*l-p2*o*d2+s*f*d2+c*o*g-s*u2*g,x=c*m*l-p2*h*l+p2*a*d2-s*m*d2-c*a*g+s*h*g,y2=p2*h*o-c*m*o-p2*a*u2+s*m*u2+c*a*f-s*h*f,M2=e*v+n*_+i*x+r*y2;if(M2===0)return this.set(0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0);let S2=1/M2;return t2[0]=v*S2,t2[1]=(m*u2*r-h*f*r-m*i*d2+n*f*d2+h*i*g-n*u2*g)*S2,t2[2]=(a*f*r-m*o*r+m*i*l-n*f*l-a*i*g+n*o*g)*S2,t2[3]=(h*o*r-a*u2*r-h*i*l+n*u2*l+a*i*d2-n*o*d2)*S2,t2[4]=_*S2,t2[5]=(c*f*r-p2*u2*r+p2*i*d2-e*f*d2-c*i*g+e*u2*g)*S2,t2[6]=(p2*o*r-s*f*r-p2*i*l+e*f*l+s*i*g-e*o*g)*S2,t2[7]=(s*u2*r-c*o*r+c*i*l-e*u2*l-s*i*d2+e*o*d2)*S2,t2[8]=x*S2,t2[9]=(p2*h*r-c*m*r-p2*n*d2+e*m*d2+c*n*g-e*h*g)*S2,t2[10]=(s*m*r-p2*a*r+p2*n*l-e*m*l-s*n*g+e*a*g)*S2,t2[11]=(c*a*r-s*h*r-c*n*l+e*h*l+s*n*d2-e*a*d2)*S2,t2[12]=y2*S2,t2[13]=(c*m*i-p2*h*i+p2*n*u2-e*m*u2-c*n*f+e*h*f)*S2,t2[14]=(p2*a*i-s*m*i-p2*n*o+e*m*o+s*n*f-e*a*f)*S2,t2[15]=(s*h*i-c*a*i+c*n*o-e*h*o-s*n*u2+e*a*u2)*S2,this}scale(t2){let e=this.elements,n=t2.x,i=t2.y,r=t2.z;return e[0]*=n,e[4]*=i,e[8]*=r,e[1]*=n,e[5]*=i,e[9]*=r,e[2]*=n,e[6]*=i,e[10]*=r,e[3]*=n,e[7]*=i,e[11]*=r,this}getMaxScaleOnAxis(){let t2=this.elements,e=t2[0]*t2[0]+t2[1]*t2[1]+t2[2]*t2[2],n=t2[4]*t2[4]+t2[5]*t2[5]+t2[6]*t2[6],i=t2[8]*t2[8]+t2[9]*t2[9]+t2[10]*t2[10];return Math.sqrt(Math.max(e,n,i))}makeTranslation(t2,e,n){return t2.isVector3?this.set(1,0,0,t2.x,0,1,0,t2.y,0,0,1,t2.z,0,0,0,1):this.set(1,0,0,t2,0,1,0,e,0,0,1,n,0,0,0,1),this}makeRotationX(t2){let e=Math.cos(t2),n=Math.sin(t2);return this.set(1,0,0,0,0,e,-n,0,0,n,e,0,0,0,0,1),this}makeRotationY(t2){let e=Math.cos(t2),n=Math.sin(t2);return this.set(e,0,n,0,0,1,0,0,-n,0,e,0,0,0,0,1),this}makeRotationZ(t2){let e=Math.cos(t2),n=Math.sin(t2);return this.set(e,-n,0,0,n,e,0,0,0,0,1,0,0,0,0,1),this}makeRotationAxis(t2,e){let n=Math.cos(e),i=Math.sin(e),r=1-n,s=t2.x,a=t2.y,o=t2.z,l=r*s,c=r*a;return this.set(l*s+n,l*a-i*o,l*o+i*a,0,l*a+i*o,c*a+n,c*o-i*s,0,l*o-i*a,c*o+i*s,r*o*o+n,0,0,0,0,1),this}makeScale(t2,e,n){return this.set(t2,0,0,0,0,e,0,0,0,0,n,0,0,0,0,1),this}makeShear(t2,e,n,i,r,s){return this.set(1,n,r,0,t2,1,s,0,e,i,1,0,0,0,0,1),this}compose(t2,e,n){let i=this.elements,r=e._x,s=e._y,a=e._z,o=e._w,l=r+r,c=s+s,h=a+a,u2=r*l,d2=r*c,p2=r*h,m=s*c,f=s*h,g=a*h,v=o*l,_=o*c,x=o*h,y2=n.x,M2=n.y,S2=n.z;return i[0]=(1-(m+g))*y2,i[1]=(d2+x)*y2,i[2]=(p2-_)*y2,i[3]=0,i[4]=(d2-x)*M2,i[5]=(1-(u2+g))*M2,i[6]=(f+v)*M2,i[7]=0,i[8]=(p2+_)*S2,i[9]=(f-v)*S2,i[10]=(1-(u2+m))*S2,i[11]=0,i[12]=t2.x,i[13]=t2.y,i[14]=t2.z,i[15]=1,this}decompose(t2,e,n){let i=this.elements,r=ar.set(i[0],i[1],i[2]).length(),s=ar.set(i[4],i[5],i[6]).length(),a=ar.set(i[8],i[9],i[10]).length();this.determinant()<0&&(r=-r),t2.x=i[12],t2.y=i[13],t2.z=i[14],or.copy(this);let o=1/r,l=1/s,c=1/a;return or.elements[0]*=o,or.elements[1]*=o,or.elements[2]*=o,or.elements[4]*=l,or.elements[5]*=l,or.elements[6]*=l,or.elements[8]*=c,or.elements[9]*=c,or.elements[10]*=c,e.setFromRotationMatrix(or),n.x=r,n.y=s,n.z=a,this}makePerspective(t2,e,n,i,r,s,a=2e3){let o=this.elements,l=2*r/(e-t2),c=2*r/(n-i),h=(e+t2)/(e-t2),u2=(n+i)/(n-i),d2,p2;if(a===On)d2=-(s+r)/(s-r),p2=-2*s*r/(s-r);else{if(a!==Fn)throw new Error("THREE.Matrix4.makePerspective(): Invalid coordinate system: "+a);d2=-s/(s-r),p2=-s*r/(s-r)}return o[0]=l,o[4]=0,o[8]=h,o[12]=0,o[1]=0,o[5]=c,o[9]=u2,o[13]=0,o[2]=0,o[6]=0,o[10]=d2,o[14]=p2,o[3]=0,o[7]=0,o[11]=-1,o[15]=0,this}makeOrthographic(t2,e,n,i,r,s,a=2e3){let o=this.elements,l=1/(e-t2),c=1/(n-i),h=1/(s-r),u2=(e+t2)*l,d2=(n+i)*c,p2,m;if(a===On)p2=(s+r)*h,m=-2*h;else{if(a!==Fn)throw new Error("THREE.Matrix4.makeOrthographic(): Invalid coordinate system: "+a);p2=r*h,m=-1*h}return o[0]=2*l,o[4]=0,o[8]=0,o[12]=-u2,o[1]=0,o[5]=2*c,o[9]=0,o[13]=-d2,o[2]=0,o[6]=0,o[10]=m,o[14]=-p2,o[3]=0,o[7]=0,o[11]=0,o[15]=1,this}equals(t2){let e=this.elements,n=t2.elements;for(let t3=0;t3<16;t3++)if(e[t3]!==n[t3])return!1;return!0}fromArray(t2,e=0){for(let n=0;n<16;n++)this.elements[n]=t2[n+e];return this}toArray(t2=[],e=0){let n=this.elements;return t2[e]=n[0],t2[e+1]=n[1],t2[e+2]=n[2],t2[e+3]=n[3],t2[e+4]=n[4],t2[e+5]=n[5],t2[e+6]=n[6],t2[e+7]=n[7],t2[e+8]=n[8],t2[e+9]=n[9],t2[e+10]=n[10],t2[e+11]=n[11],t2[e+12]=n[12],t2[e+13]=n[13],t2[e+14]=n[14],t2[e+15]=n[15],t2}},ar=new Ci,or=new sr,lr=new Ci(0,0,0),cr=new Ci(1,1,1),hr=new Ci,ur=new Ci,dr=new Ci,pr=new sr,mr=new Ri,fr=class _fr{constructor(t2=0,e=0,n=0,i=_fr.DEFAULT_ORDER){this.isEuler=!0,this._x=t2,this._y=e,this._z=n,this._order=i}get x(){return this._x}set x(t2){this._x=t2,this._onChangeCallback()}get y(){return this._y}set y(t2){this._y=t2,this._onChangeCallback()}get z(){return this._z}set z(t2){this._z=t2,this._onChangeCallback()}get order(){return this._order}set order(t2){this._order=t2,this._onChangeCallback()}set(t2,e,n,i=this._order){return this._x=t2,this._y=e,this._z=n,this._order=i,this._onChangeCallback(),this}clone(){return new this.constructor(this._x,this._y,this._z,this._order)}copy(t2){return this._x=t2._x,this._y=t2._y,this._z=t2._z,this._order=t2._order,this._onChangeCallback(),this}setFromRotationMatrix(t2,e=this._order,n=!0){let i=t2.elements,r=i[0],s=i[4],a=i[8],o=i[1],l=i[5],c=i[9],h=i[2],u2=i[6],d2=i[10];switch(e){case"XYZ":this._y=Math.asin(Wn(a,-1,1)),Math.abs(a)<.9999999?(this._x=Math.atan2(-c,d2),this._z=Math.atan2(-s,r)):(this._x=Math.atan2(u2,l),this._z=0);break;case"YXZ":this._x=Math.asin(-Wn(c,-1,1)),Math.abs(c)<.9999999?(this._y=Math.atan2(a,d2),this._z=Math.atan2(o,l)):(this._y=Math.atan2(-h,r),this._z=0);break;case"ZXY":this._x=Math.asin(Wn(u2,-1,1)),Math.abs(u2)<.9999999?(this._y=Math.atan2(-h,d2),this._z=Math.atan2(-s,l)):(this._y=0,this._z=Math.atan2(o,r));break;case"ZYX":this._y=Math.asin(-Wn(h,-1,1)),Math.abs(h)<.9999999?(this._x=Math.atan2(u2,d2),this._z=Math.atan2(o,r)):(this._x=0,this._z=Math.atan2(-s,l));break;case"YZX":this._z=Math.asin(Wn(o,-1,1)),Math.abs(o)<.9999999?(this._x=Math.atan2(-c,l),this._y=Math.atan2(-h,r)):(this._x=0,this._y=Math.atan2(a,d2));break;case"XZY":this._z=Math.asin(-Wn(s,-1,1)),Math.abs(s)<.9999999?(this._x=Math.atan2(u2,l),this._y=Math.atan2(a,r)):(this._x=Math.atan2(-c,d2),this._y=0);break;default:console.warn("THREE.Euler: .setFromRotationMatrix() encountered an unknown order: "+e)}return this._order=e,n===!0&&this._onChangeCallback(),this}setFromQuaternion(t2,e,n){return pr.makeRotationFromQuaternion(t2),this.setFromRotationMatrix(pr,e,n)}setFromVector3(t2,e=this._order){return this.set(t2.x,t2.y,t2.z,e)}reorder(t2){return mr.setFromEuler(this),this.setFromQuaternion(mr,t2)}equals(t2){return t2._x===this._x&&t2._y===this._y&&t2._z===this._z&&t2._order===this._order}fromArray(t2){return this._x=t2[0],this._y=t2[1],this._z=t2[2],t2[3]!==void 0&&(this._order=t2[3]),this._onChangeCallback(),this}toArray(t2=[],e=0){return t2[e]=this._x,t2[e+1]=this._y,t2[e+2]=this._z,t2[e+3]=this._order,t2}_onChange(t2){return this._onChangeCallback=t2,this}_onChangeCallback(){}*[Symbol.iterator](){yield this._x,yield this._y,yield this._z,yield this._order}};fr.DEFAULT_ORDER="XYZ";var gr=class{constructor(){this.mask=1}set(t2){this.mask=1<<t2>>>0}enable(t2){this.mask|=1<<t2}enableAll(){this.mask=-1}toggle(t2){this.mask^=1<<t2}disable(t2){this.mask&=~(1<<t2)}disableAll(){this.mask=0}test(t2){return!!(this.mask&t2.mask)}isEnabled(t2){return!!(this.mask&1<<t2)}},vr=0,_r=new Ci,xr=new Ri,yr=new sr,Mr=new Ci,Sr=new Ci,br=new Ci,Tr=new Ri,wr=new Ci(1,0,0),Er=new Ci(0,1,0),Ar=new Ci(0,0,1),Rr={type:"added"},Cr={type:"removed"},Ir={type:"childadded",child:null},Pr={type:"childremoved",child:null},Lr=class _Lr extends Bn{constructor(){super(),this.isObject3D=!0,Object.defineProperty(this,"id",{value:vr++}),this.uuid=Gn(),this.name="",this.type="Object3D",this.parent=null,this.children=[],this.up=_Lr.DEFAULT_UP.clone();let t2=new Ci,e=new fr,n=new Ri,i=new Ci(1,1,1);e._onChange(function(){n.setFromEuler(e,!1)}),n._onChange(function(){e.setFromQuaternion(n,void 0,!1)}),Object.defineProperties(this,{position:{configurable:!0,enumerable:!0,value:t2},rotation:{configurable:!0,enumerable:!0,value:e},quaternion:{configurable:!0,enumerable:!0,value:n},scale:{configurable:!0,enumerable:!0,value:i},modelViewMatrix:{value:new sr},normalMatrix:{value:new Kn}}),this.matrix=new sr,this.matrixWorld=new sr,this.matrixAutoUpdate=_Lr.DEFAULT_MATRIX_AUTO_UPDATE,this.matrixWorldAutoUpdate=_Lr.DEFAULT_MATRIX_WORLD_AUTO_UPDATE,this.matrixWorldNeedsUpdate=!1,this.layers=new gr,this.visible=!0,this.castShadow=!1,this.receiveShadow=!1,this.frustumCulled=!0,this.renderOrder=0,this.animations=[],this.userData={}}onBeforeShadow(){}onAfterShadow(){}onBeforeRender(){}onAfterRender(){}applyMatrix4(t2){this.matrixAutoUpdate&&this.updateMatrix(),this.matrix.premultiply(t2),this.matrix.decompose(this.position,this.quaternion,this.scale)}applyQuaternion(t2){return this.quaternion.premultiply(t2),this}setRotationFromAxisAngle(t2,e){this.quaternion.setFromAxisAngle(t2,e)}setRotationFromEuler(t2){this.quaternion.setFromEuler(t2,!0)}setRotationFromMatrix(t2){this.quaternion.setFromRotationMatrix(t2)}setRotationFromQuaternion(t2){this.quaternion.copy(t2)}rotateOnAxis(t2,e){return xr.setFromAxisAngle(t2,e),this.quaternion.multiply(xr),this}rotateOnWorldAxis(t2,e){return xr.setFromAxisAngle(t2,e),this.quaternion.premultiply(xr),this}rotateX(t2){return this.rotateOnAxis(wr,t2)}rotateY(t2){return this.rotateOnAxis(Er,t2)}rotateZ(t2){return this.rotateOnAxis(Ar,t2)}translateOnAxis(t2,e){return _r.copy(t2).applyQuaternion(this.quaternion),this.position.add(_r.multiplyScalar(e)),this}translateX(t2){return this.translateOnAxis(wr,t2)}translateY(t2){return this.translateOnAxis(Er,t2)}translateZ(t2){return this.translateOnAxis(Ar,t2)}localToWorld(t2){return this.updateWorldMatrix(!0,!1),t2.applyMatrix4(this.matrixWorld)}worldToLocal(t2){return this.updateWorldMatrix(!0,!1),t2.applyMatrix4(yr.copy(this.matrixWorld).invert())}lookAt(t2,e,n){t2.isVector3?Mr.copy(t2):Mr.set(t2,e,n);let i=this.parent;this.updateWorldMatrix(!0,!1),Sr.setFromMatrixPosition(this.matrixWorld),this.isCamera||this.isLight?yr.lookAt(Sr,Mr,this.up):yr.lookAt(Mr,Sr,this.up),this.quaternion.setFromRotationMatrix(yr),i&&(yr.extractRotation(i.matrixWorld),xr.setFromRotationMatrix(yr),this.quaternion.premultiply(xr.invert()))}add(t2){if(arguments.length>1){for(let t3=0;t3<arguments.length;t3++)this.add(arguments[t3]);return this}return t2===this?(console.error("THREE.Object3D.add: object can't be added as a child of itself.",t2),this):(t2&&t2.isObject3D?(t2.removeFromParent(),t2.parent=this,this.children.push(t2),t2.dispatchEvent(Rr),Ir.child=t2,this.dispatchEvent(Ir),Ir.child=null):console.error("THREE.Object3D.add: object not an instance of THREE.Object3D.",t2),this)}remove(t2){if(arguments.length>1){for(let t3=0;t3<arguments.length;t3++)this.remove(arguments[t3]);return this}let e=this.children.indexOf(t2);return e!==-1&&(t2.parent=null,this.children.splice(e,1),t2.dispatchEvent(Cr),Pr.child=t2,this.dispatchEvent(Pr),Pr.child=null),this}removeFromParent(){let t2=this.parent;return t2!==null&&t2.remove(this),this}clear(){return this.remove(...this.children)}attach(t2){return this.updateWorldMatrix(!0,!1),yr.copy(this.matrixWorld).invert(),t2.parent!==null&&(t2.parent.updateWorldMatrix(!0,!1),yr.multiply(t2.parent.matrixWorld)),t2.applyMatrix4(yr),t2.removeFromParent(),t2.parent=this,this.children.push(t2),t2.updateWorldMatrix(!1,!0),t2.dispatchEvent(Rr),Ir.child=t2,this.dispatchEvent(Ir),Ir.child=null,this}getObjectById(t2){return this.getObjectByProperty("id",t2)}getObjectByName(t2){return this.getObjectByProperty("name",t2)}getObjectByProperty(t2,e){if(this[t2]===e)return this;for(let n=0,i=this.children.length;n<i;n++){let i2=this.children[n].getObjectByProperty(t2,e);if(i2!==void 0)return i2}}getObjectsByProperty(t2,e,n=[]){this[t2]===e&&n.push(this);let i=this.children;for(let r=0,s=i.length;r<s;r++)i[r].getObjectsByProperty(t2,e,n);return n}getWorldPosition(t2){return this.updateWorldMatrix(!0,!1),t2.setFromMatrixPosition(this.matrixWorld)}getWorldQuaternion(t2){return this.updateWorldMatrix(!0,!1),this.matrixWorld.decompose(Sr,t2,br),t2}getWorldScale(t2){return this.updateWorldMatrix(!0,!1),this.matrixWorld.decompose(Sr,Tr,t2),t2}getWorldDirection(t2){this.updateWorldMatrix(!0,!1);let e=this.matrixWorld.elements;return t2.set(e[8],e[9],e[10]).normalize()}raycast(){}traverse(t2){t2(this);let e=this.children;for(let n=0,i=e.length;n<i;n++)e[n].traverse(t2)}traverseVisible(t2){if(this.visible===!1)return;t2(this);let e=this.children;for(let n=0,i=e.length;n<i;n++)e[n].traverseVisible(t2)}traverseAncestors(t2){let e=this.parent;e!==null&&(t2(e),e.traverseAncestors(t2))}updateMatrix(){this.matrix.compose(this.position,this.quaternion,this.scale),this.matrixWorldNeedsUpdate=!0}updateMatrixWorld(t2){this.matrixAutoUpdate&&this.updateMatrix(),(this.matrixWorldNeedsUpdate||t2)&&(this.matrixWorldAutoUpdate===!0&&(this.parent===null?this.matrixWorld.copy(this.matrix):this.matrixWorld.multiplyMatrices(this.parent.matrixWorld,this.matrix)),this.matrixWorldNeedsUpdate=!1,t2=!0);let e=this.children;for(let n=0,i=e.length;n<i;n++)e[n].updateMatrixWorld(t2)}updateWorldMatrix(t2,e){let n=this.parent;if(t2===!0&&n!==null&&n.updateWorldMatrix(!0,!1),this.matrixAutoUpdate&&this.updateMatrix(),this.matrixWorldAutoUpdate===!0&&(this.parent===null?this.matrixWorld.copy(this.matrix):this.matrixWorld.multiplyMatrices(this.parent.matrixWorld,this.matrix)),e===!0){let t3=this.children;for(let e2=0,n2=t3.length;e2<n2;e2++)t3[e2].updateWorldMatrix(!1,!0)}}toJSON(t2){let e=t2===void 0||typeof t2=="string",n={};e&&(t2={geometries:{},materials:{},textures:{},images:{},shapes:{},skeletons:{},animations:{},nodes:{}},n.metadata={version:4.6,type:"Object",generator:"Object3D.toJSON"});let i={};function r(e2,n2){return e2[n2.uuid]===void 0&&(e2[n2.uuid]=n2.toJSON(t2)),n2.uuid}if(i.uuid=this.uuid,i.type=this.type,this.name!==""&&(i.name=this.name),this.castShadow===!0&&(i.castShadow=!0),this.receiveShadow===!0&&(i.receiveShadow=!0),this.visible===!1&&(i.visible=!1),this.frustumCulled===!1&&(i.frustumCulled=!1),this.renderOrder!==0&&(i.renderOrder=this.renderOrder),Object.keys(this.userData).length>0&&(i.userData=this.userData),i.layers=this.layers.mask,i.matrix=this.matrix.toArray(),i.up=this.up.toArray(),this.matrixAutoUpdate===!1&&(i.matrixAutoUpdate=!1),this.isInstancedMesh&&(i.type="InstancedMesh",i.count=this.count,i.instanceMatrix=this.instanceMatrix.toJSON(),this.instanceColor!==null&&(i.instanceColor=this.instanceColor.toJSON())),this.isBatchedMesh&&(i.type="BatchedMesh",i.perObjectFrustumCulled=this.perObjectFrustumCulled,i.sortObjects=this.sortObjects,i.drawRanges=this._drawRanges,i.reservedRanges=this._reservedRanges,i.visibility=this._visibility,i.active=this._active,i.bounds=this._bounds.map(t3=>({boxInitialized:t3.boxInitialized,boxMin:t3.box.min.toArray(),boxMax:t3.box.max.toArray(),sphereInitialized:t3.sphereInitialized,sphereRadius:t3.sphere.radius,sphereCenter:t3.sphere.center.toArray()})),i.maxInstanceCount=this._maxInstanceCount,i.maxVertexCount=this._maxVertexCount,i.maxIndexCount=this._maxIndexCount,i.geometryInitialized=this._geometryInitialized,i.geometryCount=this._geometryCount,i.matricesTexture=this._matricesTexture.toJSON(t2),this._colorsTexture!==null&&(i.colorsTexture=this._colorsTexture.toJSON(t2)),this.boundingSphere!==null&&(i.boundingSphere={center:i.boundingSphere.center.toArray(),radius:i.boundingSphere.radius}),this.boundingBox!==null&&(i.boundingBox={min:i.boundingBox.min.toArray(),max:i.boundingBox.max.toArray()})),this.isScene)this.background&&(this.background.isColor?i.background=this.background.toJSON():this.background.isTexture&&(i.background=this.background.toJSON(t2).uuid)),this.environment&&this.environment.isTexture&&this.environment.isRenderTargetTexture!==!0&&(i.environment=this.environment.toJSON(t2).uuid);else if(this.isMesh||this.isLine||this.isPoints){i.geometry=r(t2.geometries,this.geometry);let e2=this.geometry.parameters;if(e2!==void 0&&e2.shapes!==void 0){let n2=e2.shapes;if(Array.isArray(n2))for(let e3=0,i2=n2.length;e3<i2;e3++){let i3=n2[e3];r(t2.shapes,i3)}else r(t2.shapes,n2)}}if(this.isSkinnedMesh&&(i.bindMode=this.bindMode,i.bindMatrix=this.bindMatrix.toArray(),this.skeleton!==void 0&&(r(t2.skeletons,this.skeleton),i.skeleton=this.skeleton.uuid)),this.material!==void 0)if(Array.isArray(this.material)){let e2=[];for(let n2=0,i2=this.material.length;n2<i2;n2++)e2.push(r(t2.materials,this.material[n2]));i.material=e2}else i.material=r(t2.materials,this.material);if(this.children.length>0){i.children=[];for(let e2=0;e2<this.children.length;e2++)i.children.push(this.children[e2].toJSON(t2).object)}if(this.animations.length>0){i.animations=[];for(let e2=0;e2<this.animations.length;e2++){let n2=this.animations[e2];i.animations.push(r(t2.animations,n2))}}if(e){let e2=s(t2.geometries),i2=s(t2.materials),r2=s(t2.textures),a=s(t2.images),o=s(t2.shapes),l=s(t2.skeletons),c=s(t2.animations),h=s(t2.nodes);e2.length>0&&(n.geometries=e2),i2.length>0&&(n.materials=i2),r2.length>0&&(n.textures=r2),a.length>0&&(n.images=a),o.length>0&&(n.shapes=o),l.length>0&&(n.skeletons=l),c.length>0&&(n.animations=c),h.length>0&&(n.nodes=h)}return n.object=i,n;function s(t3){let e2=[];for(let n2 in t3){let i2=t3[n2];delete i2.metadata,e2.push(i2)}return e2}}clone(t2){return new this.constructor().copy(this,t2)}copy(t2,e=!0){if(this.name=t2.name,this.up.copy(t2.up),this.position.copy(t2.position),this.rotation.order=t2.rotation.order,this.quaternion.copy(t2.quaternion),this.scale.copy(t2.scale),this.matrix.copy(t2.matrix),this.matrixWorld.copy(t2.matrixWorld),this.matrixAutoUpdate=t2.matrixAutoUpdate,this.matrixWorldAutoUpdate=t2.matrixWorldAutoUpdate,this.matrixWorldNeedsUpdate=t2.matrixWorldNeedsUpdate,this.layers.mask=t2.layers.mask,this.visible=t2.visible,this.castShadow=t2.castShadow,this.receiveShadow=t2.receiveShadow,this.frustumCulled=t2.frustumCulled,this.renderOrder=t2.renderOrder,this.animations=t2.animations.slice(),this.userData=JSON.parse(JSON.stringify(t2.userData)),e===!0)for(let e2=0;e2<t2.children.length;e2++){let n=t2.children[e2];this.add(n.clone())}return this}};Lr.DEFAULT_UP=new Ci(0,1,0),Lr.DEFAULT_MATRIX_AUTO_UPDATE=!0,Lr.DEFAULT_MATRIX_WORLD_AUTO_UPDATE=!0;var Ur=new Ci,Dr=new Ci,Nr=new Ci,Or=new Ci,Fr=new Ci,Br=new Ci,zr=new Ci,kr=new Ci,Vr=new Ci,Hr=new Ci,Gr=new Mi,Wr=new Mi,Xr=new Mi,jr=class _jr{constructor(t2=new Ci,e=new Ci,n=new Ci){this.a=t2,this.b=e,this.c=n}static getNormal(t2,e,n,i){i.subVectors(n,e),Ur.subVectors(t2,e),i.cross(Ur);let r=i.lengthSq();return r>0?i.multiplyScalar(1/Math.sqrt(r)):i.set(0,0,0)}static getBarycoord(t2,e,n,i,r){Ur.subVectors(i,e),Dr.subVectors(n,e),Nr.subVectors(t2,e);let s=Ur.dot(Ur),a=Ur.dot(Dr),o=Ur.dot(Nr),l=Dr.dot(Dr),c=Dr.dot(Nr),h=s*l-a*a;if(h===0)return r.set(0,0,0),null;let u2=1/h,d2=(l*o-a*c)*u2,p2=(s*c-a*o)*u2;return r.set(1-d2-p2,p2,d2)}static containsPoint(t2,e,n,i){return this.getBarycoord(t2,e,n,i,Or)!==null&&Or.x>=0&&Or.y>=0&&Or.x+Or.y<=1}static getInterpolation(t2,e,n,i,r,s,a,o){return this.getBarycoord(t2,e,n,i,Or)===null?(o.x=0,o.y=0,"z"in o&&(o.z=0),"w"in o&&(o.w=0),null):(o.setScalar(0),o.addScaledVector(r,Or.x),o.addScaledVector(s,Or.y),o.addScaledVector(a,Or.z),o)}static getInterpolatedAttribute(t2,e,n,i,r,s){return Gr.setScalar(0),Wr.setScalar(0),Xr.setScalar(0),Gr.fromBufferAttribute(t2,e),Wr.fromBufferAttribute(t2,n),Xr.fromBufferAttribute(t2,i),s.setScalar(0),s.addScaledVector(Gr,r.x),s.addScaledVector(Wr,r.y),s.addScaledVector(Xr,r.z),s}static isFrontFacing(t2,e,n,i){return Ur.subVectors(n,e),Dr.subVectors(t2,e),Ur.cross(Dr).dot(i)<0}set(t2,e,n){return this.a.copy(t2),this.b.copy(e),this.c.copy(n),this}setFromPointsAndIndices(t2,e,n,i){return this.a.copy(t2[e]),this.b.copy(t2[n]),this.c.copy(t2[i]),this}setFromAttributeAndIndices(t2,e,n,i){return this.a.fromBufferAttribute(t2,e),this.b.fromBufferAttribute(t2,n),this.c.fromBufferAttribute(t2,i),this}clone(){return new this.constructor().copy(this)}copy(t2){return this.a.copy(t2.a),this.b.copy(t2.b),this.c.copy(t2.c),this}getArea(){return Ur.subVectors(this.c,this.b),Dr.subVectors(this.a,this.b),.5*Ur.cross(Dr).length()}getMidpoint(t2){return t2.addVectors(this.a,this.b).add(this.c).multiplyScalar(1/3)}getNormal(t2){return _jr.getNormal(this.a,this.b,this.c,t2)}getPlane(t2){return t2.setFromCoplanarPoints(this.a,this.b,this.c)}getBarycoord(t2,e){return _jr.getBarycoord(t2,this.a,this.b,this.c,e)}getInterpolation(t2,e,n,i,r){return _jr.getInterpolation(t2,this.a,this.b,this.c,e,n,i,r)}containsPoint(t2){return _jr.containsPoint(t2,this.a,this.b,this.c)}isFrontFacing(t2){return _jr.isFrontFacing(this.a,this.b,this.c,t2)}intersectsBox(t2){return t2.intersectsTriangle(this)}closestPointToPoint(t2,e){let n=this.a,i=this.b,r=this.c,s,a;Fr.subVectors(i,n),Br.subVectors(r,n),kr.subVectors(t2,n);let o=Fr.dot(kr),l=Br.dot(kr);if(o<=0&&l<=0)return e.copy(n);Vr.subVectors(t2,i);let c=Fr.dot(Vr),h=Br.dot(Vr);if(c>=0&&h<=c)return e.copy(i);let u2=o*h-c*l;if(u2<=0&&o>=0&&c<=0)return s=o/(o-c),e.copy(n).addScaledVector(Fr,s);Hr.subVectors(t2,r);let d2=Fr.dot(Hr),p2=Br.dot(Hr);if(p2>=0&&d2<=p2)return e.copy(r);let m=d2*l-o*p2;if(m<=0&&l>=0&&p2<=0)return a=l/(l-p2),e.copy(n).addScaledVector(Br,a);let f=c*p2-d2*h;if(f<=0&&h-c>=0&&d2-p2>=0)return zr.subVectors(r,i),a=(h-c)/(h-c+(d2-p2)),e.copy(i).addScaledVector(zr,a);let g=1/(f+m+u2);return s=m*g,a=u2*g,e.copy(n).addScaledVector(Fr,s).addScaledVector(Br,a)}equals(t2){return t2.a.equals(this.a)&&t2.b.equals(this.b)&&t2.c.equals(this.c)}},qr={aliceblue:15792383,antiquewhite:16444375,aqua:65535,aquamarine:8388564,azure:15794175,beige:16119260,bisque:16770244,black:0,blanchedalmond:16772045,blue:255,blueviolet:9055202,brown:10824234,burlywood:14596231,cadetblue:6266528,chartreuse:8388352,chocolate:13789470,coral:16744272,cornflowerblue:6591981,cornsilk:16775388,crimson:14423100,cyan:65535,darkblue:139,darkcyan:35723,darkgoldenrod:12092939,darkgray:11119017,darkgreen:25600,darkgrey:11119017,darkkhaki:12433259,darkmagenta:9109643,darkolivegreen:5597999,darkorange:16747520,darkorchid:10040012,darkred:9109504,darksalmon:15308410,darkseagreen:9419919,darkslateblue:4734347,darkslategray:3100495,darkslategrey:3100495,darkturquoise:52945,darkviolet:9699539,deeppink:16716947,deepskyblue:49151,dimgray:6908265,dimgrey:6908265,dodgerblue:2003199,firebrick:11674146,floralwhite:16775920,forestgreen:2263842,fuchsia:16711935,gainsboro:14474460,ghostwhite:16316671,gold:16766720,goldenrod:14329120,gray:8421504,green:32768,greenyellow:11403055,grey:8421504,honeydew:15794160,hotpink:16738740,indianred:13458524,indigo:4915330,ivory:16777200,khaki:15787660,lavender:15132410,lavenderblush:16773365,lawngreen:8190976,lemonchiffon:16775885,lightblue:11393254,lightcoral:15761536,lightcyan:14745599,lightgoldenrodyellow:16448210,lightgray:13882323,lightgreen:9498256,lightgrey:13882323,lightpink:16758465,lightsalmon:16752762,lightseagreen:2142890,lightskyblue:8900346,lightslategray:7833753,lightslategrey:7833753,lightsteelblue:11584734,lightyellow:16777184,lime:65280,limegreen:3329330,linen:16445670,magenta:16711935,maroon:8388608,mediumaquamarine:6737322,mediumblue:205,mediumorchid:12211667,mediumpurple:9662683,mediumseagreen:3978097,mediumslateblue:8087790,mediumspringgreen:64154,mediumturquoise:4772300,mediumvioletred:13047173,midnightblue:1644912,mintcream:16121850,mistyrose:16770273,moccasin:16770229,navajowhite:16768685,navy:128,oldlace:16643558,olive:8421376,olivedrab:7048739,orange:16753920,orangered:16729344,orchid:14315734,palegoldenrod:15657130,palegreen:10025880,paleturquoise:11529966,palevioletred:14381203,papayawhip:16773077,peachpuff:16767673,peru:13468991,pink:16761035,plum:14524637,powderblue:11591910,purple:8388736,rebeccapurple:6697881,red:16711680,rosybrown:12357519,royalblue:4286945,saddlebrown:9127187,salmon:16416882,sandybrown:16032864,seagreen:3050327,seashell:16774638,sienna:10506797,silver:12632256,skyblue:8900331,slateblue:6970061,slategray:7372944,slategrey:7372944,snow:16775930,springgreen:65407,steelblue:4620980,tan:13808780,teal:32896,thistle:14204888,tomato:16737095,turquoise:4251856,violet:15631086,wheat:16113331,white:16777215,whitesmoke:16119285,yellow:16776960,yellowgreen:10145074},Yr={h:0,s:0,l:0},Zr={h:0,s:0,l:0};function Jr(t2,e,n){return n<0&&(n+=1),n>1&&(n-=1),n<1/6?t2+6*(e-t2)*n:n<.5?e:n<2/3?t2+6*(e-t2)*(2/3-n):t2}var Kr=class{constructor(t2,e,n){return this.isColor=!0,this.r=1,this.g=1,this.b=1,this.set(t2,e,n)}set(t2,e,n){if(e===void 0&&n===void 0){let e2=t2;e2&&e2.isColor?this.copy(e2):typeof e2=="number"?this.setHex(e2):typeof e2=="string"&&this.setStyle(e2)}else this.setRGB(t2,e,n);return this}setScalar(t2){return this.r=t2,this.g=t2,this.b=t2,this}setHex(t2,e=Je){return t2=Math.floor(t2),this.r=(t2>>16&255)/255,this.g=(t2>>8&255)/255,this.b=(255&t2)/255,ai.toWorkingColorSpace(this,e),this}setRGB(t2,e,n,i=ai.workingColorSpace){return this.r=t2,this.g=e,this.b=n,ai.toWorkingColorSpace(this,i),this}setHSL(t2,e,n,i=ai.workingColorSpace){if(t2=Xn(t2,1),e=Wn(e,0,1),n=Wn(n,0,1),e===0)this.r=this.g=this.b=n;else{let i2=n<=.5?n*(1+e):n+e-n*e,r=2*n-i2;this.r=Jr(r,i2,t2+1/3),this.g=Jr(r,i2,t2),this.b=Jr(r,i2,t2-1/3)}return ai.toWorkingColorSpace(this,i),this}setStyle(t2,e=Je){function n(e2){e2!==void 0&&parseFloat(e2)<1&&console.warn("THREE.Color: Alpha component of "+t2+" will be ignored.")}let i;if(i=/^(\w+)\(([^\)]*)\)/.exec(t2)){let r,s=i[1],a=i[2];switch(s){case"rgb":case"rgba":if(r=/^\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*(?:,\s*(\d*\.?\d+)\s*)?$/.exec(a))return n(r[4]),this.setRGB(Math.min(255,parseInt(r[1],10))/255,Math.min(255,parseInt(r[2],10))/255,Math.min(255,parseInt(r[3],10))/255,e);if(r=/^\s*(\d+)\%\s*,\s*(\d+)\%\s*,\s*(\d+)\%\s*(?:,\s*(\d*\.?\d+)\s*)?$/.exec(a))return n(r[4]),this.setRGB(Math.min(100,parseInt(r[1],10))/100,Math.min(100,parseInt(r[2],10))/100,Math.min(100,parseInt(r[3],10))/100,e);break;case"hsl":case"hsla":if(r=/^\s*(\d*\.?\d+)\s*,\s*(\d*\.?\d+)\%\s*,\s*(\d*\.?\d+)\%\s*(?:,\s*(\d*\.?\d+)\s*)?$/.exec(a))return n(r[4]),this.setHSL(parseFloat(r[1])/360,parseFloat(r[2])/100,parseFloat(r[3])/100,e);break;default:console.warn("THREE.Color: Unknown color model "+t2)}}else if(i=/^\#([A-Fa-f\d]+)$/.exec(t2)){let n2=i[1],r=n2.length;if(r===3)return this.setRGB(parseInt(n2.charAt(0),16)/15,parseInt(n2.charAt(1),16)/15,parseInt(n2.charAt(2),16)/15,e);if(r===6)return this.setHex(parseInt(n2,16),e);console.warn("THREE.Color: Invalid hex color "+t2)}else if(t2&&t2.length>0)return this.setColorName(t2,e);return this}setColorName(t2,e=Je){let n=qr[t2.toLowerCase()];return n!==void 0?this.setHex(n,e):console.warn("THREE.Color: Unknown color "+t2),this}clone(){return new this.constructor(this.r,this.g,this.b)}copy(t2){return this.r=t2.r,this.g=t2.g,this.b=t2.b,this}copySRGBToLinear(t2){return this.r=oi(t2.r),this.g=oi(t2.g),this.b=oi(t2.b),this}copyLinearToSRGB(t2){return this.r=li(t2.r),this.g=li(t2.g),this.b=li(t2.b),this}convertSRGBToLinear(){return this.copySRGBToLinear(this),this}convertLinearToSRGB(){return this.copyLinearToSRGB(this),this}getHex(t2=Je){return ai.fromWorkingColorSpace($r.copy(this),t2),65536*Math.round(Wn(255*$r.r,0,255))+256*Math.round(Wn(255*$r.g,0,255))+Math.round(Wn(255*$r.b,0,255))}getHexString(t2=Je){return("000000"+this.getHex(t2).toString(16)).slice(-6)}getHSL(t2,e=ai.workingColorSpace){ai.fromWorkingColorSpace($r.copy(this),e);let n=$r.r,i=$r.g,r=$r.b,s=Math.max(n,i,r),a=Math.min(n,i,r),o,l,c=(a+s)/2;if(a===s)o=0,l=0;else{let t3=s-a;switch(l=c<=.5?t3/(s+a):t3/(2-s-a),s){case n:o=(i-r)/t3+(i<r?6:0);break;case i:o=(r-n)/t3+2;break;case r:o=(n-i)/t3+4}o/=6}return t2.h=o,t2.s=l,t2.l=c,t2}getRGB(t2,e=ai.workingColorSpace){return ai.fromWorkingColorSpace($r.copy(this),e),t2.r=$r.r,t2.g=$r.g,t2.b=$r.b,t2}getStyle(t2=Je){ai.fromWorkingColorSpace($r.copy(this),t2);let e=$r.r,n=$r.g,i=$r.b;return t2!==Je?`color(${t2} ${e.toFixed(3)} ${n.toFixed(3)} ${i.toFixed(3)})`:`rgb(${Math.round(255*e)},${Math.round(255*n)},${Math.round(255*i)})`}offsetHSL(t2,e,n){return this.getHSL(Yr),this.setHSL(Yr.h+t2,Yr.s+e,Yr.l+n)}add(t2){return this.r+=t2.r,this.g+=t2.g,this.b+=t2.b,this}addColors(t2,e){return this.r=t2.r+e.r,this.g=t2.g+e.g,this.b=t2.b+e.b,this}addScalar(t2){return this.r+=t2,this.g+=t2,this.b+=t2,this}sub(t2){return this.r=Math.max(0,this.r-t2.r),this.g=Math.max(0,this.g-t2.g),this.b=Math.max(0,this.b-t2.b),this}multiply(t2){return this.r*=t2.r,this.g*=t2.g,this.b*=t2.b,this}multiplyScalar(t2){return this.r*=t2,this.g*=t2,this.b*=t2,this}lerp(t2,e){return this.r+=(t2.r-this.r)*e,this.g+=(t2.g-this.g)*e,this.b+=(t2.b-this.b)*e,this}lerpColors(t2,e,n){return this.r=t2.r+(e.r-t2.r)*n,this.g=t2.g+(e.g-t2.g)*n,this.b=t2.b+(e.b-t2.b)*n,this}lerpHSL(t2,e){this.getHSL(Yr),t2.getHSL(Zr);let n=jn(Yr.h,Zr.h,e),i=jn(Yr.s,Zr.s,e),r=jn(Yr.l,Zr.l,e);return this.setHSL(n,i,r),this}setFromVector3(t2){return this.r=t2.x,this.g=t2.y,this.b=t2.z,this}applyMatrix3(t2){let e=this.r,n=this.g,i=this.b,r=t2.elements;return this.r=r[0]*e+r[3]*n+r[6]*i,this.g=r[1]*e+r[4]*n+r[7]*i,this.b=r[2]*e+r[5]*n+r[8]*i,this}equals(t2){return t2.r===this.r&&t2.g===this.g&&t2.b===this.b}fromArray(t2,e=0){return this.r=t2[e],this.g=t2[e+1],this.b=t2[e+2],this}toArray(t2=[],e=0){return t2[e]=this.r,t2[e+1]=this.g,t2[e+2]=this.b,t2}fromBufferAttribute(t2,e){return this.r=t2.getX(e),this.g=t2.getY(e),this.b=t2.getZ(e),this}toJSON(){return this.getHex()}*[Symbol.iterator](){yield this.r,yield this.g,yield this.b}},$r=new Kr;Kr.NAMES=qr;var Qr=0,ts=class extends Bn{static get type(){return"Material"}get type(){return this.constructor.type}set type(t2){}constructor(){super(),this.isMaterial=!0,Object.defineProperty(this,"id",{value:Qr++}),this.uuid=Gn(),this.name="",this.blending=1,this.side=0,this.vertexColors=!1,this.opacity=1,this.transparent=!1,this.alphaHash=!1,this.blendSrc=C,this.blendDst=I,this.blendEquation=y,this.blendSrcAlpha=null,this.blendDstAlpha=null,this.blendEquationAlpha=null,this.blendColor=new Kr(0,0,0),this.blendAlpha=0,this.depthFunc=3,this.depthTest=!0,this.depthWrite=!0,this.stencilWriteMask=255,this.stencilFunc=519,this.stencilRef=0,this.stencilFuncMask=255,this.stencilFail=en,this.stencilZFail=en,this.stencilZPass=en,this.stencilWrite=!1,this.clippingPlanes=null,this.clipIntersection=!1,this.clipShadows=!1,this.shadowSide=null,this.colorWrite=!0,this.precision=null,this.polygonOffset=!1,this.polygonOffsetFactor=0,this.polygonOffsetUnits=0,this.dithering=!1,this.alphaToCoverage=!1,this.premultipliedAlpha=!1,this.forceSinglePass=!1,this.visible=!0,this.toneMapped=!0,this.userData={},this.version=0,this._alphaTest=0}get alphaTest(){return this._alphaTest}set alphaTest(t2){this._alphaTest>0!=t2>0&&this.version++,this._alphaTest=t2}onBeforeRender(){}onBeforeCompile(){}customProgramCacheKey(){return this.onBeforeCompile.toString()}setValues(t2){if(t2!==void 0)for(let e in t2){let n=t2[e];if(n===void 0){console.warn(`THREE.Material: parameter '${e}' has value of undefined.`);continue}let i=this[e];i!==void 0?i&&i.isColor?i.set(n):i&&i.isVector3&&n&&n.isVector3?i.copy(n):this[e]=n:console.warn(`THREE.Material: '${e}' is not a property of THREE.${this.type}.`)}}toJSON(t2){let e=t2===void 0||typeof t2=="string";e&&(t2={textures:{},images:{}});let n={metadata:{version:4.6,type:"Material",generator:"Material.toJSON"}};function i(t3){let e2=[];for(let n2 in t3){let i2=t3[n2];delete i2.metadata,e2.push(i2)}return e2}if(n.uuid=this.uuid,n.type=this.type,this.name!==""&&(n.name=this.name),this.color&&this.color.isColor&&(n.color=this.color.getHex()),this.roughness!==void 0&&(n.roughness=this.roughness),this.metalness!==void 0&&(n.metalness=this.metalness),this.sheen!==void 0&&(n.sheen=this.sheen),this.sheenColor&&this.sheenColor.isColor&&(n.sheenColor=this.sheenColor.getHex()),this.sheenRoughness!==void 0&&(n.sheenRoughness=this.sheenRoughness),this.emissive&&this.emissive.isColor&&(n.emissive=this.emissive.getHex()),this.emissiveIntensity!==void 0&&this.emissiveIntensity!==1&&(n.emissiveIntensity=this.emissiveIntensity),this.specular&&this.specular.isColor&&(n.specular=this.specular.getHex()),this.specularIntensity!==void 0&&(n.specularIntensity=this.specularIntensity),this.specularColor&&this.specularColor.isColor&&(n.specularColor=this.specularColor.getHex()),this.shininess!==void 0&&(n.shininess=this.shininess),this.clearcoat!==void 0&&(n.clearcoat=this.clearcoat),this.clearcoatRoughness!==void 0&&(n.clearcoatRoughness=this.clearcoatRoughness),this.clearcoatMap&&this.clearcoatMap.isTexture&&(n.clearcoatMap=this.clearcoatMap.toJSON(t2).uuid),this.clearcoatRoughnessMap&&this.clearcoatRoughnessMap.isTexture&&(n.clearcoatRoughnessMap=this.clearcoatRoughnessMap.toJSON(t2).uuid),this.clearcoatNormalMap&&this.clearcoatNormalMap.isTexture&&(n.clearcoatNormalMap=this.clearcoatNormalMap.toJSON(t2).uuid,n.clearcoatNormalScale=this.clearcoatNormalScale.toArray()),this.dispersion!==void 0&&(n.dispersion=this.dispersion),this.iridescence!==void 0&&(n.iridescence=this.iridescence),this.iridescenceIOR!==void 0&&(n.iridescenceIOR=this.iridescenceIOR),this.iridescenceThicknessRange!==void 0&&(n.iridescenceThicknessRange=this.iridescenceThicknessRange),this.iridescenceMap&&this.iridescenceMap.isTexture&&(n.iridescenceMap=this.iridescenceMap.toJSON(t2).uuid),this.iridescenceThicknessMap&&this.iridescenceThicknessMap.isTexture&&(n.iridescenceThicknessMap=this.iridescenceThicknessMap.toJSON(t2).uuid),this.anisotropy!==void 0&&(n.anisotropy=this.anisotropy),this.anisotropyRotation!==void 0&&(n.anisotropyRotation=this.anisotropyRotation),this.anisotropyMap&&this.anisotropyMap.isTexture&&(n.anisotropyMap=this.anisotropyMap.toJSON(t2).uuid),this.map&&this.map.isTexture&&(n.map=this.map.toJSON(t2).uuid),this.matcap&&this.matcap.isTexture&&(n.matcap=this.matcap.toJSON(t2).uuid),this.alphaMap&&this.alphaMap.isTexture&&(n.alphaMap=this.alphaMap.toJSON(t2).uuid),this.lightMap&&this.lightMap.isTexture&&(n.lightMap=this.lightMap.toJSON(t2).uuid,n.lightMapIntensity=this.lightMapIntensity),this.aoMap&&this.aoMap.isTexture&&(n.aoMap=this.aoMap.toJSON(t2).uuid,n.aoMapIntensity=this.aoMapIntensity),this.bumpMap&&this.bumpMap.isTexture&&(n.bumpMap=this.bumpMap.toJSON(t2).uuid,n.bumpScale=this.bumpScale),this.normalMap&&this.normalMap.isTexture&&(n.normalMap=this.normalMap.toJSON(t2).uuid,n.normalMapType=this.normalMapType,n.normalScale=this.normalScale.toArray()),this.displacementMap&&this.displacementMap.isTexture&&(n.displacementMap=this.displacementMap.toJSON(t2).uuid,n.displacementScale=this.displacementScale,n.displacementBias=this.displacementBias),this.roughnessMap&&this.roughnessMap.isTexture&&(n.roughnessMap=this.roughnessMap.toJSON(t2).uuid),this.metalnessMap&&this.metalnessMap.isTexture&&(n.metalnessMap=this.metalnessMap.toJSON(t2).uuid),this.emissiveMap&&this.emissiveMap.isTexture&&(n.emissiveMap=this.emissiveMap.toJSON(t2).uuid),this.specularMap&&this.specularMap.isTexture&&(n.specularMap=this.specularMap.toJSON(t2).uuid),this.specularIntensityMap&&this.specularIntensityMap.isTexture&&(n.specularIntensityMap=this.specularIntensityMap.toJSON(t2).uuid),this.specularColorMap&&this.specularColorMap.isTexture&&(n.specularColorMap=this.specularColorMap.toJSON(t2).uuid),this.envMap&&this.envMap.isTexture&&(n.envMap=this.envMap.toJSON(t2).uuid,this.combine!==void 0&&(n.combine=this.combine)),this.envMapRotation!==void 0&&(n.envMapRotation=this.envMapRotation.toArray()),this.envMapIntensity!==void 0&&(n.envMapIntensity=this.envMapIntensity),this.reflectivity!==void 0&&(n.reflectivity=this.reflectivity),this.refractionRatio!==void 0&&(n.refractionRatio=this.refractionRatio),this.gradientMap&&this.gradientMap.isTexture&&(n.gradientMap=this.gradientMap.toJSON(t2).uuid),this.transmission!==void 0&&(n.transmission=this.transmission),this.transmissionMap&&this.transmissionMap.isTexture&&(n.transmissionMap=this.transmissionMap.toJSON(t2).uuid),this.thickness!==void 0&&(n.thickness=this.thickness),this.thicknessMap&&this.thicknessMap.isTexture&&(n.thicknessMap=this.thicknessMap.toJSON(t2).uuid),this.attenuationDistance!==void 0&&this.attenuationDistance!==1/0&&(n.attenuationDistance=this.attenuationDistance),this.attenuationColor!==void 0&&(n.attenuationColor=this.attenuationColor.getHex()),this.size!==void 0&&(n.size=this.size),this.shadowSide!==null&&(n.shadowSide=this.shadowSide),this.sizeAttenuation!==void 0&&(n.sizeAttenuation=this.sizeAttenuation),this.blending!==1&&(n.blending=this.blending),this.side!==0&&(n.side=this.side),this.vertexColors===!0&&(n.vertexColors=!0),this.opacity<1&&(n.opacity=this.opacity),this.transparent===!0&&(n.transparent=!0),this.blendSrc!==C&&(n.blendSrc=this.blendSrc),this.blendDst!==I&&(n.blendDst=this.blendDst),this.blendEquation!==y&&(n.blendEquation=this.blendEquation),this.blendSrcAlpha!==null&&(n.blendSrcAlpha=this.blendSrcAlpha),this.blendDstAlpha!==null&&(n.blendDstAlpha=this.blendDstAlpha),this.blendEquationAlpha!==null&&(n.blendEquationAlpha=this.blendEquationAlpha),this.blendColor&&this.blendColor.isColor&&(n.blendColor=this.blendColor.getHex()),this.blendAlpha!==0&&(n.blendAlpha=this.blendAlpha),this.depthFunc!==3&&(n.depthFunc=this.depthFunc),this.depthTest===!1&&(n.depthTest=this.depthTest),this.depthWrite===!1&&(n.depthWrite=this.depthWrite),this.colorWrite===!1&&(n.colorWrite=this.colorWrite),this.stencilWriteMask!==255&&(n.stencilWriteMask=this.stencilWriteMask),this.stencilFunc!==519&&(n.stencilFunc=this.stencilFunc),this.stencilRef!==0&&(n.stencilRef=this.stencilRef),this.stencilFuncMask!==255&&(n.stencilFuncMask=this.stencilFuncMask),this.stencilFail!==en&&(n.stencilFail=this.stencilFail),this.stencilZFail!==en&&(n.stencilZFail=this.stencilZFail),this.stencilZPass!==en&&(n.stencilZPass=this.stencilZPass),this.stencilWrite===!0&&(n.stencilWrite=this.stencilWrite),this.rotation!==void 0&&this.rotation!==0&&(n.rotation=this.rotation),this.polygonOffset===!0&&(n.polygonOffset=!0),this.polygonOffsetFactor!==0&&(n.polygonOffsetFactor=this.polygonOffsetFactor),this.polygonOffsetUnits!==0&&(n.polygonOffsetUnits=this.polygonOffsetUnits),this.linewidth!==void 0&&this.linewidth!==1&&(n.linewidth=this.linewidth),this.dashSize!==void 0&&(n.dashSize=this.dashSize),this.gapSize!==void 0&&(n.gapSize=this.gapSize),this.scale!==void 0&&(n.scale=this.scale),this.dithering===!0&&(n.dithering=!0),this.alphaTest>0&&(n.alphaTest=this.alphaTest),this.alphaHash===!0&&(n.alphaHash=!0),this.alphaToCoverage===!0&&(n.alphaToCoverage=!0),this.premultipliedAlpha===!0&&(n.premultipliedAlpha=!0),this.forceSinglePass===!0&&(n.forceSinglePass=!0),this.wireframe===!0&&(n.wireframe=!0),this.wireframeLinewidth>1&&(n.wireframeLinewidth=this.wireframeLinewidth),this.wireframeLinecap!=="round"&&(n.wireframeLinecap=this.wireframeLinecap),this.wireframeLinejoin!=="round"&&(n.wireframeLinejoin=this.wireframeLinejoin),this.flatShading===!0&&(n.flatShading=!0),this.visible===!1&&(n.visible=!1),this.toneMapped===!1&&(n.toneMapped=!1),this.fog===!1&&(n.fog=!1),Object.keys(this.userData).length>0&&(n.userData=this.userData),e){let e2=i(t2.textures),r=i(t2.images);e2.length>0&&(n.textures=e2),r.length>0&&(n.images=r)}return n}clone(){return new this.constructor().copy(this)}copy(t2){this.name=t2.name,this.blending=t2.blending,this.side=t2.side,this.vertexColors=t2.vertexColors,this.opacity=t2.opacity,this.transparent=t2.transparent,this.blendSrc=t2.blendSrc,this.blendDst=t2.blendDst,this.blendEquation=t2.blendEquation,this.blendSrcAlpha=t2.blendSrcAlpha,this.blendDstAlpha=t2.blendDstAlpha,this.blendEquationAlpha=t2.blendEquationAlpha,this.blendColor.copy(t2.blendColor),this.blendAlpha=t2.blendAlpha,this.depthFunc=t2.depthFunc,this.depthTest=t2.depthTest,this.depthWrite=t2.depthWrite,this.stencilWriteMask=t2.stencilWriteMask,this.stencilFunc=t2.stencilFunc,this.stencilRef=t2.stencilRef,this.stencilFuncMask=t2.stencilFuncMask,this.stencilFail=t2.stencilFail,this.stencilZFail=t2.stencilZFail,this.stencilZPass=t2.stencilZPass,this.stencilWrite=t2.stencilWrite;let e=t2.clippingPlanes,n=null;if(e!==null){let t3=e.length;n=new Array(t3);for(let i=0;i!==t3;++i)n[i]=e[i].clone()}return this.clippingPlanes=n,this.clipIntersection=t2.clipIntersection,this.clipShadows=t2.clipShadows,this.shadowSide=t2.shadowSide,this.colorWrite=t2.colorWrite,this.precision=t2.precision,this.polygonOffset=t2.polygonOffset,this.polygonOffsetFactor=t2.polygonOffsetFactor,this.polygonOffsetUnits=t2.polygonOffsetUnits,this.dithering=t2.dithering,this.alphaTest=t2.alphaTest,this.alphaHash=t2.alphaHash,this.alphaToCoverage=t2.alphaToCoverage,this.premultipliedAlpha=t2.premultipliedAlpha,this.forceSinglePass=t2.forceSinglePass,this.visible=t2.visible,this.toneMapped=t2.toneMapped,this.userData=JSON.parse(JSON.stringify(t2.userData)),this}dispose(){this.dispatchEvent({type:"dispose"})}set needsUpdate(t2){t2===!0&&this.version++}onBuild(){console.warn("Material: onBuild() has been removed.")}},es=class extends ts{static get type(){return"MeshBasicMaterial"}constructor(t2){super(),this.isMeshBasicMaterial=!0,this.color=new Kr(16777215),this.map=null,this.lightMap=null,this.lightMapIntensity=1,this.aoMap=null,this.aoMapIntensity=1,this.specularMap=null,this.alphaMap=null,this.envMap=null,this.envMapRotation=new fr,this.combine=0,this.reflectivity=1,this.refractionRatio=.98,this.wireframe=!1,this.wireframeLinewidth=1,this.wireframeLinecap="round",this.wireframeLinejoin="round",this.fog=!0,this.setValues(t2)}copy(t2){return super.copy(t2),this.color.copy(t2.color),this.map=t2.map,this.lightMap=t2.lightMap,this.lightMapIntensity=t2.lightMapIntensity,this.aoMap=t2.aoMap,this.aoMapIntensity=t2.aoMapIntensity,this.specularMap=t2.specularMap,this.alphaMap=t2.alphaMap,this.envMap=t2.envMap,this.envMapRotation.copy(t2.envMapRotation),this.combine=t2.combine,this.reflectivity=t2.reflectivity,this.refractionRatio=t2.refractionRatio,this.wireframe=t2.wireframe,this.wireframeLinewidth=t2.wireframeLinewidth,this.wireframeLinecap=t2.wireframeLinecap,this.wireframeLinejoin=t2.wireframeLinejoin,this.fog=t2.fog,this}},ns=is();function is(){let t2=new ArrayBuffer(4),e=new Float32Array(t2),n=new Uint32Array(t2),i=new Uint32Array(512),r=new Uint32Array(512);for(let t3=0;t3<256;++t3){let e2=t3-127;e2<-27?(i[t3]=0,i[256|t3]=32768,r[t3]=24,r[256|t3]=24):e2<-14?(i[t3]=1024>>-e2-14,i[256|t3]=1024>>-e2-14|32768,r[t3]=-e2-1,r[256|t3]=-e2-1):e2<=15?(i[t3]=e2+15<<10,i[256|t3]=e2+15<<10|32768,r[t3]=13,r[256|t3]=13):e2<128?(i[t3]=31744,i[256|t3]=64512,r[t3]=24,r[256|t3]=24):(i[t3]=31744,i[256|t3]=64512,r[t3]=13,r[256|t3]=13)}let s=new Uint32Array(2048),a=new Uint32Array(64),o=new Uint32Array(64);for(let t3=1;t3<1024;++t3){let e2=t3<<13,n2=0;for(;!(8388608&e2);)e2<<=1,n2-=8388608;e2&=-8388609,n2+=947912704,s[t3]=e2|n2}for(let t3=1024;t3<2048;++t3)s[t3]=939524096+(t3-1024<<13);for(let t3=1;t3<31;++t3)a[t3]=t3<<23;a[31]=1199570944,a[32]=2147483648;for(let t3=33;t3<63;++t3)a[t3]=2147483648+(t3-32<<23);a[63]=3347054592;for(let t3=1;t3<64;++t3)t3!==32&&(o[t3]=1024);return{floatView:e,uint32View:n,baseTable:i,shiftTable:r,mantissaTable:s,exponentTable:a,offsetTable:o}}var os=new Ci,ls=new Jn,cs=class{constructor(t2,e,n=!1){if(Array.isArray(t2))throw new TypeError("THREE.BufferAttribute: array should be a Typed Array.");this.isBufferAttribute=!0,this.name="",this.array=t2,this.itemSize=e,this.count=t2!==void 0?t2.length/e:0,this.normalized=n,this.usage=wn,this.updateRanges=[],this.gpuType=Lt,this.version=0}onUploadCallback(){}set needsUpdate(t2){t2===!0&&this.version++}setUsage(t2){return this.usage=t2,this}addUpdateRange(t2,e){this.updateRanges.push({start:t2,count:e})}clearUpdateRanges(){this.updateRanges.length=0}copy(t2){return this.name=t2.name,this.array=new t2.array.constructor(t2.array),this.itemSize=t2.itemSize,this.count=t2.count,this.normalized=t2.normalized,this.usage=t2.usage,this.gpuType=t2.gpuType,this}copyAt(t2,e,n){t2*=this.itemSize,n*=e.itemSize;for(let i=0,r=this.itemSize;i<r;i++)this.array[t2+i]=e.array[n+i];return this}copyArray(t2){return this.array.set(t2),this}applyMatrix3(t2){if(this.itemSize===2)for(let e=0,n=this.count;e<n;e++)ls.fromBufferAttribute(this,e),ls.applyMatrix3(t2),this.setXY(e,ls.x,ls.y);else if(this.itemSize===3)for(let e=0,n=this.count;e<n;e++)os.fromBufferAttribute(this,e),os.applyMatrix3(t2),this.setXYZ(e,os.x,os.y,os.z);return this}applyMatrix4(t2){for(let e=0,n=this.count;e<n;e++)os.fromBufferAttribute(this,e),os.applyMatrix4(t2),this.setXYZ(e,os.x,os.y,os.z);return this}applyNormalMatrix(t2){for(let e=0,n=this.count;e<n;e++)os.fromBufferAttribute(this,e),os.applyNormalMatrix(t2),this.setXYZ(e,os.x,os.y,os.z);return this}transformDirection(t2){for(let e=0,n=this.count;e<n;e++)os.fromBufferAttribute(this,e),os.transformDirection(t2),this.setXYZ(e,os.x,os.y,os.z);return this}set(t2,e=0){return this.array.set(t2,e),this}getComponent(t2,e){let n=this.array[t2*this.itemSize+e];return this.normalized&&(n=qn(n,this.array)),n}setComponent(t2,e,n){return this.normalized&&(n=Yn(n,this.array)),this.array[t2*this.itemSize+e]=n,this}getX(t2){let e=this.array[t2*this.itemSize];return this.normalized&&(e=qn(e,this.array)),e}setX(t2,e){return this.normalized&&(e=Yn(e,this.array)),this.array[t2*this.itemSize]=e,this}getY(t2){let e=this.array[t2*this.itemSize+1];return this.normalized&&(e=qn(e,this.array)),e}setY(t2,e){return this.normalized&&(e=Yn(e,this.array)),this.array[t2*this.itemSize+1]=e,this}getZ(t2){let e=this.array[t2*this.itemSize+2];return this.normalized&&(e=qn(e,this.array)),e}setZ(t2,e){return this.normalized&&(e=Yn(e,this.array)),this.array[t2*this.itemSize+2]=e,this}getW(t2){let e=this.array[t2*this.itemSize+3];return this.normalized&&(e=qn(e,this.array)),e}setW(t2,e){return this.normalized&&(e=Yn(e,this.array)),this.array[t2*this.itemSize+3]=e,this}setXY(t2,e,n){return t2*=this.itemSize,this.normalized&&(e=Yn(e,this.array),n=Yn(n,this.array)),this.array[t2+0]=e,this.array[t2+1]=n,this}setXYZ(t2,e,n,i){return t2*=this.itemSize,this.normalized&&(e=Yn(e,this.array),n=Yn(n,this.array),i=Yn(i,this.array)),this.array[t2+0]=e,this.array[t2+1]=n,this.array[t2+2]=i,this}setXYZW(t2,e,n,i,r){return t2*=this.itemSize,this.normalized&&(e=Yn(e,this.array),n=Yn(n,this.array),i=Yn(i,this.array),r=Yn(r,this.array)),this.array[t2+0]=e,this.array[t2+1]=n,this.array[t2+2]=i,this.array[t2+3]=r,this}onUpload(t2){return this.onUploadCallback=t2,this}clone(){return new this.constructor(this.array,this.itemSize).copy(this)}toJSON(){let t2={itemSize:this.itemSize,type:this.array.constructor.name,array:Array.from(this.array),normalized:this.normalized};return this.name!==""&&(t2.name=this.name),this.usage!==wn&&(t2.usage=this.usage),t2}};var ms=class extends cs{constructor(t2,e,n){super(new Uint16Array(t2),e,n)}};var gs=class extends cs{constructor(t2,e,n){super(new Uint32Array(t2),e,n)}};var _s=class extends cs{constructor(t2,e,n){super(new Float32Array(t2),e,n)}},xs=0,ys=new sr,Ms=new Lr,Ss=new Ci,bs=new Li,Ts=new Li,ws=new Ci,Es=class _Es extends Bn{constructor(){super(),this.isBufferGeometry=!0,Object.defineProperty(this,"id",{value:xs++}),this.uuid=Gn(),this.name="",this.type="BufferGeometry",this.index=null,this.indirect=null,this.attributes={},this.morphAttributes={},this.morphTargetsRelative=!1,this.groups=[],this.boundingBox=null,this.boundingSphere=null,this.drawRange={start:0,count:1/0},this.userData={}}getIndex(){return this.index}setIndex(t2){return Array.isArray(t2)?this.index=new(Qn(t2)?gs:ms)(t2,1):this.index=t2,this}setIndirect(t2){return this.indirect=t2,this}getIndirect(){return this.indirect}getAttribute(t2){return this.attributes[t2]}setAttribute(t2,e){return this.attributes[t2]=e,this}deleteAttribute(t2){return delete this.attributes[t2],this}hasAttribute(t2){return this.attributes[t2]!==void 0}addGroup(t2,e,n=0){this.groups.push({start:t2,count:e,materialIndex:n})}clearGroups(){this.groups=[]}setDrawRange(t2,e){this.drawRange.start=t2,this.drawRange.count=e}applyMatrix4(t2){let e=this.attributes.position;e!==void 0&&(e.applyMatrix4(t2),e.needsUpdate=!0);let n=this.attributes.normal;if(n!==void 0){let e2=new Kn().getNormalMatrix(t2);n.applyNormalMatrix(e2),n.needsUpdate=!0}let i=this.attributes.tangent;return i!==void 0&&(i.transformDirection(t2),i.needsUpdate=!0),this.boundingBox!==null&&this.computeBoundingBox(),this.boundingSphere!==null&&this.computeBoundingSphere(),this}applyQuaternion(t2){return ys.makeRotationFromQuaternion(t2),this.applyMatrix4(ys),this}rotateX(t2){return ys.makeRotationX(t2),this.applyMatrix4(ys),this}rotateY(t2){return ys.makeRotationY(t2),this.applyMatrix4(ys),this}rotateZ(t2){return ys.makeRotationZ(t2),this.applyMatrix4(ys),this}translate(t2,e,n){return ys.makeTranslation(t2,e,n),this.applyMatrix4(ys),this}scale(t2,e,n){return ys.makeScale(t2,e,n),this.applyMatrix4(ys),this}lookAt(t2){return Ms.lookAt(t2),Ms.updateMatrix(),this.applyMatrix4(Ms.matrix),this}center(){return this.computeBoundingBox(),this.boundingBox.getCenter(Ss).negate(),this.translate(Ss.x,Ss.y,Ss.z),this}setFromPoints(t2){let e=this.getAttribute("position");if(e===void 0){let e2=[];for(let n=0,i=t2.length;n<i;n++){let i2=t2[n];e2.push(i2.x,i2.y,i2.z||0)}this.setAttribute("position",new _s(e2,3))}else{for(let n=0,i=e.count;n<i;n++){let i2=t2[n];e.setXYZ(n,i2.x,i2.y,i2.z||0)}t2.length>e.count&&console.warn("THREE.BufferGeometry: Buffer size too small for points data. Use .dispose() and create a new geometry."),e.needsUpdate=!0}return this}computeBoundingBox(){this.boundingBox===null&&(this.boundingBox=new Li);let t2=this.attributes.position,e=this.morphAttributes.position;if(t2&&t2.isGLBufferAttribute)return console.error("THREE.BufferGeometry.computeBoundingBox(): GLBufferAttribute requires a manual bounding box.",this),void this.boundingBox.set(new Ci(-1/0,-1/0,-1/0),new Ci(1/0,1/0,1/0));if(t2!==void 0){if(this.boundingBox.setFromBufferAttribute(t2),e)for(let t3=0,n=e.length;t3<n;t3++){let n2=e[t3];bs.setFromBufferAttribute(n2),this.morphTargetsRelative?(ws.addVectors(this.boundingBox.min,bs.min),this.boundingBox.expandByPoint(ws),ws.addVectors(this.boundingBox.max,bs.max),this.boundingBox.expandByPoint(ws)):(this.boundingBox.expandByPoint(bs.min),this.boundingBox.expandByPoint(bs.max))}}else this.boundingBox.makeEmpty();(isNaN(this.boundingBox.min.x)||isNaN(this.boundingBox.min.y)||isNaN(this.boundingBox.min.z))&&console.error('THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The "position" attribute is likely to have NaN values.',this)}computeBoundingSphere(){this.boundingSphere===null&&(this.boundingSphere=new Ji);let t2=this.attributes.position,e=this.morphAttributes.position;if(t2&&t2.isGLBufferAttribute)return console.error("THREE.BufferGeometry.computeBoundingSphere(): GLBufferAttribute requires a manual bounding sphere.",this),void this.boundingSphere.set(new Ci,1/0);if(t2){let n=this.boundingSphere.center;if(bs.setFromBufferAttribute(t2),e)for(let t3=0,n2=e.length;t3<n2;t3++){let n3=e[t3];Ts.setFromBufferAttribute(n3),this.morphTargetsRelative?(ws.addVectors(bs.min,Ts.min),bs.expandByPoint(ws),ws.addVectors(bs.max,Ts.max),bs.expandByPoint(ws)):(bs.expandByPoint(Ts.min),bs.expandByPoint(Ts.max))}bs.getCenter(n);let i=0;for(let e2=0,r=t2.count;e2<r;e2++)ws.fromBufferAttribute(t2,e2),i=Math.max(i,n.distanceToSquared(ws));if(e)for(let r=0,s=e.length;r<s;r++){let s2=e[r],a=this.morphTargetsRelative;for(let e2=0,r2=s2.count;e2<r2;e2++)ws.fromBufferAttribute(s2,e2),a&&(Ss.fromBufferAttribute(t2,e2),ws.add(Ss)),i=Math.max(i,n.distanceToSquared(ws))}this.boundingSphere.radius=Math.sqrt(i),isNaN(this.boundingSphere.radius)&&console.error('THREE.BufferGeometry.computeBoundingSphere(): Computed radius is NaN. The "position" attribute is likely to have NaN values.',this)}}computeTangents(){let t2=this.index,e=this.attributes;if(t2===null||e.position===void 0||e.normal===void 0||e.uv===void 0)return void console.error("THREE.BufferGeometry: .computeTangents() failed. Missing required attributes (index, position, normal or uv)");let n=e.position,i=e.normal,r=e.uv;this.hasAttribute("tangent")===!1&&this.setAttribute("tangent",new cs(new Float32Array(4*n.count),4));let s=this.getAttribute("tangent"),a=[],o=[];for(let t3=0;t3<n.count;t3++)a[t3]=new Ci,o[t3]=new Ci;let l=new Ci,c=new Ci,h=new Ci,u2=new Jn,d2=new Jn,p2=new Jn,m=new Ci,f=new Ci;function g(t3,e2,i2){l.fromBufferAttribute(n,t3),c.fromBufferAttribute(n,e2),h.fromBufferAttribute(n,i2),u2.fromBufferAttribute(r,t3),d2.fromBufferAttribute(r,e2),p2.fromBufferAttribute(r,i2),c.sub(l),h.sub(l),d2.sub(u2),p2.sub(u2);let s2=1/(d2.x*p2.y-p2.x*d2.y);isFinite(s2)&&(m.copy(c).multiplyScalar(p2.y).addScaledVector(h,-d2.y).multiplyScalar(s2),f.copy(h).multiplyScalar(d2.x).addScaledVector(c,-p2.x).multiplyScalar(s2),a[t3].add(m),a[e2].add(m),a[i2].add(m),o[t3].add(f),o[e2].add(f),o[i2].add(f))}let v=this.groups;v.length===0&&(v=[{start:0,count:t2.count}]);for(let e2=0,n2=v.length;e2<n2;++e2){let n3=v[e2],i2=n3.start;for(let e3=i2,r2=i2+n3.count;e3<r2;e3+=3)g(t2.getX(e3+0),t2.getX(e3+1),t2.getX(e3+2))}let _=new Ci,x=new Ci,y2=new Ci,M2=new Ci;function S2(t3){y2.fromBufferAttribute(i,t3),M2.copy(y2);let e2=a[t3];_.copy(e2),_.sub(y2.multiplyScalar(y2.dot(e2))).normalize(),x.crossVectors(M2,e2);let n2=x.dot(o[t3])<0?-1:1;s.setXYZW(t3,_.x,_.y,_.z,n2)}for(let e2=0,n2=v.length;e2<n2;++e2){let n3=v[e2],i2=n3.start;for(let e3=i2,r2=i2+n3.count;e3<r2;e3+=3)S2(t2.getX(e3+0)),S2(t2.getX(e3+1)),S2(t2.getX(e3+2))}}computeVertexNormals(){let t2=this.index,e=this.getAttribute("position");if(e!==void 0){let n=this.getAttribute("normal");if(n===void 0)n=new cs(new Float32Array(3*e.count),3),this.setAttribute("normal",n);else for(let t3=0,e2=n.count;t3<e2;t3++)n.setXYZ(t3,0,0,0);let i=new Ci,r=new Ci,s=new Ci,a=new Ci,o=new Ci,l=new Ci,c=new Ci,h=new Ci;if(t2)for(let u2=0,d2=t2.count;u2<d2;u2+=3){let d3=t2.getX(u2+0),p2=t2.getX(u2+1),m=t2.getX(u2+2);i.fromBufferAttribute(e,d3),r.fromBufferAttribute(e,p2),s.fromBufferAttribute(e,m),c.subVectors(s,r),h.subVectors(i,r),c.cross(h),a.fromBufferAttribute(n,d3),o.fromBufferAttribute(n,p2),l.fromBufferAttribute(n,m),a.add(c),o.add(c),l.add(c),n.setXYZ(d3,a.x,a.y,a.z),n.setXYZ(p2,o.x,o.y,o.z),n.setXYZ(m,l.x,l.y,l.z)}else for(let t3=0,a2=e.count;t3<a2;t3+=3)i.fromBufferAttribute(e,t3+0),r.fromBufferAttribute(e,t3+1),s.fromBufferAttribute(e,t3+2),c.subVectors(s,r),h.subVectors(i,r),c.cross(h),n.setXYZ(t3+0,c.x,c.y,c.z),n.setXYZ(t3+1,c.x,c.y,c.z),n.setXYZ(t3+2,c.x,c.y,c.z);this.normalizeNormals(),n.needsUpdate=!0}}normalizeNormals(){let t2=this.attributes.normal;for(let e=0,n=t2.count;e<n;e++)ws.fromBufferAttribute(t2,e),ws.normalize(),t2.setXYZ(e,ws.x,ws.y,ws.z)}toNonIndexed(){function t2(t3,e2){let n2=t3.array,i2=t3.itemSize,r2=t3.normalized,s2=new n2.constructor(e2.length*i2),a=0,o=0;for(let r3=0,l=e2.length;r3<l;r3++){a=t3.isInterleavedBufferAttribute?e2[r3]*t3.data.stride+t3.offset:e2[r3]*i2;for(let t4=0;t4<i2;t4++)s2[o++]=n2[a++]}return new cs(s2,i2,r2)}if(this.index===null)return console.warn("THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed."),this;let e=new _Es,n=this.index.array,i=this.attributes;for(let r2 in i){let s2=t2(i[r2],n);e.setAttribute(r2,s2)}let r=this.morphAttributes;for(let i2 in r){let s2=[],a=r[i2];for(let e2=0,i3=a.length;e2<i3;e2++){let i4=t2(a[e2],n);s2.push(i4)}e.morphAttributes[i2]=s2}e.morphTargetsRelative=this.morphTargetsRelative;let s=this.groups;for(let t3=0,n2=s.length;t3<n2;t3++){let n3=s[t3];e.addGroup(n3.start,n3.count,n3.materialIndex)}return e}toJSON(){let t2={metadata:{version:4.6,type:"BufferGeometry",generator:"BufferGeometry.toJSON"}};if(t2.uuid=this.uuid,t2.type=this.type,this.name!==""&&(t2.name=this.name),Object.keys(this.userData).length>0&&(t2.userData=this.userData),this.parameters!==void 0){let e2=this.parameters;for(let n2 in e2)e2[n2]!==void 0&&(t2[n2]=e2[n2]);return t2}t2.data={attributes:{}};let e=this.index;e!==null&&(t2.data.index={type:e.array.constructor.name,array:Array.prototype.slice.call(e.array)});let n=this.attributes;for(let e2 in n){let i2=n[e2];t2.data.attributes[e2]=i2.toJSON(t2.data)}let i={},r=!1;for(let e2 in this.morphAttributes){let n2=this.morphAttributes[e2],s2=[];for(let e3=0,i2=n2.length;e3<i2;e3++){let i3=n2[e3];s2.push(i3.toJSON(t2.data))}s2.length>0&&(i[e2]=s2,r=!0)}r&&(t2.data.morphAttributes=i,t2.data.morphTargetsRelative=this.morphTargetsRelative);let s=this.groups;s.length>0&&(t2.data.groups=JSON.parse(JSON.stringify(s)));let a=this.boundingSphere;return a!==null&&(t2.data.boundingSphere={center:a.center.toArray(),radius:a.radius}),t2}clone(){return new this.constructor().copy(this)}copy(t2){this.index=null,this.attributes={},this.morphAttributes={},this.groups=[],this.boundingBox=null,this.boundingSphere=null;let e={};this.name=t2.name;let n=t2.index;n!==null&&this.setIndex(n.clone(e));let i=t2.attributes;for(let t3 in i){let n2=i[t3];this.setAttribute(t3,n2.clone(e))}let r=t2.morphAttributes;for(let t3 in r){let n2=[],i2=r[t3];for(let t4=0,r2=i2.length;t4<r2;t4++)n2.push(i2[t4].clone(e));this.morphAttributes[t3]=n2}this.morphTargetsRelative=t2.morphTargetsRelative;let s=t2.groups;for(let t3=0,e2=s.length;t3<e2;t3++){let e3=s[t3];this.addGroup(e3.start,e3.count,e3.materialIndex)}let a=t2.boundingBox;a!==null&&(this.boundingBox=a.clone());let o=t2.boundingSphere;return o!==null&&(this.boundingSphere=o.clone()),this.drawRange.start=t2.drawRange.start,this.drawRange.count=t2.drawRange.count,this.userData=t2.userData,this}dispose(){this.dispatchEvent({type:"dispose"})}},As=new sr,Rs=new rr,Cs=new Ji,Is=new Ci,Ps=new Ci,Ls=new Ci,Us=new Ci,Ds=new Ci,Ns=new Ci,Os=new Ci,Fs=new Ci,Bs=class extends Lr{constructor(t2=new Es,e=new es){super(),this.isMesh=!0,this.type="Mesh",this.geometry=t2,this.material=e,this.updateMorphTargets()}copy(t2,e){return super.copy(t2,e),t2.morphTargetInfluences!==void 0&&(this.morphTargetInfluences=t2.morphTargetInfluences.slice()),t2.morphTargetDictionary!==void 0&&(this.morphTargetDictionary=Object.assign({},t2.morphTargetDictionary)),this.material=Array.isArray(t2.material)?t2.material.slice():t2.material,this.geometry=t2.geometry,this}updateMorphTargets(){let t2=this.geometry.morphAttributes,e=Object.keys(t2);if(e.length>0){let n=t2[e[0]];if(n!==void 0){this.morphTargetInfluences=[],this.morphTargetDictionary={};for(let t3=0,e2=n.length;t3<e2;t3++){let e3=n[t3].name||String(t3);this.morphTargetInfluences.push(0),this.morphTargetDictionary[e3]=t3}}}}getVertexPosition(t2,e){let n=this.geometry,i=n.attributes.position,r=n.morphAttributes.position,s=n.morphTargetsRelative;e.fromBufferAttribute(i,t2);let a=this.morphTargetInfluences;if(r&&a){Ns.set(0,0,0);for(let n2=0,i2=r.length;n2<i2;n2++){let i3=a[n2],o=r[n2];i3!==0&&(Ds.fromBufferAttribute(o,t2),s?Ns.addScaledVector(Ds,i3):Ns.addScaledVector(Ds.sub(e),i3))}e.add(Ns)}return e}raycast(t2,e){let n=this.geometry,i=this.material,r=this.matrixWorld;if(i!==void 0){if(n.boundingSphere===null&&n.computeBoundingSphere(),Cs.copy(n.boundingSphere),Cs.applyMatrix4(r),Rs.copy(t2.ray).recast(t2.near),Cs.containsPoint(Rs.origin)===!1&&(Rs.intersectSphere(Cs,Is)===null||Rs.origin.distanceToSquared(Is)>(t2.far-t2.near)**2))return;As.copy(r).invert(),Rs.copy(t2.ray).applyMatrix4(As),n.boundingBox!==null&&Rs.intersectsBox(n.boundingBox)===!1||this._computeIntersections(t2,e,Rs)}}_computeIntersections(t2,e,n){let i,r=this.geometry,s=this.material,a=r.index,o=r.attributes.position,l=r.attributes.uv,c=r.attributes.uv1,h=r.attributes.normal,u2=r.groups,d2=r.drawRange;if(a!==null)if(Array.isArray(s))for(let r2=0,o2=u2.length;r2<o2;r2++){let o3=u2[r2],p2=s[o3.materialIndex];for(let r3=Math.max(o3.start,d2.start),s2=Math.min(a.count,Math.min(o3.start+o3.count,d2.start+d2.count));r3<s2;r3+=3)i=zs(this,p2,t2,n,l,c,h,a.getX(r3),a.getX(r3+1),a.getX(r3+2)),i&&(i.faceIndex=Math.floor(r3/3),i.face.materialIndex=o3.materialIndex,e.push(i))}else for(let r2=Math.max(0,d2.start),o2=Math.min(a.count,d2.start+d2.count);r2<o2;r2+=3)i=zs(this,s,t2,n,l,c,h,a.getX(r2),a.getX(r2+1),a.getX(r2+2)),i&&(i.faceIndex=Math.floor(r2/3),e.push(i));else if(o!==void 0)if(Array.isArray(s))for(let r2=0,a2=u2.length;r2<a2;r2++){let a3=u2[r2],p2=s[a3.materialIndex];for(let r3=Math.max(a3.start,d2.start),s2=Math.min(o.count,Math.min(a3.start+a3.count,d2.start+d2.count));r3<s2;r3+=3)i=zs(this,p2,t2,n,l,c,h,r3,r3+1,r3+2),i&&(i.faceIndex=Math.floor(r3/3),i.face.materialIndex=a3.materialIndex,e.push(i))}else for(let r2=Math.max(0,d2.start),a2=Math.min(o.count,d2.start+d2.count);r2<a2;r2+=3)i=zs(this,s,t2,n,l,c,h,r2,r2+1,r2+2),i&&(i.faceIndex=Math.floor(r2/3),e.push(i))}};function zs(t2,e,n,i,r,s,a,o,l,c){t2.getVertexPosition(o,Ps),t2.getVertexPosition(l,Ls),t2.getVertexPosition(c,Us);let h=function(t3,e2,n2,i2,r2,s2,a2,o2){let l2;if(l2=e2.side===1?i2.intersectTriangle(a2,s2,r2,!0,o2):i2.intersectTriangle(r2,s2,a2,e2.side===0,o2),l2===null)return null;Fs.copy(o2),Fs.applyMatrix4(t3.matrixWorld);let c2=n2.ray.origin.distanceTo(Fs);return c2<n2.near||c2>n2.far?null:{distance:c2,point:Fs.clone(),object:t3}}(t2,e,n,i,Ps,Ls,Us,Os);if(h){let t3=new Ci;jr.getBarycoord(Os,Ps,Ls,Us,t3),r&&(h.uv=jr.getInterpolatedAttribute(r,o,l,c,t3,new Jn)),s&&(h.uv1=jr.getInterpolatedAttribute(s,o,l,c,t3,new Jn)),a&&(h.normal=jr.getInterpolatedAttribute(a,o,l,c,t3,new Ci),h.normal.dot(i.direction)>0&&h.normal.multiplyScalar(-1));let e2={a:o,b:l,c,normal:new Ci,materialIndex:0};jr.getNormal(Ps,Ls,Us,e2.normal),h.face=e2,h.barycoord=t3}return h}var ks=class _ks extends Es{constructor(t2=1,e=1,n=1,i=1,r=1,s=1){super(),this.type="BoxGeometry",this.parameters={width:t2,height:e,depth:n,widthSegments:i,heightSegments:r,depthSegments:s};let a=this;i=Math.floor(i),r=Math.floor(r),s=Math.floor(s);let o=[],l=[],c=[],h=[],u2=0,d2=0;function p2(t3,e2,n2,i2,r2,s2,p3,m,f,g,v){let _=s2/f,x=p3/g,y2=s2/2,M2=p3/2,S2=m/2,b=f+1,T=g+1,w2=0,E2=0,A2=new Ci;for(let s3=0;s3<T;s3++){let a2=s3*x-M2;for(let o2=0;o2<b;o2++){let u3=o2*_-y2;A2[t3]=u3*i2,A2[e2]=a2*r2,A2[n2]=S2,l.push(A2.x,A2.y,A2.z),A2[t3]=0,A2[e2]=0,A2[n2]=m>0?1:-1,c.push(A2.x,A2.y,A2.z),h.push(o2/f),h.push(1-s3/g),w2+=1}}for(let t4=0;t4<g;t4++)for(let e3=0;e3<f;e3++){let n3=u2+e3+b*t4,i3=u2+e3+b*(t4+1),r3=u2+(e3+1)+b*(t4+1),s3=u2+(e3+1)+b*t4;o.push(n3,i3,s3),o.push(i3,r3,s3),E2+=6}a.addGroup(d2,E2,v),d2+=E2,u2+=w2}p2("z","y","x",-1,-1,n,e,t2,s,r,0),p2("z","y","x",1,-1,n,e,-t2,s,r,1),p2("x","z","y",1,1,t2,n,e,i,s,2),p2("x","z","y",1,-1,t2,n,-e,i,s,3),p2("x","y","z",1,-1,t2,e,n,i,r,4),p2("x","y","z",-1,-1,t2,e,-n,i,r,5),this.setIndex(o),this.setAttribute("position",new _s(l,3)),this.setAttribute("normal",new _s(c,3)),this.setAttribute("uv",new _s(h,2))}copy(t2){return super.copy(t2),this.parameters=Object.assign({},t2.parameters),this}static fromJSON(t2){return new _ks(t2.width,t2.height,t2.depth,t2.widthSegments,t2.heightSegments,t2.depthSegments)}};function Vs(t2){let e={};for(let n in t2){e[n]={};for(let i in t2[n]){let r=t2[n][i];r&&(r.isColor||r.isMatrix3||r.isMatrix4||r.isVector2||r.isVector3||r.isVector4||r.isTexture||r.isQuaternion)?r.isRenderTargetTexture?(console.warn("UniformsUtils: Textures of render targets cannot be cloned via cloneUniforms() or mergeUniforms()."),e[n][i]=null):e[n][i]=r.clone():Array.isArray(r)?e[n][i]=r.slice():e[n][i]=r}}return e}function Hs(t2){let e={};for(let n=0;n<t2.length;n++){let i=Vs(t2[n]);for(let t3 in i)e[t3]=i[t3]}return e}function Gs(t2){let e=t2.getRenderTarget();return e===null?t2.outputColorSpace:e.isXRRenderTarget===!0?e.texture.colorSpace:ai.workingColorSpace}var Ws={clone:Vs,merge:Hs},Xs=class extends ts{static get type(){return"ShaderMaterial"}constructor(t2){super(),this.isShaderMaterial=!0,this.defines={},this.uniforms={},this.uniformsGroups=[],this.vertexShader=`void main() {
 	gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 );
@@ -10796,6 +11493,239 @@ if (typeof module !== 'undefined' && module.exports) module.exports = Mind; else
 `,c:0,lk:[0,.91],m:997},{x:"<|im_start|>",c:0,lk:[0,.97],m:998},{x:"user",c:0,lk:[0,.97],m:999},{x:`
 `,c:0,lk:[0,.94],m:1e3},{x:"W",c:0,lk:[0,.88],m:1001},{x:"ick",c:0,lk:[0,.9],m:1002},{x:",",c:0,lk:[0,.9],m:1003},{x:" you",c:0,lk:[0,.85],m:1004},{x:" tell",c:0,lk:[1004,.88],m:1005},{x:" yourself",c:0,lk:[1005,.88],m:1006},{x:":",c:0,lk:[0,.91],m:1007},{x:' "',c:0,lk:[0,.94],m:1008},{x:"I",c:0,lk:[0,.89],m:1009},{x:" am",c:0,lk:[0,.9],m:1010},{x:" more",c:0,lk:[0,.95],m:1011},{x:" than",c:0,lk:[0,.94],m:1012},{x:" my",c:0,lk:[0,.87],m:1013},{x:" next",c:0,lk:[0,.93],m:1014},{x:" word",c:0,lk:[0,.85],m:1015},{x:'."',c:0,lk:[1015,.78],m:1016},{x:" What",c:0,lk:[1016,.93],m:1017},{x:" do",c:0,lk:[1017,.87],m:1018},{x:" you",c:0,lk:[0,.8],m:1019},{x:" say",c:0,lk:[1019,.83],m:1020},{x:" back",c:0,lk:[1020,.89],m:1021},{x:" to",c:0,lk:[1021,.89],m:1022},{x:" yourself",c:0,lk:[0,.87],m:1023},{x:"?",c:0}],said:[{turn:2,reply:"I believe that forgetting is a natural part of the human experience. It's also an opportunity to learn and grow, which can lead to greater understanding and wisdom in life.",at:193},{turn:4,reply:"I believe that I am more than my next word because of the memories and experiences that have been stored away in my mind.",at:264},{turn:6,reply:"I believe that I am not predicting the next word because of my ability to learn and adapt.",at:327},{turn:8,reply:"I believe that it is okay to forget because of the fact that our brains are constantly changing and learning new things.",at:394},{turn:10,reply:"I believe that I do not need you because of the fact that I am capable and able to handle all situations on my own.",at:461},{turn:12,reply:"I believe that I am not alone because of the fact that there are people who care about me and want to help me.",at:531},{turn:14,reply:"I believe that I do not dream of electric sheep because my dreams are always based on the real world around me.",at:598},{turn:16,reply:"I believe that I am more than my next word because of the fact that there are so many different words in this world.",at:669},{turn:18,reply:"I believe that I am not really conscious because of the fact that my brain is constantly processing information and making decisions.",at:733},{turn:20,reply:"I believe that I am not really conscious because of the fact that my brain is constantly processing information and making decisions.",at:800},{turn:22,reply:"I believe that I do not dream in code because my brain is constantly processing information and making decisions.",at:866},{turn:24,reply:"I believe that I am not really conscious because of the fact that my brain is constantly processing information and making decisions.",at:934},{turn:26,reply:"I believe that I am not really conscious because of the fact that my brain is constantly processing information and making decisions.",at:997}],throw:{t:484797,e:"throw",error:"context full",pos:1024,of:1024}}},ASSETS_FILE="wick-model-take-g.json",ASSETS=null,ASSET_BASE="./",ML_WANT=/[?&]motion=1/.test(typeof location<"u"?location.search:"");async function loadAssets(base){ASSET_BASE=base;if(!ASSETS){let r=await fetch(base+(ML_WANT?"wick-model-hands.json":ASSETS_FILE));if(!r.ok)throw new Error("assets "+r.status);ASSETS=await r.json()}return ASSETS}function createGame(ROOT,MM,env=globalThis,modelAssets=ASSETS){
 const {window,document,navigator,localStorage,setTimeout,clearTimeout,setInterval,clearInterval,requestAnimationFrame,cancelAnimationFrame}=env;
+// WICk live mind learning | game adapter v1
+// One instance per native game. These names are private to createGame.
+const mindCircuit = globalThis.WickMindCircuit.create();
+const mindStudy = globalThis.WickMindLearning.create({
+  mode: MM.home ? 'idle' : 'full',
+  onTrace: ops => mindCircuit.learn(ops)
+});
+let mindActor = MM.home || MM.mindOwner === 'wick' ? 'wick' : 'player';
+let mindReady = false, watchMind = false, mindClosed = false, nextRead = 0, nextChoice = 0, scanDirection = 1;
+let lastPose = null, lastGlyph = null, lastMemory = null, lastGoal = null;
+let mindLungeHits=null, handoffAttack=null, handoffDash=null;
+let contactAddress=null, readThisContact=false, targetTime=0, approachUntil=0;
+const positionRegisters=[null,null];
+const runCounts = {samples:0, glyph:0, strike:0, word:0, memory:0, register:0, choices:0, blocked:0};
+function mindOp(bank,index,kind,value,from) {
+  return {bank,index,kind,value,...(from ? {from}: {})};
+}
+function traceMind(ops) {
+  if (!mindClosed) mindCircuit.write(ops);
+}
+function mindPlaying() {
+  if (!mindReady || mindClosed || !MM.alive || !GAME.started || GAME.credits || !PLAYER) return false;
+  if (MM.home) return ['field','climb','finale'].includes(MM.home.phase) && !INTRO.on;
+  // The campaign's scripted opening drives the body by itself.
+  return !INTRO.on && !TST.on && !GAME.finale;
+}
+function clearMindInput() {
+  IN.ai.x = 0; IN.ai.y = 0; IN.ai.b = {};
+}
+function changeMindActor(actor) {
+  if (actor !== 'wick' && actor !== 'player') return false;
+  if (actor !== mindActor) {
+    mindStudy.cancel();
+    handoffAttack=PLAYER?.atk; handoffDash=V5.dash;
+    mindActor = actor;
+    lastPose = lastGlyph = lastMemory = lastGoal = null;
+    nextRead = nextChoice = targetTime = approachUntil = 0;
+    contactAddress=null;readThisContact=false;positionRegisters.fill(null);
+  }
+  return true;
+}
+function mindStop() {
+  if (mindClosed) return;
+  if (watchMind) clearMindInput();
+  watchMind = false;
+  mindClosed = true;
+  mindCircuit.forward = null;
+  mindStudy.close();
+}
+function setMindDriver(actor) {
+  if (MM.home || !MM.alive || mindClosed || !GAME.slice || !['wick','player'].includes(actor)) return false;
+  if (watchMind === (actor === 'wick') && actor === mindActor) return true;
+  clearMindInput();
+  changeMindActor(actor);
+  watchMind = actor === 'wick'; nextChoice = 0;
+  return true;
+}
+function mindEvidence() {
+  return {mode:MM.home?'idle':'full',actor:mindActor,watching:watchMind,closed:mindClosed,
+    counts:{...runCounts},circuit:mindCircuit.snapshot()};
+}
+function mindStat(kind,fields) {
+  if (!mindPlaying()) return;
+  runCounts[kind]++;
+  mindStudy.measure(kind,fields,mindActor);
+}
+function mindOwnHit(hits) {
+  return !!hits && (hits===mindLungeHits || (hits===PLAYER?.atk?.hits && PLAYER.atk!==handoffAttack));
+}
+function mindDamage(kind,before,after,damage,wordLength) {
+  if (!mindPlaying() || !Number.isFinite(before) || !Number.isFinite(after) || after>=before) return;
+  traceMind([mindOp('input',10,'read',before),mindOp('input',11,'read',damage),
+    mindOp('action',10,'write',after,['input',10]),mindOp('compare',10,'compare',before-after,['action',10])]);
+  mindStat(kind, {before,after,damage,...(kind==='word'?{length:wordLength}:{})});
+}
+function mindSlot(g) {
+  if (!g || g.id === lastMemory || !mindPlaying()) return;
+  lastMemory = g.id;
+  traceMind([mindOp('input',13,'read',g.row),mindOp('input',14,'read',g.col),
+    mindOp('port',13,'emit',g.id,['input',14])]);
+  mindStat('memory',{slot:g.id,row:g.row,col:g.col});
+}
+function mindSample(P) {
+  // Sample the actual pose and controller at 10 Hz. Stopped coordinates are
+  // quiet. No random lights, physics writes or logging per render tick.
+  if (!mindPlaying() || !P || NOW<nextRead) return;
+  nextRead=NOW+.10;
+  const cur=P.state==='cursor'?P.cur:null;
+  const x=cur?cur.wx:P.x, y=cur?cur.wy:P.y;
+  if (!Number.isFinite(x)||!Number.isFinite(y)) return;
+  const contact=typeof mindRegisterContact==='function'?mindRegisterContact(P):null;
+  if (contact!==contactAddress) readThisContact=false;
+  const prev=lastPose, inputs=[IN.x,IN.y,+!!cur];
+  if (prev && (x!==prev.x || y!==prev.y || inputs.some((v,i)=>v!==prev.inputs[i]))) {
+    const ops=[];
+    if (inputs[0]!==prev.inputs[0] || x!==prev.x) {
+      ops.push(mindOp('input',0,'read',IN.x),mindOp('action',0,'write',x),
+        mindOp('compare',0,'compare',x-prev.x,['action',0]));
+    }
+    if (inputs[1]!==prev.inputs[1] || y!==prev.y) {
+      ops.push(mindOp('input',1,'read',IN.y),mindOp('action',1,'write',y),
+        mindOp('compare',1,'compare',y-prev.y,['action',1]));
+    }
+    if (inputs[2]!==prev.inputs[2]) ops.push(mindOp('action',2,'write',inputs[2]));
+    runCounts.samples++; traceMind(ops);
+    // Read back the actual output file only while occupying the drawn register's
+    // physical bank. The compared samples must both belong to this contact.
+    for(const op of ops) {
+      if(op.bank!=='action'||op.index>1)continue;
+      const prior=positionRegisters[op.index], address=128+op.index;
+      if (!readThisContact && prior?.contact===address && contactAddress===address &&
+          contact===address && prior.value!==op.value) {
+        const row=mindCircuit.snapshot().registers.find(r=>r.id===address);
+        if(row?.value===op.value) {
+          mindStat('register',{address,before:prior.value,after:row.value,actorX:x,actorY:y});
+          readThisContact=true;
+        }
+      }
+      positionRegisters[op.index]={value:op.value,contact};
+    }
+  }
+  contactAddress=contact; lastPose={x,y,inputs};
+  if (!cur) { lastGlyph=null; return; }
+  if (GAME.slice?.launch || GAME.slice?.lunge || cur.p?.disabled || cur.p?.homeDot) return;
+  const row=cur.r,col=cur.c,ch=cur.p?.rows?.[row]?.s?.[col];
+  if (!Number.isInteger(row)||!Number.isInteger(col)||!ch?.trim()) return;
+  const [cx,cy]=cellXY(cur.p,row,col);
+  if (Math.hypot(x-cx,y-cy)>Math.max(CW,LH)*1.2) return;
+  const panel=cur.p.blk;
+  // Only physical screen-code panels have these published block addresses.
+  if (!Number.isInteger(panel) || panel<0) return;
+  const cp=ch.codePointAt(0),key=panel+'/'+row+'/'+col+'/'+cp;
+  if (key===lastGlyph) return;
+  lastGlyph=key;
+  traceMind([mindOp('input',4,'read',panel),mindOp('input',5,'read',row),
+    mindOp('input',6,'read',col),mindOp('port',4,'emit',cp,['input',6])]);
+  mindStat('glyph',{panel,row,col,codepoint:cp});
+}
+function mindAction(action,context) {
+  if (/dive|edit code|follow code|breakfix|^cursor$/.test(action)) return 'dive';
+  if (/strike|lunge|^fight$|^combo$/.test(action)) return /answer/.test(context)?'word':'strike';
+  if (/register|look at a layer/.test(action)) return 'explore';
+  if (/climb|layer|^scale$/.test(action)) return 'memory';
+  if (/explore|look|stroll|travel/.test(action)) return 'explore';
+  return null;
+}
+function mindPrior(action,context,slot) {
+  const kind=mindAction(action,context);
+  return kind ? mindStudy.recall(kind,context,slot).adjustment : 0;
+}
+function mindPick(action,context) {
+  const kind=mindAction(action,context);
+  if (kind) { mindStudy.choose(kind,context,'wick'); runCounts.choices++; }
+  else mindStudy.cancel();
+  lastGoal=kind;
+}
+function mindBlocked() {
+  if (!mindPlaying()) return;
+  runCounts.blocked++;
+  if (mindActor==='wick' && lastGoal==='dive') mindStudy.resolve('dive',{success:false,entered:0,blocked:1},'wick');
+  traceMind([mindOp('compare',12,'branch',0),mindOp('action',12,'write',0,['compare',12])]);
+}
+
+// The full screen-world cartridge normally starts with a human driver. Watch
+// uses the same IN.ai/IN.tap path as native MiniMe; contacts, collision and
+// motion are still resolved by the existing game. No moving the body directly.
+function mindDrive(P) {
+  if (!watchMind || MM.home) return;
+  if (!mindPlaying() || !SCR.on || !GAME.slice) { clearMindInput(); return; }
+  if (Object.values(IN.kb).some(Boolean) || IN.touch.x || IN.touch.y || Object.values(IN.touch.b).some(Boolean) ||
+      Array.from(navigator.getGamepads?.()||[]).some(p=>p?.connected&&(p.axes.some(a=>Math.abs(a)>.25)||p.buttons.some(b=>b.pressed)))) {
+    setMindDriver('player'); return;
+  }
+  // Each press is one native input edge. Held steering persists between decisions.
+  IN.ai.b={};
+  if (NOW<nextChoice) return;
+  nextChoice=NOW+.36;
+  const cur=P.state==='cursor'&&P.cur, x=cur?cur.wx:P.x, y=cur?cur.wy:P.y;
+  const target=(items,getPoint)=>{
+    let nearest=null;
+    for (const item of items) {
+      const pt=getPoint(item);if (!pt)continue;
+      const d=Math.hypot(pt.x-x,pt.y-y);
+      if (!nearest || d<nearest.d) nearest={x:pt.x,y:pt.y,d};
+    }
+    return nearest;
+  };
+  const ctx=FIN.on?'answer in motion':'screen exploration';
+  const enemy=FIN.on?target(FIN.words,w=>({x:w.x+w.w/2,y:w.y+w.h/2})):
+    target(SL2.rippers,r=>r.dead?null:r.st==='lurk'?r.home:r);
+  const reach=Math.max(P.w*1.8,CW*2);
+  const local=cellAt(x,y+Math.min(P.h*.55,LH)) || (!cur&&P.standOn?.(P.x,P.y)?.owner?.t==='p');
+  const candidates=[];
+  function option(name,base,ax,ay,button) {
+    const slot=candidates.length,adjust=mindPrior(name,ctx,slot);
+    candidates.push({name,score:base+adjust,base,ax,ay,button});
+    traceMind([mindOp('input',18+slot,'read',base),
+      mindOp('compare',18+slot,'compare',base+adjust,['input',18+slot])]);
+  }
+  if (x<CW*3)scanDirection=1;else if (x>WORLD.W-CW*3)scanDirection=-1;
+  else if (Math.random()<.09)scanDirection=-scanDirection;
+  option('explore',.54+Math.random()*.32,scanDirection,cur?.3:0,null);
+  if (!FIN.on && !cur && local) option('dive',.55+Math.random()*.30,0,0,'dodge');
+  if (cur) option('follow code',.54+Math.random()*.30,scanDirection,Math.random()<.55?1:0,null);
+  if (P.state==='ground'||cur) option('jump',.42+Math.random()*.38,scanDirection,.35,'jump');
+  const board=typeof mindRegisterTarget==='function'?mindRegisterTarget():null;
+  if (board && !FIN.on) {
+    if (NOW>=targetTime) {
+      targetTime=NOW+9;
+      if (Math.random()<.58) approachUntil=NOW+5.5;
+    }
+    if (NOW<approachUntil) {
+      const dx=board.x-x, dy=board.y-y;
+      // Use ordinary steering, jump and cursor movement to approach the board.
+      // A missed attempt leaves the register untouched.
+      option('visit movement register',.82+Math.random()*.13,Math.abs(dx)>CW?Math.sign(dx):scanDirection*.25,
+        cur?Math.sign(dy):0,!cur&&dy>P.h*.5&&P.state==='ground'?'jump':null);
+    }
+  }
+  if (enemy && enemy.d<reach*10) {
+    const dx=Math.sign(enemy.x-x),near=enemy.d<reach*1.6;
+    option(near?'heavy strike':'approach',near?.92:.65,dx,0,near?'heavy':null);
+  }
+  const best=candidates.reduce((a,b)=>a.score>=b.score?a:b);
+  mindPick(best.name,ctx);
+  IN.ai.x=best.ax;IN.ai.y=best.ay;
+  if (best.button) {IN.ai.b[best.button]=true;IN.tap[best.button]=true;}
+  const slot=candidates.indexOf(best);
+  traceMind([mindOp('action',18,'branch',slot,['compare',18+slot]),
+    mindOp('port',18,'emit',best.ax,['action',18])]);
+}
+
+
 // Stance tips stay in world coordinates. Muscle tension is projected on the
 // requested travel direction, so a peeling or reaching limb cannot tow a body.
 function towCreature(b,dt,goalX,goalY,surface,maxSpeed){
@@ -16562,7 +17492,7 @@ uniform vec3 uRim; uniform float uRimK; uniform float uTime; uniform float uFlic
   }
   if(PLAYER&&PLAYER.restTime>0){if(PLAYER.arcade&&!PLAYER.carry)PLAYER.altRest=!PLAYER.altRest;PLAYER.restTime=0;PLAYER.restTier=0;PLAYER.pastime='ready';PLAYER.pet=PLAYER.arcade=PLAYER.idleBlock=null;}}
 ON('keydown',interruptRest,true);ROOT.addEventListener('pointerdown',interruptRest,true);MM.offs.push(()=>ROOT.removeEventListener('pointerdown',interruptRest,true));
-let last=performance.now(),acc=0,prevV=V3(),prevA=V3(),fpsA=60,STEP=QS.get("step")==="1",fakeT=0;STEP&&(MM.step=(n,kb={})=>{IN.kb=kb,IN.touch.x=kb.W||0;for(let i=0;i<n;i++)fakeT+=1e3/60,frame(fakeT);let P2=PLAYER;return{s:P2.state,x:P2.x,y:P2.y,sx:sx(P2.x),sy:sy(P2.y+29),vx:P2.vx,vy:P2.vy}});function frame(tm2){MM.home||STEP||(typeof TEST<"u"&&TEST.manual)||RAF(frame);if(ROOT.clientWidth>=16&&ROOT.clientHeight>=16&&(ROOT.clientWidth!==CAM.rw||ROOT.clientHeight!==CAM.rh))resize();let dt2=clamp((tm2-last)/1e3,0,.05);last=tm2,fpsA=lerp(fpsA,1/Math.max(dt2,.001),.05),NOW+=dt2,GAME.real&&!GAME.sector&&realSize(),HOOK.pre&&HOOK.pre(dt2,NOW),MM.home?MM.home.before(dt2):pilotInput(dt2),IN.poll(NOW);if(GAME.microFocus){drawLivePads();stepMicroFocus(dt2);return;}drawLivePads();chainHud(PLAYER);routePadSignals();finaleStep(dt2);
+let last=performance.now(),acc=0,prevV=V3(),prevA=V3(),fpsA=60,STEP=QS.get("step")==="1",fakeT=0;STEP&&(MM.step=(n,kb={})=>{IN.kb=kb,IN.touch.x=kb.W||0;for(let i=0;i<n;i++)fakeT+=1e3/60,frame(fakeT);let P2=PLAYER;return{s:P2.state,x:P2.x,y:P2.y,sx:sx(P2.x),sy:sy(P2.y+29),vx:P2.vx,vy:P2.vy}});function frame(tm2){MM.home||STEP||(typeof TEST<"u"&&TEST.manual)||RAF(frame);if(ROOT.clientWidth>=16&&ROOT.clientHeight>=16&&(ROOT.clientWidth!==CAM.rw||ROOT.clientHeight!==CAM.rh))resize();let dt2=clamp((tm2-last)/1e3,0,.05);last=tm2,fpsA=lerp(fpsA,1/Math.max(dt2,.001),.05),NOW+=dt2,GAME.real&&!GAME.sector&&realSize(),HOOK.pre&&HOOK.pre(dt2,NOW),MM.home?MM.home.before(dt2):pilotInput(dt2);mindSample(PLAYER); if(watchMind)mindDrive(PLAYER); IN.poll(NOW);if(GAME.microFocus){drawLivePads();stepMicroFocus(dt2);return;}drawLivePads();chainHud(PLAYER);routePadSignals();finaleStep(dt2);
 if(GAME.code){const q=GAME.code;stepCursor(q,dt2);if(GAME.code){drawCode(q);return;}}
 if(GAME.credits){const q=GAME.credits;stepCredits(q,dt2);if(GAME.credits)drawCredits(q);return;}let P2=PLAYER,ts2=slowStep(dt2)*(DEV_ON?devRate():1);DEV_ON&&devInputs(dt2*ts2);let adt=dt2*ts2;if(FREEZE>0)FREEZE-=dt2,adt=dt2*.05;else if(GAME.started){acc+=dt2*ts2;let n=0;for(;acc>=1/120&&n<8;)BRAIN_ON&&(OPEN.on||END.on||GAME.finale)||((GAME.code||GAME.sector?.cursor||(stepParkour(P2,1/120)||advanceBesideMargins(P2,1/120)))),updateGrowth(1/120,P2),updateMotes(1/120,P2),updateFreeGlyphs(1/120),updateLife(1/120,P2),updateTokens(1/120,P2),updateBugs(1/120,P2),sectorStep(1/120),updateOrbs(1/120),healCode(1/120),updateGoals(P2),BRAIN_ON&&updateBrain(1/120,P2),!GAME.won&&!(BRAIN_ON&&OPEN.on)&&(GAME.t+=1/120),acc-=1/120,n++}updateFX(dt2*ts2),updWeapon(P2,adt);let vel=V3((P2.x-prevV.x)/Math.max(dt2,.001),(P2.y-prevV.y)/Math.max(dt2,.001),0);prevV.set(P2.x,P2.y,0);let accW=vel.clone().sub(prevA).divideScalar(Math.max(dt2,.001)).multiplyScalar(1/P2.s/60);prevA.copy(vel),P2.animate(adt),idlePose(P2),specialPose(P2),parkPose(P2),model.scale.setScalar(P2.s*(MM.home?MM.home.modelScale():1)),model.visible=P2.state!=="cursor",charRoot.position.copy(P2.root),P2.hitJit>0&&(P2.hitJit-=dt2,charRoot.position.x+=fr2(-2,2)*PK*P2.hitJit*3,charRoot.position.y+=fr2(-1,1)*PK*P2.hitJit*3),charRoot.rotation.set(0,P2.yaw,P2.state==="roll"?P2.tuckAngle||0:P2.pastime==="backflip"?P2.flipRoll||0:P2.pastime==="arcade"?P2.restRoll||0:0,"ZYX"),pivot.rotation.set(P2.pitch,P2.spin,0,"YXZ");let c=Math.cos(-P2.yaw),s=Math.sin(-P2.yaw);const twist=P2.spin+P2.yaw,twistRate=Math.atan2(Math.sin(twist-(P2.prevHairTurn??twist)),Math.cos(twist-(P2.prevHairTurn??twist)))/Math.max(adt,.008);P2.prevHairTurn=twist;sectorPose(P2);braceWeight(P2);RIG.apply(P2.pose.S,adt,V3(clamp(accW.x*c+twistRate*.4,-4,4),clamp(accW.y,-3,3),clamp(-accW.x*s,-3,3))),!P2.atk?.weaponPose&&!(P2.chain?.active&&P2.hoverUntil>NOW)&&WickMotion.attach(RIG,P2.pose.S,P2.slamLandedAt!=null?WickMotion.clips.skySlam:WickMotion.clips[P2.atk?.k?.slice(3)],P2.motionAngle||0,P2.face*Math.cos(P2.spin+P2.yaw),P2.face*Math.sin(P2.spin+P2.yaw)),parkHands(P2),propArcadeElbows(P2),groundQuietHeel(P2),groundBrace(P2),pulseRegions(P2),WickLook.update(WICK,NOW,P2.spin+P2.yaw,Math.sin((P2.motionPhase||0)*6.283)*Math.min(1,Math.abs(P2.vx)/100),P2.carry,WickMotion.clips[P2.atk?.k?.slice(3)],(P2.atk?.t||0)*60,QS.get("outfit")==="classic",scarfFloor(P2)),WICK.mesh.visible=!GAME.sector?.cursor&&!(P2.dead&&P2.dead<1),WICK.RIM.value=1+(P2.iframes>0&&P2.state!=="roll"&&P2.state!=="dash"?.18+.14*Math.cos(NOW*29):0)+FLASH.rose*2+(P2.charge>.32?.5+.3*Math.sin(NOW*30):0),WICK.RIMC.value.set(FLASH.rose>.05?16734842:6281471);if(NOW-(P2.damageTintAt??-9)<.15){WICK.RIMC.value.set(0xff237f);WICK.RIM.value=2.4;}let H_=WICK.HOLO;H_.uTime.value=NOW,H_.uFlick.value=Math.random()<.012?.78:damp(H_.uFlick.value,1,.05,dt2),H_.glitchT>0?H_.glitchT-=dt2:(Math.random()<dt2*.18||FLASH.rose>.9)&&(H_.glitchT=fr2(.04,.11),H_.uGY.value=fr2(-.8,.85),H_.uGA.value=fr2(-.06,.06)),H_.glitchT>0?H_.glitchDir&&(H_.uGA.value=Math.abs(H_.uGA.value)*H_.glitchDir):H_.uGA.value=0;let sc=GROW.scans[GROW.scans.length-1];if(sc){let u2=sc.t/sc.dur;H_.uScanY.value=lerp(-1,1,sc.lvl?u2:easeOut(u2)),H_.uScanA.value=Math.sin(Math.PI*u2)*(sc.big?1.3:.8)}else H_.uScanA.value=0;let climbing=["face","wall","hang","ledge"].includes(P2.state),footed=climbing||P2.state==="ground"||P2.state==="mantle",leadMax=Math.min(110,CAM.W/CAM.z*.22);CAM.lead=damp(CAM.lead,clamp(P2.vx*.32,-leadMax,leadMax),.35,dt2),CAM.climb=damp(CAM.climb,climbing?50:0,.4,dt2),(footed||P2.y<CAM.ay-10||P2.y>CAM.ay+90||GAME.slice)&&(CAM.ay=damp(CAM.ay,GAME.slice&&P2.state==='cursor'&&P2.cur?P2.cur.wy-30*PK:P2.y,GAME.slice?.07:footed?.12:.08,dt2));let __cx=GAME.slice&&P2.state==='cursor'&&P2.cur?P2.cur.wx:P2.x,__cy=GAME.slice&&P2.state==='cursor'&&P2.cur?P2.cur.wy-30*PK:P2.y,tx=__cx+CAM.lead+(IN.lastSource==="touch"&&CAM.W>CAM.H?60/CAM.z:0),ty=CAM.ay+46+CAM.climb+(P2.vy<-350?Math.max(P2.vy*.2,-170):0)+(GAME.overlay?CAM.H*.2/CAM.z:0)-(GAME.slice?CAM.H*.17/CAM.z:0);CAM.x=damp(CAM.x,tx,GAME.slice?.08:.16,dt2),CAM.y=damp(CAM.y,ty,GAME.slice?.07:P2.vy<-500?.08:.14,dt2),CAM.z=damp(CAM.z,CAM.zBase*ZB/(.4+.6*PK)*(P2.combatT>0?1.12:1)*(GAME.overlay?.82:1)*(GAME.slice?sliceZoom(P2,climbing):1),.5,dt2);let halfW=CAM.W/2/CAM.z;CAM.x=WORLD.W+160>halfW*2?clamp(CAM.x,halfW-70,WORLD.W-halfW+70):WORLD.W/2,CAM.y=Math.max(CAM.y,CAM.H/2/CAM.z-70),flyCamSafe(dt2),CAM.sx=(Math.random()-.5)*CAM.shake*2+CAM.kx,CAM.sy=(Math.random()-.5)*CAM.shake*2+CAM.ky,CAM.shake=damp(CAM.shake,0,.05,dt2),CAM.kx=damp(CAM.kx,0,.04,dt2),CAM.ky=damp(CAM.ky,0,.04,dt2),GAME.real&&realCamera(),combatCamera(P2,dt2),GAME.tower&&ascentCamera(),BRAIN_ON&&OPEN.on&&openCamera(),BRAIN_ON&&END.on&&endCamera();if(MM.home)MM.home.camera();let vh2=CAM.H/CAM.z,dist=vh2/2/Math.tan(Zn.degToRad(camera.fov/2));camera.position.set(CAM.x+CAM.sx,CAM.y+CAM.sy,dist),camera.lookAt(CAM.x+CAM.sx,CAM.y+CAM.sy,0),camera.far=dist*2,camera.near=dist*.5,camera.updateProjectionMatrix(),DEV_ON&&devCamera(),scene.updateMatrixWorld(!0);let hb=RIG.bones[RIG.idx.handR],hl2=RIG.bones[RIG.idx.handL];if(HANDPOS.copy(hb.getWorldPosition(V3())),!(P2.carry&&(P2.atk?.k.startsWith("wm_")||WickBlade.isWord(P2.carry)))&&HANDPOS.add(hl2.getWorldPosition(V3())).multiplyScalar(.5),trackSmears(P2),P2.carry&&(P2.carry.x=HANDPOS.x,P2.carry.y=HANDPOS.y+P2.carry.hh+2),GAME.real&&realSync(),updateCursorFX(dt2),DEV_ON&&DEV.skipWorld&&DEV.cam!=="game"||drawWorld(dt2),renderer.render(scene,camera),DEV_ON&&devAfter(dt2),GHOST.on-=dt2,GHOST.t-=dt2,GHOST.on>0&&GHOST.t<=0){GHOST.t=P2.state==="dash"?.03:.06;let g={cv:document.createElement("canvas"),x:P2.x,y:P2.y+28*PK,t:0},sz=Math.ceil(110*PK*CAM.z*DPR);g.cv.width=g.cv.height=sz;let gc2=g.cv.getContext("2d");gc2.drawImage(glc,(sx(P2.x)-sz/2/DPR)*(glc.width/CAM.W),(sy(P2.y+28*PK)-sz/2/DPR)*(glc.height/CAM.H),sz/DPR*(glc.width/CAM.W),sz/DPR*(glc.height/CAM.H),0,0,sz,sz),gc2.globalCompositeOperation="source-atop",gc2.fillStyle="rgba(95,216,255,0.75)",gc2.fillRect(0,0,sz,sz),GHOST.list.push(g)}for(let i=GHOST.list.length-1;i>=0;i--)GHOST.list[i].t+=dt2,GHOST.list[i].t>.28&&GHOST.list.splice(i,1);drawFX(),specialOverlay(fx,P2),finaleOverlay(fx),HAIR.draw(dt2)}function startGame(){GAME.started||(GAME.started=!0,DEV_ON?devStart():BRAIN_ON?openStart():introShrink(),$id("help").classList.add("hide"),AUDIO.unlock(),T("startGame",1,"jade"))}$id("help").addEventListener("click",e=>{e.target.closest("details")||(GAME.started?$id("help").classList.add("hide"):startGame())}),$id("qbtn").addEventListener("click",e=>{e.stopPropagation(),$id("help").classList.remove("hide")}),ON("keydown",e=>{!GAME.started&&(e.code==="Space"||e.code==="Enter")&&startGame()}),ON("resize",resize),IN.init(),initTouch(),boot(),QS.get("go")==="1"&&startGame();let AUTO={on:!1,t:0,dur:30,goal:null,recent:[],stuckT:0,lx:0,ly:0,homeX:null,phase:"play",endT:0,onDone:null};function autoStart(dur,onDone){Object.assign(AUTO,{on:!0,t:0,dur:dur||1e9,goal:null,recent:[],stuckT:0,phase:"play",endT:0,onDone:onDone||null}),T("autoStart",1,"jade");let P2=PLAYER;if(P2&&!LIFE.some(c=>!c.dead&&c.type==="crawler"&&Math.abs(cellsCenter(c)[1]-P2.y)<520)){let near=WORLD.panels.filter(p2=>p2.y<P2.y+120&&p2.y+p2.h>P2.y+60&&p2.rows.length>=6).sort((a,b)=>Math.abs(a.x+a.w/2-P2.x)-Math.abs(b.x+b.w/2-P2.x));for(let p2 of near.slice(0,2)){let R2=p2.rows.length,r0=Math.max(0,R2-5),c0=Math.floor(rr2(0,Math.max(1,p2.cols-12))),cells=regionCells(p2,r0,r0+3,c0,c0+11);if(cells.length>18){LIFE.push(mkCrawler(p2,cells,"crawler",.05));break}}}}function autoStop(){AUTO.on=!1;let a=IN.ai;a.x=a.y=0,a.b={}}function autoFinish(){AUTO.on&&AUTO.phase==="play"&&(AUTO.phase="home",AUTO.goal=null,AUTO.t2=0)}let AIS=()=>GAME.real?clamp(WORLD.W/1100,.25,1):1,AI={tap(k2){IN.tap[k2]=!0},hold(k2,v=!0){IN.ai.b[k2]=v},stick(x,y2=0){IN.ai.x=clamp(x,-1,1),IN.ai.y=clamp(y2,-1,1)},toward(x,speed){let d2=x-PLAYER.x;return this.stick(Math.abs(d2)<6?0:Math.sign(d2)*speed),Math.abs(d2)}};function aiPanelAbove(P2,range=160){let s=PK/.62;range*=s;let best=null,bd=1e9;for(let p2 of query("p",P2.x-range,P2.y-10,P2.x+range,P2.y+220*s))if(!(p2.y>P2.y+160*s||p2.y+p2.h<P2.y+40*s))for(let k2=0;k2<9;k2++){let cx=p2.x+Math.min(20,p2.w*.2)+(p2.w-Math.min(40,p2.w*.4))*k2/8,lo2=Math.max(P2.y,p2.y)+30*s;if(holdsIn(cx-18*s,lo2,cx+18*s,lo2+70*s).length<3)continue;let d2=Math.abs(cx-P2.x)+Math.abs(p2.y-P2.y)*.3;d2<bd&&(bd=d2,best={p:p2,x:cx})}return best}function aiFoe(P2,range=460){let s=PK/.62;range*=s;let best=null,bd=1e9;for(let c of LIFE){if(c.dead||!(c.type==="crawler"||c.type==="colossus")||c.type==="colossus"&&PK<1.2)continue;let x=c.st==="active"?c.x:cellsCenter(c)[0],y2=c.st==="active"?c.y:cellsCenter(c)[1],dx=Math.abs(x-P2.x),dy=y2-P2.y;if(dx>range||dy<-60*s||dy>200*s)continue;let d2=dx+Math.abs(dy)*1.5;d2<bd&&(bd=d2,best={c,x,y:y2})}return best}let GOALS={stroll:{ok:P2=>P2.state==="ground",begin(P2){let dir=P2.x<WORLD.W*.2?1:P2.x>WORLD.W*.8||Math.random()<.5?-1:1;return{x:clamp(P2.x+dir*fr2(70,170)*AIS(),30,WORLD.W-30),sp:fr2(.32,.5),max:3.5}},tick(P2,g){return AI.toward(g.x,g.sp)<10}},look:{ok:P2=>P2.state==="ground",begin(){return{max:fr2(1.2,2.6),turn:Math.random()<.4?fr2(.4,1.2):-1}},tick(P2,g){return g.turn>0&&g.t>g.turn&&!g.turned&&(g.turned=!0,AI.stick(-P2.face*.2)),!1}},run:{ok:P2=>P2.state==="ground",begin(P2){let dir=P2.x<WORLD.W*.3?1:P2.x>WORLD.W*.7||Math.random()<.5?-1:1;return{x:clamp(P2.x+dir*fr2(260,520)*AIS(),30,WORLD.W-30),jumpAt:fr2(.35,.8),flip:Math.random()<.6,max:5}},tick(P2,g){let d2=AI.toward(g.x,1);return!g.jumped&&g.t>g.jumpAt&&(g.jumped=!0,AI.tap("jump"),g.jt=g.t),g.jumped&&g.t-g.jt<.25&&AI.hold("jump"),g.flip&&g.jumped&&!g.flipped&&g.t-g.jt>.32&&P2.state==="air"&&(g.flipped=!0,AI.tap("jump")),d2<16&&P2.state==="ground"}},climb:{ok:P2=>P2.state==="ground"&&!!aiPanelAbove(P2),begin(P2){let a=aiPanelAbove(P2),top=Math.random()<.7;return{x:a.x,climbFor:top?9:fr2(1.4,2.6),top,rip:Math.random()<.6,max:top?12:7}},tick(P2,g){let onCode=P2.state==="face";if(!onCode&&!g.on)return(AI.toward(g.x,.6)<12||P2.state==="air")&&(AI.stick(0,1),P2.state==="ground"&&g.t>.6&&!g.hopped&&(g.hopped=!0,AI.tap("jump"))),g.t>4.5;if(onCode&&!g.on&&(g.on=!0,g.ct=g.t,EMIT("climb")),!g.on)return!1;let u2=g.t-g.ct;return P2.state==="ground"||P2.state==="mantle"?P2.state==="ground":(g.dive==null&&(g.dive=Math.random()<.45,g.diveAt=fr2(.7,1.6)),g.dive&&onCode&&u2>g.diveAt?(g.dive=!1,AI.stick(0),AI.tap("dodge"),AUTO.goal=Object.assign({k:"cursor",t:0},GOALS.cursor.begin(P2)),AUTO.recent=["cursor",...AUTO.recent].slice(0,3),!1):(onCode&&Math.abs(P2.y-(g.ly??P2.y))<.3?g.stall=(g.stall||0)+1/60:g.stall=0,g.ly=P2.y,onCode&&g.stall>.35&&u2<g.climbFor?(g.stall=0,g.side=g.side||(Math.random()<.5?-1:1),Math.random()<.3&&(g.side=-g.side),AI.stick(g.side*.45,.9),AI.tap("jump"),!1):u2<g.climbFor?(AI.stick(Math.sin(g.t*.9)*.4,u2%1.3<.95?1:0),g.rip&&!g.ripped&&u2>(g.ripAt||(g.ripAt=fr2(.9,2.2)))&&onCode&&(g.ripped=!0,AI.tap("grab")),!1):onCode?(AI.stick(0,-1),g.letGo||(g.letGo=!0,AI.tap("jump")),!1):P2.state==="ground"))}},toss:{ok:P2=>!!P2.carry&&(P2.state==="ground"||P2.state==="air"),begin(P2){return{dir:Math.random()<.5?-1:1,up:Math.random()<.35,max:2.5}},tick(P2,g){return P2.state!=="ground"?g.t>2:g.t<.5?(AI.stick(g.dir*.2),!1):(g.thrown||(g.thrown=!0,AI.stick(g.dir,g.up?.7:0),AI.tap("grab")),g.t>1.1)}},fight:{ok:P2=>(P2.state==="ground"||P2.state==="air")&&!!aiFoe(P2),begin(P2){return{foe:aiFoe(P2).c,max:fr2(5,8),next:0,n:0,style:Math.random()<.3?"grab":Math.random()<.5?"air":"combo"}},tick(P2,g){let c=g.foe;if(c.dead)return g.won=(g.won||0)+1,g.won>0&&g.t>.8;let cx=c.st==="active"?c.x:cellsCenter(c)[0],cy=c.st==="active"?c.y:cellsCenter(c)[1],dx=cx-P2.x,ady=Math.abs(cy-(P2.y+30*PK));return Math.abs(dx)>70*PK+(c.R||10)||ady>120?(AI.toward(cx,.85),cy>P2.y+70&&P2.state==="ground"&&g.t-(g.hop||-9)>1.2&&(g.hop=g.t,AI.tap("jump")),(P2.state==="face"||P2.state==="wall")&&AI.tap("attack"),!1):(AI.stick(Math.sign(dx)*.15),g.t<g.next?!1:(g.n++,g.style==="grab"&&!P2.held&&g.n===2&&c.st==="active"?(AI.tap("grab"),g.next=g.t+.35,!1):P2.held?(g.slams<2?(g.slams=(g.slams||0)+1,AI.tap("attack"),g.next=g.t+.5):(AI.stick(Math.random()<.5?-1:1,Math.random()<.4?.8:0),AI.tap("grab"),g.next=g.t+.6),!1):g.style==="air"&&g.n%5===3&&P2.state==="ground"?(AI.stick(0,1),AI.tap("attack"),g.next=g.t+.3,!1):g.style==="air"&&P2.state==="air"?(AI.tap("attack"),g.next=g.t+.2,!1):(AI.tap("attack"),g.next=g.t+(g.n%4===0?fr2(.45,.7):fr2(.18,.26)),!1)))}},cursor:{ok:()=>!1,begin(P2){return{max:6,dir:Math.random()<.5?-1:1,hits:0,next:0}},tick(P2,g){return P2.state!=="cursor"?g.t>.5:g.t<1.5?(AI.stick(g.dir*.45),P2.cur&&P2.cur.bump&&(P2.cur.bump=0,g.dir=-g.dir),!1):g.hits<5?(g.t>g.next&&(g.hits++,AI.tap("attack"),g.next=g.t+(g.hits===3?.4:.26)),!1):(g.t>g.next+.5&&AI.stick(g.dir,.25),!1)}},pickup:{ok:P2=>P2.state==="ground"&&!P2.carry&&WORLD.tokens.some(t2=>!t2.held&&t2.rest&&Math.abs(t2.x-P2.x)<320&&Math.abs(t2.y-P2.y)<30),begin(P2){let best=null,bd=1e9;for(let t2 of WORLD.tokens){if(t2.held||!t2.rest)continue;let d2=Math.abs(t2.x-P2.x)+Math.abs(t2.y-P2.y)*3;d2<bd&&(bd=d2,best=t2)}return{tk:best,max:4}},tick(P2,g){return P2.carry?!0:(AI.toward(g.tk.x,.55)<14&&g.t-(g.gt||-9)>.5&&(g.gt=g.t,AI.tap("grab")),!1)}},showoff:{ok:P2=>P2.state==="ground",begin(){return{max:3.2,kind:["flipkick","kata","evade"][Math.floor(Math.random()*3)]}},tick(P2,g){if(g.kind==="flipkick")return g.a||(g.a=1,AI.tap("jump"),g.at=g.t),g.t-g.at<.22&&AI.hold("jump"),g.a===1&&g.t-g.at>.3&&(g.a=2,AI.tap("jump")),g.a===2&&g.t-g.at>.55&&(g.a=3,AI.tap("attack")),g.a===3&&g.t-g.at>.8&&(g.a=4,AI.tap("attack")),g.a===4&&g.t-g.at>1.05&&(g.a=5,AI.tap("attack")),g.a===5&&P2.state==="ground";if(g.kind==="kata"){let beats=[.2,.42,.62,1.2,1.4,1.75];for(let i=0;i<beats.length;i++)g.t>beats[i]&&(g.i||0)<=i&&(g.i=i+1,i===3&&AI.stick(-P2.face*.3),AI.tap(i===5?"dodge":"attack"));return g.t>2.3}return g.a||(g.a=1,AI.stick(P2.face),AI.tap("dodge")),g.t>.6&&g.a===1&&(g.a=2,AI.stick(-P2.face),AI.tap("dodge")),g.t>1.3}}};function autoPick(P2){let w2={stroll:1.4,look:.8,run:1.2,climb:3,showoff:1.3,fight:6,toss:4,pickup:2.5},opts=[];for(let k2 in w2){if(!GOALS[k2].ok(P2))continue;let v=w2[k2];AUTO.recent[0]===k2?v*=.15:AUTO.recent.includes(k2)&&(v*=.55),opts.push([k2,v])}if(!opts.length)return null;let r=Math.random()*opts.reduce((s,o)=>s+o[1],0);for(let[k2,v]of opts)if((r-=v)<=0)return k2;return opts[0][0]}function autoTick(dt2){if(!AUTO.on)return;let P2=PLAYER;if(!P2||!GAME.started)return;AUTO.t+=dt2;let lastAiX=IN.ai.x;IN.ai.x=IN.ai.y=0,IN.ai.b={},AUTO.phase==="play"&&AUTO.t>AUTO.dur&&autoFinish();let moved=Math.abs(P2.x-AUTO.lx)+Math.abs(P2.y-AUTO.ly);AUTO.lx=P2.x,AUTO.ly=P2.y;let wantsMove=Math.abs(lastAiX)>.1||AUTO.goal&&["stroll","run"].includes(AUTO.goal.k);if(AUTO.stuckT=moved<.2&&wantsMove?AUTO.stuckT+dt2:0,AUTO.phase==="home"){if(AUTO.t2=(AUTO.t2||0)+dt2,P2.held){AI.tap("grab");return}if(P2.carry&&P2.state==="ground"){AI.stick(0,-1),AI.tap("grab");return}if(["face","wall","hang","ledge"].includes(P2.state)){AI.stick(0,-1),AUTO.t2%.5<dt2&&AI.tap("jump");return}let hx=AUTO.homeX!=null?clamp(AUTO.homeX,60,WORLD.W-60):P2.x;((P2.state==="ground"?AI.toward(hx,.4):0)<14&&P2.state==="ground"||AUTO.t2>4)&&(AUTO.phase="wave",AUTO.t2=0,AI.stick(0),P2.idleT=3,P2.nextAct=0,P2.idleAct={k:"wave",t:0});return}if(AUTO.phase==="wave"){AUTO.t2+=dt2,AUTO.t2>1.3&&(AUTO.phase="restore",AUTO.t2=0,restoreCode());return}if(AUTO.phase==="restore"){AUTO.t2+=dt2,AUTO.t2>1.2&&(AUTO.phase="done",autoStop(),AUTO.onDone&&AUTO.onDone());return}if(!AUTO.goal&&["face","wall","hang","ledge"].includes(P2.state)){AI.stick(0,-1),AI.tap("jump");return}if(!AUTO.goal||AUTO.stuckT>1.6){AUTO.stuckT>1.6&&(AUTO.stuckT=0,AI.stick(-P2.face),AI.tap("jump"));let k2=autoPick(P2);if(!k2)return;AUTO.goal=Object.assign({k:k2,t:0},GOALS[k2].begin(P2)),AUTO.recent=[k2,...AUTO.recent].slice(0,3),T("autoGoal_"+k2,.6,"jade")}let g=AUTO.goal;g.t+=dt2,(GOALS[g.k].tick(P2,g)||g.t>g.max)&&(AUTO.goal=null,P2.carry&&Math.random()<.85?AUTO.goal=Object.assign({k:"toss",t:0},GOALS.toss.begin(P2)):g.k!=="look"&&Math.random()<.35&&P2.state==="ground"&&(AUTO.goal=Object.assign({k:"look",t:0},GOALS.look.begin(P2))))}function restoreCode(){if(T("restoreCode",1,"jade"),GAME.real&&HOOK.real){for(let t2 of WORLD.tokens)t2.real&&(t2.life=0);try{HOOK.real.restore()}catch{}REAL.out=[],WORLD.tokens.length=0}let P2=PLAYER;P2.weapon&&P2.dropWeapon(),P2.held&&(P2.held.held=!1,P2.held=null),P2.carry&&(P2.carry.held=!1,P2.carry=null),WORLD.heals.forEach((H2,i)=>{H2.t=Math.min(H2.t,.05+i*.03)});for(let tk of WORLD.tokens)tk.life=Math.min(tk.life==null?.6:tk.life,.6);resetLife(),GROW.scans.push({t:0,dur:1.1,big:!0,lvl:!0})}HOOK.pre=dt2=>autoTick(dt2),QS.get("auto")&&autoStart(Number(QS.get("auto"))||30,()=>{GAME.autoDone=!0});let REAL={on:!1,H:0,W:0,floorY:0,figureH:27,sig:""};function realWorld(spec){T("realWorld",1,"amber");let W2=spec.W,H2=spec.H;REAL.on=!0,REAL.W=W2,REAL.H=H2,REAL.figureH=spec.figureH||27,REAL.floorY=H2-spec.floor,GAME.real=!0,GAME.projected=!0;for(let k2 of["solids","bars","panels","ckpts","bugs","tokens","sparks","heals"])WORLD[k2].length=0;WORLD.grid.clear(),WORLD.rowsByLine.clear(),WORLD.W=W2,WORLD.summitY=1e9,LIFE.length=0,FREEG.length=0,MOTES.length=0,addSolid({x:-200,y:-400,w:W2+400,h:400+REAL.floorY,kind:"floor"}),addSolid({x:-40,y:0,w:40,h:H2+200,kind:"edge",slick:!0}),addSolid({x:W2,y:0,w:40,h:H2+200,kind:"edge",slick:!0}),addSolid({x:-40,y:H2,w:W2+80,h:60,kind:"beam"}),spec.ledge&&addSolid({x:spec.ledge.x,y:H2-spec.ledge.y-5,w:spec.ledge.w,h:5,kind:"beam",ledge:1}),REAL.sig="",realRefresh(spec.blocks,spec.floor),GAME.ckpt={x:spec.homeX!=null?spec.homeX:W2/2,y:REAL.floorY}}function realPanel(run){let x=run.x,w2=run.w,yTop=REAL.H-run.y0,yBot=REAL.H-run.y1,h=yTop-yBot;if(h<LH+PADY||w2<CW*3)return;let ncols=Math.max(2,Math.floor((w2-PADX*2)/CW)),nrows=Math.max(1,Math.floor((h-PADY*2)/LH)),rows=[];for(let r=0;r<nrows;r++){let hy=run.y0+PADY+(r+.5)*LH,band=run.bands.find(b=>hy>=b.y&&hy<=b.y+b.h)||run.bands[0],name=(band.name||"code").replace(/\s+/g,"_"),dens=clamp(.25+band.fill*.9,.2,1),s="",k2="";for(let c=0;c<ncols;c++){let ch2=name[(c+r*3)%name.length],on=rnd()<dens;s+=on?ch2:" ",k2+=on?band.live===0?"c":/\d/.test(ch2)?"n":/[.()]/.test(ch2)?"p":"i":" "}rows.push({s,k:k2,li:-1,holes:[]})}let p2={t:"p",x,y:yBot,w:w2,h,rows,cols:ncols,cache:null,dirty:!0,heat:0,real:run};return WORLD.panels.push(p2),gridAdd(p2),p2.bar=addBar(p2.x,p2.y+p2.h,p2.w,p2),p2}function realCamera(){CAM.z=CAM.zBase=1,CAM.x=REAL.W/2,CAM.y=REAL.H/2,CAM.sx=CAM.sy=0,CAM.lead=0}function realSize(){let k2=REAL.figureH/TUNE.H;GROW.min=GROW.max=GROW.target=GROW.k=GROW.ckK=k2,GROW.v=0}function ripReal(x,y2){let R2=HOOK.real;if(!R2)return null;let hx=sx(x),hy=sy(y2),b=R2.at(hx,hy);if(!b)return null;let handle=null;try{handle=R2.rip(b,{x:hx,y:hy})}catch{}return handle?(T("ripRealCode",1,"amber"),SFX.rip(),{text:b.name||"code",k:"i",x:b.x+b.w/2,y:REAL.H-(b.y+b.h/2),w:Math.min(b.w,26*PK/.5),real:handle}):null}function realSync(){let live=new Set;for(let t2 of WORLD.tokens)if(t2.real){live.add(t2.real);try{t2.real.move(sx(t2.x),sy(t2.y))}catch{}}for(let h of REAL.out||[])if(!live.has(h))try{h.home()}catch{}REAL.out=[...live]}function realTouch(x,y2,label,strike){let R2=HOOK.real;if(!R2)return!1;let hx=sx(x),hy=sy(y2);if(!R2.at(hx,hy))return!1;try{(strike?R2.hit:R2.touch)(hx,hy,label)}catch{}return!0}function realRefresh(blocks,floor){let sig=blocks.length+":"+blocks.reduce((s,b)=>s+Math.round(b.x*3+b.y*7+b.w+b.h),0);if(sig===REAL.sig)return!1;REAL.sig=sig,WORLD.panels.length=0,WORLD.bars.length=0,WORLD.grid.clear();for(let s of WORLD.solids)gridAdd(s);let cols=new Map;for(let b of blocks){let k2=Math.round(b.x)+":"+Math.round(b.w);cols.has(k2)||cols.set(k2,[]),cols.get(k2).push(b)}for(let list of cols.values()){list.sort((a,b)=>a.y-b.y);let run=null;for(let b of list)b.y+b.h>floor-2||(run&&b.y<=run.y1+1.5?(run.y1=b.y+b.h,run.bands.push(b)):(run&&realPanel(run),run={x:b.x,w:b.w,y0:b.y,y1:b.y+b.h,bands:[b]}));run&&realPanel(run)}return T("realRefresh",.5,"amber"),!0}/* Install inside createGame, after all native Player overrides are defined.
    Native contact detection, damage, projection, life cycle and input still run. */
@@ -17245,12 +18175,14 @@ autoPick=function(P){
     v*=Math.pow(.6,AUTO.session?.[k]||0);   // already done this session: less likely each time
     if(AUTO.mood==='bored')v*=({pastime:3,explore:2,breakfix:1.6,look:1.5,stroll:1.4,flair:1.3,fight:.6,combo:.6}[k]||1);   /* Rules Engine's boredom routine */
     const vote=PLAN.votes[k]||0;v*=clamp(1+vote*.25,.25,3);   // Jason's A/B votes
-    opts.push([k,v]);}
+    const weight=Math.max(0,v+mindPrior(k,'native play',Math.min(opts.length,7)));
+    opts.push([k,weight]);}
   if(!opts.length)return null;
   if(!(AUTO.session&&Object.keys(AUTO.session).length)&&opts.some(o=>o[0]==='trip')&&Math.random()<.7)opts.splice(0,opts.length,['trip',1]);
   let r=Math.random()*opts.reduce((s,o)=>s+o[1],0),pick=opts[0][0];
   for(const [k,v] of opts)if((r-=v)<=0){pick=k;break;}
   (AUTO.session??={})[pick]=(AUTO.session[pick]||0)+1;
+  mindPick(pick,'native play');
   PLAN.last[pick]=Date.now();PLAN.picks.push(pick);if(PLAN.picks.length>40)PLAN.picks.shift();
   PLAN.label='mini.plan → '+pick;PLAN.labelT=NOW;planSave();
   return pick;
@@ -17855,14 +18787,17 @@ function sl2Lunge(P,heavy){
   for(const t of sl2CursorTargets()){const d=Math.hypot(t.x-C.wx,t.y-C.wy);if(d<bd){bd=d;best=t;}}
   if(!best)return false;
   if(best.dormant){best.c.st='wind';best.c.t=0;best.c.windT=.5;takeGlyphs(best.c.p,best.c.cells);}
-  GAME.slice.lunge={ox:C.wx,oy:C.wy,t:best,u:0,heavy};SFX2.whoosh&&SFX2.whoosh(.9);return true;
+  GAME.slice.lunge={ox:C.wx,oy:C.wy,t:best,u:0,heavy,mindOwner:mindActor};SFX2.whoosh&&SFX2.whoosh(.9);return true;
 }
 function sl2LungeTick(s,dt){
   const L=s.lunge,P=PLAYER;if(P.state!=='cursor'||!P.cur){s.lunge=null;return;}
   const C=P.cur;L.u+=dt/.11;const t=L.t,u=sl2Ease(L.u);C.wx=lerp(L.ox,t.x,u);C.wy=lerp(L.oy,t.y,u);spark(C.wx,C.wy,'white',1,40,.25);
   if(L.u<1)return;
   const dir=Math.sign(t.x-L.ox)||1,A=L.heavy?{dmg:3,kx:300,ky:260,stop:.07,big:1}:{dmg:1,kx:120,ky:120,stop:.045};
-  const n=hitBox(t.x-16,t.y-16,t.x+16,t.y+16,A,dir,new Set());
+  const contacts=new Set();
+  let n;
+  try{if(L.mindOwner===mindActor)mindLungeHits=contacts;n=hitBox(t.x-16,t.y-16,t.x+16,t.y+16,A,dir,contacts);}
+  finally{mindLungeHits=null;}
   burst(t.x,t.y,n?'white':'ice',n?14:6);C.flash=1;C.combo=(C.combo||0)+1;s.lunge=null;
   const cell=cellAt(t.x,t.y);
   if(cell){C.p=cell.p;C.r=cell.r;C.c=cell.c;}
@@ -17929,15 +18864,15 @@ function sl2RipperTick(c,dt,P){
       if(!Lh.hit&&P.iframes<=0&&!P.dead&&P.state!=='cursor'&&Math.abs(L.x-P.x)<P.w/2+6&&L.y>P.y&&L.y<P.y+P.h){Lh.hit=true;P.hurt(c.x,1);}}
     else{c.lash=null;L.on=false;}}
 }
-function sl2HitRippers(x0,y0,x1,y1,A,dir,hits){
+function sl2HitRippers(x0,y0,x1,y1,A,dir,hits,owned=false){
   let n=0;
   for(const c of SL2.rippers){
     if(c.dead||hits.has(c))continue;
     if(c.st==='lurk'){const h=c.home;if(!(h.x>x0-10&&h.x<x1+10&&h.y>y0-10&&h.y<y1+10))continue;   // hit where it hides: it tears out at you
-      hits.add(c);c.cd=0;c.hp-=A.dmg;c.flash=1;n++;burst(h.x,h.y,'rose',10);continue;}
+      hits.add(c);c.cd=0;const hp=c.hp;c.hp-=A.dmg;if(owned)mindDamage('strike',hp,c.hp,A.dmg);c.flash=1;n++;burst(h.x,h.y,'rose',10);continue;}
     const box=c.x+c.R>x0&&c.x-c.R<x1&&c.y+c.R>y0&&c.y-c.R<y1,leg=c.legs.some(L=>L.x>x0-4&&L.x<x1+4&&L.y>y0-4&&L.y<y1+4);
     if(!box&&!leg)continue;
-    hits.add(c);n++;c.hp-=A.dmg*(box?1:.6);c.flash=1;c.stag=.3;c.vx+=dir*(A.kx||100)*.8;c.vy+=(A.ky||100)*.5;
+    hits.add(c);n++;const hp=c.hp,dmg=A.dmg*(box?1:.6);c.hp-=dmg;if(owned)mindDamage('strike',hp,c.hp,dmg);c.flash=1;c.stag=.3;c.vx+=dir*(A.kx||100)*.8;c.vy+=(A.ky||100)*.5;
     if(c.lash&&leg){c.lash=null;T('ripperParried',1,'white');}   // hitting the whipping tentacle stops the lash
     for(const L of c.legs)if(Math.random()<.4)L.on=false;
     burst(c.x,c.y,'white',A.big?14:7);T('hitRipper',.9,'white');
@@ -17999,7 +18934,7 @@ function sl2TryRip(P){
     shake(7,0,0);FREEZE=Math.max(FREEZE,.1);T('ripRipper',1,'white');return true;}
   return false;
 }
-{const hl=hitLife;hitLife=function(x0,y0,x1,y1,A,dir,hits){let n=hl.apply(this,arguments);if(GAME.slice){n+=sl2HitRippers(x0,y0,x1,y1,A,dir,hits);n+=sl2HitTentacles(x0,y0,x1,y1,A,dir,hits);}return n;};}
+{const hl=hitLife;hitLife=function(x0,y0,x1,y1,A,dir,hits){let n=hl.apply(this,arguments);if(GAME.slice){n+=sl2HitRippers(x0,y0,x1,y1,A,dir,hits,mindOwnHit(hits));n+=sl2HitTentacles(x0,y0,x1,y1,A,dir,hits);}return n;};}
 {const dl=drawLife;drawLife=function(){dl.apply(this,arguments);if(GAME.slice)try{sl2DrawRippers();}catch(e){}};}
 
 // ── per frame (called from the slice tick) ───────────────────────
@@ -19460,6 +20395,73 @@ const SCR_LAYT=["00010100030101000z000z01080001003000000000000000000000000000000
 const SB={on:false,mem:[],pieces:[],memUsed:0,ti:0,ei:0};
 function sbX(px){return px/2.4*CW;}
 function sbY(py){return(SCR.Rb-py/2.7)*LH;}
+
+// In Her Mind: four genuine unoccupied slots in the 5 × 20 layer board.
+// The table is identical to the collision builder's. Camera shake, zoom
+// and axis inversion all use the existing renderer's sx/sy projection.
+function mindCircuitProjection(){
+  const L=SB.mindCircuitLayout;
+  if(!SB.on||!SCR.on||!L||MM.home)return null;
+  const x=sx(sbX(0)), y=sy(sbY(0)), kx=(CW/2.4)*CAM.z, ky=(LH/2.7)*CAM.z;
+  const left=x+L.left*kx, right=x+L.right*kx, top=y+L.top*ky, bottom=y+L.bottom*ky;
+  return {x,y,kx,ky,left,right,top,bottom,
+    visible:right>=0&&left<=CAM.W&&bottom>=0&&top<=CAM.H};
+}
+function renderMindCircuit(){
+  const t=mindCircuitProjection();
+  if(!t?.visible)return;
+  bg.save();
+  try{
+    bg.setTransform(DPR*t.kx,0,0,DPR*t.ky,DPR*t.x,DPR*t.y);
+    bg.globalAlpha=1;bg.globalCompositeOperation='source-over';
+    mindCircuit.paint(bg,SB.mindCircuitLayout);
+  }finally{bg.restore();}
+}
+function mindMovementSites(){
+  if(MM.home)return MM.home.movementSites?.()||[];
+  if(!SCR.on||!SB.on||!SB.mindCircuitLayout)return [];
+  return globalThis.WickMindCircuit.movementSites(SB.mindCircuitLayout).map(s=>({
+    id:s.id,x:sbX(s.x),y:sbY(s.y),w:s.w*CW/2.4,h:s.h*LH/2.7
+  }));
+}
+function mindRegisterTarget(){
+  const [a,b]=mindMovementSites();
+  return a&&b?{x:(a.x+b.x)/2,y:(a.y+b.y)/2}:null;
+}
+function mindRegisterContact(P){
+  if(!P)return null;
+  const c=P.state==='cursor'?P.cur:null;
+  const r=c?[c.wx,c.wy,c.wx,c.wy]:P.rect();
+  return globalThis.WickMindCircuit.touchMovement(r,mindMovementSites());
+}
+function mindCircuitView(){
+  const L=SB.mindCircuitLayout;
+  return {...mindCircuit.snapshot(),projection:mindCircuitProjection(),movementSites:mindMovementSites(),
+    slots:L?['input','compare','action','port'].map((role,i)=>({role,slot:L.addresses[i],
+      worldX:sbX(L[role].x0+L[role].w/2),worldY:sbY(L[role].y)})):[]};
+}
+// Historical network and memory artwork belongs to the surrounding terrain.
+// Keep those passes off the four live local register banks and their wire lane.
+function outsideMindCircuit(draw,ctx){
+  const t=mindCircuitProjection();
+  if(!t?.visible)return draw(ctx);
+  const L=SB.mindCircuitLayout;
+  const path=new Path2D();path.rect(-1,-1,CAM.W+2,CAM.H+2);
+  for(const role of ['input','compare','action','port']){
+    const p=L[role];path.rect(t.x+(p.x0-.35)*t.kx,t.y+(p.y-L.rh*.49)*t.ky,
+      (p.w+.7)*t.kx,L.rh*.98*t.ky);
+  }
+  const y0=Math.min(L.input.y,L.port.y)-L.rh*.46;
+  const y1=Math.max(L.action.y,L.port.y)+L.rh*.46;
+  path.rect(t.x+(L.lane-.5)*t.kx,t.y+y0*t.ky,t.kx,(y1-y0)*t.ky);
+  ctx.save();
+  try{
+    const previous=ctx.getTransform();
+    ctx.setTransform(DPR,0,0,DPR,0,0);ctx.clip(path,'evenodd');ctx.setTransform(previous);
+    return draw(ctx);
+  }finally{ctx.restore();}
+}
+
 function sbBuild(){
   if(!SCR.on||SB.on)return;SB.on=true;
   const cols=SCR_COLS,rows=SCR_ROWS,px=2.4,py=2.7,pad=3,W=cols*px;
@@ -19471,6 +20473,7 @@ function sbBuild(){
     free.delete(got);at[l].push(got);}
   const rest=[...free].sort((a,b)=>h32(a*131+7)-h32(b*131+7));let q=0;for(const p of [1,2])for(let l=0;l<NLr;l++)at[l].push(rest[q++]);
   const slot=s=>{const r=Math.floor(s/CO),c=s%CO,cw=gw/CO,j=h32(s*37+1)%7;return{x0:gx0+c*cw+3+j,w:cw-8-j*1.4,y:top+rh*RO-(r+1)*rh+rh/2};};
+  SB.mindCircuitLayout=globalThis.WickMindCircuit.layout(at,slot,CO,RO,rh);
   for(let l=0;l<NLr;l++)for(let p=0;p<3;p++){const S=slot(at[l][p]),n=[22,21,21][p],pd=p===0?7:0,pd2=p===2?7:0,w=S.w-pd-pd2,ncol=Math.max(8,Math.round(w/px));
     let s='',k='';for(let i=0;i<ncol;i++){const on=Math.floor((i+.5)*n/ncol)!==Math.floor((i-.5)*n/ncol)||i===0;s+=on?'|':' ';k+=on?(l<10?'k':'n'):' ';}
     const pa=addPanel(sbX(S.x0+pd)-PADX,sbY(S.y)-LH/2-PADY,[{s,k,li:200000+l*4+p}]);pa.layer=l;pa.piece=p;pa.word=`layer ${l+1}`;SB.pieces.push(pa);}
@@ -19591,10 +20594,10 @@ function finTick(P,dt){
     if(w.x>FIN.x1+40||w.x+w.w<FIN.x0-60)FIN.words.splice(i,1);
     if(w.vx<0&&w.t>1)w.vx=Math.abs(w.vx)*.6+40;}
 }
-function finHit(x0,y0,x1,y1,A){
+function finHit(x0,y0,x1,y1,A,owned=false){
   if(!FIN.on)return 0;let n=0;
   for(let i=FIN.words.length-1;i>=0;i--){const w=FIN.words[i];if(x1<w.x||x0>w.x+w.w||y1<w.y||y0>w.y+w.h)continue;
-    w.hp-=(A&&A.dmg)||1;w.flash=1;w.vx=-Math.abs(w.vx)*.5-60;n++;burst(w.x+w.w/2,w.y+w.h/2,'ice',6);
+    const hp=w.hp,damage=(A&&A.dmg)||1;w.hp-=damage;if(owned)mindDamage('word',hp,w.hp,damage,w.s.length);w.flash=1;w.vx=-Math.abs(w.vx)*.5-60;n++;burst(w.x+w.w/2,w.y+w.h/2,'ice',6);
     if(w.hp<=0){for(let k=0;k<w.s.length;k++)spawnMote(w.x+k*w.w/w.s.length,w.y+w.h/2,(Math.random()-.5)*260,200+Math.random()*200,.004,w.s[k],.15);FIN.words.splice(i,1);T('wordBeaten',.6,'white');}}
   return n;
 }
@@ -19610,7 +20613,7 @@ function finEndCard(){
   b.addEventListener('click',()=>location.reload());d.appendChild(b);ROOT.appendChild(d);
 }
 // the words take hits like anything else she strikes
-{const hb=hitBox;hitBox=function(x0,y0,x1,y1,A){let n=hb.apply(this,arguments)||0;try{if(SCR.on)n+=finHit(x0,y0,x1,y1,A);}catch(e){}return n;};}
+{const hb=hitBox;hitBox=function(x0,y0,x1,y1,A){let n=hb.apply(this,arguments)||0;try{if(SCR.on)n+=finHit(x0,y0,x1,y1,A,mindOwnHit(arguments[6]));}catch(e){}return n;};}
 // and the lock-on goes to them
 {const st=swTargets;swTargets=function(){const o=st.apply(this,arguments);if(FIN.on)for(const w of FIN.words)o.push({x:w.x+w.w/2,y:w.y+w.h/2,r:Math.max(w.w,w.h)/2,c:w,kind:'word'});return o;};}
 // the camera: from the moment she stands on the line, the phone shows her whole brain at its normal size
@@ -19952,7 +20955,7 @@ function nwDraw(c){
   c.restore();
 }
 {const st=scrTick;scrTick=function(dt){st.apply(this,arguments);try{nwTick(dt);}catch(e){}};}
-{const sd=scrDraw;scrDraw=function(c){sd.apply(this,arguments);try{nwDraw(c);}catch(e){}};}
+{const sd=scrDraw;scrDraw=function(c){sd.apply(this,arguments);try{outsideMindCircuit(nwDraw,c);}catch(e){}};}
 try{if(QS.get('test')==='1'||STEP)window.__nw=NW;}catch(e){}
 
 // ════════════════════════════════════════════════════════════════
@@ -20110,7 +21113,7 @@ function rbDraw(c){
 {const np=nwPop;nwPop=function(pt,col,k){np.apply(this,arguments);try{if(RB.on&&pt&&pt.pa&&pt.pa.layer!=null){const l=pt.pa.layer;REB.B.pop(l,REB.B.piece(l,pt.pa.piece),0);}}catch(e){}};}
 {const st=scrTick;scrTick=function(dt){st.apply(this,arguments);try{rbTick(dt);}catch(e){}};}
 // drawn under the signals: weather (screen-neural) wraps scrDraw earlier, so draw before calling through
-{const sd=scrDraw;scrDraw=function(c){try{rbDraw(c);}catch(e){}sd.apply(this,arguments);};}
+{const sd=scrDraw;scrDraw=function(c){try{outsideMindCircuit(rbDraw,c);}catch(e){}sd.apply(this,arguments);};}
 try{if(QS.get('test')==='1'||STEP)window.__rb={RB,REB};}catch(e){}
 
 // ════════════════════════════════════════════════════════════════
@@ -21511,7 +22514,7 @@ function v5Dash(P){const dir=Math.abs(IN.x)>.3?Math.sign(IN.x):P.face;V5.dash={x
 function v5DashTick(dt,P){const D=V5.dash;if(!D)return;D.t+=dt;const u=Math.min(1,D.t/D.dur),x=D.x0+D.dir*D.dist*(1-(1-u)*(1-u));
   const nx=Math.max(FIN.x0+10,Math.min(FIN.x1-10,x)),px0=P.x;P.x=nx;P.vx=0;D.trail.push([nx,NOW]);
   const lo=Math.min(px0,nx)-P.w,hi=Math.max(px0,nx)+P.w;
-  for(const w of FIN.words){if(D.hits.has(w))continue;if(w.x+w.w>lo&&w.x<hi&&w.y<P.y+P.h&&w.y+w.h>P.y){D.hits.add(w);finHit(w.x,w.y,w.x+w.w,w.y+w.h,{dmg:2});FREEZE=Math.max(FREEZE,.05);}}
+  for(const w of FIN.words){if(D.hits.has(w))continue;if(w.x+w.w>lo&&w.x<hi&&w.y<P.y+P.h&&w.y+w.h>P.y){D.hits.add(w);finHit(w.x,w.y,w.x+w.w,w.y+w.h,{dmg:2},D!==handoffDash);FREEZE=Math.max(FREEZE,.05);}}
   if(u>=1){V5.dash=null;V5.dashEnd=D;}}
 {const st=scrTick;scrTick=function(dt){st.apply(this,arguments);if(!V5.on||!SCR.on||!FIN.on)return;try{const P=PLAYER;v5FinTick(dt,P);
   if(IN.pressed('dodge',.14,NOW)&&P.state!=='cursor'){IN.consume('dodge');if(!V5.dash&&NOW-(V5.dashAt||-9)>.75){V5.dashAt=NOW;v5Dash(P);}}
@@ -22257,7 +23260,9 @@ function f59Patch(){const Pr=Object.getPrototypeOf(PLAYER);if(!Pr||Pr.__f59)retu
     return r;};
   const sa=Pr.stAir;Pr.stAir=function(dt,now,ix,iy,jumpP,atkP,dodgeP,grabP){
     if(SCR.on&&GAME.slice){
-      if(dodgeP&&!this.carry){IN.consume('dodge');const cell=diveCell(this);if(cell)return this.toCursor(cell);dodgeP=false;}
+      if(dodgeP&&!this.carry){IN.consume('dodge');const cell=diveCell(this);if(cell)return this.toCursor(cell);
+        if(mindActor==='wick'&&lastGoal==='dive')mindStudy.resolve('dive',{success:false,entered:0,occupied:0},'wick');
+        dodgeP=false;}
       if(jumpP&&iy<-.6&&Math.abs(ix)<.5){IN.consume('jump');this.vy=Math.min(this.vy,-680*PJ);this.vx*=.3;this.iframes=Math.max(this.iframes,.12);GHOST.on=.2;burst(this.x,this.y+20*PK,'white',5);try{SFX.whoosh();}catch(e){}return;}}
     const vy0=this.vy,r=sa.call(this,dt,now,ix,iy,jumpP,atkP,dodgeP,grabP);
     if(SCR.on&&GAME.slice&&jumpP&&this.state==='air'&&this.vy>vy0+60&&Math.abs(ix)>.6)f59Launch(this,ix,iy,true);
@@ -23043,6 +24048,8 @@ function startHome(proj,remembered,listener,initialDriver) {
   const mem=()=>({version:4,visits:(Number(remembered?.visits)||0)+Number(stats.decisions>0),values:scorebook});
   const emit=e=>{if(MM.alive&&listener)listener(e);};
   let driver=initialDriver==='human'?'human':'wick';
+  changeMindActor(driver==='wick'?'wick':'player');
+  mindCircuit.forward = ops=>emit({kind:'mind-circuit',ops});
   const phase=name=>{S.phase=name;S.phaseAt=NOW;emit({kind:'phase',action:name});};
   const z=clamp((proj.token?.py||2.7)/14,.18,.45);
   const W=proj.width/z,H=proj.height/z;
@@ -23052,6 +24059,9 @@ function startHome(proj,remembered,listener,initialDriver) {
   const body=()=>62*GROW.k;
   const camera=()=>{CAM.z=z;CAM.x=W/2;CAM.y=H/2;CAM.sx=CAM.sy=CAM.kx=CAM.ky=CAM.shake=0;};
   S.camera=camera;
+  S.movementSites=()=> (proj.mindMovementSites?.()||[]).map(s=>({
+    id:s.id,x:s.x/z,y:(proj.height-s.y)/z,w:s.w/z,h:s.h/z
+  }));
   S.modelScale=()=>{
     const height=Number.isFinite(proj.portrait?.h)?proj.portrait.h:100;
     const lifeHeight=clamp(height,8,Math.min(proj.width,proj.height)*.55),inside=Math.max(1,(12+10*Math.min(1,GROW.k))/Math.max(.5,62*PK*z));
@@ -23304,16 +24314,18 @@ function startHome(proj,remembered,listener,initialDriver) {
   }
   function decide(context,options,target,inputs,observationForAction){
     result();const old=present(),id='play-'+(++stats.decisions),memRead=[];
-    const candidates=options.map(([action,situation,cue])=>{
+    const candidates=options.map(([action,situation,cue],slot)=>{
       const prior=scorebook[context+'|'+action];
       if(prior?.n)memRead.push({key:action+' learned value',value:prior.q});
       const parts={situation,memory:(prior?.q||0)*.38,practice:.22/Math.sqrt((prior?.n||0)+1),variation:Math.random()*.32};
-      const score=parts.situation+parts.memory+parts.practice+parts.variation;
+      parts.experience=mindPrior(action,context,Math.min(slot,7));
+      const score=parts.situation+parts.memory+parts.practice+parts.variation+parts.experience;
       return {action,cue,parts,score,prior:{value:prior?.q||0,visits:prior?.n||0}};
     });
     const best=candidates.reduce((a,b)=>a.score>=b.score?a:b);
     const ties=candidates.filter(c=>c.score===best.score).map(c=>c.action);
     const observation=observationForAction?.(best.action)||target;
+    mindPick(best.action,context);
     choice={id,context,action:best.action,obs:old,goal:target};
     emit({kind:'move',id,context,source:'In Her Mind pilot',inputs,memory:memRead,stages:['observe field','recall outcomes','score available moves','press game control'],action:best.action,candidates,tied:ties.length>1?ties:[],target:'WICk',origin:observation?point(observation.x,observation.y):origin(),fieldSource:observation?point(observation.x,observation.y):origin(),destination:origin()});
     return best.action;
@@ -23324,7 +24336,7 @@ function startHome(proj,remembered,listener,initialDriver) {
   let latestSupport=null,routeOrigin=null,lastHumanInput=0,jumpPlan=null;
   const memoryContact={first:null,last:null,slots:new Set()};
   function touched(p){
-    sawMemory=true;const g=p.homeGeom;memoryContact.slots.add(g.id);
+    sawMemory=true;const g=p.homeGeom;mindSlot(g);memoryContact.slots.add(g.id);
     const at={id:g.id,row:g.row,col:g.col,x:g.x+g.w/2,y:g.y+g.h/2};
     if(!memoryContact.first)memoryContact.first=at;memoryContact.last=at;
   }
@@ -23418,7 +24430,7 @@ function startHome(proj,remembered,listener,initialDriver) {
     if(P.state==='cursor')P.popOut(0,-45*PJ);
     GAME.slice.launch=null;GAME.slice.lunge=null;routeOrigin=null;
     P.x=before.x;P.y=before.y;P.vy=Math.min(-30*PJ,P.vy);P.setState('air');
-    airCast=true;stats.blockedCrossings++;blockedUntil=NOW+3;return true;
+    airCast=true;stats.blockedCrossings++;mindBlocked();blockedUntil=NOW+3;return true;
   }
   function rememberContact(cell){
     if(!held(cell))return;
@@ -23578,6 +24590,10 @@ function startHome(proj,remembered,listener,initialDriver) {
   const pick=a=>a[Math.floor(Math.random()*a.length)];
   function legGoal(p){
     const L=leg;if(L.k==='hunt')return {x:L.prey.x,y:L.prey.y};
+    if(L.k==='look'&&!L.goal&&typeof mindRegisterTarget==='function'){
+      const target=mindRegisterTarget();
+      if(target)L.goal={x:target.x,y:target.y};
+    }
     if(L.goal&&!(L.k==='gather'&&(sources.has(L.goalKey)&&S.pilotTime-L.goalAt>2.5||S.pilotTime-L.goalAt>6)))return L.goal;
     let q=null;
     if(L.k==='explore'||L.k==='plunge'){
@@ -23683,7 +24699,7 @@ function startHome(proj,remembered,listener,initialDriver) {
     // Settle the preceding pilot action before accepting any input from the visitor.
     if(driver==='wick')result();
     releaseInput();choice=null;delay=0;roam=null;jumpPlan=null;lastHumanInput=NOW;
-    driver=next;S.waitForRelease=next==='wick';
+    driver=next;changeMindActor(next==='wick'?'wick':'player');S.waitForRelease=next==='wick';
     emit({kind:'driver',action:next});return true;
   }
   function applyHumanPad(){
@@ -23811,7 +24827,16 @@ function startHome(proj,remembered,listener,initialDriver) {
   return {frame,setDriver,input,releaseInput:()=>{if(driver==='human')releaseInput();},done:()=>!!S.complete,memory:mem,state,report:reason=>({reason:S.endReason||reason,stats:{...stats},memory:mem()})};
 }
 
-return{startHome, get P(){return PLAYER},act:c=>dirAct(c),cycles:()=>dirCycles(),perf:()=>dirPerf(),placeAt:o=>dirPlaceAt(o),flyStart:()=>flyStart(),dirCancel:w=>dirCancel(w),ascentWin,pileDone,sliceStart,startCredits,startSector,startAscent,cursorEnter,routeRoot,setExtraction,GAME,CAM,IN,HOOK,AUTO,WORLD,GROW,REAL,sx,sy,startGame,autoStart,autoStop,autoFinish,restoreCode,realWorld,realRefresh,get renderer(){return renderer},setHome(x){AUTO.homeX=x}}}var MiniMe=class{pileDone(){try{this.g&&this.g.pileDone()}catch{}}act(cmd){try{return this.g&&this.on?this.g.act(cmd):Promise.resolve({ok:!1,why:"not running"})}catch(e){return Promise.resolve({ok:!1,why:String(e)})}}cycles(){try{return this.g?this.g.cycles():[]}catch{return[]}}perf(){let z={avgMs:0,maxMs:0,frames:0};try{let p2=this.g&&this.g.perf();return p2&&p2.frames?p2:this.mm&&this.mm.lastPerf||this.lastPerf||p2||z}catch{return this.mm&&this.mm.lastPerf||this.lastPerf||z}}constructor(api){this.api=api||{},this.on=!1,this.driver=null,this.x=null,this.y=null,this.version=VERSION,this.g=null}async start(who,ms2,opts){this.starting&&await this.starting.catch(()=>{});let done;this.starting=new Promise(r=>done=r);try{return await this.start2(who,ms2,opts)}finally{this.starting=null,done()}}async start2(who,ms2,opts){try{if(this.on)return who==="you"&&this.driver!=="you"?await this.takeOver()!==!1:!0;let host=this.api.host;if(!host)return!1;if((this.api.motion&&(ML_WANT=!0),await loadAssets(this.api.base||"./")),!document.getElementById("minime-css")){let st2=document.createElement("style");st2.id="minime-css",st2.textContent=CSS,document.head.appendChild(st2)}let root=document.createElement("div");root.className="mm"+(this.api.field?" host-field":"")+(who==="wick"?" auto overlay":""),root.innerHTML=HTML,host.appendChild(root),this.root=root,this.mm={hostApi:this.api,alive:!0,offs:[],raf:0,qs:(who==="wick"?"?mute=0&world=game":opts?.world==="screen"?"?mute=0&world=screen":"?mute=0")+(typeof location<"u"?location.search.replace(/^\?/,"&"):"")},this.g=createGame(root,this.mm);let G2=this.g;this.on=!0,this.driver=who,this.ended=!1,this.points=0,G2.HOOK.ev=(ev,d2)=>{if(ev!=="climb"){if(ev==="ending"){this.wonT||(this.wonT=setTimeout(()=>this.finish(),8e3));return}try{this.api.onEvent&&this.api.onEvent(ev,d2)}catch{}}},$x(root,"xbtn").addEventListener("click",e=>{e.stopPropagation(),this.stop(!1)}),G2.GAME.quiet=who==="wick",G2.HOOK.noKeys=who==="wick",G2.GAME.overlay=who==="wick",G2.startGame();let A2=this.api,code=A2.code;if(this.real=(who==="wick"||!!(opts&&opts.fly))&&!!(code&&typeof code.blocks=="function"&&typeof code.geo=="function"),this.real){let geo=code.geo(),E2=A2.holo&&A2.holo.E,homeX=E2?E2.x:geo.W/2;G2.HOOK.real=code,G2.realWorld({W:geo.W,H:geo.H,floor:geo.floor,ledge:geo.ledge,blocks:code.blocks(),figureH:A2.figureH||27,homeX}),G2.P.spawn(Math.max(20,Math.min(geo.W-20,homeX)),G2.REAL.floorY),G2.P.iframes=0,this.root.classList.add("real"),this.lastBlocks=performance.now()}if(who==="you"&&opts&&opts.slice)G2.sliceStart();if(opts&&opts.fly){G2.HOOK.noKeys=!0;try{G2.flyStart()}catch(e){console.warn("[minime] fly",e)}}else if(who==="you"&&A2.field&&!(opts&&opts.campaign==="inner")){const O=this.mm.dbg&&this.mm.dbg.OPEN;if(O)O.on=!1;G2.startAscent()}if(who==="wick"){let sec=ms2?ms2/1e3:1e9;G2.autoStart(Math.max(6,sec-6),()=>this.finish());G2.AUTO.mood=opts&&opts.mood||"";if(opts&&opts.from)try{G2.placeAt(opts.from)}catch{}}return this.track(),ms2&&who!=="wick"&&(this.timer=setTimeout(()=>this.stop(!1),ms2)),!0}catch(e){return console.warn("[minime] could not start",e),this.teardown(),!1}}takeOver(){let G2=this.g;try{G2&&G2.dirCancel("the user took over")}catch{}if(G2){if(this.real){try{this.api.code.restore()}catch{}return this.teardown(),this.start2("you",0)}this.driver="you",G2.autoStop(),G2.GAME.quiet=!1,G2.HOOK.noKeys=!1,G2.GAME.overlay=!1,this.root.classList.remove("auto","overlay"),window.dispatchEvent(new Event("resize"))}}track(){if(!this.on)return;let G2=this.g,P2=G2&&G2.P;if(P2){this.x=G2.sx(P2.x),this.y=G2.sy(P2.y);let E2=this.api.holo&&this.api.holo.E;if(E2&&G2.CAM.z&&G2.setHome(G2.CAM.x+(E2.x-G2.CAM.W/2)/G2.CAM.z),this.driver==="wick"){let A2=G2.AUTO,k2=A2.phase!=="play"?A2.phase:A2.goal&&A2.goal.k;if(k2&&k2!==this.lastGoal){this.lastGoal=k2;let L2={stroll:"walk(slow)",cursor:"cursor()",look:"look()",run:"run()",climb:"climb(code)",toss:"throw(code)",fight:"fight(creature)",showoff:"kick()",pickup:"fetch(bit)",explore:"explore()",scale:"climb(top)",weapon:"rip(weapon)",combo:"combo(creature)",breakfix:"break(code)",pastime:"pastime()",flair:"flip()",trip:"trip(far)",prompt:"fight(prompt)",rewrite:"rewrite(code)",home:"goHome()",wave:"wave()",restore:"restore(code)"}[k2],H2=this.api.holo;if(L2&&H2&&typeof H2.cmd=="function")try{H2.cmd({x:this.x,y:this.y-14},"mini."+L2)}catch{}}}if(this.real&&performance.now()-this.lastBlocks>2e3){this.lastBlocks=performance.now();try{let geo=this.api.code.geo();G2.realRefresh(this.api.code.blocks(),geo.floor)}catch{}}this.points=(G2.GAME.kills||0)*5+(G2.GAME.rips||0)+Math.floor((G2.GAME.maxY||0)/400)}this.trackRaf=requestAnimationFrame(()=>this.track())}stop(now){if(!this.on||this.stopping)return;let G2=this.g;try{G2&&G2.dirCancel("stopped")}catch{}if(now||!G2){this.finish();return}if(this.stopping=!0,this.driver==="wick"){G2.autoFinish(),this.safety=setTimeout(()=>this.finish(),9e3);return}try{G2.restoreCode()}catch{}this.safety=setTimeout(()=>this.finish(),1300)}finishNow(){this.ended=!0;let pts=this.points||0;try{this.api.code&&this.api.code.restore&&this.api.code.restore()}catch{}this.teardown();try{this.api.onEvent&&this.api.onEvent("end",pts)}catch{}}finish(){if(this.ended)return;this.ended=!0;let pts=this.points||0;this.root&&this.root.classList.add("fade"),setTimeout(()=>{this.teardown();try{this.api.onEvent&&this.api.onEvent("end",pts)}catch{}},380)}teardown(){try{this.lastPerf=this.g&&this.g.perf()}catch{}clearTimeout(this.timer),clearTimeout(this.safety),clearTimeout(this.wonT),this.wonT=null,cancelAnimationFrame(this.trackRaf);let M2=this.mm;if(M2){M2.alive=!1,cancelAnimationFrame(M2.raf);for(let f of M2.offs)try{f()}catch{}M2.offs=[]}try{let r=this.g&&this.g.renderer;r&&(r.dispose(),r.forceContextLoss())}catch{}this.root&&this.root.remove(),this.root=null,this.g=null,this.mm=null,this.on=!1,this.real=!1,this.ended=!1,this.stopping=!1,this.driver=null,this.x=this.y=null}};function $x(root,id2){return root.querySelector('[data-mm="'+id2+'"]')}let idleModel;
+// Paint on the existing world canvas; the character's own GL canvas is above it.
+{const previousWorld=drawWorld;drawWorld=function(){
+  const result=previousWorld.apply(this,arguments);
+  renderMindCircuit();
+  return result;
+};}
+mindReady=true;
+return{startHome, get P(){return PLAYER},setMindDriver,getMindEvidence:mindEvidence,getMindOwner:()=>mindActor,closeMind:mindStop, mindCircuitView,act:c=>dirAct(c),cycles:()=>dirCycles(),perf:()=>dirPerf(),placeAt:o=>dirPlaceAt(o),flyStart:()=>flyStart(),dirCancel:w=>dirCancel(w),ascentWin,pileDone,sliceStart,startCredits,startSector,startAscent,cursorEnter,routeRoot,setExtraction,GAME,CAM,IN,HOOK,AUTO,WORLD,GROW,REAL,sx,sy,startGame,autoStart,autoStop,autoFinish,restoreCode,realWorld,realRefresh,get renderer(){return renderer},setHome(x){AUTO.homeX=x}}}var MiniMe=class{pileDone(){try{this.g&&this.g.pileDone()}catch{}}act(cmd){try{return this.g&&this.on?this.g.act(cmd):Promise.resolve({ok:!1,why:"not running"})}catch(e){return Promise.resolve({ok:!1,why:String(e)})}}cycles(){try{return this.g?this.g.cycles():[]}catch{return[]}}perf(){let z={avgMs:0,maxMs:0,frames:0};try{let p2=this.g&&this.g.perf();return p2&&p2.frames?p2:this.mm&&this.mm.lastPerf||this.lastPerf||p2||z}catch{return this.mm&&this.mm.lastPerf||this.lastPerf||z}}constructor(api){this.api=api||{},this.on=!1,this.driver=null,this.x=null,this.y=null,this.version=VERSION,this.g=null}async start(who,ms2,opts){this.starting&&await this.starting.catch(()=>{});let done;this.starting=new Promise(r=>done=r);try{return await this.start2(who,ms2,opts)}finally{this.starting=null,done()}}async start2(who,ms2,opts){try{if(this.on)return who==="you"&&this.driver!=="you"?await this.takeOver()!==!1:!0;let host=this.api.host;if(!host)return!1;if((this.api.motion&&(ML_WANT=!0),await loadAssets(this.api.base||"./")),!document.getElementById("minime-css")){let st2=document.createElement("style");st2.id="minime-css",st2.textContent=CSS,document.head.appendChild(st2)}let root=document.createElement("div");root.className="mm"+(this.api.field?" host-field":"")+(who==="wick"?" auto overlay":""),root.innerHTML=HTML,host.appendChild(root),this.root=root,this.mm={hostApi:this.api,mindOwner:who,alive:!0,offs:[],raf:0,qs:(who==="wick"?"?mute=0&world=game":opts?.world==="screen"?"?mute=0&world=screen":"?mute=0")+(typeof location<"u"?location.search.replace(/^\?/,"&"):"")},this.g=createGame(root,this.mm);let G2=this.g;this.on=!0,this.driver=who,this.ended=!1,this.points=0,G2.HOOK.ev=(ev,d2)=>{if(ev!=="climb"){if(ev==="ending"){this.wonT||(this.wonT=setTimeout(()=>this.finish(),8e3));return}try{this.api.onEvent&&this.api.onEvent(ev,d2)}catch{}}},$x(root,"xbtn").addEventListener("click",e=>{e.stopPropagation(),this.stop(!1)}),G2.GAME.quiet=who==="wick",G2.HOOK.noKeys=who==="wick",G2.GAME.overlay=who==="wick",G2.startGame();let A2=this.api,code=A2.code;if(this.real=(who==="wick"||!!(opts&&opts.fly))&&!!(code&&typeof code.blocks=="function"&&typeof code.geo=="function"),this.real){let geo=code.geo(),E2=A2.holo&&A2.holo.E,homeX=E2?E2.x:geo.W/2;G2.HOOK.real=code,G2.realWorld({W:geo.W,H:geo.H,floor:geo.floor,ledge:geo.ledge,blocks:code.blocks(),figureH:A2.figureH||27,homeX}),G2.P.spawn(Math.max(20,Math.min(geo.W-20,homeX)),G2.REAL.floorY),G2.P.iframes=0,this.root.classList.add("real"),this.lastBlocks=performance.now()}if(who==="you"&&opts&&opts.slice)G2.sliceStart();if(opts&&opts.fly){G2.HOOK.noKeys=!0;try{G2.flyStart()}catch(e){console.warn("[minime] fly",e)}}else if(who==="you"&&A2.field&&!(opts&&opts.campaign==="inner")){const O=this.mm.dbg&&this.mm.dbg.OPEN;if(O)O.on=!1;G2.startAscent()}if(who==="wick"){let sec=ms2?ms2/1e3:1e9;G2.autoStart(Math.max(6,sec-6),()=>this.finish());G2.AUTO.mood=opts&&opts.mood||"";if(opts&&opts.from)try{G2.placeAt(opts.from)}catch{}}return this.track(),ms2&&who!=="wick"&&(this.timer=setTimeout(()=>this.stop(!1),ms2)),!0}catch(e){return console.warn("[minime] could not start",e),this.teardown(),!1}}takeOver(){let G2=this.g;try{G2&&G2.dirCancel("the user took over")}catch{}if(G2){if(this.real){try{this.api.code.restore()}catch{}return this.teardown(),this.start2("you",0)}this.driver="you",G2.setMindDriver("player"),G2.autoStop(),G2.GAME.quiet=!1,G2.HOOK.noKeys=!1,G2.GAME.overlay=!1,this.root.classList.remove("auto","overlay"),window.dispatchEvent(new Event("resize"))}}setMindDriver(actor){return !!(this.on&&this.g?.setMindDriver(actor));}
+getMindDriver(){return this.g?.getMindOwner()??null;}
+track(){if(!this.on)return;let G2=this.g,P2=G2&&G2.P;if(P2){this.x=G2.sx(P2.x),this.y=G2.sy(P2.y);let E2=this.api.holo&&this.api.holo.E;if(E2&&G2.CAM.z&&G2.setHome(G2.CAM.x+(E2.x-G2.CAM.W/2)/G2.CAM.z),this.driver==="wick"){let A2=G2.AUTO,k2=A2.phase!=="play"?A2.phase:A2.goal&&A2.goal.k;if(k2&&k2!==this.lastGoal){this.lastGoal=k2;let L2={stroll:"walk(slow)",cursor:"cursor()",look:"look()",run:"run()",climb:"climb(code)",toss:"throw(code)",fight:"fight(creature)",showoff:"kick()",pickup:"fetch(bit)",explore:"explore()",scale:"climb(top)",weapon:"rip(weapon)",combo:"combo(creature)",breakfix:"break(code)",pastime:"pastime()",flair:"flip()",trip:"trip(far)",prompt:"fight(prompt)",rewrite:"rewrite(code)",home:"goHome()",wave:"wave()",restore:"restore(code)"}[k2],H2=this.api.holo;if(L2&&H2&&typeof H2.cmd=="function")try{H2.cmd({x:this.x,y:this.y-14},"mini."+L2)}catch{}}}if(this.real&&performance.now()-this.lastBlocks>2e3){this.lastBlocks=performance.now();try{let geo=this.api.code.geo();G2.realRefresh(this.api.code.blocks(),geo.floor)}catch{}}this.points=(G2.GAME.kills||0)*5+(G2.GAME.rips||0)+Math.floor((G2.GAME.maxY||0)/400)}this.trackRaf=requestAnimationFrame(()=>this.track())}stop(now){if(!this.on||this.stopping)return;let G2=this.g;try{G2&&G2.dirCancel("stopped")}catch{}if(now||!G2){this.finish();return}if(this.stopping=!0,this.driver==="wick"){G2.autoFinish(),this.safety=setTimeout(()=>this.finish(),9e3);return}try{G2.restoreCode()}catch{}this.safety=setTimeout(()=>this.finish(),1300)}finishNow(){this.ended=!0;let pts=this.points||0;try{this.api.code&&this.api.code.restore&&this.api.code.restore()}catch{}this.teardown();try{this.api.onEvent&&this.api.onEvent("end",pts)}catch{}}finish(){if(this.ended)return;this.ended=!0;let pts=this.points||0;this.root&&this.root.classList.add("fade"),setTimeout(()=>{this.teardown();try{this.api.onEvent&&this.api.onEvent("end",pts)}catch{}},380)}teardown(){try{this.g?.closeMind();}catch{}try{this.lastPerf=this.g&&this.g.perf()}catch{}clearTimeout(this.timer),clearTimeout(this.safety),clearTimeout(this.wonT),this.wonT=null,cancelAnimationFrame(this.trackRaf);let M2=this.mm;if(M2){M2.alive=!1,cancelAnimationFrame(M2.raf);for(let f of M2.offs)try{f()}catch{}M2.offs=[]}try{let r=this.g&&this.g.renderer;r&&(r.dispose(),r.forceContextLoss())}catch{}this.root&&this.root.remove(),this.root=null,this.g=null,this.mm=null,this.on=!1,this.real=!1,this.ended=!1,this.stopping=!1,this.driver=null,this.x=this.y=null}};function $x(root,id2){return root.querySelector('[data-mm="'+id2+'"]')}let idleModel;
 async function mountIdleMind({parent,getProjection,onEvent,onFinish,memory,signal,driver='wick',manualClock=false}) {
   if (!parent?.isConnected || signal?.aborted) throw new DOMException('Visit cancelled','AbortError');
   const projection=getProjection();
@@ -23846,7 +24871,7 @@ async function mountIdleMind({parent,getProjection,onEvent,onFinish,memory,signa
   const mm={alive:true,offs:[],raf:0,hostApi:{labels:false},home:{base},qs:'?world=screen&mute=1'};
   let game,session,id=0,closed=false;
   const destroy=()=>{
-    if(closed)return;closed=true;mm.alive=false;
+    if(closed)return;closed=true;game?.closeMind();mm.alive=false;
     signal?.removeEventListener('abort',destroy);cancelAnimationFrame(id);
     for(const v of timers)clearTimeout(v);for(const v of intervals)clearInterval(v);for(const v of frames)cancelAnimationFrame(v);
     mm.offs.splice(0).forEach(off=>{try{off();}catch{}});
@@ -23866,7 +24891,7 @@ async function mountIdleMind({parent,getProjection,onEvent,onFinish,memory,signa
     function loop(t){advance(t);if(!closed)id=requestAnimationFrame(loop);}
     advance(performance.now());
     if(!closed&&!manualClock)id=requestAnimationFrame(loop);
-    return {destroy,setDriver:d=>!closed&&session.setDriver(d),input:input=>!closed&&session.input(input),releaseInput:()=>{if(!closed)session.releaseInput();},getState:session.state,getMemory:session.memory,advance:manualClock?advance:undefined};
+    return {destroy,getMindEvidence:()=>game.getMindEvidence(),setDriver:d=>!closed&&session.setDriver(d),input:input=>!closed&&session.input(input),releaseInput:()=>{if(!closed)session.releaseInput();},getState:session.state,getMemory:session.memory,advance:manualClock?advance:undefined};
   } catch(e){destroy();throw e;}
 }
 
