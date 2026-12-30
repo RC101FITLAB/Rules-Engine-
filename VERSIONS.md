@@ -7,6 +7,7 @@ Every release is kept in this repository's history. A new version never overwrit
 
 | Version | What changed | Play | Code |
 |---|---|---|---|
+| v6.22 | her eyes and the word you, her line, games that end on your move | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/b38fae9201/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/b38fae9201/index.html) |
 | v6.21 | Her soul, the baseline inside her brain, and Astra's five programs | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/20feaf6b7d/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/20feaf6b7d/index.html) |
 | v6.20 | She does it when you ask for her small self | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/10a266f893/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/10a266f893/index.html) |
 | v6.19 | Crayon machines, building together, Doom with sound, a lens into everything, a Deck that keeps your songs | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/28ecdb44a4/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/28ecdb44a4/index.html) |
