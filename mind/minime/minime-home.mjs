@@ -22566,7 +22566,7 @@ function v5DrawTop(c){c.save();
   // answer typed under it, its words tearing off the line and coming at her (UAT 16: "it needs to be typing out up here")
   const ty=FIN.on&&FIN.typing,v=ty&&ty.v5;
   /* home.6: on a phone the round buttons along the top stand over her question and answer; they go faint for the battle */
-  {const dim=!!FIN.on;if(FIN.dimmed!==dim){FIN.dimmed=dim;try{for(const k of['flight-log','music','xbtn','qbtn']){const e=ROOT&&ROOT.querySelector('[data-mm="'+k+'"]');if(e)e.style.opacity=dim?'.16':'';}}catch(e){}}}
+  {const dim=!!FIN.on;if(FIN.dimmed!==dim){FIN.dimmed=dim;try{for(const k of['flight-log','music','xbtn','qbtn']){const e=ROOT&&ROOT.querySelector('[data-mm="'+k+'"]');if(e)e.style.opacity=dim?'.3':'';}}catch(e){}}}
   if(v){const x0=Math.max(8,sx(FIN.x0)),x1=Math.min(CAM.W-8,sx(FIN.x1)),W=x1-x0,ly=sy(SB.promptY);
     const wrap=(txt,w)=>{const out=[];let line='';for(const word of txt.split(' ')){const t=line?line+' '+word:word;if(c.measureText(t).width>w&&line){out.push(line);line=word;}else line=t;}if(line)out.push(line);return out;};
     c.textAlign='left';c.textBaseline='bottom';c.font='600 12px ui-monospace,Menlo,monospace';
