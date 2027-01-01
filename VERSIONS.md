@@ -7,6 +7,7 @@ Every release is kept in this repository's history. A new version never overwrit
 
 | Version | What changed | Play | Code |
 |---|---|---|---|
+| v6.26 | her new body runs smoother, her brain is kept, the lens shows her mind, Minor Alterations Expedition 46, Print Prep and 3D design on the menu | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/fb930fa2ab/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/fb930fa2ab/index.html) |
 | v6.25 | the song, from YouTube's own player: she waits through an ad and dances it in both forms on the player's position; her lights from a stored measurement; sync by taps | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/b846115c59/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/b846115c59/index.html) |
 | v6.24 | her body: Astra's living current in every form, she notices you, dance with her, one dance in two forms, signing | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/37b1eccf91/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/37b1eccf91/index.html) |
 | v6.22 | her eyes and the word you, her line, games that end on your move | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/b38fae9201/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/b38fae9201/index.html) |
