@@ -7,6 +7,7 @@ Every release is kept in this repository's history. A new version never overwrit
 
 | Version | What changed | Play | Code |
 |---|---|---|---|
+| v6.28 | she comes back whole after other programs, with her brain, memory and microphone; her dance drawn by two workers | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/93dde984b4/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/93dde984b4/index.html) |
 | v6.27 | Minor Alterations Expedition 47: record, replay and film a visit; her reflections from the game come home | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/fc936f20a3/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/fc936f20a3/index.html) |
 | v6.26 | her new body runs smoother, her brain is kept, the lens shows her mind, Minor Alterations Expedition 46, Print Prep and 3D design on the menu | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/fb930fa2ab/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/fb930fa2ab/index.html) |
 | v6.25 | the song, from YouTube's own player: she waits through an ad and dances it in both forms on the player's position; her lights from a stored measurement; sync by taps | [play](https://raw.githack.com/RC101FITLAB/Rules-Engine-/b846115c59/index.html) | [code](https://github.com/RC101FITLAB/Rules-Engine-/blob/b846115c59/index.html) |
